@@ -1,15 +1,15 @@
 {
   "metadata": {
     "source": "data\\extracted\\data\\balance\\ascendancy.datc64",
-    "source_bytes": 15255,
-    "extracted_at": "2026-05-31T01:33:37.216713+00:00",
+    "source_bytes": 16441,
+    "extracted_at": "2026-12-12T16:57:11.492890+00:00",
     "row_count": 37,
     "row_size": 165,
     "record_count": 37,
-    "active_count": 23,
-    "unused_count": 14,
+    "active_count": 27,
+    "unused_count": 10,
     "extractor": "scripts/extract_ascendancies_v2.py",
-    "patch": "PoE2 0.5 (Return of the Ancients)"
+    "patch": "PoE2 1.0 (Full Release, 2026-12-11)"
   },
   "ascendancies": [
     {
@@ -148,16 +148,16 @@
     {
       "row_index": 19,
       "id": "Duelist1",
-      "display_name": "[DNT-UNUSED] Giller",
+      "display_name": "Master at Arms",
       "base_class": "Duelist",
-      "is_unused": true
+      "is_unused": false
     },
     {
       "row_index": 20,
       "id": "Duelist2",
-      "display_name": "[DNT-UNUSED] Filleter",
+      "display_name": "Knight",
       "base_class": "Duelist",
-      "is_unused": true
+      "is_unused": false
     },
     {
       "row_index": 21,
@@ -232,16 +232,16 @@
     {
       "row_index": 31,
       "id": "Shadow1",
-      "display_name": "[DNT-UNUSED] Ice Fisher",
+      "display_name": "Assassin",
       "base_class": "Shadow",
-      "is_unused": true
+      "is_unused": false
     },
     {
       "row_index": 32,
       "id": "Shadow2",
-      "display_name": "[DNT-UNUSED] Longliner",
+      "display_name": "Infiltrator",
       "base_class": "Shadow",
-      "is_unused": true
+      "is_unused": false
     },
     {
       "row_index": 33,

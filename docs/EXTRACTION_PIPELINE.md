@@ -80,12 +80,17 @@ The shipped per-dataset extractors (all gitignored under `scripts/extract_*.py`)
 
 | Dataset | Extractor | Source blob | Output |
 |---|---|---|---|
-| `mods` | `extract_mods_datc64_v2.py` | `data/extracted/data/balance/mods.datc64` | `data/game/mods/mods.json` + `metadata.json` |
-| `ascendancies` | `extract_ascendancies_v2.py` | `data/extracted/data/ascendancy.datc64` | `data/game/ascendancies/ascendancies.json` + `metadata.json` |
-| `stats` | `extract_stats_v2.py` | `data/extracted/data/stats.datc64` | `data/game/stats/stats.json` + `metadata.json` |
-| `passive_tree` | (existing pipeline pre-0.5) | various passive_skill_tree blobs | `data/game/passive_tree/tree.json` + `metadata.json` |
-| `support_gems` | (existing pipeline pre-0.5) | gem blobs | `data/game/support_gems/support_gems.json` + `metadata.json` |
-| `skill_gems` | (pending port) | PoB2 upstream Lua data | `data/game/skill_gems/` (not yet shipped) |
+| `stats` | `extract_stats_v2.py` | `balance/stats.datc64` | `data/game/stats/` |
+| `mods` | `extract_mods_datc64_v2.py` (+ `extract_mod_spawn_tags.py`) | `balance/mods.datc64`, `balance/tags.datc64` | `data/game/mods/` + `data/poe2_mods_extracted.json` |
+| `passive_tree` | `extract_passive_tree_v2.py` | `balance/passiveskills.datc64` + `metadata/passiveskillgraph.psg` + `.csd` | `data/game/passive_tree/`, `data/psg_passive_nodes.json`, `data/merged_passive_tree.json` |
+| `ascendancies` | `extract_ascendancies_v2.py` (+ `extract_passive_tree_v2.py` for nodes) | `balance/ascendancy.datc64` | `data/game/ascendancies/` |
+| `support_gems` | `extract_gems_datc64_v3.py` | `balance/skillgems`, `gemeffects`, `supportgems`, `grantedeffects*` | `data/game/support_gems/` |
+| `skill_gems` | `extract_skill_gems_v2.py` (PoB view) + `extract_gems_datc64_v3.py` (datc64 overlay of level req / cost / spirit) | PoB2 `Gems.lua` + `Skills/*.lua`, `balance/grantedeffectsperlevel` | `data/game/skill_gems/` |
+| `stat_descriptions` | `extract_stat_descriptions.py`, `extract_per_skill_stat_descriptions.py` | `data/statdescriptions/**/*.csd` | `data/game/stat_descriptions/` |
+| `base_items` | `extract_base_items_v1.py` | `balance/baseitemtypes.datc64` | `data/game/base_items/` |
+| `uniques` | `extract_uniques_data.py` | `balance/uniquestashlayout`, `words` + PoB oracle mod text | `data/game/uniques/` |
+
+Stage 1 for 1.0 used `scripts/extract_balance_tables_v1.py` (the in-tree `ooz` `bun_extract_file.exe`; it gets all 1,105 tables, whereas LibBundle3 got only a partial set) plus two extra `bun_extract_file extract-files --regex` passes, for `^data/statdescriptions/.*\.csd$` and `^metadata/.*\.psg$`. Then regenerate `data/game/schema_fingerprints.json` and diff it against the previous baseline.
 
 Each extractor:
 
@@ -127,6 +132,10 @@ root = index.BuildTree(True)  # ignoreNullPath=True
 
 In 0.5, `mods.datc64` moved from `data/extracted/data/mods.datc64` to `data/extracted/data/balance/mods.datc64`. Per-dataset extractors built before 0.5 will fail to find their source blob. If you write a new sub-extractor, walk the extracted tree rather than hardcoding the historic flat path.
 
+### 1.0 inserts columns mid-row: don't assume appends
+
+In 1.0, `mods` gained a 16-byte list column **inserted at offset 238** (677→693). `grantedeffects` gained a byte inserted at @33 (297→298). `passiveskills` *lost* a list at @119 and appended 29 bytes (487→500). `grantedeffectsperlevel` only appended an int (116→120). Always verify offsets by diffing rows for ids present in both versions, and cross-check against PoB's `src/Export/spec.lua` (as an oracle only). 1.0 also **renumbered `stats.datc64`**: from row 196 on, only 307 rows keep their 0.5 id. Never reuse a cached row→stat_id map across patches.
+
 ### Row size growth — `mods.datc64` 661 → 677 bytes in 0.5
 
 Patch 0.5 added Runeforging mod columns, bumping each row from 661 to 677 bytes. `parse_mod_row` in `src/parsers/specifications/mods_spec.py` was relaxed from `len(row) != MOD_ROW_SIZE` to `len(row) < MOD_ROW_SIZE` to accept the wider rows while still rejecting truncated ones. Any spec change in a future patch needs the same treatment.
@@ -146,7 +155,7 @@ As of `data-v0.5.0-r5`, every non-empty stat entry in `data/game/mods/mods.json`
 3. **Re-run each per-dataset stage 2 extractor** — overwrites `data/game/<dataset>/{<dataset>.json, metadata.json}`.
 4. **Update `data/game/version.json`** — bump `data_revision`, set new `released_as` (e.g. `data-v0.5.0-r6`), update `patch_version` / `patch_name` / `patch_released` if it's a new patch, refresh per-dataset `record_count` / notes.
 5. **Diff review.** Sanity-check record-count deltas vs the patch notes (a patch that added 200 mods should bump `mods.record_count` by roughly that much; a 100-mod drop is a red flag).
-6. **Update `data/game/README.md`** — the "Current 0.5 status" table should match `version.json`.
+6. **Update `data/game/README.md`** — the "Current status" table should match `version.json`.
 7. **Tests:** `pytest tests/test_game_data.py` — catches obvious shape/manifest drift (e.g., `stats.json` count not matching `version.json`).
 8. **Commit** as one logical change. Users get the update on `git pull` (source installs) or `pip install --upgrade poe2-mcp` (pip installs).
 

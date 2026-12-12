@@ -4,10 +4,11 @@ Mods.datc64 Specification
 Binary format specification for the PoE2 mods table.
 CORRECTED based on Path of Building spec.lua (authoritative source).
 
-Row Size: 661 bytes
-Row Count: 14,269
+Row Size: 661 bytes (pre-0.5) / 677 (0.5) / 693 (1.0)
+Row Count: 14,269 (pre-0.5) / 16,788 (0.5) / 18,697 (1.0)
 
-Field layout verified against PoB's Data/spec.lua on 2025-12-16.
+Field layout verified against PoB's Data/spec.lua on 2025-12-16, re-verified
+against the raw 1.0 bytes on 2026-12-12 (see LAYOUT NOTES below).
 """
 
 import struct
@@ -55,6 +56,63 @@ MOD_ROW_COUNT = 14269  # Historical baseline; ACTUAL count comes from .datc64 he
 MOD_ROW_SIZE_0_5 = 677
 MOD_ROW_COUNT_0_5 = 16788
 
+# 1.0 reference values (PoE2 1.0 full release, patched 2026-12-11).
+#
+# LAYOUT NOTES (1.0, verified empirically on the raw bytes 2026-12-12):
+# 1.0 INSERTED one 16-byte List<Int> column at offset 238 (directly after the
+# AuraFlags list at 222). Every column from 238 onward shifts +16 bytes; the
+# row grows 677 -> 693. Offsets 0..237 — everything parse_mod_row reads
+# (0..157) plus SpawnTags at 158 — are UNCHANGED.
+# Evidence (16,472 mod Ids common to 0.5 and 1.0):
+#   - Stat5Value old@278 == new@294 for 16,469/16,472 common mods
+#   - Stat6Value old@382 == new@398 for 16,470
+#   - MaxLevel+Bool old@406 == new@422 for 16,470; HASH32 old@612 == new@628
+#     for 16,472; NodeType..SpawnLevel_Override old@652 == new@668 for 16,472
+#   - new@238 parses as a valid list header for 100% of rows (only 7 non-empty:
+#     ExpeditionLogbook* mods, value [54]); the old@238 contents (Daemon string
+#     pointer onward) now live at 254.
+#   - SpawnWeight (last column, old@661 / new@677) has exactly as many entries as
+#     SpawnTags@158 for every row (0 mismatches) — confirms the tail alignment.
+# PoB's 1.0 spec.lua Mods table (oracle only) sums to 693 with the same insert.
+MOD_ROW_SIZE_1_0 = 693
+MOD_ROW_COUNT_1_0 = 18697
+LAYOUT_1_0_INSERT_OFFSET = 238  # new 16-byte List<Int> (unnamed) in 1.0
+LAYOUT_1_0_INSERT_SIZE = 16
+
+# Offsets of the columns past the 1.0 insertion point, per layout. Keys are the
+# documented field names; values are byte offsets within the row. Only columns
+# this codebase consumes are listed.
+_LATE_FIELDS_0_5 = {
+    "stat5_value": 278,  # Interval
+    "stat5_key": 286,  # Key -> Stats
+    "generation_weight_tags": 334,  # List<Key -> Tags>
+    "generation_weight_values": 350,  # List<Int>
+    "stat6_value": 382,  # Interval
+    "stat6_key": 390,  # Key -> Stats
+    "max_level": 406,  # Int
+    "spawn_weights": 661,  # List<Int>, parallel to SpawnTags (0.5+ only)
+}
+
+
+def mod_layout_offsets(row_size: int) -> Dict[str, int]:
+    """Return offsets of the late (post-offset-238) Mods columns for a row size.
+
+    - row_size >= 693 (1.0+): 0.5 offsets shifted +16 (1.0 insert at 238).
+    - 677 <= row_size < 693 (0.5): the 0.5 offsets.
+    - smaller (pre-0.5, 661): empty dict — that layout was never verified for
+      these columns, so callers must not read them.
+
+    A future patch that grows the row past 693 is assumed to append at the end
+    (as 0.5 did) — the extractor's parallel-list self-check (SpawnWeight count
+    must equal SpawnTags count) catches it if that assumption breaks.
+    """
+    if row_size >= MOD_ROW_SIZE_1_0:
+        return {k: v + LAYOUT_1_0_INSERT_SIZE for k, v in _LATE_FIELDS_0_5.items()}
+    if row_size >= MOD_ROW_SIZE_0_5:
+        return dict(_LATE_FIELDS_0_5)
+    return {}
+
+
 # =============================================================================
 # FIELD LAYOUT (from PoB spec.lua)
 # =============================================================================
@@ -74,11 +132,10 @@ MOD_ROW_COUNT_0_5 = 16788
 # Field 13: Stat2Value (Interval, 8 bytes) -> offset 134  <- STAT VALUE
 # Field 14: Stat3Value (Interval, 8 bytes) -> offset 142  <- STAT VALUE
 # Field 15: Stat4Value (Interval, 8 bytes) -> offset 150  <- STAT VALUE
-# ... (fields 16-23 are lists/other data)
-# Field 24: Stat5Value (Interval, 8 bytes) -> offset varies (later in record)
-# Field 25: Stat5 (Key, 16 bytes)          -> offset varies
-# Field 31: Stat6Value (Interval, 8 bytes) -> offset varies
-# Field 32: Stat6 (Key, 16 bytes)          -> offset varies
+# Field 16: SpawnTags (List<Key>)         -> offset 158
+# ... (more lists; 1.0 inserts a List<Int> at 238, shifting all later fields)
+# Stat5Value / Stat5 / Stat6Value / Stat6 / MaxLevel / SpawnWeight -> see
+# mod_layout_offsets(row_size) (0.5: Stat5Value@278; 1.0: Stat5Value@294)
 # =============================================================================
 
 # Key field offsets (16-byte Key references to Stats table)
@@ -233,10 +290,10 @@ def read_list_header(data: bytes, offset: int) -> Tuple[int, int]:
 # SpawnTags is a List<Key->Tags> at offset 158 (immediately after Stat4Value,
 # offset 150 + 8). Confirmed against PoB's spec.lua Mods table (field order:
 # ... Stat4Value, SpawnTags, <int>, Tags, ...) and verified empirically on the
-# 0.5 mods.datc64: the parallel weight-values list (next field) reads empty in
-# this extraction, so we use tag MEMBERSHIP for item-class eligibility. Mods
-# list their applicable equipment slots explicitly (e.g. IncreasedMana1 lists
-# 'wand'; Strength1 does not), so membership is a correct eligibility signal.
+# 0.5 and 1.0 mods.datc64. The List<Int> right after SpawnTags (174) is empty
+# in every row; the real parallel values list is SpawnWeight, the LAST column
+# (0.5: 661, 1.0: 677) — see parse_spawn_weights(). Its values are 0/1
+# eligibility flags (e.g. Strength1 ends with ('default', 0)).
 SPAWN_TAGS_LIST_OFFSET = 158
 # Defensive cap: a real spawn-tag list is small (<~40). A wild count means we
 # parsed a monster/garbage row — return nothing rather than read out of bounds.
@@ -276,21 +333,71 @@ def parse_spawn_tag_indices(
     return indices
 
 
+def parse_spawn_weights(
+    row_data: bytes,
+    full_data: bytes,
+    data_section_start: int,
+) -> Optional[List[int]]:
+    """
+    Resolve a mod row's SpawnWeight list (List<Int>, parallel to SpawnTags).
+
+    `row_data` must be the FULL row (its length selects the layout). Returns
+    None when the layout has no SpawnWeight column (pre-0.5) or the header is
+    implausible; [] for an empty list.
+
+    NOTE: client-side values are 0/1 eligibility flags (1 = can roll on that
+    tag, 0 = explicitly excluded, e.g. the trailing 'default' entry), not the
+    server-side relative spawn weights.
+    """
+    off = mod_layout_offsets(len(row_data)).get("spawn_weights")
+    if off is None or len(row_data) < off + 16:
+        return None
+    count, data_off = read_list_header(row_data, off)
+    if count == 0:
+        return []
+    if count > MAX_SPAWN_TAGS:
+        return None
+    base = data_section_start + data_off
+    if base < 0 or base + count * 4 > len(full_data):
+        return None
+    return list(struct.unpack_from(f"<{count}i", full_data, base))
+
+
+def parse_extended_stats(row_data: bytes) -> List[StatEntry]:
+    """
+    Parse the Stat5/Stat6 slots, which live past the 1.0 insertion point.
+
+    `row_data` must be the FULL row (its length selects the layout). Returns
+    [Stat5, Stat6] for 0.5/1.0 layouts, [] for layouts where these columns
+    were never verified (pre-0.5).
+    """
+    offs = mod_layout_offsets(len(row_data))
+    if not offs:
+        return []
+    out = []
+    for n in (5, 6):
+        key, key_high = read_key(row_data, offs[f"stat{n}_key"])
+        mn, mx = read_interval(row_data, offs[f"stat{n}_value"])
+        out.append(StatEntry(stat_key=key, stat_key_high=key_high, min_value=mn, max_value=mx))
+    return out
+
+
 def parse_mod_row(data: bytes, row_index: int = 0) -> ModRecord:
     """
-    Parse a single 661-byte mod row.
+    Parse the layout-stable head of a mod row (Stat1-4, core fields).
 
     Args:
-        data: 661 bytes of raw mod data
+        data: >= MOD_ROW_SIZE bytes of raw mod data (661/677/693 all accepted)
         row_index: Row index in the table
 
     Returns:
         ModRecord with parsed fields
     """
-    # Accept >= MOD_ROW_SIZE rather than strict equality. Patch 0.5 grew the
-    # row to 677 bytes by appending 16 new (yet-unidentified) fields after
-    # offset 651; the documented field layout (0..150) is unchanged, so anything
-    # at least MOD_ROW_SIZE bytes long can be parsed using the existing offsets.
+    # Accept >= MOD_ROW_SIZE rather than strict equality. 0.5 grew the row to
+    # 677 bytes and 1.0 to 693 (insert at offset 238); the fields read here
+    # (0..157) are unchanged across all three layouts, so anything at least
+    # MOD_ROW_SIZE bytes long parses with the same offsets. Columns past 238
+    # are layout-dependent — use mod_layout_offsets()/parse_extended_stats().
     if len(data) < MOD_ROW_SIZE:
         raise ValueError(f"Expected >= {MOD_ROW_SIZE} bytes, got {len(data)}")
 
@@ -354,15 +461,17 @@ def extract_mod_family(mod_id: str) -> Tuple[str, int]:
 # =============================================================================
 
 
-def validate_stat_key(stat_key: int) -> bool:
+def validate_stat_key(stat_key: int, max_index: int = 24155) -> bool:
     """
     Validate that a stat key is within valid range.
 
-    Stats table has 24,155 entries (indices 0-24154).
+    `max_index` defaults to the historic pre-0.5 bound (24,155). Pass the live
+    stats.datc64 row count when validating current data (0.5: 26,943 rows;
+    1.0: 30,149 rows).
     """
     if stat_key == 0 or stat_key == NULL_KEY_MARKER:
         return True  # Empty slot is valid
-    return 0 < stat_key <= 24155
+    return 0 < stat_key <= max_index
 
 
 def validate_generation_type(gen_type: int) -> bool:

@@ -58,6 +58,15 @@ function skill(name, ...)
     return { __skill = true, name = name, tags = {...} }
 end
 
+-- PoB 1.0 data files combine flags with bit.bor(ModFlag.X, ModFlag.Y).
+-- The flag operands resolve to bare strings via the stubs below, so keep
+-- the combination as a tagged dict instead of doing integer math.
+local function bit_stub(op)
+    return function(...) return { __bit = op, args = {...} } end
+end
+bit = { bor = bit_stub("bor"), band = bit_stub("band"), bxor = bit_stub("bxor"),
+        bnot = bit_stub("bnot"), lshift = bit_stub("lshift"), rshift = bit_stub("rshift") }
+
 -- Catch-all global metatable: any global identifier PoB references that
 -- we haven't pre-stubbed (SkillType, KeywordFlag, ModFlag, etc.) resolves
 -- to a metatabled placeholder whose __index returns the bare key as a
@@ -170,6 +179,20 @@ def parse_skills_lua(path: Path) -> Dict[str, Dict[str, Any]]:
         flags=re.MULTILINE,
     )
 
+    # PoB 1.0 export format: the whole file is
+    #     return function(skills, mod, flag, skill) ... end
+    # (a deferred loader instead of chunk varargs). Bind it to a local and
+    # invoke it with our global stubs so the assignments land in `skills`.
+    body, n_wrapped = re.subn(
+        r"^\s*return\s+function\s*\(\s*skills\s*,\s*mod\s*,\s*flag\s*,\s*skill\s*\)",
+        "local __pob_skill_loader = function(skills, mod, flag, skill)",
+        body,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if n_wrapped:
+        body += "\n__pob_skill_loader(skills, mod, flag, skill)\n"
+
     full_script = LUA_PRELUDE + "\n" + body + "\n" + LUA_EPILOGUE
     lua_table = L.execute(full_script)
     py = _lua_to_python(lua_table)
@@ -189,6 +212,9 @@ def parse_all_skill_files(skills_dir: Path) -> Dict[str, Dict[str, Any]]:
         raise NotADirectoryError(f"Not a directory: {skills_dir}")
     merged: Dict[str, Dict[str, Any]] = {}
     for lua_file in sorted(skills_dir.glob("*.lua")):
+        # SkillAssets.lua is gem-icon atlas coordinates, not skill data.
+        if lua_file.name == "SkillAssets.lua":
+            continue
         logger.info(f"Parsing {lua_file.name}")
         try:
             parsed = parse_skills_lua(lua_file)

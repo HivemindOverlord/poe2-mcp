@@ -254,7 +254,7 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 ### Trade & Items
 | Tool | Description |
 |------|-------------|
-| `search_items` | Search local item database |
+| `search_items` | Search 1.0 base items + uniques (canonical game data) |
 | `search_trade_items` | Search official trade site (requires auth) |
 | `setup_trade_auth` | Set up trade site authentication |
 

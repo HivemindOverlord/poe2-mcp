@@ -37,21 +37,21 @@ calc = DoTCalculator()
 
 
 def test_ignite_knowledge_base_example():
-    """1500 fire hit -> 300/s ignite (20%), 4s duration."""
+    """1500 fire hit -> 300/s ignite (20%), 5s duration (1.0)."""
     r = calc.calculate_ailment_dot(
         AilmentInput(ailment="ignite"),
         hit_damage_by_type={"fire": 1500.0},
         hits_per_second=1.0,
     )
     assert r["dps_per_stack"] == 300.0
-    assert r["duration_seconds"] == 4.0
-    # 1 hit/s x 4s duration >> stack limit 1 -> full uptime
+    assert r["duration_seconds"] == 5.0
+    # 1 hit/s x 5s duration >> stack limit 1 -> full uptime
     assert r["expected_active_stacks"] == 1.0
     assert r["sustained_dps"] == 300.0
 
 
 def test_poison_knowledge_base_example():
-    """1000 phys + 500 chaos hit -> 300/s poison (20% of 1500), 2s."""
+    """1000 phys + 500 chaos hit -> 300/s poison (20% of 1500), 4s (1.0)."""
     r = calc.calculate_ailment_dot(
         AilmentInput(ailment="poison"),
         hit_damage_by_type={"physical": 1000.0, "chaos": 500.0},
@@ -59,7 +59,7 @@ def test_poison_knowledge_base_example():
     )
     assert r["basis_damage"] == 1500.0
     assert r["dps_per_stack"] == 300.0
-    assert r["duration_seconds"] == 2.0
+    assert r["duration_seconds"] == 4.0
     assert r["sustained_dps"] == 300.0  # stack limit 1
 
 
@@ -69,14 +69,14 @@ def test_poison_stack_limit_scales_dps():
     r = calc.calculate_ailment_dot(
         AilmentInput(ailment="poison", stack_limit=2),
         hit_damage_by_type={"physical": 1000.0, "chaos": 500.0},
-        hits_per_second=2.0,  # 2 apps/s x 2s = 4 concurrent >> limit 2
+        hits_per_second=2.0,  # 2 apps/s x 4s = 8 concurrent >> limit 2
     )
     assert r["expected_active_stacks"] == 2.0
     assert r["sustained_dps"] == 600.0
 
 
 def test_bleed_knowledge_base_example_stationary_and_moving():
-    """2000 phys hit -> 300/s stationary, 600/s moving."""
+    """2000 phys hit -> 600/s stationary (30%, 1.0), 1200/s moving."""
     stationary = calc.calculate_ailment_dot(
         AilmentInput(ailment="bleed"),
         hit_damage_by_type={"physical": 2000.0},
@@ -87,8 +87,8 @@ def test_bleed_knowledge_base_example_stationary_and_moving():
         hit_damage_by_type={"physical": 2000.0},
         hits_per_second=1.0,
     )
-    assert stationary["sustained_dps"] == 300.0
-    assert moving["sustained_dps"] == 600.0
+    assert stationary["sustained_dps"] == 600.0
+    assert moving["sustained_dps"] == 1200.0
 
 
 def test_bleed_aggravated_counts_as_moving():
@@ -97,7 +97,7 @@ def test_bleed_aggravated_counts_as_moving():
         hit_damage_by_type={"physical": 2000.0},
         hits_per_second=1.0,
     )
-    assert r["sustained_dps"] == 600.0
+    assert r["sustained_dps"] == 1200.0
 
 
 # ---------------------------------------------------------------------------
@@ -148,7 +148,7 @@ def test_bleed_is_unmitigated():
         hits_per_second=1.0,
         enemy=EnemyStats(physical_resistance=50),
     )
-    assert r["dps_per_stack"] == 300.0
+    assert r["dps_per_stack"] == 600.0
 
 
 def test_shock_applies_to_dot():
@@ -162,34 +162,34 @@ def test_shock_applies_to_dot():
 
 
 def test_duration_modifier_extends_uptime_window():
-    """Low application rate: 0.2 apps/s x 4s = 0.8 stacks; +50% duration
-    -> 0.2 x 6s = 1.2, capped at stack limit 1."""
+    """Low application rate: 0.15 apps/s x 5s = 0.75 stacks; +50% duration
+    -> 0.15 x 7.5s = 1.125, capped at stack limit 1."""
     short = calc.calculate_ailment_dot(
-        AilmentInput(ailment="ignite", chance_pct=20),
+        AilmentInput(ailment="ignite", chance_pct=15),
         hit_damage_by_type={"fire": 1500.0},
         hits_per_second=1.0,
     )
     extended = calc.calculate_ailment_dot(
-        AilmentInput(ailment="ignite", chance_pct=20, increased_duration=50),
+        AilmentInput(ailment="ignite", chance_pct=15, increased_duration=50),
         hit_damage_by_type={"fire": 1500.0},
         hits_per_second=1.0,
     )
-    assert short["expected_active_stacks"] == 0.8
-    assert short["sustained_dps"] == 240.0  # 300 x 0.8
+    assert short["expected_active_stacks"] == 0.75
+    assert short["sustained_dps"] == 225.0  # 300 x 0.75
     assert extended["expected_active_stacks"] == 1.0  # capped
     assert extended["sustained_dps"] == 300.0
 
 
 def test_chance_below_100_scales_applications():
     r = calc.calculate_ailment_dot(
-        AilmentInput(ailment="poison", chance_pct=25),
+        AilmentInput(ailment="poison", chance_pct=10),
         hit_damage_by_type={"physical": 1500.0},
         hits_per_second=1.0,
     )
-    assert r["applications_per_second"] == 0.25
-    # 0.25 apps/s x 2s = 0.5 expected stacks
-    assert r["expected_active_stacks"] == 0.5
-    assert r["sustained_dps"] == 150.0
+    assert r["applications_per_second"] == 0.1
+    # 0.1 apps/s x 4s = 0.4 expected stacks
+    assert r["expected_active_stacks"] == 0.4
+    assert r["sustained_dps"] == 120.0
 
 
 def test_irrelevant_damage_types_dont_feed_ailment():
@@ -322,12 +322,12 @@ def test_split_empty_when_nothing_to_attribute():
 
 def test_ailment_rule_constants_match_knowledge_base():
     assert AILMENT_RULES["ignite"].hit_fraction == 0.20
-    assert AILMENT_RULES["ignite"].base_duration == 4.0
+    assert AILMENT_RULES["ignite"].base_duration == 5.0
     assert AILMENT_RULES["poison"].hit_fraction == 0.20
-    assert AILMENT_RULES["poison"].base_duration == 2.0
+    assert AILMENT_RULES["poison"].base_duration == 4.0
     assert AILMENT_RULES["poison"].basis_types == ("physical", "chaos")
-    assert AILMENT_RULES["bleed"].hit_fraction == 0.15
-    assert AILMENT_RULES["bleed"].base_duration == 5.0
+    assert AILMENT_RULES["bleed"].hit_fraction == 0.30
+    assert AILMENT_RULES["bleed"].base_duration == 8.0
     assert AILMENT_RULES["bleed"].moving_multiplier == 2.0
 
 

@@ -7,23 +7,17 @@ This directory is the **repo-as-source-of-truth** for game data the MCP consumes
 ```
 data/game/
 ├── version.json                  # Global manifest: patch version, datasets, revisions
+├── schema_fingerprints.json      # Per-table .datc64 geometry baseline (1,105 tables, 1.0)
 ├── README.md                     # This file
-├── mods/
-│   ├── mods.json                 # 16,788 mod records (0.5) — stat_ids inline-resolved
-│   └── metadata.json             # Extraction provenance + SHA-256
-├── passive_tree/
-│   ├── tree.json                 # 9,605 passive tree nodes (0.5)
-│   └── metadata.json
-├── ascendancies/
-│   ├── ascendancies.json         # 37 ascendancies (23 active, incl. NEW 0.5 Spirit Walker + Martial Artist)
-│   └── metadata.json
-├── support_gems/
-│   ├── support_gems.json         # 680 support gems
-│   └── metadata.json
-├── stats/
-│   ├── stats.json                # 26,943 canonical stat IDs (row_index → stat_id)
-│   └── metadata.json
-└── skill_gems/                   # (pending — extractor port in progress)
+├── mods/                         # 18,697 mods (1.0) — stat_ids inline-resolved; spawn_tags.json
+├── stats/                        # 30,149 stat IDs (1.0 renumbered rows — always resolve here)
+├── passive_tree/                 # 10,948 passiveskills rows (5,613 graph nodes, 38 keystones)
+├── ascendancies/                 # 37 rows / 27 active (Duelist + Shadow return); nodes.json
+├── support_gems/                 # 706 supports (datc64-sourced, with stat effects)
+├── skill_gems/                   # 1,244 gems (PoB view + datc64 cost/spirit/level overlay); v2 = PoB oracle view
+├── stat_descriptions/            # 27 top-level .csd families + 826 per-skill files
+├── base_items/                   # 5,855 base item types (NEW; [DNT] rows excluded)
+└── uniques/                      # 514 uniques (mod text rendered from game files; mod membership from PoB Export)
 ```
 
 Each dataset folder has at minimum a data JSON and a `metadata.json` describing what's inside, when it was extracted, and a SHA-256 for integrity. The `record_count` and per-dataset notes in the global `version.json` are the authoritative summary; the layout block above is informational.
@@ -59,18 +53,18 @@ When a patch ships:
 
 The previous GitHub Releases zip distribution model (`src/data/data_distributor.py`, `scripts/publish_data_release.py` from PR #66) is now redundant for the canonical path and will be repurposed or removed in a follow-up — it stays no-op-functional in the meantime.
 
-## Current 0.5 status
+## Current status — 1.0 Full Release
 
-See `version.json` `datasets` (delivered) and `datasets_pending_0_5_reextract` (blockers + interim file locations).
+Released as `data-v1.0.0-1` (extracted 2026-12-12 from the 2026-12-11 1.0 install). Every dataset is 1.0-fresh; see `version.json` for per-dataset counts and notes.
 
-As of `data-v0.5.0-r5` (2026-05-31):
-
-| Dataset | 0.5-fresh? | Notes |
+| Dataset | 0.5 | 1.0 |
 |---|---|---|
-| `mods` | YES | 16,788 records, stat_ids inline-resolved (no separate stats.json load needed at read time) |
-| `passive_tree` | YES | 9,605 nodes |
-| `ascendancies` | YES | 37 records, includes new Patch 0.5 Spirit Walker (Huntress) + Martial Artist (Monk) |
-| `support_gems` | YES | 680 records |
-| `stats` | YES | 26,943 canonical stat IDs |
-| `skill_gems` | PENDING | PoB2 community shipped 0.5 `Gems.lua` + `tree.lua` upstream on 2026-05-29 (patch day); extractor port from `scripts/extract_complete_pob_skills.py` is the remaining work. Interim source: `data/pob_active_skills.json` (Dec 2025, pre-0.5). |
-
+| `mods` | 16,788 | 18,697 |
+| `stats` | 27,013 | 30,149 |
+| `passive_tree` | 9,605 | 10,948 |
+| `ascendancies` (active) | 23 | 27 |
+| `support_gems` | 680 | 706 |
+| `skill_gems` | 965 | 1,244 |
+| `stat_descriptions` | 16,533 | 18,472 |
+| `base_items` | — | 5,855 |
+| `uniques` | — | 514 |

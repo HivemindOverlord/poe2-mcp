@@ -8,13 +8,26 @@ read garbage. Endpoint shapes were recovered from poe.ninja's live JS
 bundles (2026-06-13) and the wire format reverse-engineered from
 captured payloads (fixture: tests/fixtures/ninja_builds_search_roa.pb).
 
-Endpoint map:
-    GET /poe2/api/data/index-state                  -> JSON; snapshotVersions[]
-    GET /poe2/api/builds/{version}/search           -> protobuf (columnar)
+Endpoint map (re-mined from the live _astro bundles 2026-12-12, 1.0 launch):
+    GET /poe2/api/data/snapshot-versions?league=<slug>
+                                                    -> JSON [{url, name, version,
+                                                       snapshotName, passiveTree,
+                                                       overviewType, timeMachineLabels}]
+         (1.0 home of snapshot discovery; index-state no longer carries
+          snapshotVersions — kept below as the legacy fallback)
+    GET /poe2/api/data/build-index-state            -> JSON leagueBuilds[]
+                                                       {leagueUrl, total, statistics[class %]}
+    GET /poe2/api/data/index-state                  -> JSON league lists
+                                                       (legacy: snapshotVersions[])
+    GET /api/protected/poe2/builds/{version}/search -> protobuf (columnar). 1.0 path.
+         Cloudflare-blocks non-browser clients (HTTP 403 "Sorry, you have
+         been blocked") — we do NOT work around that; it degrades to the
+         build-index-state class overview with a player-facing message.
+    GET /poe2/api/builds/{version}/search           -> legacy 0.5 path (404 at 1.0)
          params: overview=<snapshotName>, plus optional filters that all
          work as plain query params: name=, class=, sort=, ...
-    GET /poe2/api/builds/dictionary                  -> string tables
-    GET /poe2/api/builds/{version}/tooltip           -> per-row tooltip
+    GET /api/lookup/poe2/builds/dictionary/{hash}   -> string tables
+    GET /api/lookup/poe2/builds/{version}/tooltip   -> per-row tooltip
 
 Search response anatomy (decoded, see tests for fixture-locked shape):
     envelope (field 1) {
@@ -192,12 +205,124 @@ def decode_search_response(payload: bytes) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# JSON discovery helpers (pure — fixture-tested)
+# ---------------------------------------------------------------------------
+
+# LadderClient.last_status values -> player-facing explanations.
+STATUS_OK = "ok"
+STATUS_NO_SNAPSHOT = "no_snapshot"
+STATUS_BLOCKED = "blocked"
+STATUS_NOT_FOUND = "not_found"
+STATUS_DECODE_ERROR = "decode_error"
+STATUS_HTTP_ERROR = "http_error"
+
+STATUS_MESSAGES: Dict[str, str] = {
+    STATUS_NO_SNAPSHOT: (
+        "poe.ninja hasn't published ladder data for this league yet "
+        "(no builds snapshot exists). New leagues usually get one within a "
+        "few hours of launch — try again later."
+    ),
+    STATUS_BLOCKED: (
+        "poe.ninja publishes ladder data for this league, but its builds-search "
+        "endpoint is now protected against automated clients (HTTP 403 from "
+        "Cloudflare). The MCP will not try to get around that. Only the per-class "
+        "population overview is available; browse the full ladder at "
+        "https://poe.ninja/poe2/builds."
+    ),
+    STATUS_NOT_FOUND: (
+        "poe.ninja's builds-search endpoint was not found (HTTP 404) — the API "
+        "moved again. Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61."
+    ),
+    STATUS_DECODE_ERROR: (
+        "poe.ninja returned ladder data in a shape the decoder doesn't recognise."
+    ),
+    STATUS_HTTP_ERROR: "poe.ninja returned an unexpected HTTP error for the ladder request.",
+}
+
+# poe.ninja private leagues use 'pl<digits>' slugs; never pick them as "current".
+_PRIVATE_LEAGUE_PREFIX = "pl"
+
+
+def _is_private_slug(slug: str) -> bool:
+    return slug.startswith(_PRIVATE_LEAGUE_PREFIX) and slug[2:].isdigit()
+
+
+def pick_snapshot(snapshots: Any, league_slug: str) -> Optional[Dict[str, Any]]:
+    """Select the snapshot for ``league_slug`` from a snapshot-versions list.
+
+    Works for both the 1.0 ``/data/snapshot-versions`` array and the legacy
+    ``index-state.snapshotVersions`` array (same element shape)."""
+    if not isinstance(snapshots, list):
+        return None
+    slug = league_slug.lower()
+    return next(
+        (s for s in snapshots if isinstance(s, dict) and str(s.get("url", "")).lower() == slug),
+        None,
+    )
+
+
+def parse_build_index_state(payload: Any, league_slug: str) -> Optional[Dict[str, Any]]:
+    """Extract one league's {league, slug, total, classes[]} from build-index-state."""
+    if not isinstance(payload, dict):
+        return None
+    slug = league_slug.lower()
+    for entry in payload.get("leagueBuilds") or []:
+        if str(entry.get("leagueUrl", "")).lower() != slug:
+            continue
+        classes = [
+            {"class": s.get("class"), "percentage": s.get("percentage")}
+            for s in entry.get("statistics") or []
+            if s.get("class")
+        ]
+        return {
+            "league": entry.get("leagueName"),
+            "slug": entry.get("leagueUrl"),
+            "total": entry.get("total"),
+            "frozen": entry.get("frozen", False),
+            "classes": classes,
+        }
+    return None
+
+
+def pick_current_build_league(index_state: Any) -> Optional[Dict[str, Any]]:
+    """The league poe.ninja treats as current: first indexed, softcore,
+    non-private entry of ``buildLeagues`` (falls back to the first
+    softcore non-private one)."""
+    if not isinstance(index_state, dict):
+        return None
+    leagues = [
+        lg
+        for lg in index_state.get("buildLeagues") or []
+        if isinstance(lg, dict)
+        and lg.get("url")
+        and not _is_private_slug(str(lg["url"]).lower())
+        and not lg.get("hardcore")
+    ]
+    return next((lg for lg in leagues if lg.get("indexed")), leagues[0] if leagues else None)
+
+
+# ---------------------------------------------------------------------------
 # Client
 # ---------------------------------------------------------------------------
 
 
 class LadderClient:
-    """Builds-list / ladder access over the recovered protobuf API."""
+    """Builds-list / ladder access over the recovered protobuf API.
+
+    Data flow: league slug -> get_snapshot() (snapshot-versions, legacy
+    index-state fallback) -> search() (protobuf, current path then legacy)
+    -> decode_search_response(). ``last_status`` records why a call came
+    back empty so handlers can tell the player instead of returning None
+    silently; ``status_message()`` renders it."""
+
+    SNAPSHOT_VERSIONS_PATH = "/poe2/api/data/snapshot-versions"
+    INDEX_STATE_PATH = "/poe2/api/data/index-state"
+    BUILD_INDEX_STATE_PATH = "/poe2/api/data/build-index-state"
+    # Current (1.0) path first, legacy 0.5 path as fallback.
+    SEARCH_PATHS = (
+        "/api/protected/poe2/builds/{version}/search",
+        "/poe2/api/builds/{version}/search",
+    )
 
     def __init__(
         self, rate_limiter: Optional[RateLimiter] = None, client: Optional[httpx.AsyncClient] = None
@@ -206,7 +331,9 @@ class LadderClient:
         self.rate_limiter = rate_limiter or RateLimiter(rate_limit=20)
         self._client = client
         self._owns_client = client is None
-        self._snapshots: Optional[List[Dict[str, Any]]] = None
+        self._snapshots: Dict[str, Optional[Dict[str, Any]]] = {}
+        self._index_state: Optional[Dict[str, Any]] = None
+        self.last_status: str = STATUS_OK
 
     @property
     def client(self) -> httpx.AsyncClient:
@@ -222,38 +349,79 @@ class LadderClient:
         if self._owns_client and self._client is not None:
             await self._client.aclose()
 
+    def status_message(self) -> str:
+        """Player-facing explanation of the last failure ('' when OK)."""
+        return STATUS_MESSAGES.get(self.last_status, "")
+
+    async def _get_json(self, path: str, params: Optional[Dict[str, str]] = None) -> Any:
+        """GET a JSON endpoint; None on non-200 or bad JSON."""
+        await self.rate_limiter.acquire()
+        url = f"{self.base_url}{path}"
+        r = await self.client.get(url, params=params) if params else await self.client.get(url)
+        if r.status_code != 200:
+            logger.warning(f"{path} returned {r.status_code}")
+            return None
+        try:
+            return r.json()
+        except ValueError as e:
+            logger.warning(f"{path} returned non-JSON: {e}")
+            return None
+
+    async def get_index_state(self) -> Optional[Dict[str, Any]]:
+        if self._index_state is None:
+            data = await self._get_json(self.INDEX_STATE_PATH)
+            self._index_state = data if isinstance(data, dict) else {}
+        return self._index_state or None
+
     async def get_snapshot(self, league_slug: str) -> Optional[Dict[str, Any]]:
-        """Resolve a league slug to its current snapshot (version + name)."""
-        if self._snapshots is None:
-            await self.rate_limiter.acquire()
-            r = await self.client.get(f"{self.base_url}/poe2/api/data/index-state")
-            if r.status_code != 200:
-                logger.warning(f"index-state returned {r.status_code}")
-                return None
-            self._snapshots = r.json().get("snapshotVersions", [])
+        """Resolve a league slug to its current snapshot
+        ({version, snapshotName, passiveTree, ...}).
+
+        1.0: /data/snapshot-versions?league=<slug>. Legacy fallback:
+        index-state.snapshotVersions (gone at 1.0, kept in case it returns)."""
         slug = league_slug.lower()
-        return next((s for s in self._snapshots if s.get("url") == slug), None)
+        if slug in self._snapshots:
+            snap = self._snapshots[slug]
+        else:
+            listing = await self._get_json(self.SNAPSHOT_VERSIONS_PATH, {"league": slug})
+            snap = pick_snapshot(listing, slug)
+            if snap is None:
+                legacy = await self.get_index_state()
+                snap = pick_snapshot((legacy or {}).get("snapshotVersions"), slug)
+            self._snapshots[slug] = snap
+        self.last_status = STATUS_OK if snap else STATUS_NO_SNAPSHOT
+        return snap
 
     async def search(self, league_slug: str, **filters: str) -> Optional[Dict[str, Any]]:
         """Search the builds list. Filters pass through as query params
-        (verified working: name=, class=, sort=). Returns the decoded
-        {"total", "columns", "rows"} dict, or None on failure."""
+        (verified working at 0.5: name=, class=, sort=). Returns the decoded
+        {"total", "columns", "rows"} dict, or None (see ``last_status``)."""
         snap = await self.get_snapshot(league_slug)
         if not snap:
             logger.warning(f"no snapshot for league slug '{league_slug}'")
             return None
         params = {"overview": snap.get("snapshotName"), **filters}
-        await self.rate_limiter.acquire()
-        url = f"{self.base_url}/poe2/api/builds/{snap['version']}/search"
-        r = await self.client.get(url, params=params)
-        if r.status_code != 200:
-            logger.warning(f"builds search returned {r.status_code} for {params}")
-            return None
-        try:
-            return decode_search_response(r.content)
-        except ValueError as e:
-            logger.error(f"search decode failed: {e}")
-            return None
+        status = STATUS_NOT_FOUND
+        for template in self.SEARCH_PATHS:
+            await self.rate_limiter.acquire()
+            url = self.base_url + template.format(version=snap["version"])
+            r = await self.client.get(url, params=params)
+            if r.status_code == 200:
+                try:
+                    result = decode_search_response(r.content)
+                except ValueError as e:
+                    logger.error(f"search decode failed: {e}")
+                    status = STATUS_DECODE_ERROR
+                    continue
+                self.last_status = STATUS_OK
+                return result
+            logger.warning(f"builds search returned {r.status_code} at {template}")
+            if r.status_code == 403:
+                status = STATUS_BLOCKED
+            elif r.status_code != 404 and status == STATUS_NOT_FOUND:
+                status = STATUS_HTTP_ERROR
+        self.last_status = status
+        return None
 
     async def top_builds(
         self, league_slug: str, class_name: Optional[str] = None, sort: str = "level"
@@ -264,3 +432,37 @@ class LadderClient:
             filters["class"] = class_name
         result = await self.search(league_slug, **filters)
         return result["rows"] if result else []
+
+    async def get_league_overview(self, league_slug: str) -> Optional[Dict[str, Any]]:
+        """Per-league build count + top-class share from build-index-state.
+        Unprotected JSON — the degraded view when search is unavailable."""
+        payload = await self._get_json(self.BUILD_INDEX_STATE_PATH)
+        return parse_build_index_state(payload, league_slug)
+
+    async def get_passive_tree_tag(
+        self, league_slug: Optional[str] = None
+    ) -> Optional[Dict[str, Any]]:
+        """Live PassiveTree tag (e.g. 'PassiveTree-1.0') for a league.
+
+        With no slug, uses poe.ninja's current build league from index-state.
+        Returns {tag, league, slug} or None when no snapshot exposes one."""
+        league_name = None
+        if league_slug is None:
+            idx = await self.get_index_state()
+            current = pick_current_build_league(idx)
+            if current is None:
+                # Legacy shape: first non-private snapshot carrying a tag.
+                for snap in (idx or {}).get("snapshotVersions") or []:
+                    url = str(snap.get("url") or "").lower()
+                    if snap.get("passiveTree") and not _is_private_slug(url):
+                        return {"tag": snap["passiveTree"], "league": snap.get("name"), "slug": url}
+                return None
+            league_slug, league_name = current["url"], current.get("name")
+        snap = await self.get_snapshot(league_slug)
+        if not snap or not snap.get("passiveTree"):
+            return None
+        return {
+            "tag": snap["passiveTree"],
+            "league": snap.get("name") or league_name,
+            "slug": snap.get("url") or league_slug,
+        }

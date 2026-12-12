@@ -8,23 +8,27 @@
 
 import { TinyMT32 } from './tinymt32.js';
 
-// Abyss faction leader-to-keystone mapping
+// Abyss faction leader-to-keystone mapping, in abyss_keystone_1..5 order.
+// Leaders come from each keystone row's stat in 1.0 alternatepassiveskills.datc64
+// (keystone_amanamus_defiance, keystone_kulemaks_sovereignty, keystone_kurgals_ambition,
+//  keystone_tecrods_brutality, keystone_ulamans_vision).
 export const ABYSS_LEADERS = {
   'Amanamu': 'Sacrifice of Flesh',
-  'Ulaman': 'Sacrifice of Loyalty',
+  'Kulemak': 'Sacrifice of Loyalty',
   'Kurgal': 'Sacrifice of Mind',
-  'Tacati': 'Sacrifice of Blood',
-  'Doryani': 'Sacrifice of Sight'
+  'Tecrod': 'Sacrifice of Blood',
+  'Ulaman': 'Sacrifice of Sight'
 };
 
-// Leader aliases for flexible input
+// Leader aliases for flexible input ('tacati'/'doryani' were pre-1.0 guesses for slots 4/5)
 const LEADER_ALIASES = {
   'amanamu': 'Amanamu',
-  'ulaman': 'Ulaman',
+  'kulemak': 'Kulemak',
   'kurgal': 'Kurgal',
-  'tacati': 'Tacati',
-  'tecrod': 'Tacati',
-  'doryani': 'Doryani'
+  'tecrod': 'Tecrod',
+  'tacati': 'Tecrod',
+  'ulaman': 'Ulaman',
+  'doryani': 'Ulaman'
 };
 
 /**

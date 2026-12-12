@@ -20,8 +20,8 @@ ONLY runtime-needed files:
   - every git-tracked file under data/ (data/game/, complete_models/, etc.)
 
 Deliberately EXCLUDED: raw extracted/ .datc64, *.db (poe2_optimizer.db is created
-at runtime on first launch; poe2_datc64.db is a non-canonical search_items
-optimization that degrades gracefully when absent), fresh_*/backup/scratch JSON,
+at runtime on first launch; the legacy poe2_datc64.db mirror is unused --
+search_items reads canonical data/game/ JSON), fresh_*/backup/scratch JSON,
 __pycache__. A supported install obtains game data via data_distributor, so the
 bundle mirrors that canonical set rather than the maintainer's full data/ dir.
 

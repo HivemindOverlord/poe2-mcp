@@ -143,8 +143,8 @@ async def test_list_account_characters():
     api = _api()
     chars = await api.list_account_characters("Tomawar40-2671")
     assert chars == CHAR_LIST
-    # SSE first, then the versioned list URL
-    assert "/poe2/api/events/characters/Tomawar40-2671" in api.client.requested[0]
+    # 1.0 unified SSE first, then the versioned list URL
+    assert "/api/events?account=Tomawar40-2671&game=poe2&view=characters" in api.client.requested[0]
     assert "/poe2/api/profile/characters/Tomawar40-2671/4197557768" in api.client.requested[1]
 
 
@@ -188,7 +188,7 @@ async def test_get_pob_import_via_profile_flow():
     assert code == "eNrFAKEEXPORT"
     # The resolved slug must appear in the char-level SSE + model URLs
     char_urls = [u for u in api.client.requested if "runesofaldur" in u]
-    assert any("/poe2/api/events/character/" in u for u in char_urls)
+    assert any("/api/events?" in u and "view=character" in u for u in char_urls)
     assert any("/model/" in u for u in char_urls)
 
 
@@ -203,3 +203,117 @@ async def test_get_pob_import_no_export_in_model():
 async def test_get_pob_import_unknown_character():
     api = _api()
     assert await api.get_pob_import("Acct", "NoSuchChar") is None
+
+
+# ---------------------------------------------------------------------------
+# 1.0 endpoint shapes (re-mined 2026-12-12): unified /api/events SSE with
+# named events, Cloudflare-protected character model.
+# ---------------------------------------------------------------------------
+
+# Verbatim shape of the 1.0 owner-view stream: a 'profile' privacy event
+# precedes the versioned event and carries no version.
+SSE_1_0_OWNER = [
+    ":",
+    "",
+    "event: profile",
+    'data: {"private":false}',
+    "",
+    "event: character",
+    'data: {"version":216,"id":"poe2:7b1480a236a9"}',
+    "",
+]
+SSE_1_0_NOTFOUND = ["event: notfound", "data:", ""]
+
+
+@pytest.mark.asyncio
+async def test_sse_skips_versionless_events():
+    api = _api()
+    api.client.sse_lines = SSE_1_0_OWNER
+    assert await api._read_sse_version("https://poe.ninja/api/events?x=1", "character") == 216
+
+
+@pytest.mark.asyncio
+async def test_sse_event_filter_ignores_other_named_events():
+    api = _api()
+    api.client.sse_lines = ["event: characters", 'data: {"version":337}', ""]
+    assert await api._read_sse_version("u", "character") is None
+    assert await api._read_sse_version("u", "characters") == 337
+
+
+@pytest.mark.asyncio
+async def test_sse_notfound_event_returns_none():
+    api = _api()
+    api.client.sse_lines = SSE_1_0_NOTFOUND
+    assert await api._read_sse_version("u", "character") is None
+
+
+def test_events_url_sorted_and_encoded():
+    api = _api()
+    url = api._events_url(
+        view="character", name="Char Name", game="poe2", account="A#1", league="l"
+    )
+    assert url == (
+        "https://poe.ninja/api/events?account=A%231&game=poe2&league=l&name=Char%20Name"
+        "&view=character"
+    )
+
+
+@pytest.mark.asyncio
+async def test_model_blocked_sets_status():
+    """1.0: the protected model path answers 403 (Cloudflare) and the legacy
+    path 404 — status must say 'blocked', not a generic failure."""
+    api = _api()
+
+    async def _get(url, **kw):
+        api.client.requested.append(url)
+        if "/api/protected/" in url:
+            return _FakeJsonResponse(403, None)
+        return _FakeJsonResponse(404, None)
+
+    api.client.get = _get
+    assert await api._fetch_char_model("Acct", "conquerorsofwraeclast", "Char") is None
+    assert api.model_status == "blocked"
+    model_urls = [u for u in api.client.requested if "/model/" in u]
+    assert model_urls[0].startswith(
+        "https://poe.ninja/api/protected/characters/poe2/profile/characters/"
+        "Acct/conquerorsofwraeclast/Char/model/"
+    )
+
+
+@pytest.mark.asyncio
+async def test_model_not_found_when_no_sse_version():
+    api = _api()
+    api.client.sse_status = 404
+    assert await api._fetch_char_model("Acct", "conquerorsofwraeclast", "Char") is None
+    assert api.model_status == "not_found"
+
+
+@pytest.mark.asyncio
+async def test_character_fetcher_surfaces_block_message():
+    """CharacterFetcher must hand the player the block explanation and skip
+    the (useless) ladder/scrape fallbacks."""
+    from src.api.character_fetcher import CharacterFetcher
+
+    api = _api()
+
+    async def _get(url, **kw):
+        api.client.requested.append(url)
+        return _FakeJsonResponse(403 if "/api/protected/" in url else 404, None)
+
+    api.client.get = _get
+
+    fetcher = CharacterFetcher.__new__(CharacterFetcher)
+    fetcher.cache_manager = None
+    fetcher.ninja_api = api
+    fetcher.last_error_message = ""
+
+    async def _boom(*a, **k):
+        raise AssertionError("fallback should not run when poe.ninja blocks the model")
+
+    fetcher.get_character_from_ladder = _boom
+    fetcher._scrape_character_direct = _boom
+
+    result = await fetcher.get_character("Acct", "Char", "Conquerors of Wraeclast")
+    assert result is None
+    assert "protected against automated clients" in fetcher.last_error_message
+    assert "import_pob" in fetcher.last_error_message

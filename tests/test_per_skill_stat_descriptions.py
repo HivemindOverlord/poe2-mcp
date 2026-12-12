@@ -40,8 +40,8 @@ FIXTURE = """description
 description
 \t2 test_multi_a test_multi_b
 \t2
-\t\t# "Multi-stat template {0} and {1}" handler_b handler_c
-\t\t1 "Exact one: {0}"
+\t\t# # "Multi-stat template {0} and {1}" handler_b handler_c
+\t\t1 # "Exact one: {0}"
 no_description silent_stat
 description
 \t1 with_lang_test
@@ -81,11 +81,65 @@ def test_parser_extracts_variants():
     desc, _ = parse_csd(FIXTURE, "fixture.csd")
     variants = desc[1]["variants"]
     assert len(variants) == 2
-    assert variants[0]["range"] == "#"
+    # One range token per stat; `range` is the space-joined form.
+    assert variants[0]["range"] == "# #"
+    assert variants[0]["ranges"] == ["#", "#"]
     assert variants[0]["template"] == "Multi-stat template {0} and {1}"
     assert variants[0]["handlers"] == ["handler_b", "handler_c"]
-    assert variants[1]["range"] == "1"
+    assert variants[1]["range"] == "1 #"
     assert variants[1]["template"] == "Exact one: {0}"
+    # Single-stat records keep the v1 range shape.
+    assert desc[0]["variants"][0]["range"] == "#"
+    assert desc[0]["variants"][0]["qualifier"] is None
+
+
+# Real-grammar multi-range block (shape copied from gem_stat_descriptions.csd):
+# per-stat limits, a table_only qualifier, `!0`, and per-stat handlers.
+MULTI_RANGE_FIXTURE = """description
+\t3 stat_a stat_b stat_c
+\t4
+\t\t# # 0 table_only "Table phrasing@{0}"
+\t\t1|# 1|# !0 "Deal {0}% more, up to {1}%"
+\t\t#|-1 #|-1 !0 "Deal {0}% less, up to {1}%" negate 1 negate 2 reminderstring ReminderTextX
+\t\t# # # "fallback"
+\tlang "German"
+\t1
+\t\t# # # "German"
+"""
+
+
+def test_parser_multi_range_variants():
+    desc, _ = parse_csd(MULTI_RANGE_FIXTURE, "fixture.csd")
+    assert len(desc) == 1
+    rec = desc[0]
+    assert rec["stat_ids"] == ["stat_a", "stat_b", "stat_c"]
+    variants = rec["variants"]
+    assert len(variants) == 4  # English only
+    assert variants[0]["qualifier"] == "table_only"
+    assert variants[0]["ranges"] == ["#", "#", "0"]
+    assert variants[1]["ranges"] == ["1|#", "1|#", "!0"]
+    assert variants[1]["range"] == "1|# 1|# !0"
+    assert variants[1]["qualifier"] is None
+    assert variants[2]["handlers"] == [
+        "negate",
+        "1",
+        "negate",
+        "2",
+        "reminderstring",
+        "ReminderTextX",
+    ]
+    # primary_template skips the table_only phrasing.
+    assert rec["primary_template"] == "Deal {0}% more, up to {1}%"
+
+
+def test_parser_reports_wrong_arity_lines_as_malformed():
+    """A variant whose limit count != stat count is not silently accepted."""
+    from src.parsers.csd_parser import parse_csd_blocks
+
+    text = 'description\n\t2 a b\n\t2\n\t\t# "one token"\n\t\t# # "two tokens"\n'
+    block = parse_csd_blocks(text).blocks[0]
+    assert [v.template for v in block.variants] == ["two tokens"]
+    assert block.malformed == ['# "one token"']
 
 
 def test_parser_only_collects_english_variants():

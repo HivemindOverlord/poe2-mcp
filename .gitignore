@@ -336,7 +336,20 @@ scripts/debug_*.py
 scripts/examine_*.py
 scripts/extract_*.py
 !scripts/extract_balance_tables_v1.py
-!scripts/extract_base_items_data.py
+!scripts/extract_uniques_data.py
+!scripts/extract_base_items_v1.py
+# 1.0 extraction pipeline (reproducibility: these regenerate data/game/*)
+!scripts/extract_ascendancies_v2.py
+!scripts/extract_fresh_gamedata.py
+!scripts/extract_gems_datc64_v3.py
+!scripts/extract_mod_spawn_tags.py
+!scripts/extract_mods_datc64_v2.py
+!scripts/extract_passive_tree_v2.py
+!scripts/extract_per_skill_stat_descriptions.py
+!scripts/extract_skill_gems_rich.py
+!scripts/extract_skill_gems_v2.py
+!scripts/extract_stat_descriptions.py
+!scripts/extract_stats_v2.py
 scripts/generate_*.py
 scripts/improve_*.py
 scripts/test_*.py
@@ -345,6 +358,7 @@ scripts/apply_*.py
 scripts/auto_*.py
 scripts/build_*.py
 !scripts/build_mcpb_bundle.py
+!scripts/build_web_passive_tree_v1.py
 scripts/combinatorial_*.py
 scripts/list_*.py
 scripts/merge_*.py
@@ -367,3 +381,6 @@ data/extracted_passive_stats.json
 data/merged_passive_tree.json
 data/fresh_gamedata/
 scripts/integration_test.py
+
+# 0.5 raw/canonical backup taken before the 1.0 re-extraction (local only)
+data/extracted_0_5_backup/

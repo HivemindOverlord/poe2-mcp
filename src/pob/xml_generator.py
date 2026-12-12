@@ -21,43 +21,74 @@ class PoBXMLGenerator:
     Supports conversion from poe.ninja character format to PoB XML.
     """
 
-    # Class name to ID mapping
+    # PoB build-XML format constants (reconciled against PoB-PoE2 upstream
+    # src/GameVersions.lua for the 1.0 release). targetVersion is the GAME
+    # version slot (PoB's liveTargetVersion), NOT the tree version — any other
+    # value makes PoB null it and park the build on its "convert" screen.
+    TARGET_VERSION = "0_1"
+    TREE_VERSION = "1_0"
+
+    # Class name -> PoB classId. PoB re-keys tree classes by their
+    # ``integerId`` (PassiveTree.lua), so classId == integerId in TreeData/1_0.
     CLASS_IDS = {
-        "Warrior": 0,
-        "Ranger": 1,
-        "Witch": 2,
+        "Witch": 1,
+        "Ranger": 2,
         "Duelist": 3,
-        "Marauder": 4,
-        "Shadow": 5,
-        "Templar": 6,
-        "Mercenary": 7,
-        "Monk": 8,
-        "Huntress": 9,
-        "Sorceress": 10,
+        "Shadow": 4,
+        "Warrior": 6,
+        "Sorceress": 7,
+        "Huntress": 8,
+        "Mercenary": 9,
+        "Monk": 10,
         "Druid": 11,
     }
 
-    # Ascendancy to ID mapping (within class)
-    ASCENDANCY_IDS = {
-        # Warrior
-        "Titan": 1,
-        "Warbringer": 2,
-        # Ranger
-        "Deadeye": 1,
-        "Pathfinder": 2,
+    # Ascendancy name -> (ascendClassId within its class, PoB internalId).
+    # ascendClassId is the 1-based index in the 1_0 tree's class.ascendancies;
+    # internalId is emitted as ``ascendancyInternalId`` (PoB's "new format",
+    # which wins over the numeric id on load and survives tree re-ordering).
+    ASCENDANCIES = {
         # Witch
-        "Lich": 1,
-        "Infernalist": 2,
-        # Mercenary
-        "Witchhunter": 1,
-        "Gemling Legionnaire": 2,
-        # Monk
-        "Invoker": 1,
-        "Acolyte of Chayula": 2,
+        "Infernalist": (1, "Witch1"),
+        "Blood Mage": (2, "Witch2"),
+        "Lich": (3, "Witch3"),
+        "Abyssal Lich": (4, "Witch3b"),
+        # Ranger
+        "Deadeye": (1, "Ranger1"),
+        "Pathfinder": (2, "Ranger3"),
+        # Duelist
+        "Master at Arms": (1, "Duelist1"),
+        "Knight": (2, "Duelist2"),
+        # Shadow
+        "Assassin": (1, "Shadow1"),
+        "Infiltrator": (2, "Shadow2"),
+        # Warrior
+        "Titan": (1, "Warrior1"),
+        "Warbringer": (2, "Warrior2"),
+        "Smith of Kitava": (3, "Warrior3"),
         # Sorceress
-        "Stormweaver": 1,
-        "Chronomancer": 2,
+        "Stormweaver": (1, "Sorceress1"),
+        "Chronomancer": (2, "Sorceress2"),
+        "Disciple of Varashta": (3, "Sorceress3"),
+        # Huntress
+        "Amazon": (1, "Huntress1"),
+        "Spirit Walker": (2, "Huntress2"),
+        "Ritualist": (3, "Huntress3"),
+        # Mercenary
+        "Tactician": (1, "Mercenary1"),
+        "Witchhunter": (2, "Mercenary2"),
+        "Gemling Legionnaire": (3, "Mercenary3"),
+        # Monk
+        "Martial Artist": (1, "Monk1"),
+        "Invoker": (2, "Monk2"),
+        "Acolyte of Chayula": (3, "Monk3"),
+        # Druid
+        "Oracle": (1, "Druid1"),
+        "Shaman": (2, "Druid2"),
     }
+
+    # Back-compat view: ascendancy name -> ascendClassId
+    ASCENDANCY_IDS = {name: ids[0] for name, ids in ASCENDANCIES.items()}
 
     # Slot name mapping from poe.ninja to PoB
     SLOT_MAPPING = {
@@ -132,7 +163,7 @@ class PoBXMLGenerator:
     def _add_build_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Build element with character metadata."""
         build = ET.SubElement(root, "Build")
-        build.set("targetVersion", "0_3")
+        build.set("targetVersion", self.TARGET_VERSION)
         build.set("level", str(data.get("level", 1)))
         build.set("className", data.get("class", "Warrior"))
 
@@ -153,26 +184,36 @@ class PoBXMLGenerator:
                 "importLink", f"https://poe.ninja/poe2/builds/char/{account}/{character}"
             )
 
-    def _add_spec_section(self, root: ET.Element, data: Dict[str, Any]):
-        """Add Spec element with passive tree allocation."""
-        spec = ET.SubElement(root, "Spec")
+    def _set_spec_identity(self, spec: ET.Element, data: Dict[str, Any]):
+        """Set nodes / class / ascendancy / treeVersion on a Spec element.
 
+        Shared by the top-level Spec and the Tree>Spec PoB actually loads.
+        Without ``treeVersion`` PoB's TreeTab:Load falls back to
+        ``defaultTreeVersion`` ("0_1"), loading the build on the wrong tree.
+        """
         passives = data.get("passives", {})
         hashes = passives.get("hashes", [])
-
-        # Convert to comma-separated string
         spec.set("nodes", ",".join(str(h) for h in hashes))
 
         class_name = data.get("class", "Warrior")
-        spec.set("classId", str(self.CLASS_IDS.get(class_name, 0)))
+        class_id = self.CLASS_IDS.get(class_name, self.CLASS_IDS["Warrior"])
+        spec.set("classId", str(class_id))
+        spec.set("classInternalId", str(class_id))
 
         ascendancy = data.get("ascendancy", "")
-        spec.set("ascendClassId", str(self.ASCENDANCY_IDS.get(ascendancy, 0)))
+        ascend_id, ascend_internal = self.ASCENDANCIES.get(ascendancy, (0, ""))
+        spec.set("ascendClassId", str(ascend_id))
+        spec.set("ascendancyInternalId", ascend_internal)
 
-        spec.set("treeVersion", "0_3")
+        spec.set("treeVersion", self.TREE_VERSION)
+
+    def _add_spec_section(self, root: ET.Element, data: Dict[str, Any]):
+        """Add Spec element with passive tree allocation."""
+        spec = ET.SubElement(root, "Spec")
+        self._set_spec_identity(spec, data)
 
         # Add jewel sockets if present
-        jewel_data = passives.get("jewel_data", {})
+        jewel_data = data.get("passives", {}).get("jewel_data", {})
         if jewel_data:
             sockets = ET.SubElement(spec, "Sockets")
             for node_id, jewel_info in jewel_data.items():
@@ -186,19 +227,9 @@ class PoBXMLGenerator:
         tree = ET.SubElement(root, "Tree")
         tree.set("activeSpec", "1")
 
-        # Create spec entry
-        passives = data.get("passives", {})
-        hashes = passives.get("hashes", [])
-
         spec = ET.SubElement(tree, "Spec")
         spec.set("title", "Main")
-        spec.set("nodes", ",".join(str(h) for h in hashes))
-
-        class_name = data.get("class", "Warrior")
-        spec.set("classId", str(self.CLASS_IDS.get(class_name, 0)))
-
-        ascendancy = data.get("ascendancy", "")
-        spec.set("ascendClassId", str(self.ASCENDANCY_IDS.get(ascendancy, 0)))
+        self._set_spec_identity(spec, data)
 
     def _add_items_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Items element with equipment."""
