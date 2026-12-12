@@ -4,7 +4,7 @@
   "schema_version": 1,
   "patch_version": "1.0",
   "patch_name": "1.0 Full Release",
-  "extracted_at": "2026-12-12T16:48:03Z",
+  "extracted_at": "2026-12-12T17:55:52Z",
   "source_dir": "data/extracted/Data/statdescriptions/specific_skill_stat_descriptions",
   "source_format": "UTF-16-LE .csd (Compiled Stat Description, PoB-compatible grammar)",
   "extractor": "scripts/extract_per_skill_stat_descriptions.py",
@@ -13,13 +13,19 @@
   "skipped_count": 0,
   "description_count": 3178,
   "no_description_count": 465,
-  "sha256": "8d83980884048b76826a5cc680f7afe683746d0498a1f303b2f6a98d6ff6c238",
-  "bytes": 1793973,
+  "variant_count": 5520,
+  "multi_stat_description_count": 201,
+  "descriptions_without_variants": 0,
+  "unparsed_variant_line_count": 0,
+  "sha256": "1f99b39545290a8a6f982cc79fb555960790d2d194805f6a16a1903a3b39cc29",
+  "bytes": 2264920,
   "schema_notes": [
     "Closes the v2 scope deferred from PR #98 (which shipped 18 root-level files).",
     "Bundle keyed by relative path under specific_skill_stat_descriptions/ - keeps per-skill organization but consumers only need a single file load.",
-    "English-only templates. Each per_skill[rel] is a {descriptions, no_descriptions, source_relpath, ...} dict matching the v1 per-file shape.",
-    "Variant range tokens: '#' = default/any, '1' = exact value 1, '10' = exact 10, '1|#' = [1, inf], '#|0' = [-inf, 0], '1|99' = [1, 99]."
+    "English-only templates. Each per_skill[rel] is a {descriptions, no_descriptions, source_relpath, ...} dict matching the root per-file shape.",
+    "Variant range tokens: '#' = default/any, '1' = exact value 1, '10' = exact 10, '1|#' = [1, inf], '#|0' = [-inf, 0], '1|99' = [1, 99], '!0' = not 0.",
+    "Each variant: {range, template, handlers, ranges, qualifier}. Multi-stat blocks carry one range token per stat: `ranges` is the list, `range` the space-joined string. `qualifier` is null, 'table_only' or 'gem_quality'.",
+    "Parser shared with scripts/extract_stat_descriptions.py and src/parsers/csd_renderer.py. The earlier parser accepted one range token and no qualifier, silently dropping multi-stat and table_only/gem_quality variants."
   ],
   "data_policy": "Sourced exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data."
 }

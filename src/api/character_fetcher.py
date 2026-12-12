@@ -157,6 +157,14 @@ class CharacterFetcher:
             self.last_error_message = f"poe.ninja SSE API error: {str(e)}"
             logger.warning(self.last_error_message)
 
+        ninja_reason = self.last_error_message
+        if getattr(self.ninja_api, "model_status", "") == "blocked":
+            # The character exists; only the model download is refused. The
+            # ladder/scrape fallbacks can't supply a build, so don't spend
+            # requests on them.
+            logger.error(ninja_reason)
+            return None
+
         # Fallback to ladder API
         try:
             char_data = await self.get_character_from_ladder(character_name, league)
@@ -179,8 +187,9 @@ class CharacterFetcher:
             self.last_error_message = f"Direct scraping error: {str(e)}"
             logger.warning(self.last_error_message)
 
-        # All methods exhausted
-        self.last_error_message = (
+        # All methods exhausted — the poe.ninja reason is the most informative
+        # one (e.g. the 1.0 protected-endpoint block), so keep it up front.
+        self.last_error_message = ninja_reason or (
             f"Character '{character_name}' not found after trying all sources "
             f"(account: {account_name}, league: {league}). "
             f"Verify the character exists and is public."
@@ -259,11 +268,26 @@ class CharacterFetcher:
         logger.warning(self.last_error_message)
         return None
 
+    # Player-facing explanation used when poe.ninja's protected model endpoint
+    # refuses automated clients (1.0+). Surfaced verbatim by the MCP handlers.
+    NINJA_BLOCKED_MESSAGE = (
+        "poe.ninja found this character, but its character-model endpoint is now "
+        "protected against automated clients (HTTP 403 from Cloudflare), so the MCP "
+        "can't download the build. The MCP will not try to get around that. "
+        "Workaround: open the character on poe.ninja (or in-game via Path of Building), "
+        "copy the Path of Building export code, and use `import_pob` with it."
+    )
+
     async def get_character_from_poe_ninja(
         self, account_name: str, character_name: str, league: str = "Standard"
     ) -> Optional[Dict[str, Any]]:
         """
-        Fetch character data from poe.ninja profile page
+        Fetch character data from poe.ninja's profile API.
+
+        Data flow: league display name -> slug -> character SSE (version) ->
+        character model. If the SSE says "notfound" for the given league, the
+        league is re-resolved from the account's public character list (the
+        caller's league argument is often a stale default).
 
         Args:
             account_name: PoE account name (e.g., "Tomawar40-2671")
@@ -275,189 +299,59 @@ class CharacterFetcher:
         """
         cache_key = f"poeninja_char:{account_name}:{character_name}"
 
-        # Check cache
         if self.cache_manager:
             cached_data = await self.cache_manager.get(cache_key)
             if cached_data:
                 logger.info(f"Cache hit for character {character_name}")
                 return cached_data
 
-        # Apply rate limiting
-        await self.rate_limiter.acquire()
-
-        try:
-            # URL format: https://poe.ninja/poe2/profile/{account}/character/{character}
-            url = f"{settings.POE_NINJA_PROFILE_URL}/poe2/profile/{account_name}/character/{character_name}"
-            logger.info(f"Fetching character from poe.ninja: {url}")
-
-            response = await self.client.get(url)
-            response.raise_for_status()
-
-            # Parse the HTML to extract character data
-            character_data = await self._parse_poe_ninja_page(
-                response.text, account_name, character_name, league
-            )
-
-            if character_data:
-                # Cache the result
-                if self.cache_manager:
-                    await self.cache_manager.set(cache_key, character_data, ttl=settings.CACHE_TTL)
-
-                logger.info(f"Successfully fetched character {character_name} from poe.ninja")
-                return character_data
-            else:
-                self.last_error_message = (
-                    f"Could not parse character data from poe.ninja for {character_name} "
-                    f"(account: {account_name})"
-                )
-                logger.warning(self.last_error_message)
-                return None
-
-        except httpx.HTTPStatusError as e:
-            if e.response.status_code == 404:
-                self.last_error_message = (
-                    f"Character {character_name} not found on poe.ninja "
-                    f"(HTTP 404 - account: {account_name})"
-                )
-                logger.warning(self.last_error_message)
-            else:
-                self.last_error_message = (
-                    f"HTTP {e.response.status_code} error fetching character from poe.ninja: {e}"
-                )
-                logger.error(self.last_error_message)
-            return None
-
-        except Exception as e:
-            self.last_error_message = f"Unexpected error fetching character from poe.ninja: {e}"
-            logger.error(self.last_error_message)
-            return None
-
-    async def _parse_poe_ninja_page(
-        self, html: str, account_name: str, character_name: str, league: str = "Standard"
-    ) -> Optional[Dict[str, Any]]:
-        """
-        Parse poe.ninja character page HTML to extract character data
-
-        The page uses client-side rendering with JavaScript, so we need to
-        look for embedded JSON data or API calls
-        """
-        try:
-            soup = BeautifulSoup(html, "html.parser")
-
-            # poe.ninja uses client-side rendering with Astro/React
-            # Look for embedded JSON data in script tags or meta tags
-            scripts = soup.find_all("script")
-
-            # Try to find JSON data embedded in the page
-            for script in scripts:
-                if script.string and "character" in script.string.lower():
-                    # Look for JSON data patterns
-                    import json
-                    import re
-
-                    # Try to extract JSON objects
-                    json_pattern = r'\{[^{}]*"character"[^{}]*:.*?\}'
-                    matches = re.findall(json_pattern, script.string, re.DOTALL)
-
-                    for match in matches:
-                        try:
-                            data = json.loads(match)
-                            if "character" in data or "characterName" in data:
-                                logger.info("Found embedded character data in script tag")
-                                return self._normalize_character_data(
-                                    data, account_name, character_name
-                                )
-                        except:
-                            continue
-
-            # If we can't find embedded data, we need to make additional API calls
-            # poe.ninja likely has an internal API we can use
-            logger.warning("Could not find embedded character data, will try API approach")
-            return await self._fetch_from_poe_ninja_api(account_name, character_name, league)
-
-        except Exception as e:
-            self.last_error_message = f"Error parsing poe.ninja page for {character_name}: {e}"
-            logger.error(self.last_error_message)
-            return None
+        character_data = await self._fetch_from_poe_ninja_api(account_name, character_name, league)
+        if character_data and self.cache_manager:
+            await self.cache_manager.set(cache_key, character_data, ttl=settings.CACHE_TTL)
+        return character_data
 
     async def _fetch_from_poe_ninja_api(
         self, account_name: str, character_name: str, league: str = "Standard"
     ) -> Optional[Dict[str, Any]]:
         """
-        Fetch character data from poe.ninja's internal API
-
-        Based on HAR-captured API flow (re-verified 2026-06-02 against a live
-        Runes of Aldur character, issue #131):
-
-        1. ``GET /poe2/api/events/character/{account}/{leagueUrl}/{character}``
-           -> SSE stream yielding ``data: {"version": <content-hash int>}``
-        2. ``GET /poe2/api/profile/characters/{account}/{leagueUrl}/{character}/model/{version}``
-           -> JSON ``{type, charModel: {...}}``
-
-        The ``{leagueUrl}`` segment is the league slug (``conquerorsofwraeclast``,
-        ``conquerorsofwraeclasthc``, ``standard``, ...) — NOT the display name. The
-        endpoint is fully public; no auth required.
+        Fetch + normalize a character model via ``PoeNinjaAPI._fetch_char_model``
+        (endpoint map lives there). Sets ``last_error_message`` to a
+        player-facing reason on failure.
         """
         try:
             league_slug = self._to_poe_ninja_league_slug(league)
-
-            # The events API returns Server-Sent Events (SSE) with model ID
-            # Format: data: {"version":4211492750}
-            events_url = (
-                f"{settings.POE_NINJA_PROFILE_URL}/poe2/api/events/character/"
-                f"{account_name}/{league_slug}/{character_name}"
+            model = await self.ninja_api._fetch_char_model(
+                account_name, league_slug, character_name
             )
 
-            logger.info(f"Fetching character model ID from: {events_url}")
-            await self.rate_limiter.acquire()
-
-            # Stream the SSE response and extract the model ID
-            async with self.client.stream("GET", events_url) as response:
-                if response.status_code != 200:
-                    logger.warning(f"Events API returned status: {response.status_code}")
-                    return None
-
-                # Read the first SSE message
-                model_id = None
-                async for line in response.aiter_lines():
-                    if line.startswith("data:"):
-                        import json
-
-                        # Parse the SSE data line
-                        data_str = line[5:].strip()  # Remove "data:" prefix
-                        try:
-                            data = json.loads(data_str)
-                            model_id = data.get("version")
-                            logger.info(f"Got model ID: {model_id}")
-                            break  # We only need the first message
-                        except:
-                            continue
-
-                if not model_id:
-                    self.last_error_message = f"Could not extract model ID from poe.ninja events stream for {character_name}"
-                    logger.warning(self.last_error_message)
-                    return None
-
-            # Now fetch the character model using the ID
-            model_url = (
-                f"{settings.POE_NINJA_PROFILE_URL}/poe2/api/profile/characters/"
-                f"{account_name}/{league_slug}/{character_name}/model/{model_id}"
-            )
-
-            logger.info(f"Fetching character model from: {model_url}")
-            await self.rate_limiter.acquire()
-
-            model_response = await self.client.get(model_url)
-            if model_response.status_code == 200:
-                model_data = model_response.json()
-                logger.info("Successfully fetched character model data")
-                return self._normalize_character_data(model_data, account_name, character_name)
-            else:
-                self.last_error_message = (
-                    f"Model API returned HTTP {model_response.status_code} for {character_name}"
+            if model is None and self.ninja_api.model_status == "not_found":
+                resolved = await self.ninja_api.resolve_character_league(
+                    account_name, character_name
                 )
-                logger.error(self.last_error_message)
-                return None
+                if resolved and resolved != league_slug:
+                    logger.info(
+                        f"Re-resolved {character_name}'s league: {league_slug} -> {resolved}"
+                    )
+                    model = await self.ninja_api._fetch_char_model(
+                        account_name, resolved, character_name
+                    )
+
+            if model is not None:
+                return self._normalize_character_data(model, account_name, character_name)
+
+            status = self.ninja_api.model_status
+            if status == "blocked":
+                self.last_error_message = self.NINJA_BLOCKED_MESSAGE
+            elif status == "not_found":
+                self.last_error_message = (
+                    f"poe.ninja has no public character '{character_name}' on account "
+                    f"'{account_name}' (league '{league_slug}'). Check the profile is public "
+                    f"and the names are exact."
+                )
+            else:
+                self.last_error_message = f"poe.ninja returned an unexpected error for {character_name}'s character model."
+            logger.warning(self.last_error_message)
+            return None
 
         except Exception as e:
             self.last_error_message = (

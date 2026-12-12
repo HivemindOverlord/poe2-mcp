@@ -17,7 +17,7 @@ data/game/
 ├── skill_gems/                   # 1,244 gems (PoB view + datc64 cost/spirit/level overlay); v2 = PoB oracle view
 ├── stat_descriptions/            # 27 top-level .csd families + 826 per-skill files
 ├── base_items/                   # 5,855 base item types (NEW; [DNT] rows excluded)
-└── uniques/                      # 516 uniques (roster from datc64, mod text from PoB oracle)
+└── uniques/                      # 514 uniques (mod text rendered from game files; mod membership from PoB Export)
 ```
 
 Each dataset folder has at minimum a data JSON and a `metadata.json` describing what's inside, when it was extracted, and a SHA-256 for integrity. The `record_count` and per-dataset notes in the global `version.json` are the authoritative summary; the layout block above is informational.
@@ -55,7 +55,7 @@ The previous GitHub Releases zip distribution model (`src/data/data_distributor.
 
 ## Current status — 1.0 Full Release
 
-Released as `data-v1.0.0-r1` (extracted 2026-12-12 from the 2026-12-11 1.0 install). Every dataset is 1.0-fresh; see `version.json` for per-dataset counts and notes.
+Released as `data-v1.0.0-1` (extracted 2026-12-12 from the 2026-12-11 1.0 install). Every dataset is 1.0-fresh; see `version.json` for per-dataset counts and notes.
 
 | Dataset | 0.5 | 1.0 |
 |---|---|---|
@@ -67,4 +67,4 @@ Released as `data-v1.0.0-r1` (extracted 2026-12-12 from the 2026-12-11 1.0 insta
 | `skill_gems` | 965 | 1,244 |
 | `stat_descriptions` | 16,533 | 18,472 |
 | `base_items` | — | 5,855 |
-| `uniques` | — | 516 |
+| `uniques` | — | 514 |

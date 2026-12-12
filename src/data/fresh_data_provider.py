@@ -627,9 +627,11 @@ class FreshDataProvider:
     def _load_uniques(self) -> List[Dict]:
         """Lazily load unique items from data/game/uniques/uniques.json.
 
-        Roster + mod text come from the PoB2 clone (oracle, ratified); in-game
-        existence is flagged per-record via 'confirmed_in_game_data'. Built by
-        scripts/extract_uniques_data.py. Cached after first access.
+        Roster, flavour text and every mod line are rendered from 1.0 game
+        files; only the unique->mod-id membership (server-side, absent from the
+        client) comes from PoB2 Export lists, flagged per record via
+        'mod_membership_source'. Built by scripts/extract_uniques_data.py.
+        Cached after first access.
         """
         if self._uniques is not None:
             return self._uniques

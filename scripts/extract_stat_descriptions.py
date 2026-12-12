@@ -51,173 +51,23 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SRC_DIR = PROJECT_ROOT / "data" / "extracted" / "Data" / "statdescriptions"
-OUT_DIR = PROJECT_ROOT / "data" / "game" / "stat_descriptions"
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-
-# ----------------------------------------------------------------------------
-# Parser
-# ----------------------------------------------------------------------------
-
-VARIANT_LINE_RE = re.compile(
-    r"^\s*"
-    r"(?P<range>\S+)"  # range token (#, 1, 10, 1|#, #|0, etc.)
-    r"\s+"
-    r'"(?P<template>(?:[^"\\]|\\.)*)"'  # quoted template, allows escaped chars
-    r"(?:\s+(?P<handlers>.+))?"  # optional handler list
-    r"\s*$"
+# One shared .csd grammar (also used by csd_renderer / extract_passive_tree_v2).
+from src.parsers.csd_parser import (  # noqa: E402
+    parse_csd_blocks,
+    read_csd_text,
+    records_from_blocks,
 )
 
-
-def parse_csd(text: str, source_relpath: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Parse one .csd file.
-
-    Returns (descriptions, no_descriptions) where:
-      descriptions   = list of {stat_ids, variants, source_line}
-      no_descriptions = list of {stat_id, source_line}
-
-    Both lists in source order.
-    """
-    lines = text.splitlines()
-    n = len(lines)
-    i = 0
-    descriptions: List[Dict[str, Any]] = []
-    no_descriptions: List[Dict[str, Any]] = []
-
-    while i < n:
-        raw = lines[i]
-        stripped = raw.strip()
-
-        # Skip blank, include directives, comments
-        if not stripped or stripped.startswith("include "):
-            i += 1
-            continue
-
-        # no_description one-liner: "no_description <stat_id>"
-        if stripped.startswith("no_description "):
-            no_descriptions.append(
-                {
-                    "stat_id": stripped[len("no_description ") :].strip(),
-                    "source_line": i + 1,
-                }
-            )
-            i += 1
-            continue
-
-        # description block
-        if stripped == "description":
-            block_start_line = i + 1
-            i += 1
-            if i >= n:
-                break
-
-            # Next line: <stat_count> <stat_id_1> [<stat_id_2> ...]
-            header = lines[i].strip().split()
-            try:
-                stat_count = int(header[0])
-            except (ValueError, IndexError):
-                # Malformed — skip
-                i += 1
-                continue
-            stat_ids = header[1 : 1 + stat_count]
-            i += 1
-
-            # Now expect <variant_count>, then variant lines, then optional lang blocks
-            english_variants: List[Dict[str, Any]] = []
-            other_languages: List[str] = []  # just record which langs are present
-
-            current_lang = "English"  # implicit default
-            while i < n:
-                vline = lines[i]
-                vstrip = vline.strip()
-
-                # End of block: next `description`, `no_description`, blank-then-something,
-                # or top-level non-tab line that's not `lang "..."`
-                if vstrip == "description" or vstrip.startswith("no_description "):
-                    break
-                if not vstrip:
-                    # Blank line — peek ahead. Two consecutive blanks OR next-non-blank-is-top-level
-                    # ends the block. Single blank inside a block is tolerated.
-                    j = i + 1
-                    while j < n and not lines[j].strip():
-                        j += 1
-                    if j >= n:
-                        i = j
-                        break
-                    next_nonblank = lines[j].strip()
-                    if next_nonblank == "description" or next_nonblank.startswith(
-                        "no_description "
-                    ):
-                        i = j
-                        break
-                    # Otherwise: it's a continuation; advance past the blank
-                    i = j
-                    continue
-
-                # lang "Foo" — switches the current language; we only collect English variants
-                if vstrip.startswith("lang "):
-                    m = re.match(r'lang\s+"([^"]*)"', vstrip)
-                    if m:
-                        current_lang = m.group(1)
-                        if (
-                            current_lang
-                            and current_lang not in other_languages
-                            and current_lang != "English"
-                        ):
-                            other_languages.append(current_lang)
-                    i += 1
-                    continue
-
-                # First non-blank inside the block, before any `lang`, is the English variant_count
-                # then N variant lines. After a `lang`, same pattern.
-                # We're sitting on a count line OR a variant line.
-                # Try parsing as variant first; if it matches, treat as one; else assume count line.
-                vmatch = VARIANT_LINE_RE.match(vline)
-                if vmatch and current_lang == "English":
-                    english_variants.append(
-                        {
-                            "range": vmatch.group("range"),
-                            "template": vmatch.group("template"),
-                            "handlers": (vmatch.group("handlers") or "").split(),
-                        }
-                    )
-                    i += 1
-                    continue
-                elif vmatch:
-                    # Non-English variant — skip
-                    i += 1
-                    continue
-
-                # Not a variant line — likely a variant_count line. Skip (count is informational;
-                # we already collect variants by walking until block end).
-                # Could also be malformed — log and skip.
-                i += 1
-
-            if stat_ids:
-                descriptions.append(
-                    {
-                        "stat_ids": stat_ids,
-                        "primary_stat_id": stat_ids[0],
-                        "variants": english_variants,
-                        "primary_template": (
-                            english_variants[0]["template"] if english_variants else None
-                        ),
-                        "languages_available": ["English"] + other_languages,
-                        "source_line": block_start_line,
-                    }
-                )
-            continue
-
-        # Unrecognized top-level line — skip
-        i += 1
-
-    return descriptions, no_descriptions
+SRC_DIR = PROJECT_ROOT / "data" / "extracted" / "Data" / "statdescriptions"
+OUT_DIR = PROJECT_ROOT / "data" / "game" / "stat_descriptions"
 
 
 # ----------------------------------------------------------------------------
@@ -242,17 +92,25 @@ def main() -> int:
 
     total_descriptions = 0
     total_no_descriptions = 0
+    unparsed: List[Dict[str, Any]] = []  # English variant lines w/ wrong range arity
+    total_variants = 0
+    multi_stat = 0
+    no_variant = 0
 
     for csd in csd_files:
         rel = csd.relative_to(SRC_DIR.parent.parent)  # data/extracted/...
         raw = csd.read_bytes()
         try:
-            text = raw.decode("utf-16")
+            text = read_csd_text(csd)
         except UnicodeDecodeError as e:
-            print(f"  SKIP {csd.name}: utf-16 decode failed: {e}", file=sys.stderr)
+            print(f"  SKIP {csd.name}: decode failed: {e}", file=sys.stderr)
             continue
 
-        descriptions, no_descriptions = parse_csd(text, str(rel))
+        parsed = parse_csd_blocks(text)
+        descriptions, no_descriptions = records_from_blocks(parsed)
+        for block in parsed.blocks:
+            for line in block.malformed:
+                unparsed.append({"source": csd.name, "line": block.source_line, "text": line})
         out_name = csd.stem + ".json"
         out_path = OUT_DIR / out_name
 
@@ -288,6 +146,9 @@ def main() -> int:
         )
         total_descriptions += len(descriptions)
         total_no_descriptions += len(no_descriptions)
+        total_variants += sum(len(d["variants"]) for d in descriptions)
+        multi_stat += sum(1 for d in descriptions if len(d["stat_ids"]) > 1)
+        no_variant += sum(1 for d in descriptions if not d["variants"])
         print(
             f"  {csd.name}: {len(descriptions):>5} descriptions, "
             f"{len(no_descriptions):>5} no_description, "
@@ -328,10 +189,18 @@ def main() -> int:
         "file_count": len(per_file_results),
         "description_count": total_descriptions,
         "no_description_count": total_no_descriptions,
+        "variant_count": total_variants,
+        "multi_stat_description_count": multi_stat,
+        "descriptions_without_variants": no_variant,
+        "unparsed_variant_line_count": len(unparsed),
+        "parser_module": "src/parsers/csd_parser.py",
         "schema_notes": [
             "schema_version=1. English-only templates. Other 8 languages deferred to v2 (size).",
-            "Each description record: stat_ids (list — multi-stat blocks share one description), primary_stat_id (first of list), variants (list of {range, template, handlers}), primary_template (first English variant template, or null), source_line.",
-            "Variant range tokens: '#' = default/any, '1' = exact value 1, '10' = exact 10, '1|#' = [1, inf], '#|0' = [-inf, 0], '1|99' = [1, 99].",
+            "Each description record: stat_ids (list — multi-stat blocks share one description), primary_stat_id (first of list), variants (list of {range, template, handlers, ranges, qualifier}), primary_template (first unqualified English variant template, else first variant, or null), source_line.",
+            "Variant range tokens: '#' = default/any, '1' = exact value 1, '10' = exact 10, '1|#' = [1, inf], '#|0' = [-inf, 0], '1|99' = [1, 99], '!0' = any value except 0.",
+            "Multi-stat blocks carry ONE range token per stat: `ranges` is the per-stat token list (stat_ids order); `range` is the same tokens space-joined (e.g. '1|# #'). Single-stat records keep the v1 shape ('#').",
+            "`qualifier` is null for normal tooltip text, or 'table_only' (character-panel/table phrasing) / 'gem_quality' (quality-bonus phrasing) for alternate phrasings.",
+            "Parser shared with src/parsers/csd_renderer.py (passive-tree stat text). The pre-1.0-refresh v1 parser accepted a single range token and no qualifier, so every multi-stat variant and every table_only/gem_quality variant was silently dropped.",
             "Template syntax preserves PoB conventions: '{0}' placeholders, '\\n' newlines, '[InternalName|DisplayText]' for hyperlinks.",
             "Handlers (e.g. divide_by_ten_1dp_if_required, negate, '60%_of_value') are preserved verbatim — consumers should apply them if interpreting numeric values.",
             "v1 scope: root-level .csd files only. The per-skill descriptions under specific_skill_stat_descriptions/ are NOT extracted in v1 (separate large subtree).",
@@ -346,8 +215,13 @@ def main() -> int:
     print(
         f"TOTAL: {len(per_file_results)} files, "
         f"{total_descriptions:,} descriptions, "
-        f"{total_no_descriptions:,} no_descriptions"
+        f"{total_no_descriptions:,} no_descriptions, "
+        f"{total_variants:,} variants ({multi_stat:,} multi-stat descriptions, "
+        f"{no_variant:,} without variants)"
     )
+    print(f"Unparsed English variant lines: {len(unparsed)}")
+    for item in unparsed[:10]:
+        print(f"  {item['source']}:{item['line']}: {item['text'][:120]}")
     return 0
 
 

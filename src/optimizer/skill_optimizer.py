@@ -5,8 +5,6 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import text
-
 try:
     from ..config import DATA_DIR
     from ..data.fresh_data_provider import get_fresh_data_provider
@@ -169,31 +167,10 @@ class SkillOptimizer:
             logger.info(f"Found skill '{skill_name}' in FreshDataProvider")
             return result
 
-        # Fallback to database query
-        logger.info(f"Falling back to database query for skill '{skill_name}'")
-        async with self.db_manager.async_session() as session:
-            datc64_db_path = DATA_DIR / "poe2_datc64.db"
-            await session.execute(text(f"ATTACH DATABASE '{datc64_db_path}' AS datc64"))
-
-            try:
-                # Search activeskills for the skill
-                query = text(
-                    """
-                    SELECT data FROM datc64.activeskills
-                    WHERE json_extract(data, '$.DisplayedName') LIKE :name
-                       OR json_extract(data, '$.Id') LIKE :name
-                    LIMIT 1
-                """
-                )
-                result = await session.execute(query, {"name": f"%{skill_name}%"})
-                row = result.fetchone()
-
-                if row:
-                    return json.loads(row[0])
-                return {}
-
-            finally:
-                await session.execute(text("DETACH DATABASE datc64"))
+        # No further fallback: the old poe2_datc64.db mirror was pre-0.5 and is
+        # no longer shipped; canonical data lives in data/game/ (above).
+        logger.info(f"Skill '{skill_name}' not found in PoB or FreshDataProvider data")
+        return {}
 
     async def optimize(
         self, character_data: Dict[str, Any], goal: str = "balanced"

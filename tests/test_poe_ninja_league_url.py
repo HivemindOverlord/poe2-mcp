@@ -106,10 +106,10 @@ def test_league_slug_previous_leagues_still_resolve():
 @pytest.mark.asyncio
 async def test_fetch_builds_url_with_league_slug(monkeypatch):
     """
-    Verify ``_fetch_from_poe_ninja_api`` injects the league slug into both
-    URLs at the position the API expects:
-      events: /poe2/api/events/character/{account}/{leagueUrl}/{char}
-      model:  /poe2/api/profile/characters/{account}/{leagueUrl}/{char}/model/{ver}
+    Verify ``_fetch_from_poe_ninja_api`` injects the league slug into the
+    character SSE URLs at the position the API expects:
+      1.0:    /api/events?account={account}&game=poe2&league={leagueUrl}&name={char}&view=character
+      legacy: /poe2/api/events/character/{account}/{leagueUrl}/{char}
     """
     from src.api.character_fetcher import CharacterFetcher
     from src.config import settings
@@ -151,9 +151,18 @@ async def test_fetch_builds_url_with_league_slug(monkeypatch):
         async def acquire(self):
             return None
 
+    from src.api.poe_ninja_api import PoeNinjaAPI
+
+    api = PoeNinjaAPI.__new__(PoeNinjaAPI)
+    api.base_url = settings.POE_NINJA_PROFILE_URL
+    api.client = _FakeClient()
+    api.rate_limiter = _FakeRateLimiter()
+    api.cache_manager = None
+
     f = CharacterFetcher.__new__(CharacterFetcher)
-    f.client = _FakeClient()
+    f.ninja_api = api
     f.rate_limiter = _FakeRateLimiter()
+    f.cache_manager = None
     f.last_error_message = ""
 
     result = await f._fetch_from_poe_ninja_api(
@@ -165,10 +174,15 @@ async def test_fetch_builds_url_with_league_slug(monkeypatch):
     # We stubbed status 404, so the function returns None — that's fine.
     # The assertion that matters is the URL we tried to hit.
     assert result is None
-    assert len(captured_urls) == 1
-    url = captured_urls[0]
     expected_base = settings.POE_NINJA_PROFILE_URL
-    assert url == (
+    # 1.0 unified events URL first, legacy path second (then the league
+    # re-resolution enumerates the account, which also 404s here).
+    assert captured_urls[0] == (
+        f"{expected_base}/api/events?account=Tomawar40-2671&game=poe2"
+        f"&league=runesofaldur&name=TomawarTheSeventh&view=character"
+    ), f"URL shape regression: {captured_urls[0]}"
+    assert captured_urls[1] == (
         f"{expected_base}/poe2/api/events/character/"
         f"Tomawar40-2671/runesofaldur/TomawarTheSeventh"
-    ), f"URL shape regression: {url}"
+    ), f"URL shape regression: {captured_urls[1]}"
+    assert "no public character" in f.last_error_message

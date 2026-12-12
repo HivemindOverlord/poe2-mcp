@@ -2,7 +2,7 @@
 Per-skill stat-description extractor.
 
 Walks data/extracted/Data/statdescriptions/specific_skill_stat_descriptions/
-(recursive), parses each .csd via src/parsers/csd_parser.py, and bundles the
+(recursive), parses each .csd via src/parsers/csd_parser.py (the shared grammar), and bundles the
 result into a single JSON at
 data/game/stat_descriptions/per_skill_stat_descriptions.json.
 
@@ -29,7 +29,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.parsers.csd_parser import parse_csd  # noqa: E402
+from src.parsers.csd_parser import (  # noqa: E402
+    parse_csd_blocks,
+    read_csd_text,
+    records_from_blocks,
+)
 
 SRC_DIR = (
     PROJECT_ROOT
@@ -64,23 +68,30 @@ def main() -> int:
     total_no_descriptions = 0
     files_processed = 0
     files_skipped = 0
+    total_variants = 0
+    multi_stat = 0
+    no_variant = 0
+    unparsed: List[Dict[str, Any]] = []  # English variant lines w/ wrong range arity
 
     for csd in csd_files:
         rel = csd.relative_to(SRC_DIR).as_posix()
 
+        raw = csd.read_bytes()
         try:
-            raw = csd.read_bytes()
-            text = raw.decode("utf-16")
-        except UnicodeDecodeError:
-            # Some files might use utf-16-le without BOM. Try that fallback.
-            try:
-                text = raw.decode("utf-16-le", errors="ignore")
-            except Exception as e:
-                print(f"  SKIP {rel}: decode failed: {e}", file=sys.stderr)
-                files_skipped += 1
-                continue
+            text = read_csd_text(csd)
+        except UnicodeDecodeError as e:
+            print(f"  SKIP {rel}: decode failed: {e}", file=sys.stderr)
+            files_skipped += 1
+            continue
 
-        descriptions, no_descriptions = parse_csd(text, rel)
+        parsed = parse_csd_blocks(text)
+        descriptions, no_descriptions = records_from_blocks(parsed)
+        for block in parsed.blocks:
+            for line in block.malformed:
+                unparsed.append({"source": rel, "line": block.source_line, "text": line})
+        total_variants += sum(len(d["variants"]) for d in descriptions)
+        multi_stat += sum(1 for d in descriptions if len(d["stat_ids"]) > 1)
+        no_variant += sum(1 for d in descriptions if not d["variants"])
         per_skill[rel] = {
             "skill_key": _skill_key_from_rel(rel),
             "source_relpath": (
@@ -127,6 +138,10 @@ def main() -> int:
         "skipped_count": files_skipped,
         "description_count": total_descriptions,
         "no_description_count": total_no_descriptions,
+        "variant_count": total_variants,
+        "multi_stat_description_count": multi_stat,
+        "descriptions_without_variants": no_variant,
+        "unparsed_variant_line_count": len(unparsed),
         "sha256": sha,
         "bytes": bytes_out,
         "schema_notes": [
@@ -134,9 +149,15 @@ def main() -> int:
             "Bundle keyed by relative path under specific_skill_stat_descriptions/ - keeps"
             " per-skill organization but consumers only need a single file load.",
             "English-only templates. Each per_skill[rel] is a {descriptions, no_descriptions,"
-            " source_relpath, ...} dict matching the v1 per-file shape.",
+            " source_relpath, ...} dict matching the root per-file shape.",
             "Variant range tokens: '#' = default/any, '1' = exact value 1, '10' = exact 10,"
-            " '1|#' = [1, inf], '#|0' = [-inf, 0], '1|99' = [1, 99].",
+            " '1|#' = [1, inf], '#|0' = [-inf, 0], '1|99' = [1, 99], '!0' = not 0.",
+            "Each variant: {range, template, handlers, ranges, qualifier}. Multi-stat blocks"
+            " carry one range token per stat: `ranges` is the list, `range` the space-joined"
+            " string. `qualifier` is null, 'table_only' or 'gem_quality'.",
+            "Parser shared with scripts/extract_stat_descriptions.py and"
+            " src/parsers/csd_renderer.py. The earlier parser accepted one range token and no"
+            " qualifier, silently dropping multi-stat and table_only/gem_quality variants.",
         ],
         "data_policy": (
             "Sourced exclusively from the maintainer's licensed PoE2 install via the "
@@ -148,6 +169,13 @@ def main() -> int:
     print(f"Files processed: {files_processed} ({files_skipped} skipped)")
     print(f"Descriptions:    {total_descriptions:,}")
     print(f"no_description:  {total_no_descriptions:,}")
+    print(
+        f"Variants:        {total_variants:,} ({multi_stat:,} multi-stat descriptions,"
+        f" {no_variant:,} without variants)"
+    )
+    print(f"Unparsed English variant lines: {len(unparsed)}")
+    for item in unparsed[:10]:
+        print(f"  {item['source']}:{item['line']}: {item['text'][:120]}")
     print(f"Wrote {OUT_FILE.relative_to(PROJECT_ROOT)} ({bytes_out:,} bytes, sha {sha[:16]}...)")
     print(f"Wrote {OUT_META.relative_to(PROJECT_ROOT)}")
     return 0

@@ -4,7 +4,7 @@
   "patch_name": "Full Release",
   "patch_released": "2026-12-11",
   "data_revision": 1,
-  "released_as": "data-v1.0.0-r1",
+  "released_as": "data-v1.0.0-1",
   "extracted_at": "2026-12-12T17:00:00Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install (1105 balance tables, 849 .csd, passiveskillgraph.psg) + PoB2 community repo @ 76a451c47 (skill_gems PoB-joined view, unique mod text, orbit radii)",
   "datasets": {
@@ -85,9 +85,10 @@
         "<name>_stat_descriptions.json (x27)"
       ],
       "record_count": 18472,
-      "no_description_count": 89,
+      "no_description_count": 103,
+      "variant_count": 27406,
       "source": "data/extracted/Data/statdescriptions/*.csd (UTF-16-LE, PoB-compatible Compiled Stat Description grammar)",
-      "note": "The canonical in-game stat description text. Pairs stat_id -> player-facing template. Replaces the hand-authored interpretation in src/knowledge/poe2_mechanics.py as the authoritative source for explain_mechanic going forward. v1 ships English-only templates across 18 root-level .csd files; per-skill descriptions under specific_skill_stat_descriptions/ now shipped separately - see per_skill_stat_descriptions entry. Headline category counts: stat_descriptions.csd 10,716 / skill_stat_descriptions.csd 1,899 / atlas 1,354 / gem 1,334 / passive_skill 208 / others <200 each."
+      "note": "The canonical in-game stat description text. Pairs stat_id -> player-facing template. Authoritative source for explain_mechanic. English-only templates across 27 root-level .csd files; per-skill descriptions under specific_skill_stat_descriptions/ shipped separately - see per_skill_stat_descriptions entry. 2026-12-12: re-extracted with the shared parser src/parsers/csd_parser.py (same grammar as csd_renderer / passive tree). Multi-stat variants (one range token per stat) and table_only/gem_quality variants are now parsed: 977 records that previously had zero variants are recovered (675 multi-stat), variants 25,603 -> 27,406, no record without variants remains. Variants gain additive `ranges` (per-stat list) and `qualifier` fields; `range` is the space-joined token string. Headline counts: stat_descriptions.csd 11,390 / skill_stat_descriptions.csd 1,957 / atlas 1,459 / gem 1,442 / active_skill_gem 313 / passive_skill 284 / others <200 each."
     },
     "per_skill_stat_descriptions": {
       "path": "data/game/stat_descriptions/",
@@ -96,10 +97,11 @@
         "per_skill_metadata.json"
       ],
       "record_count": 3178,
-      "no_description_count": 153,
+      "no_description_count": 465,
+      "variant_count": 5520,
       "file_count": 826,
       "source": "data/extracted/Data/statdescriptions/specific_skill_stat_descriptions/**/*.csd (UTF-16-LE)",
-      "note": "826 .csd files under specific_skill_stat_descriptions/ (1.0; was 296 in 0.5). Bundle keyed by relative source path. English-only templates. Used by explain_mechanic for skill-specific stat_ids."
+      "note": "826 .csd files under specific_skill_stat_descriptions/ (1.0; was 296 in 0.5). Bundle keyed by relative source path. English-only templates. Used by explain_mechanic for skill-specific stat_ids. 2026-12-12: re-extracted with the shared parser src/parsers/csd_parser.py - 1,169 records that previously had zero variants are recovered (201 multi-stat, 968 table_only/gem_quality-only), variants 3,289 -> 5,520. Variants gain additive `ranges` and `qualifier` fields."
     },
     "base_items": {
       "path": "data/game/base_items/",
@@ -115,8 +117,8 @@
       "files": [
         "uniques.json"
       ],
-      "record_count": 516,
-      "note": "Roster from datc64 uniquestashlayout (509 names); mod text from PoB oracle (81 new 1.0 uniques pending upstream mod text)."
+      "record_count": 514,
+      "note": "Mod text and roll values rendered from 1.0 mods.datc64 + stat descriptions; unique->mod-id membership from PoB Export (server-side in game, labelled per record). 430 with mods; 84 awaiting upstream mod ids."
     }
   },
   "data_policy": "All structured data here is extracted exclusively from the maintainer's licensed PoE2 install (.datc64) and from the open-source PathOfBuilding-PoE2 community repo (for skill_gems). No third-party wiki / scraped data is bundled. See data/game/README.md for the full policy."

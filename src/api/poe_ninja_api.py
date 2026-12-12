@@ -8,7 +8,7 @@ import logging
 import re
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import httpx
 from bs4 import BeautifulSoup
@@ -280,32 +280,88 @@ class PoeNinjaAPI:
         return None
 
     # ------------------------------------------------------------------
-    # Profile API (post-0.5, no auth) — account enumeration + char model.
-    # Endpoint map from the 2026-06-02 HAR analysis (#133/#134):
-    #   GET /poe2/api/events/characters/{account}            -> SSE {"version": N}
+    # Profile API (no auth for discovery) — account enumeration + char model.
+    # Endpoint map re-mined from the live _astro bundles on 2026-12-12 (1.0):
+    #   GET /api/events?account=A&game=poe2&view=characters
+    #        -> SSE "event: characters / data: {version}"   (404 + notfound if unknown)
     #   GET /poe2/api/profile/characters/{account}/{N}       -> JSON char list
-    #   GET /poe2/api/events/character/{acct}/{slug}/{char}  -> SSE {"version": M}
-    #   GET /poe2/api/profile/characters/{acct}/{slug}/{char}/model/{M}
-    #                                                        -> {type, charModel}
+    #   GET /api/events?account=A&game=poe2&league=L&name=C&view=character
+    #        -> SSE "event: character / data: {version, id}"
+    #   GET /api/protected/characters/poe2/profile/characters/{acct}/{slug}/{char}/model/{M}
+    #        -> {type, charModel}. Cloudflare blocks non-browser clients (403);
+    #           we do NOT work around it — model_status="blocked" surfaces it.
+    # Legacy 0.5 paths (/poe2/api/events/..., unprotected /model/) are kept as
+    # fallbacks; both 404 at 1.0.
     # ------------------------------------------------------------------
 
-    async def _read_sse_version(self, url: str) -> Optional[int]:
-        """Read the first ``data: {"version": N}`` message from an SSE URL."""
+    # Class-level defaults so instances built via __new__ (tests) still work.
+    model_status: str = "ok"
+
+    def _events_url(self, **params: str) -> str:
+        """Unified SSE URL. poe.ninja's client sorts keys alphabetically."""
+        query = "&".join(f"{k}={quote(str(v), safe='')}" for k, v in sorted(params.items()))
+        return f"{self.base_url}/api/events?{query}"
+
+    async def _read_sse_version(self, url: str, event: Optional[str] = None) -> Optional[int]:
+        """Read the first ``{"version": N}`` payload from an SSE URL.
+
+        Handles both the legacy bare ``data:`` stream and the 1.0 named-event
+        stream (``event: characters`` / ``event: profile`` / ...): payloads
+        without a ``version`` (e.g. the ``profile`` privacy event) are
+        skipped, and when ``event`` is given only that event is accepted."""
         await self.rate_limiter.acquire()
         try:
             async with self.client.stream("GET", url) as response:
                 if response.status_code != 200:
                     logger.warning(f"SSE endpoint returned {response.status_code}: {url}")
                     return None
+                current_event = ""
                 async for line in response.aiter_lines():
-                    if line.startswith("data:"):
-                        try:
-                            return json.loads(line[5:].strip()).get("version")
-                        except (json.JSONDecodeError, AttributeError):
-                            continue
+                    if line.startswith("event:"):
+                        current_event = line[6:].strip()
+                        if current_event == "notfound":
+                            return None
+                        continue
+                    if not line.startswith("data:"):
+                        if line == "":
+                            current_event = ""
+                        continue
+                    if event and current_event and current_event != event:
+                        continue
+                    try:
+                        payload = json.loads(line[5:].strip())
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(payload, dict) and payload.get("version") is not None:
+                        return payload["version"]
         except Exception as e:
             logger.warning(f"SSE read failed for {url}: {e}")
         return None
+
+    async def _account_list_version(self, account: str) -> Optional[int]:
+        version = await self._read_sse_version(
+            self._events_url(account=account, game="poe2", view="characters"), "characters"
+        )
+        if version is None:  # legacy 0.5 path
+            version = await self._read_sse_version(
+                f"{self.base_url}/poe2/api/events/characters/{account}"
+            )
+        return version
+
+    async def _character_version(
+        self, account: str, league_url: str, character: str
+    ) -> Optional[int]:
+        version = await self._read_sse_version(
+            self._events_url(
+                account=account, game="poe2", league=league_url, name=character, view="character"
+            ),
+            "character",
+        )
+        if version is None:  # legacy 0.5 path
+            version = await self._read_sse_version(
+                f"{self.base_url}/poe2/api/events/character/{account}/{league_url}/{character}"
+            )
+        return version
 
     async def list_account_characters(self, account: str) -> Optional[List[Dict[str, Any]]]:
         """
@@ -325,9 +381,7 @@ class PoeNinjaAPI:
             if cached:
                 return cached
 
-        version = await self._read_sse_version(
-            f"{self.base_url}/poe2/api/events/characters/{account}"
-        )
+        version = await self._account_list_version(account)
         if version is None:
             logger.warning(f"No list version from account events SSE for {account}")
             return None
@@ -372,26 +426,42 @@ class PoeNinjaAPI:
     async def _fetch_char_model(
         self, account: str, league_url: str, character: str
     ) -> Optional[Dict[str, Any]]:
-        """Fetch the raw ``{type, charModel}`` blob via the profile API."""
-        version = await self._read_sse_version(
-            f"{self.base_url}/poe2/api/events/character/{account}/{league_url}/{character}"
-        )
+        """Fetch the raw ``{type, charModel}`` blob via the profile API.
+
+        Sets ``self.model_status``: ok | not_found (no SSE version — wrong
+        league/private/unknown) | blocked (Cloudflare 403 on the protected
+        model path) | http_error."""
+        version = await self._character_version(account, league_url, character)
         if version is None:
+            self.model_status = "not_found"
             return None
-        await self.rate_limiter.acquire()
-        try:
-            url = (
-                f"{self.base_url}/poe2/api/profile/characters/"
-                f"{account}/{league_url}/{character}/model/{version}"
-            )
-            response = await self.client.get(url)
-            if response.status_code != 200:
-                logger.warning(f"Model endpoint returned {response.status_code} for {character}")
-                return None
-            return response.json()
-        except Exception as e:
-            logger.error(f"Model fetch failed for {character}: {e}")
-            return None
+        model_urls = [
+            f"{self.base_url}/api/protected/characters/poe2/profile/characters/"
+            f"{account}/{league_url}/{character}/model/{version}",
+            f"{self.base_url}/poe2/api/profile/characters/"
+            f"{account}/{league_url}/{character}/model/{version}",
+        ]
+        status = "http_error"
+        for url in model_urls:
+            await self.rate_limiter.acquire()
+            try:
+                response = await self.client.get(url)
+            except Exception as e:
+                logger.error(f"Model fetch failed for {character}: {e}")
+                continue
+            if response.status_code == 200:
+                try:
+                    payload = response.json()
+                except ValueError as e:
+                    logger.error(f"Model for {character} was not JSON: {e}")
+                    continue
+                self.model_status = "ok"
+                return payload
+            logger.warning(f"Model endpoint returned {response.status_code} for {character}")
+            if response.status_code == 403:
+                status = "blocked"
+        self.model_status = status
+        return None
 
     async def get_top_builds(
         self,

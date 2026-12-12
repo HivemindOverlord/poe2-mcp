@@ -246,6 +246,77 @@ def test_find_stat_description_other_known_stat():
     assert "more Damage" in r["primary_template"]
 
 
+@needs_dataset
+def test_multi_range_description_parsed():
+    """Multi-stat block with one range token per stat (gem_stat_descriptions.csd):
+
+        2 support_chanelling_damage_+%_final_per_second_channelling support_channelling_damage_cap
+        1|# 1|# "Supported Skills deal {0}% more Damage per second spent [Channelling], up to {1}%"
+        #|-1 #|-1 "... {0}% less Damage ... up to {1}%" negate 1 negate 2
+
+    The pre-shared-parser extractor accepted one range token per variant and
+    shipped this record with zero variants.
+    """
+    r = find_stat_description("support_channelling_damage_cap")
+    assert r is not None
+    assert r["source_file"] == "gem_stat_descriptions.json"
+    assert r["stat_ids"] == [
+        "support_chanelling_damage_+%_final_per_second_channelling",
+        "support_channelling_damage_cap",
+    ]
+    variants = r["variants"]
+    assert len(variants) == 2
+    more, less = variants
+    assert more["ranges"] == ["1|#", "1|#"]
+    assert more["range"] == "1|# 1|#"
+    assert more["template"].startswith("Supported Skills deal {0}% more Damage per second")
+    assert more["handlers"] == []
+    assert less["ranges"] == ["#|-1", "#|-1"]
+    assert "% less Damage" in less["template"]
+    assert less["handlers"] == ["negate", "1", "negate", "2"]
+    assert r["primary_template"] == more["template"]
+
+
+@needs_dataset
+def test_no_root_description_without_variants():
+    """Every description block in the game files has >=1 English variant."""
+    index = load_stat_descriptions_index()
+    empty = []
+    for info in index["files"].values():
+        for rec in load_stat_descriptions_file(info["json_file"])["descriptions"]:
+            if not rec["variants"]:
+                empty.append((info["json_file"], rec["primary_stat_id"]))
+            for v in rec["variants"]:
+                assert len(v["ranges"]) == len(rec["stat_ids"])
+    assert empty == []
+
+
+_RAW_STATDESC = PROJECT_ROOT / "data" / "extracted" / "Data" / "statdescriptions"
+
+
+@pytest.mark.requires_game_data
+@pytest.mark.skipif(
+    not (_RAW_STATDESC / "gem_stat_descriptions.csd").exists(),
+    reason="raw .csd extraction not present",
+)
+def test_renderer_uses_shared_parser_for_multi_range():
+    """csd_renderer (passive tree text) and the dataset share one grammar."""
+    from src.parsers.csd_renderer import CsdRenderer
+
+    renderer = CsdRenderer(_RAW_STATDESC)
+    lines, undescribed = renderer.render(
+        {
+            "support_chanelling_damage_+%_final_per_second_channelling": -10,
+            "support_channelling_damage_cap": -50,
+        },
+        scope="gem_stat_descriptions",
+    )
+    assert undescribed == []
+    assert lines == [
+        "Supported Skills deal 10% less Damage per second spent Channelling, up to 50%"
+    ]
+
+
 # ---------------------------------------------------------------------------
 # search_stat_descriptions
 # ---------------------------------------------------------------------------

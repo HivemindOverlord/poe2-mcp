@@ -12,7 +12,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 Re-extracts every game dataset from the patched 1.0 install (1,105 balance tables, 849 stat-description files, passive graph) and updates specs, resolvers and runtime code for the 1.0 schema.
 
 --- BREAKING CHANGES ---
-* Update default league to "Conquerors of Wraeclast" (`conquerorsofwraeclast` + hc/ssf/hcssf); Runes of Aldur moves to old leagues
+* Update `compare_to_top_players` default league to "Conquerors of Wraeclast" (`conquerorsofwraeclast` + hc/ssf/hcssf); character tools default to Standard and resolve the real league from the account; retired Abyss / Runes of Aldur defaults removed
 * Rename 54 gems per 1.0 (e.g. Projectile Deceleration -> Heavy Projectiles I, Concentrated Effect -> Concentrated Area, Increased Area of Effect -> Magnified Area I/II); old names still resolve in incompatibility rules
 
 --- MCP Tools ---
@@ -20,6 +20,10 @@ Re-extracts every game dataset from the patched 1.0 install (1,105 balance table
 * Fix `inspect_support_gem` showing attribute weighting as flat requirements
 * Fix support gems reporting a phantom 10 mana cost on spirit gems
 * Update support lookup to be accent-insensitive
+* Update `search_items` to search canonical base-item, unique and mod JSON (`src/data/item_search.py`); removes the stale `poe2_datc64.db` dependency
+* Update `inspect_unique` / `list_uniques` to show game-rendered mod text, flavour text, origin and mod-membership source
+* Update `check_tree_freshness` to read the 1.0 `snapshot-versions` endpoint (`PassiveTree-1.0`)
+* Update `compare_to_top_players`, `analyze_character`, `import_poe_ninja_url` and `get_pob_code` to report the poe.ninja Cloudflare block with an `import_pob` workaround and a league class overview
 
 --- Calculators ---
 * Update ailment constants from 1.0 `gameconstants.datc64`: poison 4s, ignite 5s, bleed 30%/s for 8s (60%/s moving)
@@ -33,16 +37,20 @@ Re-extracts every game dataset from the patched 1.0 install (1,105 balance table
 * Update `skill_gems` to 1,244 gems; level requirement, cost and spirit overlaid from datc64 (100% reconciled against PoB 1.0)
 * Update `stat_descriptions` to 18,472 entries across 27 families, plus 826 per-skill files
 * Add `base_items` dataset (5,855 player-visible bases; Shield split into TowerShield/Targe/CrestShield)
-* Add `uniques` dataset (516 uniques, 68 new in 1.0)
+* Add `uniques` dataset (514 uniques; 430 with mod text and roll values rendered from 1.0 game files; unique-to-mod membership from PoB Export, labelled per record since the client does not ship it; 84 without mods yet)
+* Fix `stat_descriptions` dropping multi-stat descriptions; one shared `.csd` grammar (`csd_parser.py`) recovers 977 root and 1,169 per-skill records
 * Fix `spawn_tags.json` reading a stale tag table and listing zero-weight tags
 * Update `schema_fingerprints.json` baseline to 1,105 tables
 
 --- API ---
 * Add 1.0 league mappings from poe.ninja index-state
+* Update poe.ninja client for 1.0 endpoints: `snapshot-versions`, `build-index-state`, `/api/events` SSE and `/api/protected/` paths with legacy fallback; a 403 is reported, not bypassed
 
 --- Infrastructure ---
 * Add `passiveskills_spec.py`, `skill_gems_spec.py` and `csd_renderer.py`; update `mods_spec`, `granted_effects_spec` and `characters_spec` for 1.0 layouts
 * Add `extract_passive_tree_v2.py`, `extract_gems_datc64_v3.py` and `extract_base_items_v1.py`; un-ignore the full extraction pipeline so 1.0 data can be reproduced
+* Add `build_web_passive_tree_v1.py`; the web Timeless Jewel calculator now runs on the 1.0 tree (4,935 nodes, 60 jewel sockets)
+* Fix timeless jewel leader mapping (Amanamu, Kulemak, Kurgal, Tecrod, Ulaman) in `timeless_seed_mapper.py` and `seedMapper.js`
 * Fix PoB XML export emitting `0_3` versions and PoE1 class ids; now emits `targetVersion="0_1"` / `treeVersion="1_0"` with 1.0 class and ascendancy ids
 
 ## Version 1.0.4 (2026-06-16) - permissioned self-update

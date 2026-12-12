@@ -358,6 +358,7 @@ scripts/apply_*.py
 scripts/auto_*.py
 scripts/build_*.py
 !scripts/build_mcpb_bundle.py
+!scripts/build_web_passive_tree_v1.py
 scripts/combinatorial_*.py
 scripts/list_*.py
 scripts/merge_*.py

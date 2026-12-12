@@ -131,9 +131,9 @@
   <div class="wrap">
     <h1>Path of Exile 2 &mdash; Unique Item Browser</h1>
     <div class="sub">
-      Browse every unique by drop rarity. Data built from the local game files +
-      PoB2 community dataset via <code>scripts/extract_uniques_data.py</code>.
-      Mod text is community-sourced &mdash; verify balance numbers against the in-game tooltip.
+      Browse every unique by drop rarity. Mod text and roll ranges are rendered from the
+      local 1.0 game files via <code>scripts/extract_uniques_data.py</code>; which mods a
+      unique rolls is server-side, so that list comes from PoB2 mod-id data.
     </div>
   </div>
 </header>
@@ -162,7 +162,7 @@
 </div>
 
 <footer>
-  Data source: game files (<code>uniquestashlayout.datc64</code>) + PoB2 oracle.
+  Data source: game files (<code>mods.datc64</code> + stat descriptions); mod membership: PoB2 Export ids.
   Part of the <a href="./index.html">PoE2 MCP</a> project.
 </footer>
 

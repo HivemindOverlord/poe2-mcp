@@ -1,0 +1,248 @@
+{
+ "leagueBuilds": [
+  {
+   "leagueName": "Conquerors of Wraeclast",
+   "leagueUrl": "conquerorsofwraeclast",
+   "total": 104459,
+   "status": 0,
+   "category": 0,
+   "hardcore": false,
+   "frozen": false,
+   "statistics": [
+    {
+     "class": "Duelist",
+     "percentage": 9.257249185920298,
+     "trend": 0
+    },
+    {
+     "class": "Infiltrator",
+     "percentage": 8.699023104357265,
+     "trend": 0
+    },
+    {
+     "class": "Master at Arms",
+     "percentage": 7.768646301752209,
+     "trend": 0
+    },
+    {
+     "class": "Shadow",
+     "percentage": 6.559156458365638,
+     "trend": 0
+    },
+    {
+     "class": "Deadeye",
+     "percentage": 5.721817336021089,
+     "trend": 0
+    },
+    {
+     "class": "Acolyte of Chayula",
+     "percentage": 5.6442859358040005,
+     "trend": 0
+    },
+    {
+     "class": "Infernalist",
+     "percentage": 5.365172895022484,
+     "trend": 0
+    },
+    {
+     "class": "Tactician",
+     "percentage": 4.993022173980463,
+     "trend": 0
+    },
+    {
+     "class": "Monk",
+     "percentage": 4.729415413242363,
+     "trend": 0
+    },
+    {
+     "class": "Witch",
+     "percentage": 4.2177081718095835,
+     "trend": 0
+    }
+   ]
+  },
+  {
+   "leagueName": "HC Conquerors of Wraeclast",
+   "leagueUrl": "conquerorsofwraeclasthc",
+   "total": 1945,
+   "status": 0,
+   "category": 0,
+   "hardcore": true,
+   "frozen": false,
+   "statistics": [
+    {
+     "class": "Shadow",
+     "percentage": 16.362599771949828,
+     "trend": 0
+    },
+    {
+     "class": "Duelist",
+     "percentage": 15.621436716077536,
+     "trend": 0
+    },
+    {
+     "class": "Witch",
+     "percentage": 9.806157354618016,
+     "trend": 0
+    },
+    {
+     "class": "Master at Arms",
+     "percentage": 5.131128848346636,
+     "trend": 0
+    },
+    {
+     "class": "Warrior",
+     "percentage": 4.960091220068415,
+     "trend": 0
+    },
+    {
+     "class": "Monk",
+     "percentage": 3.9338654503990877,
+     "trend": 0
+    },
+    {
+     "class": "Sorceress",
+     "percentage": 3.7058152793614596,
+     "trend": 0
+    },
+    {
+     "class": "Infiltrator",
+     "percentage": 3.477765108323831,
+     "trend": 0
+    },
+    {
+     "class": "Acolyte of Chayula",
+     "percentage": 3.4207525655644244,
+     "trend": 0
+    },
+    {
+     "class": "Infernalist",
+     "percentage": 3.3637400228050174,
+     "trend": 0
+    }
+   ]
+  },
+  {
+   "leagueName": "SSF Conquerors of Wraeclast",
+   "leagueUrl": "conquerorsofwraeclastssf",
+   "total": 2861,
+   "status": 0,
+   "category": 0,
+   "hardcore": false,
+   "frozen": false,
+   "statistics": [
+    {
+     "class": "Shadow",
+     "percentage": 21.31445170660857,
+     "trend": 0
+    },
+    {
+     "class": "Duelist",
+     "percentage": 19.026870007262165,
+     "trend": 0
+    },
+    {
+     "class": "Master at Arms",
+     "percentage": 7.334785766158316,
+     "trend": 0
+    },
+    {
+     "class": "Infiltrator",
+     "percentage": 5.991285403050109,
+     "trend": 0
+    },
+    {
+     "class": "Witch",
+     "percentage": 5.555555555555555,
+     "trend": 0
+    },
+    {
+     "class": "Acolyte of Chayula",
+     "percentage": 5.010893246187364,
+     "trend": 0
+    },
+    {
+     "class": "Monk",
+     "percentage": 4.502541757443718,
+     "trend": 0
+    },
+    {
+     "class": "Warrior",
+     "percentage": 3.558460421205519,
+     "trend": 0
+    },
+    {
+     "class": "Ranger",
+     "percentage": 2.868554829339143,
+     "trend": 0
+    },
+    {
+     "class": "Knight",
+     "percentage": 2.868554829339143,
+     "trend": 0
+    }
+   ]
+  },
+  {
+   "leagueName": "HC SSF Conquerors of Wraeclast",
+   "leagueUrl": "conquerorsofwraeclasthcssf",
+   "total": 2211,
+   "status": 0,
+   "category": 0,
+   "hardcore": true,
+   "frozen": false,
+   "statistics": [
+    {
+     "class": "Duelist",
+     "percentage": 16.590563165905632,
+     "trend": 0
+    },
+    {
+     "class": "Shadow",
+     "percentage": 14.45966514459665,
+     "trend": 0
+    },
+    {
+     "class": "Master at Arms",
+     "percentage": 8.751902587519025,
+     "trend": 0
+    },
+    {
+     "class": "Warrior",
+     "percentage": 5.6316590563165905,
+     "trend": 0
+    },
+    {
+     "class": "Witch",
+     "percentage": 5.555555555555555,
+     "trend": 0
+    },
+    {
+     "class": "Acolyte of Chayula",
+     "percentage": 4.87062404870624,
+     "trend": 0
+    },
+    {
+     "class": "Infiltrator",
+     "percentage": 4.5662100456621,
+     "trend": 0
+    },
+    {
+     "class": "Monk",
+     "percentage": 3.95738203957382,
+     "trend": 0
+    },
+    {
+     "class": "Knight",
+     "percentage": 3.1963470319634704,
+     "trend": 0
+    },
+    {
+     "class": "Smith of Kitava",
+     "percentage": 2.89193302891933,
+     "trend": 0
+    }
+   ]
+  }
+ ]
+}

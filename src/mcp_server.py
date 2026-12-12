@@ -47,6 +47,8 @@ try:
 
     # Fresh data provider - Single Source of Truth
     from .data.fresh_data_provider import get_fresh_data_provider
+    from .data.item_search import format_search_results
+    from .data.item_search import search_items as search_canonical_items
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .optimizer.gear_optimizer import GearOptimizer
@@ -88,6 +90,8 @@ except ImportError:
 
     # Fresh data provider - Single Source of Truth
     from src.data.fresh_data_provider import get_fresh_data_provider
+    from src.data.item_search import format_search_results
+    from src.data.item_search import search_items as search_canonical_items
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.optimizer.gear_optimizer import GearOptimizer
@@ -620,7 +624,7 @@ class PoE2BuildOptimizerMCP:
                             "league": {
                                 "type": "string",
                                 "description": "League name",
-                                "default": "Standard",
+                                "default": "Conquerors of Wraeclast",
                             },
                             "top_player_limit": {
                                 "type": "integer",
@@ -634,17 +638,21 @@ class PoE2BuildOptimizerMCP:
                 # Database Searches
                 types.Tool(
                     name="search_items",
-                    description="Search the local game database for items by name, type, or filters.",
+                    description="Search local game data (1.0 base items + unique items) by name, "
+                    "base, or item class. Ranked: exact name > prefix > substring > class/base match.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "query": {
                                 "type": "string",
-                                "description": "Item name or type to search",
+                                "description": "Item name, base type, or class to search "
+                                "(e.g. 'Targe', 'Arvil's Wheel', 'tower shield')",
                             },
                             "filters": {
                                 "type": "object",
-                                "description": "Additional filters (rarity, item_class, etc.)",
+                                "description": "Optional filters: item_class (e.g. 'Targe', "
+                                "'Tower Shield', 'Crest Shield'), rarity ('unique' = uniques only; "
+                                "'normal'/'magic'/'rare' = bases only), slot (unique slot, e.g. 'boots')",
                             },
                         },
                         "required": ["query"],
@@ -922,14 +930,14 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="check_tree_freshness",
-                    description="Self-diagnostic: compare local game-data version (data/game/version.json) against poe.ninja's current PassiveTree tag from index-state. Reports whether your local data/game/ datasets are up to date with the live patch, or behind. Strict change-detection only — does not download or modify any data.",
+                    description="Self-diagnostic: compare local game-data version (data/game/version.json) against poe.ninja's current PassiveTree tag (snapshot-versions for the current build league). Reports whether your local data/game/ datasets are up to date with the live patch, or behind. Strict change-detection only — does not download or modify any data.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "verbose": {
                                 "type": "boolean",
                                 "default": False,
-                                "description": "Include full index-state snapshot list and per-dataset breakdown",
+                                "description": "Include poe.ninja's build-league list",
                             }
                         },
                     },
@@ -1743,7 +1751,17 @@ class PoE2BuildOptimizerMCP:
         async def handle_read_resource(uri: str) -> str:
             """Read resource data"""
             if uri == "poe2://game-data/items":
-                items = await self.db_manager.get_all_items()
+                # Canonical 1.0 base items (the ORM Item table is never populated
+                # with current data).
+                base_items = get_fresh_data_provider().get_all_base_items()
+                items = [
+                    {
+                        "id": item_id,
+                        "name": d.get("name", item_id),
+                        "type": d.get("item_class_name") or d.get("item_class", ""),
+                    }
+                    for item_id, d in base_items.items()
+                ]
                 return json.dumps(items, indent=2)
             elif uri == "poe2://game-data/passives":
                 passives = await self.db_manager.get_passive_tree()
@@ -1787,6 +1805,32 @@ class PoE2BuildOptimizerMCP:
 
     # Tool Implementation Methods
 
+    def _character_fetch_failed_message(self, account: str, character: str, league: str) -> str:
+        """Player-facing 'character fetch failed' report.
+
+        Leads with the fetcher's concrete reason (e.g. poe.ninja's 1.0
+        protected character-model endpoint) instead of a generic guess."""
+        reason = (getattr(self.char_fetcher, "last_error_message", "") or "").strip()
+        profile_url = f"https://poe.ninja/poe2/profile/{account}"
+        msg = f"""# Character Fetch Failed
+
+**Character:** {character}
+**Account:** {account}
+**League:** {league}
+
+## Reason
+
+{reason or "No source returned data for this character."}
+
+## What you can do
+
+- **Use a PoB code instead** — copy the Path of Building export for this character and run `import_pob`; every analysis tool works from that.
+- **Check the profile is public** — <{profile_url}> should list the character.
+- **Exact names** — account (with `#1234`/`-1234` discriminator) and character names must match.
+- **Indexing delay** — brand-new characters can take 1-2 hours to appear on poe.ninja.
+"""
+        return msg
+
     async def _handle_analyze_character(self, args: dict) -> List[types.TextContent]:
         """Handle character analysis"""
         account = args["account"]
@@ -1802,54 +1846,8 @@ class PoE2BuildOptimizerMCP:
             )
 
             if not character_data:
-                # Build the actual URLs attempted from the league + account + character.
-                # Slug derivation matches PoeNinjaAPI._get_league_slug (LEAGUE_MAPPINGS
-                # with lower+replace-spaces fallback) so the displayed URLs reflect what
-                # the fetcher actually tried.
                 league_arg = args.get("league", "Standard")
-                league_slug = league_arg.lower().replace(" ", "")
-                profile_url = (
-                    f"https://poe.ninja/poe2/builds/{league_slug}/character/{account}/{character}"
-                )
-
-                # CRITICAL #4 context — see issue #61. poe.ninja migrated to a
-                # client-side rendered Astro SPA at/around Patch 0.5 (2026-05-29).
-                # Both per-character data paths can fail without it being the user's
-                # fault: (a) JSON API returns 404 for characters not in the current
-                # snapshot version, (b) HTML scrape returns a 200 SPA shell with no
-                # embedded data. Surface this UP-FRONT so users don't waste time
-                # tweaking profile-privacy and account-format settings that aren't
-                # actually the problem.
-                error_msg = f"""# Character Fetch Failed
-
-**Character:** {character}
-**Account:** {account}
-**League:** {league_arg}
-
-## :warning: Likely cause: poe.ninja SPA migration (Patch 0.5)
-
-As of Patch 0.5 "Return of the Ancients" (2026-05-29), poe.ninja migrated their builds and character pages to a client-side rendered SPA. The endpoints this tool relies on either return 404 (for characters not in the current snapshot version) or return an SPA shell with no embedded data. **If your character page loads fine in your browser but the MCP can't fetch it, this is almost certainly the cause** — not a problem with your account or character settings.
-
-Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
-
-## How to verify it's the SPA migration vs your config
-
-1. Open your character's profile page in a browser: <{profile_url}>
-2. If the page loads with your character data visible → **SPA migration** (#61); nothing you can do on your end until poe.ninja's new endpoint shape is reverse-engineered
-3. If the page shows "Character not found" → your character isn't on poe.ninja's ladder/indexer; jump to the next-steps checklist below
-
-## Next-steps checklist (only if your browser ALSO can't see the character)
-
-- **Profile must be public** — check https://www.pathofexile.com/account/view-profile/{account}/characters
-- **Account name format** — try without discriminator (`{account.split('-')[0] if '-' in account else account.split('#')[0] if '#' in account else account}`) and with (`{account}`)
-- **Character name** — case-sensitive, no extra spaces, must be in current league
-- **poe.ninja indexing delay** — new characters take 1-2 hours to appear; very low-level characters may never index
-
-## Don't bother with these (also broken by #61)
-
-- `compare_to_top_players` — same SPA migration breaks ladder enumeration
-- `import_poe_ninja_url` — wraps `analyze_character`; same failure
-"""
+                error_msg = self._character_fetch_failed_message(account, character, league_arg)
                 return [types.TextContent(type="text", text=error_msg)]
 
             # Calculate actual stats instead of using stub build_scorer
@@ -2243,10 +2241,14 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
                     )
                 ]
             else:
+                if getattr(self.char_fetcher.ninja_api, "model_status", "") == "blocked":
+                    reason = self.char_fetcher.NINJA_BLOCKED_MESSAGE
+                else:
+                    reason = "Character may not exist on poe.ninja or its profile may be private."
                 return [
                     types.TextContent(
                         type="text",
-                        text=f"Could not fetch PoB code for {character}. Character may not exist on poe.ninja or the PoB API may not have data for this character.",
+                        text=f"Could not fetch PoB code for {character}. {reason}",
                     )
                 ]
 
@@ -2461,39 +2463,32 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
             ]
 
     async def _handle_search_items(self, args: dict) -> List[types.TextContent]:
-        """Handle item search using .datc64 game database"""
-        query = args["query"]
-        filters = args.get("filters", {})
+        """Search base items + uniques in canonical data/game/ (FreshDataProvider).
 
+        Data flow: data/game/base_items + data/game/uniques -> FreshDataProvider
+        -> src/data/item_search.search_items (ranked) -> markdown. Replaces the
+        stale pre-0.5 data/poe2_datc64.db mirror.
+        """
         try:
-            items = await self.db_manager.search_items(query, filters)
-
-            if not items:
-                return [types.TextContent(type="text", text=f"No items found matching '{query}'")]
-
-            response = f"Found {len(items)} items matching '{query}':\n\n"
-
-            for item in items[:10]:  # Limit to 10 results
-                name = item.get("name", "Unknown")
-                item_class = item.get("item_class", "Unknown")
-                base_type = item.get("base_type", "")
-                width = item.get("width", 1)
-                height = item.get("height", 1)
-                drop_level = item.get("drop_level", 0)
-
-                response += f"- {name}\n"
-                response += f"  Class: {item_class}\n"
-                if base_type:
-                    response += f"  Base: {base_type}\n"
-                response += f"  Size: {width}x{height}"
-                if drop_level > 0:
-                    response += f" | Drop Level: {drop_level}"
-                response += "\n\n"
-
-            if len(items) > 10:
-                response += f"... and {len(items) - 10} more results\n"
-
-            return [types.TextContent(type="text", text=response)]
+            query = args.get("query", "")
+            filters = args.get("filters") or {}
+            provider = get_fresh_data_provider()
+            base_items = provider.get_all_base_items()
+            uniques = provider.get_all_uniques()
+            if not base_items and not uniques:
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Item search unavailable: canonical data/game/base_items and "
+                        "data/game/uniques are missing. Run `health_check` or reinstall the "
+                        "game-data release.",
+                    )
+                ]
+            try:
+                items = search_canonical_items(query, filters, base_items, uniques)
+            except ValueError as e:
+                return [types.TextContent(type="text", text=f"Invalid search: {e}")]
+            return [types.TextContent(type="text", text=format_search_results(query, items))]
 
         except Exception as e:
             logger.error(f"search_items error: {e}")
@@ -2518,11 +2513,42 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
         except Exception as e:
             return [types.TextContent(type="text", text=f"DPS calculation failed: {str(e)}")]
 
+    async def _ladder_overview_markdown(self, league: str) -> str:
+        """Degraded ladder view from poe.ninja's unprotected build-index-state:
+        total builds + top-class share. '' when unavailable (never raises)."""
+        try:
+            try:
+                from .api.poe_ninja_ladder import LadderClient
+            except ImportError:
+                from src.api.poe_ninja_ladder import LadderClient
+
+            league_slug = self.char_fetcher._to_poe_ninja_league_slug(league)
+            ladder = LadderClient(rate_limiter=self.char_fetcher.rate_limiter)
+            try:
+                overview = await ladder.get_league_overview(league_slug)
+            finally:
+                await ladder.close()
+        except Exception as e:
+            logger.warning(f"ladder overview unavailable: {e}")
+            return ""
+        if not overview:
+            return ""
+        out = f"\n## {overview.get('league') or league} — class overview (poe.ninja)\n\n"
+        total = overview.get("total")
+        if isinstance(total, int):
+            out += f"**Builds indexed:** {total:,}\n\n"
+        out += "| Class | Share |\n|---|---|\n"
+        for row in overview.get("classes", []):
+            pct = row.get("percentage")
+            pct_s = f"{pct:.1f}%" if isinstance(pct, (int, float)) else "?"
+            out += f"| {row.get('class')} | {pct_s} |\n"
+        return out
+
     async def _handle_compare_to_top_players(self, args: dict) -> List[types.TextContent]:
         """Handle comparison to top players"""
         account_name = args["account_name"]
         character_name = args["character_name"]
-        league = args.get("league", "Standard")
+        league = args.get("league", "Conquerors of Wraeclast")
         min_level = args.get("min_level")
         top_player_limit = args.get("top_player_limit", 10)
 
@@ -2534,34 +2560,11 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
             )
 
             if not user_character:
-                # Same SPA-migration-aware template as _handle_analyze_character.
-                # Most failures here are NOT user-config issues — they're poe.ninja's
-                # post-0.5 SPA migration (#61). Surface that up front.
-                league_slug = league.lower().replace(" ", "")
-                profile_url = f"https://poe.ninja/poe2/builds/{league_slug}/character/{account_name}/{character_name}"
-                error_msg = f"""# Character Fetch Failed
-
-**Character:** {character_name}
-**Account:** {account_name}
-**League:** {league}
-
-## :warning: Likely cause: poe.ninja SPA migration (Patch 0.5)
-
-poe.ninja migrated their builds/character pages to a client-side rendered SPA at/around Patch 0.5 (2026-05-29). Endpoints this tool uses either return 404 (for characters not in the snapshot) or an SPA shell with no embedded data. **If the page below loads in your browser, the problem is on poe.ninja's side**, not your account or character settings. Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
-
-## Verify it's the SPA migration vs your config
-
-1. Open: <{profile_url}>
-2. Loads with character data → SPA migration (#61); no MCP-side fix until poe.ninja's new endpoint shape is reverse-engineered
-3. Shows "Character not found" → your character isn't on poe.ninja's ladder yet; continue with the next-steps checklist
-
-## Next-steps checklist (only if your browser ALSO can't see the character)
-
-- **Profile must be public** — check https://www.pathofexile.com/account/view-profile/{account_name}/characters
-- **Account name format** — try without discriminator (`{account_name.split('-')[0] if '-' in account_name else account_name.split('#')[0] if '#' in account_name else account_name}`) and with (`{account_name}`)
-- **League name** — make sure it matches the league your character is on (current: **{league}**)
-- **poe.ninja indexing delay** — new characters take 1-2 hours; very low-level characters may never index
-"""
+                error_msg = self._character_fetch_failed_message(
+                    account_name, character_name, league
+                )
+                # Still useful without the character: who's playing what.
+                error_msg += await self._ladder_overview_markdown(league)
                 return [types.TextContent(type="text", text=error_msg)]
 
             # Perform comparison via the recovered protobuf ladder API (#61).
@@ -2588,17 +2591,13 @@ poe.ninja migrated their builds/character pages to a client-side rendered SPA at
                 await ladder.close()
 
             if not rows:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=(
-                            f"# Comparison Unavailable\n\nThe ladder search returned no rows "
-                            f"for league '{league}' (slug '{league_slug}'). The league may "
-                            f"not be indexed, or poe.ninja changed the endpoint again — "
-                            f"check https://github.com/HivemindOverlord/poe2-mcp/issues/61."
-                        ),
-                    )
-                ]
+                reason = ladder.status_message() or (
+                    f"The ladder search returned no rows for league '{league}' "
+                    f"(slug '{league_slug}')."
+                )
+                text = f"# Comparison Unavailable\n\n{reason}\n"
+                text += await self._ladder_overview_markdown(league)
+                return [types.TextContent(type="text", text=text)]
 
             if min_level:
                 rows = [
@@ -3549,45 +3548,55 @@ Consider:
                     response += f"- **Datasets:** {', '.join(ds.keys())}\n"
             response += "\n"
 
-            # 2. Probe poe.ninja index-state for the live PassiveTree tag
-            response += "## Live (poe.ninja index-state)\n\n"
+            # 2. Probe poe.ninja for the live PassiveTree tag. 1.0: the tag lives
+            #    in /data/snapshot-versions?league=<current build league>
+            #    (index-state lost snapshotVersions); LadderClient also tries
+            #    the legacy index-state shape.
+            response += "## Live (poe.ninja snapshot-versions)\n\n"
             live_passive_tree = None
             live_league_name = None
             live_league_slug = None
+            idx = None
             try:
-                import httpx
+                try:
+                    from .api.poe_ninja_ladder import LadderClient
+                except ImportError:
+                    from src.api.poe_ninja_ladder import LadderClient
 
-                async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as c:
-                    r = await c.get(
-                        "https://poe.ninja/poe2/api/data/index-state",
-                        headers={
-                            "User-Agent": "poe2-mcp/check_tree_freshness",
-                            "Accept": "application/json",
-                        },
-                    )
-                    if r.status_code != 200:
-                        response += f":warning: index-state returned HTTP {r.status_code}; can't verify freshness.\n\n"
-                    else:
-                        idx = r.json()
-                        # Find the FIRST non-private-league snapshot with a passiveTree tag
-                        # (private leagues have weird names; main league is what users care about)
-                        for snap in idx.get("snapshotVersions", []):
-                            pt = snap.get("passiveTree")
-                            url = (snap.get("url") or "").lower()
-                            # Skip private-league slugs (pattern: pl#####)
-                            if pt and not url.startswith("pl"):
-                                live_passive_tree = pt
-                                live_league_name = snap.get("name")
-                                live_league_slug = snap.get("url")
-                                break
-                        if not live_passive_tree:
-                            response += (
-                                ":warning: No PassiveTree tag found in index-state snapshots.\n\n"
+                ladder = LadderClient()
+                try:
+                    live = await ladder.get_passive_tree_tag()
+                    idx = ladder._index_state
+                finally:
+                    await ladder.close()
+                if live:
+                    live_passive_tree = live["tag"]
+                    live_league_name = live.get("league")
+                    live_league_slug = live.get("slug")
+                else:
+                    # Fall back to the local tree's own version so the report
+                    # still says what we have, and why it can't be compared.
+                    tree_meta_file = DATA_DIR / "game" / "passive_tree" / "metadata.json"
+                    local_tree = None
+                    if tree_meta_file.exists():
+                        try:
+                            local_tree = json.loads(tree_meta_file.read_text(encoding="utf-8")).get(
+                                "patch_version"
                             )
+                        except Exception:
+                            local_tree = None
+                    response += (
+                        ":warning: poe.ninja currently exposes no PassiveTree tag (no builds "
+                        "snapshot for the current league yet).\n"
+                    )
+                    if local_tree:
+                        response += (
+                            f"- **Local passive tree:** `{local_tree}` "
+                            f"(`data/game/passive_tree/metadata.json`)\n"
+                        )
+                    response += "\n"
             except Exception as e:
-                response += (
-                    f":warning: Could not reach poe.ninja index-state: {type(e).__name__}: {e}\n\n"
-                )
+                response += f":warning: Could not reach poe.ninja: {type(e).__name__}: {e}\n\n"
                 response += "(Are you offline? Is poe.ninja down? Check connectivity.)\n\n"
 
             if live_passive_tree:
@@ -3623,16 +3632,16 @@ Consider:
                     except ValueError:
                         response += f":grey_question: **Version mismatch (non-numeric).** Local: `{local_patch}`. Live: `{live_normalized}`. Manual inspection needed.\n"
 
-            # 4. Verbose mode: dump full index-state snapshot summary
-            if verbose and live_passive_tree:
+            # 4. Verbose mode: dump poe.ninja's build-league list
+            if verbose and idx:
                 try:
-                    response += "\n## Verbose: index-state snapshots\n\n"
-                    snaps = (idx or {}).get("snapshotVersions", [])
-                    response += f"| Name | Slug | PassiveTree |\n|---|---|---|\n"
-                    for snap in snaps[:20]:
-                        response += f"| {snap.get('name', '?')} | `{snap.get('url', '?')}` | `{snap.get('passiveTree', '-')}` |\n"
-                    if len(snaps) > 20:
-                        response += f"\n*(+{len(snaps) - 20} more snapshots)*\n"
+                    leagues = (idx or {}).get("buildLeagues", [])
+                    response += "\n## Verbose: poe.ninja build leagues\n\n"
+                    response += "| Name | Slug | Indexed |\n|---|---|---|\n"
+                    for lg in leagues[:20]:
+                        response += f"| {lg.get('name', '?')} | `{lg.get('url', '?')}` | {lg.get('indexed', '-')} |\n"
+                    if len(leagues) > 20:
+                        response += f"\n*(+{len(leagues) - 20} more leagues)*\n"
                 except Exception:
                     pass
 
@@ -7002,7 +7011,9 @@ Could not extract account and character from URL.
             lines.append(
                 "\n"
                 + format_provenance(
-                    INTERPRETED, source="data/game/uniques/uniques.json (PoB2 oracle)"
+                    CANONICAL,
+                    source="data/game/uniques/uniques.json (game files; mod membership "
+                    "per record: mod_membership_source)",
                 )
             )
             return [types.TextContent(type="text", text="\n".join(lines))]
@@ -7063,8 +7074,10 @@ Could not extract account and character from URL.
             if found.get("league"):
                 lines.append(f"**League:** {found['league']}")
             lines.append(
-                f"**In extracted game data:** {'yes' if found.get('confirmed_in_game_data') else 'no (PoB-only)'}"
+                f"**In extracted game data:** {'yes' if found.get('confirmed_in_game_data') else 'no (not in the unique stash layout)'}"
             )
+            if found.get("origin"):
+                lines.append(f"**Origin:** {found['origin']}")
 
             if found.get("variants"):
                 lines.append("\n**Variants:** " + " | ".join(found["variants"]))
@@ -7075,14 +7088,20 @@ Could not extract account and character from URL.
                 for m in mods:
                     lines.append(f"- {m}")
             else:
-                lines.append("_No mod text available for this unique._")
-
-            lines.append(
-                "\n"
-                + format_provenance(
-                    INTERPRETED, source="data/game/uniques/uniques.json (PoB2 oracle)"
+                lines.append(
+                    "_No mod text: the game client does not ship which mods this unique "
+                    "rolls (server-side), and no membership list exists for it yet._"
                 )
-            )
+            if found.get("flavour_text"):
+                lines.append("\n> " + found["flavour_text"].replace("\n", "\n> "))
+
+            # Mod text/values are rendered from 1.0 game files (mods.datc64 +
+            # stat_descriptions.csd); only the unique->mod-id membership comes
+            # from the PoB2 Export lists (the client has no such link).
+            src = "data/game/uniques/uniques.json (game files: mods.datc64 + .csd"
+            if found.get("mod_membership_source"):
+                src += f"; mod membership: {found['mod_membership_source']}"
+            lines.append("\n" + format_provenance(CANONICAL, source=src + ")"))
             return [types.TextContent(type="text", text="\n".join(lines))]
 
         except Exception as e:
@@ -7252,6 +7271,16 @@ Could not extract account and character from URL.
             items_list = []
             source_label = "data/game/ (FreshDataProvider)"
 
+            if not base_items:
+                # Canonical data/game/base_items/ is the only source (the old
+                # items-DB fallback served stale pre-0.5 rows).
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Error: canonical base-item data (data/game/base_items/"
+                        "base_items.json) is missing. Reinstall the game-data release.",
+                    )
+                ]
             if base_items:
                 # If filter_type names an item class exactly (e.g. "targe",
                 # "Tower Shields"), match on class only -- substring matching
@@ -7286,31 +7315,6 @@ Could not extract account and character from URL.
                         continue
 
                     items_list.append({"id": item_id, "name": name, "type": itype})
-            else:
-                # Fallback: the FreshDataProvider base-item set is empty when the
-                # raw baseitemtypes.datc64 is absent and complete_models carries
-                # no base items. Use the curated items DB (same source as
-                # search_items) so the tool works instead of returning nothing.
-                source_label = "items database (db_manager)"
-                try:
-                    db_items = await self.db_manager.get_all_items()
-                except Exception as e:
-                    db_items = []
-                    logger.warning(f"Base-item DB fallback failed: {e}")
-                for it in db_items:
-                    name = (it.get("name") or "").strip()
-                    itype = (it.get("type") or "").strip()
-                    if not name:
-                        continue
-                    if (
-                        filter_type
-                        and filter_type not in itype.lower()
-                        and filter_type not in name.lower()
-                    ):
-                        continue
-                    if filter_name and filter_name not in name.lower():
-                        continue
-                    items_list.append({"id": name, "name": name, "type": itype})
 
             # Sort by name
             items_list.sort(key=lambda x: x["name"])
@@ -7390,29 +7394,6 @@ Could not extract account and character from URL.
                         found = item_data
                         found_id = item_id
                         break
-
-            # Fallback: FreshDataProvider base-item set empty/missing the item.
-            # Query the curated items DB (same source as search_items) so the
-            # tool returns real data with correct display names.
-            if not found:
-                try:
-                    db_matches = await self.db_manager.search_items(item_name)
-                except Exception as e:
-                    db_matches = []
-                    logger.warning(f"Base-item DB fallback failed: {e}")
-                if db_matches:
-                    # Prefer an exact (case-insensitive) name match, else first.
-                    best = next(
-                        (m for m in db_matches if (m.get("name", "")).lower() == item_name_lower),
-                        db_matches[0],
-                    )
-                    response = f"# {best.get('name', item_name)}\n\n"
-                    for key, value in best.items():
-                        if value in (None, "", 0):
-                            continue
-                        response += f"**{key.replace('_', ' ').title()}:** {value}\n"
-                    response += "\n*Source: items database (db_manager)*\n"
-                    return [types.TextContent(type="text", text=response)]
 
             if not found:
                 return [

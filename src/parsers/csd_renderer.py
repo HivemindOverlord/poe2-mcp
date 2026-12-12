@@ -11,9 +11,9 @@ Why this exists (1.0 passive-tree refresh, 2026-12):
   passive node stats are canonical end-to-end.
 
   It parses the raw ``.csd`` directly (not ``data/game/stat_descriptions/``)
-  because that JSON dataset's v1 parser accepts a single range token per
-  variant and therefore drops every multi-stat description block (~300 of
-  them, incl. most ascendancy notables).
+  so it can carry the include chain. Tokenizing is shared with the
+  stat-description extractors via ``src/parsers/csd_parser.py`` — one
+  grammar, incl. multi-stat (one limit token per stat) variants.
 
 Data flow:
   CsdRenderer(dir).render({stat_id: value}, scope)  ->  ["line", ...]
@@ -37,9 +37,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+try:
+    from .csd_parser import parse_csd_blocks, read_csd_text
+except ImportError:
+    from src.parsers.csd_parser import parse_csd_blocks, read_csd_text
+
 _INCLUDE_RE = re.compile(r'include "Data/StatDescriptions/(.+?)\.csd"', re.I)
-_VARIANT_RE = re.compile(r'^\s*([!\d\-#| ]+?)\s*([A-Za-z_]\w*)?\s*"(.*?)"\s*(.*)$')
-_STATS_LINE_RE = re.compile(r"^\s*(\d+)\s+(.+)$")
 
 
 @dataclass
@@ -95,72 +98,56 @@ def clean_markup(text: str) -> str:
 
 
 def _parse_csd(text: str, name: str) -> _Scope:
-    blocks: List[_Block] = []
-    index: Dict[str, int] = {}
-    parent: Optional[str] = None
-    cur: Optional[_Block] = None
-    in_english = False
-    expect_stats = False
+    """Build a render-ready scope from the shared .csd grammar (csd_parser).
 
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        inc = _INCLUDE_RE.match(line)
+    Render-specific filtering lives here, not in the tokenizer: gem_quality
+    phrasings are dropped, limits get value semantics, handlers become
+    (name, stat_index) pairs, templates get markup stripped.
+    """
+    parsed = parse_csd_blocks(text)
+    parent: Optional[str] = None
+    if parsed.include:
+        inc = _INCLUDE_RE.search(f'include "{parsed.include}"')
         if inc:
             parent = inc.group(1).replace("\\", "/").lower()
-            continue
-        if line.startswith("no_description"):
-            cur = None
-            continue
-        if line == "description" or line.startswith("description ") or line == "handed_description":
-            cur = _Block(stats=[], order=len(blocks))
-            blocks.append(cur)
-            in_english = True
-            expect_stats = True
-            continue
-        if cur is None:
-            continue
-        if expect_stats:
-            m = _STATS_LINE_RE.match(line)
-            if m:
-                cur.stats = m.group(2).split()
-                # Last definition wins when a stat is described twice in one
-                # file (the game ships a few superseded duplicates).
-                for st in cur.stats:
-                    index[st] = len(blocks) - 1
-                expect_stats = False
-            continue
-        if line.startswith("lang "):
-            in_english = False
-            continue
-        if not in_english or line.startswith("table_only"):
-            continue
-        vm = _VARIANT_RE.match(line)
-        if not vm:
-            continue  # variant-count lines ("1", "4") and anything unrecognised
-        limits_str, quality, body, special = vm.groups()
-        if quality and "gem_quality" in quality:
-            continue  # quality-only phrasing, never shown on passives/mods
-        limits = [_parse_limit(tok) for tok in limits_str.split()]
-        if len(limits) != len(cur.stats):
-            continue
-        tokens = special.split()
-        handlers: List[Tuple[str, int]] = []
-        i = 0
-        while i < len(tokens):
-            tok = tokens[i]
-            if tok == "canonical_line":
-                i += 1
-                continue
-            if i + 1 < len(tokens) and re.fullmatch(r"\d+", tokens[i + 1]):
-                handlers.append((tok, int(tokens[i + 1])))
-                i += 2
-            else:
-                i += 2  # reminderstring <Name> and similar key/value pairs
-        cur.variants.append(_Variant(limits=limits, text=clean_markup(body), handlers=handlers))
+
+    blocks: List[_Block] = []
+    index: Dict[str, int] = {}
+    for order, raw_block in enumerate(parsed.blocks):
+        block = _Block(stats=list(raw_block.stat_ids), order=order)
+        blocks.append(block)
+        # Last definition wins when a stat is described twice in one
+        # file (the game ships a few superseded duplicates).
+        for st in block.stats:
+            index[st] = order
+        for rv in raw_block.variants:
+            if rv.qualifier and "gem_quality" in rv.qualifier:
+                continue  # quality-only phrasing, never shown on passives/mods
+            block.variants.append(
+                _Variant(
+                    limits=[_parse_limit(tok) for tok in rv.limits],
+                    text=clean_markup(rv.template),
+                    handlers=_handler_pairs(rv.handlers),
+                )
+            )
 
     return _Scope(name=name, parent=parent, blocks=blocks, index=index)
+
+
+def _handler_pairs(tokens: List[str]) -> List[Tuple[str, int]]:
+    """['negate', '1', 'reminderstring', 'X'] -> [('negate', 1)]."""
+    handlers: List[Tuple[str, int]] = []
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "canonical_line":
+            i += 1
+            continue
+        if i + 1 < len(tokens) and re.fullmatch(r"\d+", tokens[i + 1]):
+            handlers.append((tok, int(tokens[i + 1])))
+        # else: reminderstring <Name> and similar key/value pairs
+        i += 2
+    return handlers
 
 
 def _apply_handler(vals: List[Dict], key: str, idx: int) -> None:
@@ -290,9 +277,7 @@ class CsdRenderer:
         path = self.dir / f"{name}.csd"
         if not path.exists():
             return None
-        raw = path.read_bytes()
-        text = raw.decode("utf-16-le" if raw[1:2] == b"\x00" or raw[:2] == b"\xff\xfe" else "utf-8")
-        scope = _parse_csd(text.lstrip("﻿"), name)
+        scope = _parse_csd(read_csd_text(path), name)
         self._scopes[name] = scope
         return scope
 

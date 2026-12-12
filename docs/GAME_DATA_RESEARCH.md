@@ -244,32 +244,48 @@ producing silently-wrong data.
 ## 7. poe.ninja APIs (player/build data — allowed source)
 
 The 0.5 Astro migration was widely read as "poe.ninja killed its APIs".
-It didn't — it changed encodings and shapes. Two families, both
-recovered by mining the live `_astro/*.mjs` bundles for endpoint strings.
+It didn't — it changed encodings and shapes. Endpoints were recovered by
+mining the live `_astro/*.mjs` bundles for endpoint strings, and again
+for 1.0 (re-mapped 2026-12-12).
 
-### 7a. Profile API (single character) — JSON
+### 7.0 Status at 1.0 launch (2026-12-12)
+
+| Purpose | Endpoint | Status |
+|---|---|---|
+| Snapshot discovery | `GET /poe2/api/data/snapshot-versions?league=<slug>` → `version`, `snapshotName`, `passiveTree` (e.g. `PassiveTree-1.0`) | 200 |
+| League build count + class share | `GET /poe2/api/data/build-index-state` → `leagueBuilds[]` (`total`, top-10 `statistics`) | 200 |
+| League lists | `GET /poe2/api/data/index-state` | 200, but **no longer** carries `snapshotVersions` / `passiveTree` |
+| Builds search (ladder rows) | `GET /api/protected/poe2/builds/{version}/search` | **403 Cloudflare** for non-browser clients; old `/poe2/api/builds/...` path 404s |
+| Account character list | SSE `GET /api/events?account=A&game=poe2&view=characters` then `GET /poe2/api/profile/characters/{acct}/{N}` | 200 |
+| Character version | SSE `GET /api/events?account=A&game=poe2&league=L&name=C&view=character` → `{version, id}` | 200 (`event: notfound` on unknown) |
+| Character model (`pathOfBuildingExport`) | `GET /api/protected/characters/poe2/profile/characters/{acct}/{league}/{char}/model/{v}` | **403 Cloudflare**; old unprotected path 404s |
+
+We do **not** attempt to bypass the Cloudflare protection. The client tries
+the protected path first and falls back to the legacy one, so it starts
+working without code changes if poe.ninja relaxes it. On a 403 the tools
+return a player-facing reason and point to `import_pob` (PoB export codes are
+unaffected). `check_tree_freshness` and the league class overview in
+`compare_to_top_players` work. Fixtures: `tests/fixtures/ninja_1_0/`.
+
+### 7a. Profile API (single character) — JSON (0.5 shape, now legacy fallback)
 
 ```
 GET /poe2/api/events/character/{account}/{leagueSlug}/{char}   → SSE: data: {"version": N}
 GET /poe2/api/profile/characters/{account}/{leagueSlug}/{char}/model/{N}  → JSON {type, charModel}
 ```
 
-No auth. `charModel.pathOfBuildingExport` carries a full PoB export — the
-basis for `analyze_character` and the revived `get_pob_code`. Account
-enumeration: `GET /poe2/api/profile/characters/{account}/{listVersion}`
-(list version from the account-level events SSE) returns every public
-character with its `leagueUrl` slug.
+`charModel.pathOfBuildingExport` carries a full PoB export — the basis for
+`analyze_character` and `get_pob_code`.
 
-### 7b. Builds-list / ladder API — **protobuf** (this is why it "died")
+### 7b. Builds-list / ladder API — **protobuf**
 
 ```
-GET /poe2/api/data/index-state                  → JSON; snapshotVersions[] (version + snapshotName)
 GET /poe2/api/builds/{version}/search?overview=<snapshotName>  → application/x-protobuf
+     (1.0: /api/protected/poe2/builds/{version}/search)
      filters pass through as query params: name=, class=, sort=
 GET /poe2/api/builds/dictionary                 → string tables
 ```
 
-Every post-0.5 probe failed because it expected JSON and got protobuf.
 `src/api/poe_ninja_ladder.py` decodes it with a schema-less wire walker
 (no `.proto`, no protobuf dependency). The search response is
 **columnar**:
@@ -285,8 +301,7 @@ envelope (field 1) {
 Cells carry a display string (field 1), a numeric value (field 2), or
 packed dictionary indices (field 3). The decoder pivots columns to row
 dicts (`name/account/class/level/life/energyshield/ehp/dps`). A recorded
-payload lives at `tests/fixtures/ninja_builds_search_roa.pb` for offline
-tests. This powers the revived `compare_to_top_players`.
+0.5 payload lives at `tests/fixtures/ninja_builds_search_roa.pb`.
 
 ---
 
