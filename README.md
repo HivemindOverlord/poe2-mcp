@@ -2,7 +2,7 @@
 
 [![PyPI version](https://badge.fury.io/py/poe2-mcp.svg)](https://pypi.org/project/poe2-mcp/)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
 > **Community Project Disclaimer**
 >
@@ -468,7 +468,13 @@ MCP Protocol:
 
 ## License
 
-MIT License - See [LICENSE](LICENSE) for details.
+Copyright (C) 2025-2026 Porter Tech LLC.
+
+poe2-mcp is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE). If you run a modified version as a network service, the AGPL requires you to offer its source to the people who use it.
+
+Releases before December 2026, including the v1.0.0 PyPI package and the GitHub releases up to and including `data-v1.0.0-1`, were published under the MIT License, and copies obtained under those terms stay available under them.
+
+Parts of the game data under `data/` come from [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). A few early outside contributions were made under MIT. Both are listed with their notices in [NOTICE](NOTICE).
 
 This is a community project. Not affiliated with Grinding Gear Games.
 
