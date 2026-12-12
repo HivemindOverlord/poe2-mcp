@@ -2,9 +2,16 @@
 Characters.datc64 Specification
 
 Binary format specification for the PoE2 characters table.
-Reverse-engineered from game data on 2025-01-16.
+Reverse-engineered from game data on 2025-01-16; re-verified for PoE2 1.0
+on 2026-12-12 (0.5 rows were 640 bytes, 1.0 rows are 672 - GGG grew the
+tail of the row; every offset documented below is unchanged and was checked
+on all 12 rows of both the 0.5 and 1.0 extractions, column names cross-
+checked against the PoB2 1.0 Export/spec.lua whose width matches 672).
 
-Row Size: 656 bytes
+Not consumed by the MCP runtime (no src/ importer) - kept accurate for the
+extraction pipeline and passive-tree tooling.
+
+Row Size: 672 bytes (1.0)
 Row Count: 12 (6 base classes + 6 ascendancy classes)
 
 The characters table contains character class definitions. In PoE2, each attribute
@@ -21,7 +28,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
 # Character row constants
-CHARACTER_ROW_SIZE = 656
+CHARACTER_ROW_SIZE = 672  # 1.0 (0.5 = 640, pre-0.5 = 656)
 CHARACTER_ROW_COUNT = 12
 
 # PSG starting node header location
@@ -41,17 +48,21 @@ PSG_STARTING_NODE_SIZE = 8  # uint64 little-endian
 #           Example: "Metadata/Characters/Str/StrFour.ao"
 # Field 3:  ActorPath (String, 8 bytes)       -> offset 24
 #           Example: "Metadata/Characters/Str/StrFour.act"
-# Field 4:  Unknown1 (Int32, 4 bytes)         -> offset 32, always 16
-# Field 5:  Unknown2 (Int32, 4 bytes)         -> offset 36, always 30
-# Field 6:  Unknown3 (Int32, 4 bytes)         -> offset 40, always 714
-# Field 7:  Unknown4 (Int32, 4 bytes)         -> offset 44, always 2
-# Field 8:  AttributeCount (Int32, 4 bytes)   -> offset 48
-#           5 = single attribute (Int/Dex), 6 = dual attribute, 8 = Str
-# Field 9:  Unknown5 (Int32, 4 bytes)         -> offset 52, always 8
-# Field 10: Unknown6 (Int32, 4 bytes)         -> offset 56, usually 240
-# Field 11: Unknown7 (Int32, 4 bytes)         -> offset 60, 0
-# Field 12: RowIndex (Int32, 4 bytes)         -> offset 64, 0-11
-# ... (remaining 592 bytes contain various string ptrs, stats, etc.)
+# Field 4:  BaseMaxLife (Int32)               -> offset 32, 16 for every class (1.0)
+# Field 5:  BaseMaxMana (Int32)               -> offset 36, 30 for every class (1.0)
+# Field 6:  WeaponSpeed (Int32)               -> offset 40, 606 in 1.0 (unarmed)
+# Field 7:  MinDamage (Int32)                 -> offset 44, 2 (unarmed)
+# Field 8:  MaxDamage (Int32)                 -> offset 48, 8 Str / 6 hybrid / 5 Int,Dex
+#           (historically mislabelled "AttributeCount"; kept under that key too)
+# Field 9:  MaxAttackDistance (Int32)         -> offset 52, 8
+# Field 10: Icon (String)                     -> offset 56
+# Field 11: IntegerId / RowIndex (Int32)      -> offset 64, 0-11
+# Field 12: BaseStrength (Int32)              -> offset 68 (15 Str / 11 hybrid / 7)
+# Field 13: BaseDexterity (Int32)             -> offset 72
+# Field 14: BaseIntelligence (Int32)          -> offset 76
+# Field 15: BaseClass (String)                -> offset 572 (1.0; base class name for
+#           ascendancy rows, e.g. Warrior -> "Marauder")
+# ... (remaining bytes: effect/monster-variety keys, portraits, etc.)
 # =============================================================================
 
 FIELD_OFFSETS = {
@@ -59,15 +70,22 @@ FIELD_OFFSETS = {
     "class_name_ptr": 8,  # String pointer, points into middle of name
     "animation_path_ptr": 16,  # String pointer (8 bytes)
     "actor_path_ptr": 24,  # String pointer (8 bytes)
-    "unknown1": 32,  # Int32, always 16
-    "unknown2": 36,  # Int32, always 30
-    "unknown3": 40,  # Int32, always 714
-    "unknown4": 44,  # Int32, always 2
-    "attribute_count": 48,  # Int32, attribute count indicator
-    "unknown5": 52,  # Int32, always 8
-    "unknown6": 56,  # Int32, usually 240
-    "unknown7": 60,  # Int32, usually 0
-    "row_index": 64,  # Int32, row index 0-11
+    "unknown1": 32,  # Int32 = BaseMaxLife (legacy key)
+    "unknown2": 36,  # Int32 = BaseMaxMana (legacy key)
+    "unknown3": 40,  # Int32 = WeaponSpeed (legacy key)
+    "unknown4": 44,  # Int32 = MinDamage (legacy key)
+    "attribute_count": 48,  # Int32 = MaxDamage (legacy, misnamed key)
+    "unknown5": 52,  # Int32 = MaxAttackDistance (legacy key)
+    "unknown6": 56,  # String ptr = Icon (legacy key)
+    "unknown7": 60,  # upper half of the Icon ptr (legacy key)
+    "row_index": 64,  # Int32, IntegerId 0-11
+    # Named base-stat columns (verified 0.5 + 1.0)
+    "base_max_life": 32,
+    "base_max_mana": 36,
+    "base_strength": 68,
+    "base_dexterity": 72,
+    "base_intelligence": 76,
+    "base_class_name_ptr": 572,  # 1.0 only (row >= 580 bytes)
 }
 
 
@@ -150,6 +168,13 @@ class CharacterRecord:
     actor_path_ptr: int
     attribute_count: int
 
+    # Base stats (Int32 columns, see FIELD_OFFSETS)
+    base_max_life: int = 0
+    base_max_mana: int = 0
+    base_strength: int = 0
+    base_dexterity: int = 0
+    base_intelligence: int = 0
+
     # Resolved strings (filled in after parsing)
     metadata_path: str = ""
     class_name: str = ""
@@ -186,10 +211,10 @@ def extract_attribute_type(metadata_path: str) -> str:
 
 def parse_character_row(data: bytes, row_index: int = 0) -> CharacterRecord:
     """
-    Parse a single 656-byte character row.
+    Parse a single 672-byte (PoE2 1.0) character row.
 
     Args:
-        data: 656 bytes of raw character data
+        data: 672 bytes of raw character data
         row_index: Row index in the table
 
     Returns:
@@ -212,6 +237,11 @@ def parse_character_row(data: bytes, row_index: int = 0) -> CharacterRecord:
         animation_path_ptr=animation_path_ptr,
         actor_path_ptr=actor_path_ptr,
         attribute_count=attribute_count,
+        base_max_life=struct.unpack("<i", data[32:36])[0],
+        base_max_mana=struct.unpack("<i", data[36:40])[0],
+        base_strength=struct.unpack("<i", data[68:72])[0],
+        base_dexterity=struct.unpack("<i", data[72:76])[0],
+        base_intelligence=struct.unpack("<i", data[76:80])[0],
     )
 
 

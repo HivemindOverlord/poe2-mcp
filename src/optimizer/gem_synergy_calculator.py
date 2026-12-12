@@ -56,12 +56,38 @@ except ImportError:
 # Based on PoE2 game mechanics - supports that modify the same stat in opposite directions
 # or have mutually exclusive effects cannot be used together
 HARDCODED_INCOMPATIBILITIES = {
-    # PoE2 uses Projectile Acceleration/Deceleration instead of Faster/Slower
-    "Projectile Acceleration Support": ["Projectile Deceleration Support"],
-    "Projectile Deceleration Support": ["Projectile Acceleration Support"],
-    "SupportProjectileAccelerationPlayer": ["SupportProjectileDecelerationPlayer"],
+    # PoE2 1.0 (datc64, 2026-12-12): the projectile-speed pair is
+    # Projectile Acceleration (SupportProjectileAccelerationPlayer) vs
+    # Heavy Projectiles I/II (SupportProjectileDecelerationPlayer[Two]) —
+    # the "Projectile Deceleration" display name no longer exists. Both
+    # share supportgemfamily "ProjectileSpeed".
+    "Projectile Acceleration Support": [
+        "Heavy Projectiles I Support",
+        "Heavy Projectiles II Support",
+        "Projectile Deceleration Support",
+    ],
+    "Heavy Projectiles I Support": ["Projectile Acceleration Support"],
+    "Heavy Projectiles II Support": ["Projectile Acceleration Support"],
+    "Projectile Deceleration Support": ["Projectile Acceleration Support"],  # pre-1.0 name
+    "SupportProjectileAccelerationPlayer": [
+        "SupportProjectileDecelerationPlayer",
+        "SupportProjectileDecelerationPlayerTwo",
+    ],
     "SupportProjectileDecelerationPlayer": ["SupportProjectileAccelerationPlayer"],
-    # AoE incompatibilities
+    "SupportProjectileDecelerationPlayerTwo": ["SupportProjectileAccelerationPlayer"],
+    # AoE incompatibilities. 1.0 names: Concentrated Area
+    # (SupportConcentratedAreaPlayer, family ConcentratedEffect) vs
+    # Magnified Area I/II (SupportMagnifiedAreaPlayer[Two]).
+    "Concentrated Area Support": ["Magnified Area I Support", "Magnified Area II Support"],
+    "Magnified Area I Support": ["Concentrated Area Support"],
+    "Magnified Area II Support": ["Concentrated Area Support"],
+    "SupportConcentratedAreaPlayer": [
+        "SupportMagnifiedAreaPlayer",
+        "SupportMagnifiedAreaPlayerTwo",
+    ],
+    "SupportMagnifiedAreaPlayer": ["SupportConcentratedAreaPlayer"],
+    "SupportMagnifiedAreaPlayerTwo": ["SupportConcentratedAreaPlayer"],
+    # Pre-1.0 / PoE1 AoE names (backward compatibility)
     "Concentrated Effect Support": ["Increased Area of Effect Support"],
     "Increased Area of Effect Support": ["Concentrated Effect Support"],
     # Legacy PoE1 names (for backward compatibility)

@@ -64,8 +64,10 @@ CANONICAL_FILES = [
     "merged_passive_tree.json",
     # Ascendancy
     "complete_models/all_ascendancies.json",
-    # Base items (id/name/item_class from baseitemtypes.datc64, #205)
+    # Base items (baseitemtypes.datc64 -> extract_base_items_v1.py)
     "game/base_items/base_items.json",
+    # Unique items (roster from datc64 uniquestashlayout; mod text from PoB2 oracle)
+    "game/uniques/uniques.json",
     # PoB-sourced skill data
     "pob_active_skills.json",
     # Other extracted reference data

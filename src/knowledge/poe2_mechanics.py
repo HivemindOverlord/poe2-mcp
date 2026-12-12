@@ -101,7 +101,7 @@ limit, such as the Escalating Poison Support gem.
             how_it_works="""
 1. You deal physical and/or chaos damage with a hit that has poison chance
 2. If poison is applied, it deals 20% of the hit's combined physical + chaos damage per second
-3. Base poison duration is 2 seconds
+3. Base poison duration is 4 seconds (1.0; was 2s in 0.5)
 4. DEFAULT STACK LIMIT: 1 - only the strongest poison deals damage
 5. Multiple poisons can exist but only up to your stack limit actually deal damage
 6. Poison damage BYPASSES Energy Shield (damages life directly)
@@ -109,13 +109,13 @@ limit, such as the Escalating Poison Support gem.
 """,
             calculation_formula="""
 Poison DPS per stack = 20% of (Physical + Chaos damage of the hit)
-Total Poison Duration = 2 seconds base x (1 + increased duration modifiers)
+Total Poison Duration = 4 seconds base x (1 + increased duration modifiers)
 Active Stacks = min(Total Poisons Applied, Your Stack Limit)
 
 Example (with default stack limit of 1):
 - You hit for 1000 physical + 500 chaos = 1500 total
 - Poison DPS = 0.20 x 1500 = 300 chaos DPS
-- Over 2 seconds = 600 total chaos damage
+- Over 4 seconds = 1200 total chaos damage
 - If you apply 5 poisons, only the STRONGEST ONE deals damage
 
 Example (with Escalating Poison - stack limit 2):
@@ -140,7 +140,7 @@ Example (with Escalating Poison - stack limit 2):
                 "DEFAULT STACK LIMIT OF 1 - This is NOT like PoE1!",
                 "Escalating Poison Support is almost mandatory for poison builds",
                 "Poison damage = 20% of phys+chaos per second (not 30% like PoE1)",
-                "Duration is 2 seconds base",
+                "Duration is 4 seconds base (1.0; was 2 seconds in 0.5)",
                 "Bypasses Energy Shield completely",
                 "Multiple instances can exist but only strongest up to limit deals damage",
             ],
@@ -148,7 +148,7 @@ Example (with Escalating Poison - stack limit 2):
 MAJOR CHANGES from PoE1:
 - Default stack limit is now 1 (was infinite in PoE1)
 - Base damage is 20% per second (was 30% in PoE1)
-- Duration is 2 seconds (was 2 seconds in PoE1 - unchanged)
+- Duration is 4 seconds base as of PoE2 1.0 (PoE1 base: 2 seconds)
 - Need Escalating Poison or other sources to stack effectively
 - Poison builds require different gear/passive choices than PoE1
 """,
@@ -266,23 +266,23 @@ Energy Shield cannot cause bleed.
             how_it_works="""
 1. You deal physical damage with a hit that has bleed chance
 2. Bleed only applies if the hit damages LIFE (not just ES)
-3. Bleed deals 15% of hit's physical damage per second for 5 seconds
-4. While target is MOVING: bleed deals 100% MORE damage (30%/sec)
+3. Bleed deals 30% of hit's physical damage per second for 8 seconds (1.0; was 15%/5s in 0.5)
+4. While target is MOVING: bleed deals 100% MORE damage (60%/sec)
 5. Does NOT stack - only highest damage bleed deals damage
 6. Bleed damage BYPASSES Energy Shield
 7. Aggravated Bleed: Always deals the 'moving' damage regardless of movement
 """,
             calculation_formula="""
-Bleed DPS (stationary) = 15% of Physical Hit Damage per second
-Bleed DPS (moving) = 30% of Physical Hit Damage per second (100% more)
-Total Duration = 5 seconds base
-Total Damage = 75% (stationary) or 150% (moving) of hit over 5 seconds
+Bleed DPS (stationary) = 30% of Physical Hit Damage per second
+Bleed DPS (moving) = 60% of Physical Hit Damage per second (100% more)
+Total Duration = 8 seconds base (bleeds YOU inflict; bleeds on the player last 5s)
+Total Damage = 240% (stationary) or 480% (moving) of hit over 8 seconds
 
 Example:
 - You hit for 2000 physical damage
-- Bleed DPS (stationary) = 0.15 x 2000 = 300 physical DPS
-- Bleed DPS (moving) = 0.30 x 2000 = 600 physical DPS
-- Total damage over 5 seconds: 1500 (stationary) or 3000 (moving)
+- Bleed DPS (stationary) = 0.30 x 2000 = 600 physical DPS
+- Bleed DPS (moving) = 0.60 x 2000 = 1200 physical DPS
+- Total damage over 8 seconds: 4800 (stationary) or 9600 (moving)
 
 NOTE: PoE2 does NOT have the Crimson Dance keystone. Bleed does not stack.
 """,
@@ -312,8 +312,8 @@ NOTE: PoE2 does NOT have the Crimson Dance keystone. Bleed does not stack.
 MAJOR CHANGES from PoE1:
 - Crimson Dance keystone DOES NOT EXIST in PoE2
 - Bleed CANNOT stack in PoE2 (no 8-stack builds possible)
-- Base damage is 15% per second (75% total over 5 seconds)
-- Moving bonus is 100% more (doubles to 30%/s)
+- Base damage is 30% per second (240% total over 8 seconds) as of 1.0
+- Moving bonus is 100% more (doubles to 60%/s)
 - Still requires hitting Life to apply
 - Focus on big single hits, not attack speed
 """,
@@ -334,23 +334,23 @@ big single hits are generally better for ignite builds than many small hits.
 1. You deal fire damage with a hit
 2. Chance to ignite based on: (Fire Damage / Enemy Ailment Threshold) x 25%
 3. Base ignite chance is 25% per 100% of ailment threshold dealt
-4. Ignite deals 20% of the fire damage per second (80% total over 4 seconds)
-5. Base duration is 4 seconds
+4. Ignite deals 20% of the fire damage per second (100% total over 5 seconds)
+5. Base duration is 5 seconds (1.0; was 4s in 0.5)
 6. Does NOT stack - only strongest ignite deals damage
 7. New ignites replace old ones if they would deal more total damage
 """,
             calculation_formula="""
 Ignite Chance = 25% x (Fire Damage Dealt / Enemy Ailment Threshold)
 Ignite DPS = 20% of Fire Hit Damage per second
-Total Duration = 4 seconds base
-Total Ignite Damage = Fire Hit x 0.20 x 4 = 80% of hit over 4 seconds
+Total Duration = 5 seconds base
+Total Ignite Damage = Fire Hit x 0.20 x 5 = 100% of hit over 5 seconds
 
 Example:
 - Enemy has 10,000 ailment threshold (usually = max life)
 - You hit for 5,000 fire damage
 - Ignite chance = 25% x (5000/10000) = 12.5% chance to ignite
-- If ignited: 5000 x 0.20 = 1000 fire DPS for 4 seconds
-- Total damage: 5000 fire hit + 4000 ignite = 9,000 total
+- If ignited: 5000 x 0.20 = 1000 fire DPS for 5 seconds
+- Total damage: 5000 fire hit + 5000 ignite = 10,000 total
 
 Critical strikes increase the fire damage dealt, indirectly increasing ignite damage.
 """,
@@ -372,7 +372,7 @@ Critical strikes increase the fire damage dealt, indirectly increasing ignite da
                 "Does NOT stack - only strongest ignite deals damage",
                 "Crits do NOT guarantee ignite in PoE2",
                 "Chance based on damage vs ailment threshold (usually enemy max life)",
-                "20% of fire damage per second for 4 seconds = 80% of hit as DoT",
+                "20% of fire damage per second for 5 seconds = 100% of hit as DoT",
                 "Big single hits are better than many small hits for ignite",
             ],
             changed_from_poe1="""
@@ -3571,10 +3571,10 @@ OVERLAP RULES:
 - "Overlapping" usually requires specific mechanics
 - Explosions from kills/effects have their own rules
 
-CONCENTRATED EFFECT vs INCREASED AoE:
+CONCENTRATED AREA vs MAGNIFIED AREA (1.0 names; formerly Concentrated Effect / Increased Area of Effect):
 - These are opposing modifiers
-- Concentrated Effect: Less area, MORE damage
-- Increased AoE supports: More area, usually no damage penalty
+- Concentrated Area: Less area, MORE damage
+- Magnified Area I/II supports: More area, usually no damage penalty
 - Cannot use both on same skill (incompatible)
 """,
             calculation_formula="""
@@ -3613,7 +3613,7 @@ Overlap DPS (when applicable):
             ],
             common_questions={
                 "Why doesn't my AoE feel much bigger with 100% increased?": "Area scales with radius squared. 100% more area only gives 41% more radius. You need 300% increased area to double radius.",
-                "Should I use Concentrated Effect for bosses?": "Usually yes for single-target. The damage boost outweighs the area loss when fighting one enemy.",
+                "Should I use Concentrated Area (formerly Concentrated Effect) for bosses?": "Usually yes for single-target. The damage boost outweighs the area loss when fighting one enemy.",
                 "Do all AoE skills overlap?": "No! Most AoE skills hit each enemy once per use. Only specific skills (Blade Vortex, Firestorm, etc.) can overlap.",
                 "Is increased AoE worth investing in?": "For clear speed, yes. For bossing, usually not. Many builds swap AoE gems for boss fights.",
                 "What's the cap on AoE?": "No hard cap, but diminishing returns make extreme investment inefficient.",
@@ -3624,7 +3624,7 @@ Overlap DPS (when applicable):
                 "100% increased area = ~41% increased radius",
                 "To double radius, need 300% increased area",
                 "Most AoE skills do NOT overlap (one hit per enemy)",
-                "Concentrated Effect and Increased AoE are incompatible",
+                "Concentrated Area and Magnified Area are incompatible (1.0 names for Concentrated Effect / Increased AoE)",
                 "'More area' is multiplicative, 'increased area' is additive",
                 "Check skill descriptions for overlap capability",
             ],

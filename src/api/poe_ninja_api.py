@@ -133,8 +133,26 @@ class PoeNinjaAPI:
 
     # League name to URL slug mapping
     LEAGUE_MAPPINGS = {
-        # Runes of Aldur variants (current league - Patch 0.5 "Return of the Ancients")
-        # Slugs confirmed via /poe2/api/data/index-state on 2026-05-29
+        # Conquerors of Wraeclast variants (current league - PoE2 1.0 full release)
+        # Names + slugs verbatim from /poe2/api/data/index-state buildLeagues[]
+        # on 2026-12-12. The verbatim index-state display name comes FIRST per
+        # slug (league_slug_to_display returns the first match); the
+        # "<League> Hardcore/HC/SSF" aliases mirror the pre-1.0 naming style.
+        "Conquerors of Wraeclast": "conquerorsofwraeclast",
+        "HC Conquerors of Wraeclast": "conquerorsofwraeclasthc",
+        "Conquerors of Wraeclast Hardcore": "conquerorsofwraeclasthc",
+        "Conquerors of Wraeclast HC": "conquerorsofwraeclasthc",
+        "SSF Conquerors of Wraeclast": "conquerorsofwraeclastssf",
+        "Conquerors of Wraeclast SSF": "conquerorsofwraeclastssf",
+        "HC SSF Conquerors of Wraeclast": "conquerorsofwraeclasthcssf",
+        "Conquerors of Wraeclast HC SSF": "conquerorsofwraeclasthcssf",
+        "Conquerors of Wraeclast Hardcore SSF": "conquerorsofwraeclasthcssf",
+        # Early Access permanent leagues (index-state economyLeagues[], 2026-12-12)
+        "Early Access": "earlyaccess",
+        "HC Early Access": "earlyaccesshc",
+        # Runes of Aldur variants (previous league - Patch 0.5 "Return of the Ancients")
+        # Slugs confirmed via /poe2/api/data/index-state on 2026-05-29; now
+        # listed under oldBuildLeagues[] ("HC Runes of Aldur" verbatim).
         "Runes of Aldur": "runesofaldur",
         "RoA": "runesofaldur",
         "Runes of Aldur Hardcore": "runesofaldurhc",
@@ -142,6 +160,10 @@ class PoeNinjaAPI:
         "Runes of Aldur SSF": "runesofaldurssf",
         "Runes of Aldur HC SSF": "runesofaldurhcssf",
         "Runes of Aldur Hardcore SSF": "runesofaldurhcssf",
+        "HC Runes of Aldur": "runesofaldurhc",
+        # Forbidden Rites (index-state oldBuildLeagues[], 2026-12-12)
+        "Forbidden Rites": "forbiddenrites",
+        "HC Forbidden Rites": "forbiddenriteshc",
         # Vaal League variants (Fate of the Vaal - previous league)
         "Fate of the Vaal": "vaal",
         "FotV": "vaal",
@@ -216,7 +238,7 @@ class PoeNinjaAPI:
         return league.lower().replace(" ", "-")
 
     async def get_character(
-        self, account: str, character: str, league: str = "Runes of Aldur"
+        self, account: str, character: str, league: str = "Conquerors of Wraeclast"
     ) -> Optional[Dict[str, Any]]:
         """
         RETIRED (#133) — always returns None.

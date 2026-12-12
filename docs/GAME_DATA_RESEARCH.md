@@ -145,11 +145,16 @@ PoB oracle: **12,061 / 12,061 comparisons match (100.00%)**. The diff
 ships as a permanent test (`tests/test_granted_effects_spec.py`) so any
 future column move fails loudly.
 
-**Known limits:** cost *type* (Mana vs Life vs …) isn't decoded here
-(the cost-types linkage lives in `costtypes.datc64`, 18 rows, dumped:
-Mana/Life/ES/Rage/Ward families). **Spirit reservations are NOT in this
-table** — meta-gem cost pointers are degenerate; reservations currently
-come from the PoB-derived dataset with provenance noted. Sibling tables
+**1.0 update (2026-12-12):** GEPL grew 116→120 bytes by *appending* one
+i32 at @116 (all earlier offsets unchanged). The cost is really a list:
+**count u64 @92 + offset u64 @100**. Spirit gems have count 0 with a stale
+shared pointer, which is why they looked "degenerate". **Spirit reservation
+IS in this table, at @84** (`SpiritReservation`). @20 = CostMultiplier and
+@112 = ReservationMultiplier. Cost *type* comes from `grantedeffects`
+CostType list @209 → `costtypes.Resource`. `grantedeffects` (297→298)
+gained a Bool mid-row at @33, so every column from @33 on moved +1. Against
+the PoB 1.0 oracle, typed costs, spirit and level requirements all match
+100% (see `scripts/extract_gems_datc64_v3.py`). Sibling tables
 `grantedeffectstatsets` (8,274×101B) and `grantedeffectstatsetsperlevel`
 (41,428×185B) share the same FK@0/level@16 skeleton and hold the
 per-level stat *values* (including DoT bases — an open extraction item).
@@ -208,22 +213,31 @@ producing silently-wrong data.
 
 ## 6. Passive tree & ascendancy nodes
 
-- **Passive tree** (`data/psg_passive_nodes.json`, 4,975 nodes) is the
-  canonical node source — it carries the adjacency graph AND uses the
-  poe.ninja node-id space, both of which the MCP's resolver needs.
-  Validated at **732/732 (100%)** allocation resolution across 6 real
-  end-game characters.
-- **`data/game/passive_tree/tree.json`** (9,605 nodes, from the 0.5
-  extraction) is a *name/stat reference only* — it has **no adjacency**
-  and its `graph_id` is a 7-value which-graph enum, NOT node ids. Do not
-  try to drive pathfinding from it.
-- **Ascendancy nodes** (`data/game/ascendancies/nodes.json`, 22
-  ascendancies / 429 nodes) come from the **PoB 0.5 tree** under the
-  psg+pob precedent: the `.datc64` extraction contains *no* ascendancy
-  node data (`ascendancies.datc64` is a 37-row class registry;
-  `tree.json`'s per-node `ascendancyName`/stats live only in the PoB
-  data). This is the one place PoB is canonical, and it's marked
-  `node_source: pob_0_5_tree` in the dataset.
+> Rewritten for 1.0 (2026-12-12). The 0.5 version of this section claimed the
+> `.datc64` files had no ascendancy node data and that `tree.json` had no real
+> node ids. Both claims were extractor bugs, not facts about the data.
+
+- **`passiveskills.datc64`** (1.0: 500-byte rows; 0.5 was 487) carries the real
+  node id, name, keystone/notable flags, stats and the **ascendancy key at
+  offset 102**. What the 0.5 extractor called `graph_id` (offset 16) was
+  actually the stats-list *count*. 1.0 removed the ReminderTexts list at @119
+  (every later column moved -16) and appended 7 columns (+29 bytes). Spec:
+  `src/parsers/specifications/passiveskills_spec.py`.
+- **`metadata/passiveskillgraph.psg`** carries the adjacency graph and
+  positions in the poe.ninja node-id space. The format is unchanged in 1.0.
+  `scripts/extract_passive_tree_v2.py` joins psg + datc64. 100% of graph nodes
+  join to a datc64 row.
+- **Node stat text** is rendered from the game's own `.csd` stat descriptions
+  by `src/parsers/csd_renderer.py`, not copied from PoB. It matches PoB 1.0 on
+  99.83% of nodes; the deltas are places where PoB is stale.
+- **Ascendancy nodes** (`data/game/ascendancies/nodes.json`, 1.0: 27 active
+  ascendancies, 512 allocatable + 108 off-graph nodes) are now
+  **datc64-sourced** (`node_source: datc64_1_0`). The only remaining PoB-derived
+  values are the orbit-radius constants used for x/y. That is the ratified
+  psg+pob exception.
+- Known gaps: 9 Abyssal Lich swap-in nodes lack an ascendancy key (they need the
+  overrides table), and 9 choice notables (e.g. Bannerlord) store their options
+  as off-graph nodes that aren't yet linked to them.
 
 ---
 

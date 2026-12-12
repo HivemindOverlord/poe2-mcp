@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "patch_version": "0.5",
-  "patch_name": "Return of the Ancients",
-  "patch_released": "2026-05-29",
-  "data_revision": 12,
-  "released_as": "data-v0.5.0-r12",
-  "extracted_at": "2026-06-01T15:43:00Z",
-  "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install + PoB2 community repo",
+  "patch_version": "1.0",
+  "patch_name": "Full Release",
+  "patch_released": "2026-12-11",
+  "data_revision": 1,
+  "released_as": "data-v1.0.0-r1",
+  "extracted_at": "2026-12-12T17:00:00Z",
+  "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install (1105 balance tables, 849 .csd, passiveskillgraph.psg) + PoB2 community repo @ 76a451c47 (skill_gems PoB-joined view, unique mod text, orbit radii)",
   "datasets": {
     "mods": {
       "path": "data/game/mods/",
@@ -14,9 +14,9 @@
         "mods.json",
         "metadata.json"
       ],
-      "record_count": 16788,
-      "enriched_stat_entries": 24632,
-      "note": "Non-empty stat entries now include resolved stat_id strings inline (cross-referenced from data/game/stats/). Consumers no longer need a separate stats.json load to resolve stat_key refs."
+      "record_count": 18697,
+      "enriched_stat_entries": 28175,
+      "note": "1.0 inserted a 16-byte List<Int> column at offset 238 (row 677->693). Stat5/Stat6 now extracted (slot 5/6). stat_ids inline-resolved against 1.0 stats."
     },
     "passive_tree": {
       "path": "data/game/passive_tree/",
@@ -24,7 +24,8 @@
         "tree.json",
         "metadata.json"
       ],
-      "record_count": 9605
+      "record_count": 10948,
+      "note": "1.0 passiveskills: ReminderTexts list removed @119 (-16), 7 columns appended (row 487->500). Real node ids + ascendancy keys now extracted; stat text rendered from game .csd files."
     },
     "support_gems": {
       "path": "data/game/support_gems/",
@@ -32,17 +33,19 @@
         "support_gems.json",
         "metadata.json"
       ],
-      "record_count": 680
+      "record_count": 706,
+      "note": "Now datc64-only (skillgems/gemeffects/supportgems specs). 613 supports carry stat effects; 22 [DNT]/[UNUSED] excluded."
     },
     "ascendancies": {
       "path": "data/game/ascendancies/",
       "files": [
         "ascendancies.json",
+        "nodes.json",
         "metadata.json"
       ],
       "record_count": 37,
-      "active_count": 23,
-      "note": "display_name canonical (offset 44); base_class field promoted onto every entry (derived from id prefix); 14 DNT-UNUSED placeholders filtered via is_unused flag. Includes NEW 0.5 ascendancies Spirit Walker (Huntress2) and Martial Artist (Monk1)."
+      "active_count": 27,
+      "note": "1.0 returns Duelist (Master at Arms, Knight) and Shadow (Assassin, Infiltrator). nodes.json: 512 allocatable + 108 off-graph ascendancy nodes sourced from datc64."
     },
     "stats": {
       "path": "data/game/stats/",
@@ -50,8 +53,8 @@
         "stats.json",
         "metadata.json"
       ],
-      "record_count": 27013,
-      "note": "Refreshed 2026-06-13 from the full 1,019-table re-extraction (campaign C1d): 26,943 -> 27,013 records (+70, includes post-0.5-hotfix stat ids). All 244 spirit-family stat ids verified present (incl. base_spirit_reservation row 16110)."
+      "record_count": 30149,
+      "note": "1.0 renumbered stat rows (from row 196 only 307 keep their 0.5 id). Always resolve against this file."
     },
     "skill_gems": {
       "path": "data/game/skill_gems/",
@@ -59,10 +62,10 @@
         "skill_gems.json",
         "metadata.json"
       ],
-      "record_count": 965,
+      "record_count": 1244,
       "matched_effect_count": 872,
-      "source": "PoB2 origin/dev @ 9c2bf0316 (2026-05-30) \u2014 Gems.lua + Skills/*.lua joined view",
-      "note": "Refreshed 2026-06-12 from PoB2 origin/dev @ 623f6dde0 (2026-06-13) - 0.5-current. Data-correctness campaign C1."
+      "source": "PoB2 origin/dev @ 76a451c47 (2026-12-12) Gems.lua + Skills/*.lua joined view; level req / cost / spirit overlaid from datc64 (100% oracle-reconciled)",
+      "note": "Spell count 99 -> 135."
     },
     "skill_gems_v2": {
       "path": "data/game/skill_gems/",
@@ -70,13 +73,8 @@
         "skill_gems_v2.json",
         "metadata_v2.json"
       ],
-      "record_count": 1373,
-      "coverage": {
-        "with_qualityStats": 338,
-        "with_levels": 1249,
-        "with_statSets": 1249
-      },
-      "source": "PoB2 src/Data/Skills/*.lua via structural Lua parser (src/parsers/lua_skill_data.py)",
+      "record_count": 1842,
+      "source": "PoB2 @ 76a451c47 src/Data/Skills/*.lua via src/parsers/lua_skill_data.py (pure oracle view)",
       "note": "Refreshed 2026-06-12 from PoB2 origin/dev @ 623f6dde0. NOW INCLUDES spiritReservationFlat per level (campaign C1) - reservations were previously absent from the canonical dataset."
     },
     "stat_descriptions": {
@@ -84,9 +82,9 @@
       "files": [
         "index.json",
         "metadata.json",
-        "<name>_stat_descriptions.json (x18)"
+        "<name>_stat_descriptions.json (x27)"
       ],
-      "record_count": 16533,
+      "record_count": 18472,
       "no_description_count": 89,
       "source": "data/extracted/Data/statdescriptions/*.csd (UTF-16-LE, PoB-compatible Compiled Stat Description grammar)",
       "note": "The canonical in-game stat description text. Pairs stat_id -> player-facing template. Replaces the hand-authored interpretation in src/knowledge/poe2_mechanics.py as the authoritative source for explain_mechanic going forward. v1 ships English-only templates across 18 root-level .csd files; per-skill descriptions under specific_skill_stat_descriptions/ now shipped separately - see per_skill_stat_descriptions entry. Headline category counts: stat_descriptions.csd 10,716 / skill_stat_descriptions.csd 1,899 / atlas 1,354 / gem 1,334 / passive_skill 208 / others <200 each."
@@ -97,13 +95,29 @@
         "per_skill_stat_descriptions.json",
         "per_skill_metadata.json"
       ],
-      "record_count": 1240,
+      "record_count": 3178,
       "no_description_count": 153,
-      "file_count": 296,
+      "file_count": 826,
       "source": "data/extracted/Data/statdescriptions/specific_skill_stat_descriptions/**/*.csd (UTF-16-LE)",
-      "note": "Per-skill stat descriptions deferred from PR #98's v1 scope. 296 .csd files across the specific_skill_stat_descriptions/ subdirectory (including nested skill subdirs like ancestral_cry/, ball_lightning/). Bundle keyed by relative source path so consumers only need a single file load. English-only templates. Used by explain_mechanic when a stat_id resolves to a skill-specific description rather than a global one."
+      "note": "826 .csd files under specific_skill_stat_descriptions/ (1.0; was 296 in 0.5). Bundle keyed by relative source path. English-only templates. Used by explain_mechanic for skill-specific stat_ids."
+    },
+    "base_items": {
+      "path": "data/game/base_items/",
+      "files": [
+        "base_items.json",
+        "metadata.json"
+      ],
+      "record_count": 5855,
+      "note": "1.0 baseitemtypes (5,921 rows; 66 [DNT] internal rows excluded). Shield class split into TowerShield/Targe/CrestShield."
+    },
+    "uniques": {
+      "path": "data/game/uniques/",
+      "files": [
+        "uniques.json"
+      ],
+      "record_count": 516,
+      "note": "Roster from datc64 uniquestashlayout (509 names); mod text from PoB oracle (81 new 1.0 uniques pending upstream mod text)."
     }
   },
-  "datasets_pending_0_5_reextract": {},
   "data_policy": "All structured data here is extracted exclusively from the maintainer's licensed PoE2 install (.datc64) and from the open-source PathOfBuilding-PoE2 community repo (for skill_gems). No third-party wiki / scraped data is bundled. See data/game/README.md for the full policy."
 }

@@ -543,3 +543,78 @@ def test_parse_spawn_tag_indices_rejects_out_of_range_offset():
     struct.pack_into("<Q", row, SPAWN_TAGS_LIST_OFFSET, 4)
     struct.pack_into("<Q", row, SPAWN_TAGS_LIST_OFFSET + 8, 10**9)  # way past EOF
     assert parse_spawn_tag_indices(bytes(row), b"\x00" * 2000, 1000) == []
+
+
+# ---------------------------------------------------------------------------
+# 1.0 layout (row 693, 16-byte List<Int> inserted at offset 238)
+# ---------------------------------------------------------------------------
+
+from src.parsers.specifications.mods_spec import (  # noqa: E402
+    LAYOUT_1_0_INSERT_OFFSET,
+    MOD_ROW_COUNT_1_0,
+    MOD_ROW_SIZE_1_0,
+    mod_layout_offsets,
+    parse_extended_stats,
+    parse_spawn_weights,
+)
+
+
+def test_row_size_1_0_constants():
+    assert MOD_ROW_SIZE_1_0 == 693
+    assert MOD_ROW_COUNT_1_0 == 18697
+    assert MOD_ROW_SIZE_1_0 == MOD_ROW_SIZE_0_5 + 16
+    # Insert is past every field parse_mod_row reads, so the head stays stable.
+    assert LAYOUT_1_0_INSERT_OFFSET >= SPAWN_TAGS_LIST_OFFSET + 16
+
+
+def test_mod_layout_offsets_by_row_size():
+    o05 = mod_layout_offsets(MOD_ROW_SIZE_0_5)
+    o10 = mod_layout_offsets(MOD_ROW_SIZE_1_0)
+    assert o05["stat5_value"] == 278 and o05["stat6_key"] == 390
+    assert o05["spawn_weights"] == 661
+    assert o10["stat5_value"] == 294 and o10["stat5_key"] == 302
+    assert o10["stat6_value"] == 398 and o10["stat6_key"] == 406
+    assert o10["spawn_weights"] == 677
+    assert all(o10[k] == o05[k] + 16 for k in o05)
+    # SpawnWeight is the last column in both verified layouts.
+    assert o05["spawn_weights"] + 16 == MOD_ROW_SIZE_0_5
+    assert o10["spawn_weights"] + 16 == MOD_ROW_SIZE_1_0
+    assert mod_layout_offsets(MOD_ROW_SIZE) == {}
+
+
+@pytest.mark.parametrize("size", [MOD_ROW_SIZE_0_5, MOD_ROW_SIZE_1_0])
+def test_parse_extended_stats_reads_layout_offsets(size):
+    offs = mod_layout_offsets(size)
+    row = bytearray(make_row(size=size))
+    struct.pack_into("<QQ", row, offs["stat5_key"], 123, 0)
+    struct.pack_into("<ii", row, offs["stat5_value"], 7, 9)
+    struct.pack_into("<QQ", row, offs["stat6_key"], NULL_KEY_MARKER, NULL_KEY_MARKER)
+    s5, s6 = parse_extended_stats(bytes(row))
+    assert (s5.stat_key, s5.min_value, s5.max_value) == (123, 7, 9)
+    assert s6.is_empty
+
+
+def test_parse_extended_stats_unknown_layout_returns_empty():
+    assert parse_extended_stats(make_row(size=MOD_ROW_SIZE)) == []
+
+
+def test_parse_mod_row_head_identical_for_1_0_row():
+    row = make_row(size=MOD_ROW_SIZE_1_0)
+    assert parse_mod_row(row) == parse_mod_row(row[:MOD_ROW_SIZE])
+
+
+def test_parse_spawn_weights_reads_last_column():
+    row = bytearray(MOD_ROW_SIZE_1_0)
+    dss = 1000
+    full = bytearray(dss) + struct.pack("<3i", 1, 1, 0)
+    struct.pack_into("<QQ", row, 677, 3, 0)
+    assert parse_spawn_weights(bytes(row), bytes(full), dss) == [1, 1, 0]
+
+
+def test_parse_spawn_weights_none_for_pre_0_5_layout():
+    assert parse_spawn_weights(bytes(MOD_ROW_SIZE), b"\x00" * 2000, 1000) is None
+
+
+def test_validate_stat_key_custom_bound():
+    assert validate_stat_key(30148, max_index=30149)
+    assert not validate_stat_key(30150, max_index=30149)

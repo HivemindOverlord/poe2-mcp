@@ -7,6 +7,7 @@ December 12, 2025 - Full independence implementation.
 import json
 import logging
 import struct
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -107,8 +108,12 @@ class FreshDataProvider:
         self._granted_effects: Dict[str, Dict] = {}
         self._stats: Dict[int, str] = {}
         self._base_items: Dict[str, Dict] = {}
+        self._uniques: Optional[List[Dict]] = None  # lazy-loaded (see get_all_uniques)
 
         self._load_all_data()
+        # Canonical base items override whatever the load path above produced
+        # (complete_models carries none; the legacy cache/raw path mis-read Name).
+        self._load_base_items_canonical()
 
     def _load_all_data(self):
         """Load all game data from fresh extractions."""
@@ -211,6 +216,32 @@ class FreshDataProvider:
             logger.warning(f"Failed to load from complete_models: {e}")
             return False
 
+    def _load_base_items_canonical(self) -> bool:
+        """Load base items from data/game/base_items/ (.datc64-extracted SSoT).
+
+        Built by scripts/extract_base_items_v1.py. Records carry item class,
+        size, drop level, tags, implicit mod ids and armour/weapon/block/
+        requirement blocks. Returns False (leaving any existing set) if absent.
+        """
+        if not BASE_ITEMS_CANONICAL.exists():
+            return False
+        try:
+            with open(BASE_ITEMS_CANONICAL, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            items = data.get("base_items", [])
+            # Accept both the list form (extract_base_items_v1.py) and the
+            # older {id: record} dict form (#205) so a stale file still loads.
+            if isinstance(items, dict):
+                items = [dict(v, id=v.get("id", k)) for k, v in items.items()]
+            self._base_items = {i["id"]: i for i in items if i.get("id")}
+            logger.info(
+                f"Loaded {len(self._base_items)} base items from canonical data/game/base_items/"
+            )
+            return True
+        except Exception as e:
+            logger.warning(f"Failed to load canonical base_items: {e}")
+            return False
+
     def _load_support_gems_canonical(self) -> bool:
         """Load support gems from data/game/support_gems/ (.datc64-extracted SSoT).
 
@@ -239,30 +270,6 @@ class FreshDataProvider:
             return True
         except Exception as e:
             logger.warning(f"Failed to load canonical support_gems: {e}")
-            return False
-
-    def _load_base_items_canonical(self) -> bool:
-        """Load base items from data/game/base_items/ (.datc64-extracted SSoT, #205).
-
-        Returns True if the canonical file was loaded (populating
-        self._base_items), False if it's missing. There is no legacy
-        fallback source for base items — before this file existed, nothing
-        populated base items at all (see the #205 investigation notes in
-        extract_base_items_data.py).
-        """
-        if not BASE_ITEMS_CANONICAL.exists():
-            return False
-        try:
-            with open(BASE_ITEMS_CANONICAL, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            loaded = 0
-            for item_id, item_data in data.get("base_items", {}).items():
-                self._base_items[item_id] = item_data
-                loaded += 1
-            logger.info(f"Loaded {loaded} base items from canonical data/game/base_items/")
-            return True
-        except Exception as e:
-            logger.warning(f"Failed to load canonical base_items: {e}")
             return False
 
     def _load_from_cache(self) -> bool:
@@ -481,8 +488,10 @@ class FreshDataProvider:
 
         for i in range(parser.row_count):
             row = parser.read_row(i)
+            # BaseItemTypes: Id String@0, ItemClass Key@8, Name String@32
+            # (stable 0.5 -> 1.0). Offset 8 is the ItemClass key, not the name.
             id_ptr = parser.read_int64(row, 0)
-            name_ptr = parser.read_int64(row, 8)
+            name_ptr = parser.read_int64(row, 32)
 
             item_id = parser.read_string(id_ptr)
             name = parser.read_string(name_ptr)
@@ -544,12 +553,23 @@ class FreshDataProvider:
         """Get support gem data by ID."""
         return self._support_gems.get(gem_id)
 
+    @staticmethod
+    def _fold_accents(text: str) -> str:
+        """'Oisín's Oath' -> 'Oisin's Oath'. 1.0 .datc64 names carry accents
+        (Oisín, Mórrigan); players and PoB type them without."""
+        return "".join(
+            c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
+        )
+
     def get_support_gem_by_name(self, name: str) -> Optional[Dict]:
-        """Get support gem data by display name (case-insensitive)."""
+        """Get support gem data by display name (case- and accent-insensitive)."""
+        name = self._fold_accents(name)
         name_lower = name.lower().replace(" support", "").replace("support ", "").strip()
         for gem_id, gem_data in self._support_gems.items():
             # Use 'display_name' field - this is what complete_models/support_gems.json uses
-            gem_name = gem_data.get("display_name", gem_data.get("name", "")).lower()
+            gem_name = self._fold_accents(
+                gem_data.get("display_name", gem_data.get("name", ""))
+            ).lower()
             # Check exact match
             if gem_name == name_lower or gem_name == name.lower():
                 return gem_data
@@ -565,11 +585,13 @@ class FreshDataProvider:
 
     def search_support_gems(self, query: str) -> List[Dict]:
         """Search support gems by partial name match."""
-        query_lower = query.lower()
+        query_lower = self._fold_accents(query).lower()
         results = []
         for gem_id, gem_data in self._support_gems.items():
             # Use 'display_name' field - this is what complete_models/support_gems.json uses
-            name = gem_data.get("display_name", gem_data.get("name", "")).lower()
+            name = self._fold_accents(
+                gem_data.get("display_name", gem_data.get("name", ""))
+            ).lower()
             if query_lower in name or query_lower in gem_id.lower():
                 results.append(gem_data)
         return results
@@ -599,6 +621,51 @@ class FreshDataProvider:
         return self._base_items.copy()
 
     # =========================================================================
+    # UNIQUE ITEMS
+    # =========================================================================
+
+    def _load_uniques(self) -> List[Dict]:
+        """Lazily load unique items from data/game/uniques/uniques.json.
+
+        Roster + mod text come from the PoB2 clone (oracle, ratified); in-game
+        existence is flagged per-record via 'confirmed_in_game_data'. Built by
+        scripts/extract_uniques_data.py. Cached after first access.
+        """
+        if self._uniques is not None:
+            return self._uniques
+        path = GAME_DATA_PATH / "uniques" / "uniques.json"
+        if not path.exists():
+            logger.warning(f"Uniques data not found: {path}")
+            self._uniques = []
+            return self._uniques
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self._uniques = data.get("uniques", [])
+            logger.info(f"Loaded {len(self._uniques)} unique items")
+        except Exception as e:
+            logger.warning(f"Failed to load uniques: {e}")
+            self._uniques = []
+        return self._uniques
+
+    def get_all_uniques(self) -> List[Dict]:
+        """Get all unique items (copy)."""
+        return list(self._load_uniques())
+
+    def get_unique_by_name(self, name: str) -> Optional[Dict]:
+        """Get a unique item by name (case- and punctuation-insensitive)."""
+        import re
+
+        def norm(s: str) -> str:
+            return re.sub(r"[^a-z0-9]", "", s.lower())
+
+        target = norm(name)
+        for u in self._load_uniques():
+            if norm(u.get("name", "")) == target:
+                return u
+        return None
+
+    # =========================================================================
     # STATISTICS
     # =========================================================================
 
@@ -613,6 +680,7 @@ class FreshDataProvider:
             "granted_effects": len(self._granted_effects),
             "stats": len(self._stats),
             "base_items": len(self._base_items),
+            "uniques": len(self._load_uniques()),
         }
 
 

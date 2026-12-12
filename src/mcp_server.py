@@ -520,6 +520,11 @@ class PoE2BuildOptimizerMCP:
                 return await self._handle_list_all_notables(arguments)
             elif name == "inspect_passive_node":
                 return await self._handle_inspect_passive_node(arguments)
+            # UNIQUE ITEM TOOLS
+            elif name == "list_all_uniques":
+                return await self._handle_list_all_uniques(arguments)
+            elif name == "inspect_unique":
+                return await self._handle_inspect_unique(arguments)
             # BASE ITEM DATA TOOLS (2 new tools)
             elif name == "list_all_base_items":
                 return await self._handle_list_all_base_items(arguments)
@@ -1027,7 +1032,7 @@ class PoE2BuildOptimizerMCP:
                         "item mods grant or reference a stat. Accepts a stat_id, a "
                         "stat_id substring, or stat text (e.g. 'withered', "
                         "'spell_minimum_base_fire_damage', 'chance to Shock'). Sources: "
-                        "skill_gems_v2 statSets (1,249 skills), psg_passive_nodes "
+                        "skill_gems_v2 statSets (~1,842 records), psg_passive_nodes "
                         "(keystones/notables/smalls), ascendancy notables (when local "
                         "data present), and the canonical mods table."
                     ),
@@ -1069,7 +1074,7 @@ class PoE2BuildOptimizerMCP:
                                     "Spell name (e.g. 'Ice Nova', 'Fireball', 'Spark'). "
                                     "Looked up first in the built-in SPELL_DATABASE "
                                     "(arc/spark/fireball), then in data/game/skill_gems/"
-                                    "skill_gems_v2.json (~1,249 spells, post-#119). "
+                                    "skill_gems_v2.json (~1,842 skill records, post-#119). "
                                     "If neither resolves, supply spell_stats."
                                 ),
                             },
@@ -1172,8 +1177,8 @@ class PoE2BuildOptimizerMCP:
                                     "chaos, physical} override of the expected hit's type "
                                     "split — otherwise derived from spell base type + added "
                                     "damage}. PoE2 ailment math: ignite 20%/s of fire hit "
-                                    "for 4s; poison 20%/s of phys+chaos for 2s (stack limit "
-                                    "applies); bleed 15%/s of phys for 5s, x2 while moving/"
+                                    "for 5s; poison 20%/s of phys+chaos for 4s (stack limit "
+                                    "applies); bleed 30%/s of phys for 8s, x2 while moving/"
                                     "aggravated. Non-stacking ailments cap at 1 active."
                                 ),
                             },
@@ -1399,6 +1404,78 @@ class PoE2BuildOptimizerMCP:
                                 "type": "integer",
                                 "description": "Numeric ID of the passive node (alternative to name)",
                             },
+                        },
+                    },
+                ),
+                # ============================================
+                # UNIQUE ITEM TOOLS
+                # ============================================
+                types.Tool(
+                    name="list_all_uniques",
+                    description=(
+                        "List PoE2 unique items with optional filters. Each entry carries base "
+                        "type, equipment slot, granted skill, league/drop source, and a rarity "
+                        "proxy (drop_tier: boss/league/vendor/general + base_competition). "
+                        "Roster + mod text sourced from the PoB2 community dataset (verify "
+                        "balance numbers against the in-game tooltip); in-game existence is "
+                        "flagged per item via confirmed_in_game_data."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "slot": {
+                                "type": "string",
+                                "description": "Filter by equipment slot (e.g. 'helmet', 'wand', 'ring', 'body', 'amulet')",
+                            },
+                            "base": {
+                                "type": "string",
+                                "description": "Filter by base item type substring (e.g. 'Greathelm', 'Sapphire Ring')",
+                            },
+                            "name": {
+                                "type": "string",
+                                "description": "Filter by unique name substring",
+                            },
+                            "league": {
+                                "type": "string",
+                                "description": "Filter by league restriction substring (e.g. 'Runes of Aldur')",
+                            },
+                            "drop_tier": {
+                                "type": "string",
+                                "enum": ["boss", "league", "vendor", "general"],
+                                "description": "Filter by rarity/drop tier. 'boss' = boss-locked (rarest), 'general' = shared drop pool.",
+                            },
+                            "confirmed_only": {
+                                "type": "boolean",
+                                "default": False,
+                                "description": "If true, only uniques whose name is confirmed present in the local extracted game data.",
+                            },
+                            "sort_by": {
+                                "type": "string",
+                                "enum": ["name", "base", "slot", "rarity"],
+                                "default": "name",
+                                "description": "Sort order. 'rarity' sorts rarest-first (boss > league > vendor > general).",
+                            },
+                            "limit": {"type": "integer", "default": 100},
+                            "offset": {"type": "integer", "default": 0},
+                        },
+                    },
+                ),
+                types.Tool(
+                    name="inspect_unique",
+                    description=(
+                        "Get complete details for a specific unique item by name: base type, "
+                        "slot, granted skill, implicits, sockets, all explicit mods (with variant "
+                        "tags), league/drop source, and rarity proxy. Mod text is from the PoB2 "
+                        "community dataset — verify balance-sensitive numbers against the in-game tooltip."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "unique_name": {
+                                "type": "string",
+                                "description": "Name of the unique (e.g. \"Runeseeker's Call\", 'Abyssus'). Punctuation-insensitive.",
+                            },
+                            "name": {"type": "string", "description": "Alias for unique_name"},
                         },
                     },
                 ),
@@ -3527,7 +3604,7 @@ Consider:
                     local_patch=local_patch
                 )
             else:
-                # Normalize: live is "PassiveTree-0.5" → "0.5"; local is "0.5" (just the patch)
+                # Normalize: live is "PassiveTree-<patch>" → "<patch>"; local is "<patch>" (e.g. "1.0")
                 live_normalized = live_passive_tree.replace("PassiveTree-", "")
                 if str(local_patch) == live_normalized:
                     response += f":white_check_mark: **Current.** Your local data ({local_source}) matches the live patch (`{live_passive_tree}`).\n"
@@ -4243,7 +4320,7 @@ Consider:
                     spell = calc.SPELL_DATABASE[key]
                     spell_source = f"built-in SPELL_DATABASE[{key!r}]"
                 else:
-                    # Fall back to skill_gems_v2 lookup (#119, ~1,249 spells).
+                    # Fall back to skill_gems_v2 lookup (#119, ~1,842 skill records).
                     v2 = resolve_spell_from_v2(spell_name, gem_level=gem_level)
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
@@ -4286,7 +4363,7 @@ Consider:
                             "Error: provide spell_name (lookup) or spell_stats (custom). "
                             "Built-in spells: "
                             + ", ".join(sorted(calc.SPELL_DATABASE.keys()))
-                            + ". Or any of ~1,249 spells from data/game/skill_gems/skill_gems_v2.json."
+                            + ". Or any of ~1,842 skill records from data/game/skill_gems/skill_gems_v2.json."
                         ),
                     )
                 ]
@@ -5268,14 +5345,19 @@ Consider:
             reqs = support_data.get("requirements", {})
             if reqs:
                 req_parts = []
-                if "level" in reqs:
+                if reqs.get("level"):
                     req_parts.append(f"Level {reqs['level']}")
-                if "str" in reqs:
-                    req_parts.append(f"{reqs['str']} Str")
-                if "dex" in reqs:
-                    req_parts.append(f"{reqs['dex']} Dex")
-                if "int" in reqs:
-                    req_parts.append(f"{reqs['int']} Int")
+                attrs = {k: reqs.get(k) or 0 for k in ("str", "dex", "int")}
+                # 1.0 datc64 supports carry skillgems Str/Dex/Int as an
+                # attribute WEIGHTING that sums to 100 (e.g. 100 Dex = pure
+                # Dex gem), not flat requirements; label it so players don't
+                # read "100 Dex" as a flat stat requirement.
+                if sum(attrs.values()) == 100:
+                    weights = [f"{v}% {k.capitalize()}" for k, v in attrs.items() if v]
+                    if weights:
+                        req_parts.append(f"Attribute weighting {' / '.join(weights)}")
+                else:
+                    req_parts.extend(f"{v} {k.capitalize()}" for k, v in attrs.items() if v)
                 if req_parts:
                     response += f"**Requirements**: {', '.join(req_parts)}\n\n"
 
@@ -6640,7 +6722,7 @@ Could not extract account and character from URL.
         # back to the raw slug for leagues we don't know yet (the fetcher's
         # slug normalisation passes it through unchanged), then to the
         # current league.
-        league = parsed["league"] or parsed["league_slug"] or "Runes of Aldur"
+        league = parsed["league"] or parsed["league_slug"] or "Conquerors of Wraeclast"
 
         return await self._handle_analyze_character(
             {"account": parsed["account"], "character": parsed["character"], "league": league}
@@ -6825,6 +6907,186 @@ Could not extract account and character from URL.
             logger.error(f"Error inspecting keystone: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    # =========================================================================
+    # UNIQUE ITEM HANDLERS
+    # =========================================================================
+
+    # Rarest-first ordering for the 'rarity' sort + boss/league emphasis.
+    _UNIQUE_TIER_RANK = {"boss": 0, "league": 1, "vendor": 2, "general": 3, "unknown": 4}
+
+    async def _handle_list_all_uniques(self, args: dict) -> List[types.TextContent]:
+        """List unique items with slot/base/name/league/drop_tier filters."""
+        try:
+            from src.data.fresh_data_provider import get_fresh_data_provider
+
+            provider = get_fresh_data_provider()
+            uniques = provider.get_all_uniques()
+            if not uniques:
+                return [
+                    types.TextContent(
+                        type="text",
+                        text=(
+                            "Error: unique item data not available. Run "
+                            "`python scripts/extract_uniques_data.py` to build "
+                            "data/game/uniques/uniques.json."
+                        ),
+                    )
+                ]
+
+            slot = (args.get("slot") or "").strip().lower()
+            base = (args.get("base") or "").strip().lower()
+            name_f = (args.get("name") or "").strip().lower()
+            league_f = (args.get("league") or "").strip().lower()
+            drop_tier = (args.get("drop_tier") or "").strip().lower()
+            confirmed_only = bool(args.get("confirmed_only", False))
+            sort_by = args.get("sort_by", "name")
+            limit = int(args.get("limit", 100))
+            offset = int(args.get("offset", 0))
+
+            def keep(u: dict) -> bool:
+                if slot and (u.get("slot") or "").lower() != slot:
+                    return False
+                if base and base not in (u.get("base") or "").lower():
+                    return False
+                if name_f and name_f not in u.get("name", "").lower():
+                    return False
+                if league_f and league_f not in (u.get("league") or "").lower():
+                    return False
+                if drop_tier and u.get("rarity", {}).get("drop_tier") != drop_tier:
+                    return False
+                if confirmed_only and not u.get("confirmed_in_game_data"):
+                    return False
+                return True
+
+            filtered = [u for u in uniques if keep(u)]
+
+            if sort_by == "base":
+                filtered.sort(key=lambda u: ((u.get("base") or "").lower(), u["name"].lower()))
+            elif sort_by == "slot":
+                filtered.sort(key=lambda u: ((u.get("slot") or "").lower(), u["name"].lower()))
+            elif sort_by == "rarity":
+                filtered.sort(
+                    key=lambda u: (
+                        self._UNIQUE_TIER_RANK.get(
+                            u.get("rarity", {}).get("drop_tier", "unknown"), 5
+                        ),
+                        u["name"].lower(),
+                    )
+                )
+            else:
+                filtered.sort(key=lambda u: u["name"].lower())
+
+            total = len(filtered)
+            page = filtered[offset : offset + limit]
+
+            lines = [f"# Unique Items ({total} match{'es' if total != 1 else ''})"]
+            if offset or total > len(page):
+                lines.append(f"_Showing {len(page)} (offset {offset}, limit {limit})._")
+            lines.append("")
+            for u in page:
+                tier = u.get("rarity", {}).get("drop_tier", "unknown")
+                bits = [f"**{u['name']}**"]
+                if u.get("base"):
+                    bits.append(u["base"])
+                if u.get("slot"):
+                    bits.append(f"_{u['slot']}_")
+                tags = [tier]
+                if u.get("league"):
+                    tags.append(f"League: {u['league']}")
+                if not u.get("confirmed_in_game_data"):
+                    tags.append("unconfirmed-in-game-data")
+                lines.append(f"- {' — '.join(bits)}  ({', '.join(tags)})")
+
+            lines.append(
+                "\n"
+                + format_provenance(
+                    INTERPRETED, source="data/game/uniques/uniques.json (PoB2 oracle)"
+                )
+            )
+            return [types.TextContent(type="text", text="\n".join(lines))]
+
+        except Exception as e:
+            logger.error(f"Error listing uniques: {e}")
+            return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    async def _handle_inspect_unique(self, args: dict) -> List[types.TextContent]:
+        """Full detail for one unique. Accepts unique_name or name (alias)."""
+        try:
+            from src.data.fresh_data_provider import get_fresh_data_provider
+
+            unique_name = (args.get("unique_name") or args.get("name") or "").strip()
+            if not unique_name:
+                return [
+                    types.TextContent(
+                        type="text", text="Error: unique_name (or alias: name) is required"
+                    )
+                ]
+
+            provider = get_fresh_data_provider()
+            found = provider.get_unique_by_name(unique_name)
+
+            if not found:
+                all_names = [u["name"] for u in provider.get_all_uniques()]
+                suggestions = did_you_mean(unique_name, all_names, k=5)
+                if suggestions:
+                    body = f"# Unique Not Found\n\nNo match for '{unique_name}'. Did you mean:\n\n"
+                    body += "".join(f"- {n}\n" for n in suggestions)
+                    body += "\nCall `inspect_unique` with one of these names for full detail.\n"
+                else:
+                    body = (
+                        f"# Unique Not Found\n\nNo unique matching '{unique_name}'. "
+                        f"`list_all_uniques` enumerates every unique in the local dataset.\n"
+                    )
+                return [types.TextContent(type="text", text=body)]
+
+            rarity = found.get("rarity", {})
+            lines = [f"# {found['name']}"]
+            if found.get("base"):
+                lines.append(f"**Base:** {found['base']}")
+            if found.get("slot"):
+                lines.append(f"**Slot:** {found['slot']}")
+            if found.get("grants_skill"):
+                lines.append(f"**Grants Skill:** {found['grants_skill']}")
+            if found.get("sockets"):
+                lines.append(f"**Sockets:** {found['sockets']}")
+            if found.get("implicits"):
+                lines.append(f"**Implicits:** {found['implicits']}")
+
+            drop_bits = [f"tier `{rarity.get('drop_tier', 'unknown')}`"]
+            if rarity.get("base_competition"):
+                drop_bits.append(f"{rarity['base_competition']} uniques share this base")
+            lines.append(f"**Rarity:** {', '.join(drop_bits)}")
+            if found.get("source"):
+                lines.append(f"**Drop Source:** {found['source']}")
+            if found.get("league"):
+                lines.append(f"**League:** {found['league']}")
+            lines.append(
+                f"**In extracted game data:** {'yes' if found.get('confirmed_in_game_data') else 'no (PoB-only)'}"
+            )
+
+            if found.get("variants"):
+                lines.append("\n**Variants:** " + " | ".join(found["variants"]))
+
+            mods = found.get("mods", [])
+            lines.append("\n## Mods")
+            if mods:
+                for m in mods:
+                    lines.append(f"- {m}")
+            else:
+                lines.append("_No mod text available for this unique._")
+
+            lines.append(
+                "\n"
+                + format_provenance(
+                    INTERPRETED, source="data/game/uniques/uniques.json (PoB2 oracle)"
+                )
+            )
+            return [types.TextContent(type="text", text="\n".join(lines))]
+
+        except Exception as e:
+            logger.error(f"Error inspecting unique: {e}")
+            return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
     async def _handle_list_all_notables(self, args: dict) -> List[types.TextContent]:
         """List all notable passive nodes"""
         try:
@@ -6989,20 +7251,39 @@ Could not extract account and character from URL.
             source_label = "data/game/ (FreshDataProvider)"
 
             if base_items:
+                # If filter_type names an item class exactly (e.g. "targe",
+                # "Tower Shields"), match on class only -- substring matching
+                # would also pull in "Heist Targets" etc.
+                class_keys = {
+                    k.lower()
+                    for d in base_items.values()
+                    for k in (d.get("item_class") or "", d.get("item_class_name") or "")
+                    if k
+                }
+                exact_class = filter_type and (
+                    filter_type in class_keys or f"{filter_type}s" in class_keys
+                )
                 for item_id, item_data in base_items.items():
                     name = item_data.get("name", item_id)
+                    # Canonical records (data/game/base_items/) carry the item
+                    # class -- 1.0 split Shield into TowerShield/Targe/CrestShield.
+                    itype = item_data.get("item_class_name") or ""
+                    iclass = item_data.get("item_class") or ""
 
                     # Apply filters
-                    if (
-                        filter_type
-                        and filter_type not in item_id.lower()
-                        and filter_type not in name.lower()
+                    if exact_class:
+                        if filter_type not in (iclass.lower(), itype.lower()) and (
+                            f"{filter_type}s" != itype.lower()
+                        ):
+                            continue
+                    elif filter_type and not any(
+                        filter_type in field.lower() for field in (item_id, name, itype, iclass)
                     ):
                         continue
                     if filter_name and filter_name not in name.lower():
                         continue
 
-                    items_list.append({"id": item_id, "name": name, "type": ""})
+                    items_list.append({"id": item_id, "name": name, "type": itype})
             else:
                 # Fallback: the FreshDataProvider base-item set is empty when the
                 # raw baseitemtypes.datc64 is absent and complete_models carries
@@ -7082,12 +7363,22 @@ Could not extract account and character from URL.
             found_id = None
             item_name_lower = item_name.lower()
 
-            for item_id, item_data in base_items.items():
-                name = item_data.get("name", "")
-                if name.lower() == item_name_lower or item_name_lower in item_id.lower():
-                    found = item_data
-                    found_id = item_id
-                    break
+            # Exact display-name match first; when several rows share a name
+            # (legacy/non-droppable duplicates), prefer the droppable one.
+            exact = [
+                (item_id, item_data)
+                for item_id, item_data in base_items.items()
+                if item_data.get("name", "").lower() == item_name_lower
+            ]
+            if exact:
+                exact.sort(key=lambda kv: (kv[1].get("drop_level") or 0) <= 0)
+                found_id, found = exact[0]
+            else:
+                for item_id, item_data in base_items.items():
+                    if item_name_lower in item_id.lower():
+                        found = item_data
+                        found_id = item_id
+                        break
 
             # Try partial match
             if not found:
@@ -7135,8 +7426,13 @@ Could not extract account and character from URL.
 
             # Show all available fields
             for key, value in found.items():
-                if key not in ("name", "id", "row_index"):
-                    response += f"**{key.replace('_', ' ').title()}:** {value}\n"
+                if key in ("name", "id", "row_index"):
+                    continue
+                if isinstance(value, dict):
+                    value = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in value.items())
+                elif isinstance(value, list):
+                    value = ", ".join(str(v) for v in value) if value else "none"
+                response += f"**{key.replace('_', ' ').title()}:** {value}\n"
 
             response += "\n" + format_provenance(
                 CANONICAL, source="data/game/base_items/ (via FreshDataProvider)"

@@ -56,10 +56,11 @@ def test_canonical_path_exists():
 
 def test_load_count_matches_canonical(provider):
     """Loaded gem count must equal canonical file's record count, not the
-    smaller complete_models count. 680 is the post-Patch-0.5 number; the
-    pre-0.5 file had 551."""
-    assert len(provider._support_gems) == 680, (
-        f"Expected 680 support gems from canonical file, got "
+    smaller complete_models count. 706 is the PoE2 1.0 number (real
+    support gems from skillgems.datc64, [DNT]/[UNUSED] excluded); 0.5 had
+    680 (every IsSupport granted effect); the pre-0.5 file had 551."""
+    assert len(provider._support_gems) == 706, (
+        f"Expected 706 support gems from canonical file, got "
         f"{len(provider._support_gems)} — fresh_provider may still be reading "
         "the stale complete_models source."
     )
@@ -121,7 +122,9 @@ def test_tempestuous_tempo_still_resolves(provider):
     """Spot-check another support gem that existed in both complete_models
     and the canonical extraction. Tempestuous Tempo is a stable, established
     PoE2 support — if this stops resolving, the regression surface broke."""
-    tt = provider.get_support_gem_by_name("Tempestuous Tempo")
+    # 1.0 renamed the gem to "Rising Tempest" (same effect id
+    # SupportTempestuousTempoPlayer, supportgemfamily RisingTempest).
+    tt = provider.get_support_gem_by_name("Rising Tempest")
     assert tt is not None
     assert "TempestuousTempo" in tt.get("id", "")
 
@@ -140,3 +143,11 @@ def test_search_finds_wildfire(provider):
     ), f"search('wild') failed to surface Wildfire. Got: {sorted(names)}"
     # Sanity: also returns Wildshards variants
     assert any("Wildshards" in n for n in names if n)
+
+
+def test_accented_datc64_names_resolve_unaccented(provider):
+    """1.0 .datc64 names carry accents ("Oisín's Oath", "Mórrigan's
+    Insight"); PoB and players type them without. Lookup folds accents."""
+    oath = provider.get_support_gem_by_name("Oisin's Oath")
+    assert oath is not None and oath.get("id") == "SupportOisinsOathPlayer"
+    assert provider.get_support_gem_by_name("Morrigan's Insight") is not None

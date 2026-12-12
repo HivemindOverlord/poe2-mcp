@@ -49,6 +49,32 @@ def test_league_slug_hardcore_variants():
     assert f._to_poe_ninja_league_slug("Runes of Aldur HC SSF") == "runesofaldurhcssf"
 
 
+def test_league_slug_conquerors_of_wraeclast_variants():
+    """1.0 league: verbatim index-state names (2026-12-12) + aliases resolve."""
+    f = _bare_fetcher()
+    assert f._to_poe_ninja_league_slug("Conquerors of Wraeclast") == "conquerorsofwraeclast"
+    assert f._to_poe_ninja_league_slug("HC Conquerors of Wraeclast") == "conquerorsofwraeclasthc"
+    assert (
+        f._to_poe_ninja_league_slug("Conquerors of Wraeclast Hardcore") == "conquerorsofwraeclasthc"
+    )
+    assert f._to_poe_ninja_league_slug("SSF Conquerors of Wraeclast") == "conquerorsofwraeclastssf"
+    assert (
+        f._to_poe_ninja_league_slug("HC SSF Conquerors of Wraeclast")
+        == "conquerorsofwraeclasthcssf"
+    )
+    assert f._to_poe_ninja_league_slug("Standard") == "standard"
+    assert f._to_poe_ninja_league_slug("Hardcore") == "hardcore"
+
+
+def test_league_slug_to_display_conquerors_canonical():
+    """Reverse map returns the verbatim index-state display name."""
+    from src.api.poe_ninja_api import league_slug_to_display
+
+    assert league_slug_to_display("conquerorsofwraeclast") == "Conquerors of Wraeclast"
+    assert league_slug_to_display("conquerorsofwraeclasthc") == "HC Conquerors of Wraeclast"
+    assert league_slug_to_display("conquerorsofwraeclasthcssf") == "HC SSF Conquerors of Wraeclast"
+
+
 def test_league_slug_case_insensitive():
     """Case differences shouldn't break the mapping."""
     f = _bare_fetcher()

@@ -8,9 +8,11 @@ Provides high-level API for:
 - Finding nearest notables from a build
 - Analyzing build connectivity
 
-Uses data from:
-- PSG binary file (authoritative node IDs and connections)
-- PoB2 tree.json (names, stats, icons)
+Uses data from data/psg_passive_nodes.json, generated for PoE2 1.0 by
+scripts/extract_passive_tree_v2.py:
+- passiveskillgraph.psg (authoritative node IDs, groups, connections)
+- passiveskills.datc64 + stats.datc64 + statdescriptions/*.csd
+  (names, flags, ascendancy membership, rendered stat text, icons)
 """
 
 import json
@@ -102,7 +104,9 @@ class PassiveTreeResolver:
     """
 
     # Class starting node IDs (PoE2)
-    # PoE2 has 8 playable classes but only 6 starting positions (hexagon pattern)
+    # PoE2 1.0 has 10 playable classes but only 6 starting positions (hexagon pattern).
+    # 1.0 brought back Duelist (shares Mercenary's start) and Shadow (shares Monk's);
+    # verified via passiveskills.ClassStart -> characters.datc64.
     # Classes with the same attribute(s) share a starting position.
     # Position naming uses PSG/PoE1 internal names for the node IDs.
     #
@@ -136,6 +140,8 @@ class PassiveTreeResolver:
         "MERCENARY": 50986,
         "DRUID": 61525,
         "MONK": 44683,
+        "DUELIST": 50986,  # 1.0: Duelist (STR/DEX) shares Mercenary's starting position
+        "SHADOW": 44683,  # 1.0: Shadow (DEX/INT) shares Monk's starting position
     }
 
     # PoE2 Ascendancies mapped to base class
@@ -150,6 +156,7 @@ class PassiveTreeResolver:
         # Huntress ascendancies (DEX) - shares tree position with Ranger
         "Amazon": "HUNTRESS",
         "Ritualist": "HUNTRESS",
+        "Spirit Walker": "HUNTRESS",
         # Sorceress ascendancies (INT)
         "Stormweaver": "SORCERESS",
         "Chronomancer": "SORCERESS",
@@ -161,6 +168,10 @@ class PassiveTreeResolver:
         "Lich": "WITCH",
         "Abyssal Lich": "WITCH",
         # Mercenary ascendancies (STR/DEX)
+        # Duelist ascendancies (STR/DEX, 1.0) - shares tree position with Mercenary
+        "Master at Arms": "DUELIST",
+        "Knight": "DUELIST",
+        # Mercenary ascendancies (STR/DEX)
         "Witchhunter": "MERCENARY",
         "Gemling Legionnaire": "MERCENARY",
         "Tactician": "MERCENARY",
@@ -170,9 +181,14 @@ class PassiveTreeResolver:
         # Monk ascendancies (DEX/INT)
         "Invoker": "MONK",
         "Acolyte of Chayula": "MONK",
+        "Martial Artist": "MONK",
+        # Shadow ascendancies (DEX/INT, 1.0) - shares tree position with Monk
+        "Assassin": "SHADOW",
+        "Infiltrator": "SHADOW",
     }
 
-    # Tree region boundaries (computed from Voronoi clustering of 4,958 non-ascendancy nodes)
+    # Tree region boundaries (Voronoi clustering of the 1.0 non-ascendancy graph nodes;
+    # regenerate with scripts/compute_tree_regions.py after scripts/extract_passive_tree_v2.py)
     # Each node is assigned to its nearest class starting position.
     # Positive Y = bottom of tree, Negative Y = top
     # Positive X = right, Negative X = left
@@ -182,45 +198,45 @@ class PassiveTreeResolver:
     # E.g., Ranger and Huntress both use the RANGER region, Sorceress and Witch both use SORCERESS.
     TREE_REGIONS = {
         "MONK": {
-            "x_range": (1270.4, 17657.2),
-            "y_range": (-10429.8, -82.2),
-            "centroid": (7948.5, -4321.4),
-            "node_count": 739,
+            "x_range": (817.375, 12078.7),
+            "y_range": (-9954.9, -132.4),
+            "centroid": (6771.4, -3929.9),
+            "node_count": 761,
             "description": "Top-right, DEX/INT hybrid, elemental martial arts",
         },
         "MERCENARY": {
-            "x_range": (-8095.0, 4874.5),
-            "y_range": (1469.8, 20053.8),
-            "centroid": (-327.4, 9336.1),
-            "node_count": 816,
+            "x_range": (-5688.5, 5864.4),
+            "y_range": (1450.9, 12655.0),
+            "centroid": (61.9, 8119.2),
+            "node_count": 811,
             "description": "Bottom-center, STR/DEX hybrid, crossbow and grenades",
         },
         "RANGER": {
-            "x_range": (1274.7, 21814.3),
-            "y_range": (-2.4, 9944.3),
-            "centroid": (8069.1, 4128.0),
-            "node_count": 840,
+            "x_range": (814.3, 12637.875),
+            "y_range": (-3.5, 10328.9),
+            "centroid": (6795.0, 3889.8),
+            "node_count": 841,
             "description": "Bottom-right, pure DEX, bows and evasion (also Huntress)",
         },
         "SORCERESS": {
-            "x_range": (-6298.3, 6071.3),
-            "y_range": (-18720.7, -1404.7),
-            "centroid": (-185.8, -9093.6),
-            "node_count": 862,
+            "x_range": (-6126.7, 5787.6),
+            "y_range": (-12391.8, -1490.6),
+            "centroid": (-76.6, -7997.9),
+            "node_count": 840,
             "description": "Top-center, pure INT, elemental spells (also Witch)",
         },
         "WARRIOR": {
-            "x_range": (-22167.2, -1271.2),
-            "y_range": (0.5, 9579.9),
-            "centroid": (-8128.1, 4300.7),
-            "node_count": 726,
+            "x_range": (-12806.7, -880.4),
+            "y_range": (-152.4, 9957.0),
+            "centroid": (-6818.8, 3891.1),
+            "node_count": 739,
             "description": "Bottom-left, pure STR, melee and armor",
         },
         "DRUID": {
-            "x_range": (-22597.4, -1245.2),
-            "y_range": (-10437.4, -155.3),
-            "centroid": (-8159.0, -4008.8),
-            "node_count": 975,
+            "x_range": (-12562.6, -813.7),
+            "y_range": (-10530.6, -17.0),
+            "centroid": (-6915.5, -3946.6),
+            "node_count": 943,
             "description": "Top-left, STR/INT hybrid, shapeshifting and nature magic",
         },
     }
@@ -230,6 +246,8 @@ class PassiveTreeResolver:
     REGION_ALIASES = {
         "HUNTRESS": "RANGER",  # Huntress (DEX) shares Ranger's region
         "WITCH": "SORCERESS",  # Witch (INT) shares Sorceress's region
+        "DUELIST": "MERCENARY",  # 1.0: Duelist shares Mercenary's region
+        "SHADOW": "MONK",  # 1.0: Shadow shares Monk's region
     }
 
     # Class starting positions (authoritative coordinates from PSG data)
@@ -242,7 +260,9 @@ class PassiveTreeResolver:
         "DRUID": {"x": -1245.175, "y": -728.895},  # Top-left (was TEMPLAR)
         "SORCERESS": {"x": 0.005, "y": -1490.585},  # Also Witch
         "WITCH": {"x": 0.005, "y": -1490.585},  # Same as Sorceress
-        "MONK": {"x": 1270.425, "y": -728.835},  # Top-right (was SHADOW)
+        "MONK": {"x": 1270.425, "y": -728.835},  # Top-right (also Shadow)
+        "SHADOW": {"x": 1270.425, "y": -728.835},  # 1.0: same as Monk
+        "DUELIST": {"x": 1.945, "y": 1469.815},  # 1.0: same as Mercenary
     }
 
     def __init__(self, data_dir: Optional[Path] = None):

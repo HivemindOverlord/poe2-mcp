@@ -7,6 +7,44 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ---
 
+## Version 1.1.0 (2026-12-12) - PoE2 1.0 Full Release data
+
+Re-extracts every game dataset from the patched 1.0 install (1,105 balance tables, 849 stat-description files, passive graph) and updates specs, resolvers and runtime code for the 1.0 schema.
+
+--- BREAKING CHANGES ---
+* Update default league to "Conquerors of Wraeclast" (`conquerorsofwraeclast` + hc/ssf/hcssf); Runes of Aldur moves to old leagues
+* Rename 54 gems per 1.0 (e.g. Projectile Deceleration -> Heavy Projectiles I, Concentrated Effect -> Concentrated Area, Increased Area of Effect -> Magnified Area I/II); old names still resolve in incompatibility rules
+
+--- MCP Tools ---
+* Fix `list_all_base_items` / `inspect_base_item` never reaching extracted base items (fell back to a Nov-2025 DB); `filter_type` now matches item class exactly
+* Fix `inspect_support_gem` showing attribute weighting as flat requirements
+* Fix support gems reporting a phantom 10 mana cost on spirit gems
+* Update support lookup to be accent-insensitive
+
+--- Calculators ---
+* Update ailment constants from 1.0 `gameconstants.datc64`: poison 4s, ignite 5s, bleed 30%/s for 8s (60%/s moving)
+
+--- Database ---
+* Update `mods` to 18,697 records; 1.0 inserted a 16-byte column at offset 238; Stat5/Stat6 now extracted
+* Update `stats` to 30,149 records; 1.0 renumbered stat rows
+* Update `passive_tree` to 10,948 rows with real node ids, ascendancy keys and stat text rendered from game `.csd` files
+* Update `ascendancies` to 27 active, adding Duelist (Master at Arms, Knight) and Shadow (Assassin, Infiltrator); ascendancy nodes now datc64-sourced
+* Update `support_gems` to 706 records sourced from datc64 with stat effects
+* Update `skill_gems` to 1,244 gems; level requirement, cost and spirit overlaid from datc64 (100% reconciled against PoB 1.0)
+* Update `stat_descriptions` to 18,472 entries across 27 families, plus 826 per-skill files
+* Add `base_items` dataset (5,855 player-visible bases; Shield split into TowerShield/Targe/CrestShield)
+* Add `uniques` dataset (516 uniques, 68 new in 1.0)
+* Fix `spawn_tags.json` reading a stale tag table and listing zero-weight tags
+* Update `schema_fingerprints.json` baseline to 1,105 tables
+
+--- API ---
+* Add 1.0 league mappings from poe.ninja index-state
+
+--- Infrastructure ---
+* Add `passiveskills_spec.py`, `skill_gems_spec.py` and `csd_renderer.py`; update `mods_spec`, `granted_effects_spec` and `characters_spec` for 1.0 layouts
+* Add `extract_passive_tree_v2.py`, `extract_gems_datc64_v3.py` and `extract_base_items_v1.py`; un-ignore the full extraction pipeline so 1.0 data can be reproduced
+* Fix PoB XML export emitting `0_3` versions and PoE1 class ids; now emits `targetVersion="0_1"` / `treeVersion="1_0"` with 1.0 class and ascendancy ids
+
 ## Version 1.0.4 (2026-06-16) - permissioned self-update
 
 Closes the "no data release published" gap and adds a consent-based self-update path so the server updates its game data and code only with the user's permission.

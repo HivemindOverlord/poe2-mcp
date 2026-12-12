@@ -95,16 +95,16 @@ class CharacterFetcher:
         """
         Convert league display name to poe.ninja URL slug.
 
-        poe.ninja's 0.5 profile/events APIs require the league slug as a
-        path segment (e.g. "runesofaldur"). The slug is what /poe2/api/data/
+        poe.ninja's profile/events APIs (0.5+) require the league slug as a
+        path segment (e.g. "conquerorsofwraeclast"). The slug is what /poe2/api/data/
         index-state returns as ``buildLeagues[].url``. Reuses
         ``PoeNinjaAPI.LEAGUE_MAPPINGS`` for the canonical mapping.
 
         Args:
-            league: Display league name (e.g., "Runes of Aldur")
+            league: Display league name (e.g., "Conquerors of Wraeclast")
 
         Returns:
-            URL slug (e.g., "runesofaldur"). Falls back to a lowercased
+            URL slug (e.g., "conquerorsofwraeclast"). Falls back to a lowercased
             no-space version of the input when the mapping is missing —
             works for "Standard"/"Hardcore"-style canonical names.
         """
@@ -394,8 +394,8 @@ class CharacterFetcher:
         2. ``GET /poe2/api/profile/characters/{account}/{leagueUrl}/{character}/model/{version}``
            -> JSON ``{type, charModel: {...}}``
 
-        The ``{leagueUrl}`` segment is the league slug (``runesofaldur``,
-        ``runesofaldurhc``, ``standard``, ...) — NOT the display name. The
+        The ``{leagueUrl}`` segment is the league slug (``conquerorsofwraeclast``,
+        ``conquerorsofwraeclasthc``, ``standard``, ...) — NOT the display name. The
         endpoint is fully public; no auth required.
         """
         try:
@@ -644,7 +644,7 @@ class CharacterFetcher:
         via the PoB importer and used as the **primary** parse route (#132).
         This sidesteps our local passive-tree resolution gap (CLAUDE.md
         CRITICAL #1): PoB exports embed all allocated passives in their own
-        ``passiveTreeName: "PassiveTree-0.5"`` format. poe.ninja-only fields
+        ``passiveTreeName: "PassiveTree-<patch>"`` format. poe.ninja-only fields
         not present in the PoB payload (``defensiveStats``, ``breakdowns``,
         ``league``, ``experience``, ``lastSeen``...) are merged on top.
 
@@ -707,7 +707,7 @@ class CharacterFetcher:
         # ------------------------------------------------------------------
         # Merge PoB-derived fields when available. PoB is authoritative for
         # items/skills/passive_tree (its export embeds them in
-        # PassiveTree-0.5 format, no local resolution needed). poe.ninja-only
+        # PassiveTree-<patch> format, no local resolution needed). poe.ninja-only
         # metadata (account, league, experience, defensiveStats, breakdowns)
         # stays from the manual normalize above.
         # ------------------------------------------------------------------
