@@ -7,6 +7,26 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ---
 
+## Version 1.1.1 (2026-12-12) - 1.0 class/ascendancy matrix
+
+Runs every class-carrying tool path (passive tree, PoB export, poe.ninja lookup, build compare) across all 37 playable 1.0 identities (27 ascendancies plus 10 unascended classes) and fixes what failed.
+
+--- MCP Tools ---
+* Fix `export_pob` producing codes PoB 1.0 cannot load: the tool ran a stub that wrote a `PathOfBuilding` root with no Spec, losing class and ascendancy for every class; it now uses `PoBXMLGenerator` (PathOfBuilding2, 1.0 class/ascendancy ids)
+* Fix `export_pob` silently exporting a Warrior for unknown classes or poe.ninja's "class = ascendancy name" shape; unknown classes and class/ascendancy mismatches now return a clear error
+* Fix `inspect_passive_node` not finding Abyssal Lich nodes, ascendancy choice options or cut content; it falls back to ascendancy data and shows what the node replaces
+* Fix `inspect_passive_node` returning "Node Not Found" for numeric ids sent as strings
+
+--- Database ---
+* Fix Abyssal Lich listing 4 of its 13 nodes; overrides now come from `ascendancypassiveskilloverrides.datc64`, and each node records the Lich node it `replaces`
+* Fix Blood Mage listing the cut "DNT Risen Flesh" notable and the dead-end small leading to it; both move to off-graph with `cut_content`
+
+--- Bug Fixes ---
+* Fix PoB import reporting an ascendancy of "None" for unascended characters, which sent "None" as the ladder class filter in `compare_to_top_players`
+
+--- Infrastructure ---
+* Add `test_class_ascendancy_matrix_1_0.py`: 227 tests across 37 class/ascendancy rows and 4 tool paths, with expected ids taken from game data
+
 ## Version 1.1.0 (2026-12-12) - PoE2 1.0 Full Release data
 
 Re-extracts every game dataset from the patched 1.0 install (1,105 balance tables, 849 stat-description files, passive graph) and updates specs, resolvers and runtime code for the 1.0 schema.

@@ -5,7 +5,7 @@
     "keystones": 165,
     "notables": 2491,
     "ascendancy_classes": 37,
-    "ascendancy_nodes": 620,
+    "ascendancy_nodes": 629,
     "mastery_effects": 326,
     "source": "passiveskills.datc64 + stats.datc64 + statdescriptions/*.csd + passiveskillgraph.psg",
     "patch_version": "1.0",
@@ -174450,7 +174450,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 23352,
+      "replaces_name": "Rupture the Soul"
     },
     "AscendancyAltWitch1Notable2": {
       "row_index": 6899,
@@ -174475,7 +174477,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 26085,
+      "replaces_name": "Necromantic Conduit"
     },
     "AscendancyAltWitch1Notable3": {
       "row_index": 6900,
@@ -174505,7 +174509,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 2877,
+      "replaces_name": "Blackened Heart"
     },
     "AscendancyAltWitch1Notable4": {
       "row_index": 6901,
@@ -174531,7 +174537,9 @@
       },
       "granted_skill": "Abyssal Apparition",
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 2516,
+      "replaces_name": "Price of Power"
     },
     "AscendancyAltWitch3Small1": {
       "row_index": 6902,
@@ -174543,8 +174551,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174556,7 +174564,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 8611,
+      "replaces_name": "Curse Area"
     },
     "AscendancyAltWitch3Small2": {
       "row_index": 6903,
@@ -174568,8 +174578,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174581,7 +174591,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 62797,
+      "replaces_name": "Curse Area"
     },
     "AscendancyAltWitch3Small3": {
       "row_index": 6904,
@@ -174593,8 +174605,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174606,7 +174618,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 20772,
+      "replaces_name": "Mana"
     },
     "AscendancyAltWitch3Small4": {
       "row_index": 6905,
@@ -174618,8 +174632,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174631,7 +174645,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 51142,
+      "replaces_name": "Mana"
     },
     "AscendancyAltWitch3Small5": {
       "row_index": 6906,
@@ -174643,8 +174659,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174656,7 +174672,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 36696,
+      "replaces_name": "Life"
     },
     "AscendancyAltWitch3Small6": {
       "row_index": 6907,
@@ -174668,8 +174686,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174681,7 +174699,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 33141,
+      "replaces_name": "Life"
     },
     "AscendancyAltWitch3Small7_": {
       "row_index": 6908,
@@ -174693,8 +174713,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174706,7 +174726,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 39241,
+      "replaces_name": "Energy Shield"
     },
     "AscendancyAltWitch3Small8": {
       "row_index": 6909,
@@ -174718,8 +174740,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174731,7 +174753,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 2995,
+      "replaces_name": "Energy Shield if Consumed Power Charge"
     },
     "AscendancyAltWitch3Small9": {
       "row_index": 6910,
@@ -174743,8 +174767,8 @@
       "is_notable": false,
       "is_jewel_socket": false,
       "is_ascendancy_start": false,
-      "ascendancy": "",
-      "ascendancy_id": "",
+      "ascendancy": "Abyssal Lich",
+      "ascendancy_id": "Witch3b",
       "ascendancy_unused": false,
       "class_start": [],
       "in_tree_graph": false,
@@ -174756,7 +174780,9 @@
       },
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "datc64+csd"
+      "stats_source": "datc64+csd",
+      "replaces": 58751,
+      "replaces_name": "Energy Shield"
     },
     "AscendancySorceress1Small1": {
       "row_index": 6911,

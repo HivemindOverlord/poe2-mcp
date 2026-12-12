@@ -7166,6 +7166,39 @@ Could not extract account and character from URL.
             logger.error(f"Error listing notables: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    def _format_ascendancy_node_fallback(self, query: Any) -> Optional[str]:
+        """inspect_passive_node text for an ascendancy row the PSG resolver lacks.
+
+        Returns None when the ascendancy data doesn't know the node either.
+        """
+        try:
+            from .parsers.ascendancy_resolver import get_ascendancy_resolver
+        except ImportError:
+            from src.parsers.ascendancy_resolver import get_ascendancy_resolver
+
+        if query is None or str(query).strip() == "":
+            return None
+        node = get_ascendancy_resolver().get_node(query, include_off_graph=True)
+        if node is None:
+            return None
+        kind = "Keystone" if node.is_keystone else "Notable" if node.is_notable else "Small"
+        text = f"# {node.name}\n\n"
+        text += f"**Type:** Ascendancy {kind.lower()} ({node.ascendancy}, {node.base_class})\n"
+        text += f"**Node ID:** {node.id}\n"
+        if node.replaces:
+            text += (
+                f"**Replaces:** {node.replaces_name or 'node'} ({node.replaces}) — "
+                f"{node.ascendancy} takes over that tree position from the base ascendancy\n"
+            )
+        if node.cut_content:
+            text += "**Status:** Cut content — present in the game files but not obtainable\n"
+        elif node.off_graph and not node.replaces:
+            text += "**Placement:** Choice option granted by another node, not a tree position\n"
+        text += "\n## Stats\n"
+        text += "".join(f"- {stat}\n" for stat in node.stats) or "*No stats*\n"
+        text += "\n" + format_provenance(CANONICAL, source="data/game/ascendancies/nodes.json")
+        return text
+
     async def _handle_inspect_passive_node(self, args: dict) -> List[types.TextContent]:
         """Get complete details for any passive node"""
         try:
@@ -7179,6 +7212,9 @@ Could not extract account and character from URL.
 
             node_name = args.get("node_name", "").strip()
             node_id = args.get("node_id")
+            # Clients often send numeric ids as strings ("7040"); the resolver keys on int.
+            if isinstance(node_id, str) and node_id.strip().isdigit():
+                node_id = int(node_id.strip())
 
             if not node_name and node_id is None:
                 return [
@@ -7218,6 +7254,16 @@ Could not extract account and character from URL.
                             break
 
             if not found:
+                # Ascendancy rows with no graph slot of their own: swap-in nodes
+                # (Abyssal Lich), choice options (Infernalist covenants, weapon
+                # masteries) and cut content. The PSG resolver can't see them.
+                asc_text = self._format_ascendancy_node_fallback(
+                    node_id if node_id is not None else node_name
+                )
+                if asc_text is None and node_name and node_id is not None:
+                    asc_text = self._format_ascendancy_node_fallback(node_name)
+                if asc_text:
+                    return [types.TextContent(type="text", text=asc_text)]
                 return [
                     types.TextContent(
                         type="text",
