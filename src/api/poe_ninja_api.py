@@ -35,6 +35,7 @@ ASCENDANCY_TO_BASE_CLASS = {
     # Huntress ascendancies
     "Amazon": "Huntress",
     "Ritualist": "Huntress",
+    "Spirit Walker": "Huntress",
     # Witch ascendancies
     "Infernalist": "Witch",
     "Blood Mage": "Witch",
@@ -52,13 +53,32 @@ ASCENDANCY_TO_BASE_CLASS = {
     # Monk ascendancies
     "Invoker": "Monk",
     "Acolyte of Chayula": "Monk",
+    "Martial Artist": "Monk",
+    # Duelist ascendancies (1.0)
+    "Knight": "Duelist",
+    "Master at Arms": "Duelist",
+    "Master-at-Arms": "Duelist",
+    # Shadow ascendancies (1.0)
+    "Assassin": "Shadow",
+    "Infiltrator": "Shadow",
     # Druid ascendancies
     "Oracle": "Druid",
     "Shaman": "Druid",
 }
 
 # Base classes (not ascendancies)
-BASE_CLASSES = {"Warrior", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Monk", "Druid"}
+BASE_CLASSES = {
+    "Warrior",
+    "Ranger",
+    "Huntress",
+    "Witch",
+    "Sorceress",
+    "Mercenary",
+    "Monk",
+    "Druid",
+    "Duelist",
+    "Shadow",
+}
 
 
 # poe.ninja URL shapes that identify a character. Ordered most-specific first;

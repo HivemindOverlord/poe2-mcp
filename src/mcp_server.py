@@ -599,7 +599,7 @@ class PoE2BuildOptimizerMCP:
                             "league": {
                                 "type": "string",
                                 "description": "League name (e.g., 'Abyss', 'Standard')",
-                                "default": "Abyss",
+                                "default": "Standard",
                             },
                         },
                         "required": ["account", "character"],
@@ -1796,7 +1796,9 @@ class PoE2BuildOptimizerMCP:
         try:
             # Fetch character data using the new API-based fetcher
             character_data = await self.char_fetcher.get_character(
-                account_name=account, character_name=character, league=args.get("league", "Abyss")
+                account_name=account,
+                character_name=character,
+                league=args.get("league", "Standard"),
             )
 
             if not character_data:
@@ -2740,7 +2742,7 @@ poe.ninja migrated their builds/character pages to a client-side rendered SPA at
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 # DEBUG: Log immediately after fetch
@@ -2902,7 +2904,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -2994,7 +2996,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -3067,7 +3069,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -3158,7 +3160,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -3359,7 +3361,7 @@ Consider:
                         test_char = await self.char_fetcher.get_character(
                             account_name="Tomawar40-2671",
                             character_name="DoesFireWorkGoodNow",
-                            league="Abyss",
+                            league="Standard",
                         )
 
                         if test_char:
