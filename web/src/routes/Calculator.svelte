@@ -111,6 +111,9 @@
     flex: 1;
     display: grid;
     grid-template-columns: 280px 1fr 320px;
+    /* minmax(0, 1fr), not auto: an auto row grows to fit the 60 jewel
+       sockets of the 1.0 tree and spills every column past the footer. */
+    grid-template-rows: minmax(0, 1fr);
     gap: 1rem;
     min-height: 0;
   }
@@ -119,6 +122,7 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    min-height: 0;
   }
 
   .socket-list {
@@ -127,6 +131,7 @@
     border-radius: 8px;
     padding: 1rem;
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
   }
 
@@ -181,13 +186,24 @@
   }
 
   .results-panel {
+    min-height: 0;
     overflow-y: auto;
   }
 
   @media (max-width: 1200px) {
+    /* Stacked layout: let the page grow instead of squeezing three rows
+       into one viewport (which clipped the seed controls). */
+    .calculator {
+      height: auto;
+    }
+
     .calculator-layout {
       grid-template-columns: 1fr;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto auto;
+    }
+
+    .tree-container {
+      height: 60vh;
     }
 
     .controls-panel {
