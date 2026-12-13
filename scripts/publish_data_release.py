@@ -62,8 +62,10 @@ CANONICAL_FILES = [
     "psg_passive_nodes.json",
     "complete_models/passive_tree_complete.json",
     "merged_passive_tree.json",
-    # Ascendancy
-    "complete_models/all_ascendancies.json",
+    # Ascendancy: none. Since 1.0 the runtime reads the git-tracked
+    # data/game/ascendancies/{ascendancies,nodes}.json. The pre-0.5
+    # complete_models/all_ascendancies.json is only a fallback for checkouts
+    # without data/game/, and is deliberately not shipped (data-v1.0.0-*).
     # Base items (baseitemtypes.datc64 -> extract_base_items_v1.py)
     "game/base_items/base_items.json",
     # Unique items (roster from datc64 uniquestashlayout; mod text from PoB2 oracle)
@@ -72,7 +74,8 @@ CANONICAL_FILES = [
     "pob_active_skills.json",
     # Other extracted reference data
     "abyss_spawn_weights.json",
-    "extracted_mod_stats.json",
+    # extracted_mod_stats.json is deliberately absent: no runtime code reads
+    # it, and its 0.5 stat rows are stale after 1.0 renumbered stats.datc64.
     "extracted_passive_stats.json",
 ]
 
