@@ -7,6 +7,15 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ---
 
+## Unreleased
+
+--- Licensing ---
+* Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
+* Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
+* Update README badge and license section, CONTRIBUTING, `pyproject.toml` license and classifier, `src/__init__.py`, MCPB manifest, web and PoB addon metadata
+
+---
+
 ## Version 1.1.1 (2026-12-12) - 1.0 class/ascendancy matrix
 
 Runs every class-carrying tool path (passive tree, PoB export, poe.ninja lookup, build compare) across all 37 playable 1.0 identities (27 ascendancies plus 10 unascended classes) and fixes what failed.

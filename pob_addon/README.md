@@ -192,7 +192,7 @@ Run `uninstall.bat` or manually:
 
 ## License
 
-MIT License - Same as poe2-mcp
+AGPL-3.0-or-later, copyright Porter Tech LLC - Same as poe2-mcp. See [LICENSE](../LICENSE).
 
 ## Credits
 

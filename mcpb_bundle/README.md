@@ -32,4 +32,4 @@ pip install -r requirements.txt
 
 ## License
 
-MIT License - See LICENSE for details.
+Copyright (C) 2025-2026 Porter Tech LLC. Licensed under the GNU Affero General Public License v3 or later (AGPL-3.0-or-later). See LICENSE and NOTICE in the repository.
