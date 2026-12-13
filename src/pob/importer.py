@@ -202,9 +202,12 @@ class PoBImporter:
     def _get_ascendancy(self, root: ET.Element) -> Optional[str]:
         """Extract ascendancy class"""
         build_elem = root.find("./Build")
-        if build_elem is not None:
-            return build_elem.get("ascendClassName")
-        return None
+        if build_elem is None:
+            return None
+        name = (build_elem.get("ascendClassName") or "").strip()
+        # PoB writes ascendClassName="None" for unascended characters
+        # (PassiveTree.lua classes[0] = { name = "None" }); that is not an ascendancy.
+        return None if name.lower() in ("", "none") else name
 
     def _get_notes(self, root: ET.Element) -> str:
         """Extract build notes"""

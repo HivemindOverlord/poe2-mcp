@@ -1,13 +1,15 @@
 {
   "metadata": {
     "source": "passiveskills.datc64 (Ascendancy key @102) + stats/csd text, PoE2 1.0 local extraction",
-    "provenance": "Canonical game data. Since the 1.0 refresh the ascendancy node set comes from passiveskills.datc64's Ascendancy foreign key (previously misread as absent, which is why 0.5 used the PoB tree under the psg+pob precedent). Node ids are real graph ids (PassiveSkillNodeId @48). Nodes with in_tree_graph=false are not placed in passiveskillgraph.psg: they live under ascendancy_off_graph_nodes (choice options such as Infernalist covenants / Master at Arms weapon masteries, plus cut content), except for graph-less swap-in ascendancies (Abyssal Lich).",
+    "provenance": "Canonical game data. Since the 1.0 refresh the ascendancy node set comes from passiveskills.datc64's Ascendancy foreign key (previously misread as absent, which is why 0.5 used the PoB tree under the psg+pob precedent). Node ids are real graph ids (PassiveSkillNodeId @48). Nodes with in_tree_graph=false are not placed in passiveskillgraph.psg: they live under ascendancy_off_graph_nodes (choice options such as Infernalist covenants / Master at Arms weapon masteries, plus cut content), except for graph-less swap-in ascendancies (Abyssal Lich). Abyssal Lich's 13 nodes come from ascendancypassiveskilloverrides.datc64; each carries `replaces` = the Lich graph node it swaps in for. Graph nodes that are cut content (DNT-named, plus dead-end smalls leading to them) sit in the off-graph map with cut_content=true.",
+    "override_count": 13,
+    "cut_content_count": 2,
     "extractor": "scripts/extract_passive_tree_v2.py",
     "patch_version": "1.0",
-    "generated_at": "2026-12-12T16:59:15Z",
+    "generated_at": "2026-12-12T21:23:46Z",
     "ascendancy_count": 27,
-    "node_count": 512,
-    "off_graph_node_count": 108
+    "node_count": 519,
+    "off_graph_node_count": 110
   },
   "ascendancy_nodes": {
     "Abyssal Lich": {
@@ -17,7 +19,9 @@
         "stats": [
           "Cursed Enemies Killed by you, or by Allies in your Presence, have a 33% chance to Explode, dealing a quarter of their maximum Life as Physical Damage"
         ],
-        "in_tree_graph": false
+        "in_tree_graph": false,
+        "replaces": 23352,
+        "replaces_name": "Rupture the Soul"
       },
       "11705": {
         "name": "Steward of Kulemak",
@@ -26,7 +30,89 @@
           "Damaging Spells consume a Power Charge if able to trigger Abyssal Apparition",
           "Grants Skill: Abyssal Apparition"
         ],
-        "in_tree_graph": false
+        "in_tree_graph": false,
+        "replaces": 2516,
+        "replaces_name": "Price of Power"
+      },
+      "11965": {
+        "name": "Curse Area",
+        "kind": "small",
+        "stats": [
+          "15% increased Area of Effect of Curses"
+        ],
+        "in_tree_graph": false,
+        "replaces": 62797,
+        "replaces_name": "Curse Area"
+      },
+      "12474": {
+        "name": "Energy Shield if Consumed Power Charge",
+        "kind": "small",
+        "stats": [
+          "30% increased maximum Energy Shield if you've consumed a Power Charge Recently"
+        ],
+        "in_tree_graph": false,
+        "replaces": 2995,
+        "replaces_name": "Energy Shield if Consumed Power Charge"
+      },
+      "15028": {
+        "name": "Minion Duration",
+        "kind": "small",
+        "stats": [
+          "15% increased Minion Duration"
+        ],
+        "in_tree_graph": false,
+        "replaces": 20772,
+        "replaces_name": "Mana"
+      },
+      "15373": {
+        "name": "Minion Reservation Efficiency",
+        "kind": "small",
+        "stats": [
+          "6% increased Reservation Efficiency of Minion Skills"
+        ],
+        "in_tree_graph": false,
+        "replaces": 51142,
+        "replaces_name": "Mana"
+      },
+      "28740": {
+        "name": "Curse Area",
+        "kind": "small",
+        "stats": [
+          "15% increased Area of Effect of Curses"
+        ],
+        "in_tree_graph": false,
+        "replaces": 8611,
+        "replaces_name": "Curse Area"
+      },
+      "30732": {
+        "name": "Life",
+        "kind": "small",
+        "stats": [
+          "3% increased maximum Life"
+        ],
+        "in_tree_graph": false,
+        "replaces": 33141,
+        "replaces_name": "Life"
+      },
+      "31398": {
+        "name": "Life",
+        "kind": "small",
+        "stats": [
+          "3% increased maximum Life"
+        ],
+        "in_tree_graph": false,
+        "replaces": 36696,
+        "replaces_name": "Life"
+      },
+      "35941": {
+        "name": "Energy Shield",
+        "kind": "small",
+        "stats": [
+          "20% increased maximum Energy Shield"
+        ],
+        "in_tree_graph": false,
+        "replaces": 58751,
+        "replaces_name": "Energy Shield"
       },
       "36863": {
         "name": "Unwilling Offering",
@@ -36,7 +122,9 @@
           "Your Offerings affect you instead of your Minions",
           "Offerings created by Culling Enemies have 1% increased Effect per Power of Culled Enemy"
         ],
-        "in_tree_graph": false
+        "in_tree_graph": false,
+        "replaces": 2877,
+        "replaces_name": "Blackened Heart"
       },
       "41162": {
         "name": "Umbral Well",
@@ -44,7 +132,19 @@
         "stats": [
           "Skeletal Minions you would create instead grant you Umbral Souls for each Minion you would have created"
         ],
-        "in_tree_graph": false
+        "in_tree_graph": false,
+        "replaces": 26085,
+        "replaces_name": "Necromantic Conduit"
+      },
+      "59609": {
+        "name": "Energy Shield",
+        "kind": "small",
+        "stats": [
+          "20% increased maximum Energy Shield"
+        ],
+        "in_tree_graph": false,
+        "replaces": 39241,
+        "replaces_name": "Energy Shield"
       }
     },
     "Acolyte of Chayula": {
@@ -550,14 +650,6 @@
         ],
         "in_tree_graph": true
       },
-      "13254": {
-        "name": "Minion Damage",
-        "kind": "small",
-        "stats": [
-          "Minions deal 15% increased Damage"
-        ],
-        "in_tree_graph": true
-      },
       "23416": {
         "name": "Vitality Siphon",
         "kind": "notable",
@@ -646,12 +738,6 @@
           "Life Leech effects are not removed when Unreserved Life is Filled",
           "Grants Skill: Blood Reservoir"
         ],
-        "in_tree_graph": true
-      },
-      "53403": {
-        "name": "DNT Risen Flesh",
-        "kind": "notable",
-        "stats": [],
         "in_tree_graph": true
       },
       "56162": {
@@ -4379,6 +4465,22 @@
           "3% increased maximum Life"
         ],
         "in_tree_graph": false
+      },
+      "13254": {
+        "name": "Minion Damage",
+        "kind": "small",
+        "stats": [
+          "Minions deal 15% increased Damage"
+        ],
+        "in_tree_graph": true,
+        "cut_content": true
+      },
+      "53403": {
+        "name": "DNT Risen Flesh",
+        "kind": "notable",
+        "stats": [],
+        "in_tree_graph": true,
+        "cut_content": true
       }
     },
     "Deadeye": {

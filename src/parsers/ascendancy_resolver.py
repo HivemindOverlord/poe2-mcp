@@ -37,7 +37,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +54,14 @@ class AscendancyNode:
     stat_effects: Dict[str, Any] = field(default_factory=dict)
     is_notable: bool = False
     is_keystone: bool = False
+    # Swap-in ascendancies (Abyssal Lich): the base-ascendancy graph node this
+    # row takes the place of (ascendancypassiveskilloverrides.datc64).
+    replaces: Optional[str] = None
+    replaces_name: Optional[str] = None
+    # Off-graph rows: choice options (Infernalist covenants, weapon masteries...)
+    # or cut content still shipped in passiveskills.datc64.
+    off_graph: bool = False
+    cut_content: bool = False
 
 
 class AscendancyResolver:
@@ -130,6 +138,8 @@ class AscendancyResolver:
         self._druid_detailed: Dict = {}
         self._nodes_by_name: Dict[str, AscendancyNode] = {}
         self._nodes_by_id: Dict[str, AscendancyNode] = {}
+        self._off_graph_by_name: Dict[str, AscendancyNode] = {}
+        self._off_graph_by_id: Dict[str, AscendancyNode] = {}
         self._loaded = False
 
     def _ensure_loaded(self):
@@ -296,19 +306,43 @@ class AscendancyResolver:
                     if node_id in self._nodes_by_id:
                         continue
 
-                    node = AscendancyNode(
-                        id=node_id,
-                        name=node_data.get("name", node_id),
-                        ascendancy=asc_name,
-                        base_class=base_class,
-                        stats=node_data.get("stats", []),
-                        is_notable=node_data.get("kind", "notable") == "notable",
-                        is_keystone=node_data.get("kind") == "keystone",
-                    )
+                    node = self._node_from_record(node_id, node_data, asc_name, base_class)
                     self._nodes_by_id[node_id] = node
                     self._nodes_by_name[node.name.lower()] = node
 
+                # Off-graph rows are indexed separately so get_ascendancy_nodes()
+                # stays the allocatable set; get_node(include_off_graph=True) finds them.
+                for node_id, node_data in asc_data.get("off_graph_nodes", {}).items():
+                    node = self._node_from_record(
+                        node_id, node_data, asc_name, base_class, off_graph=True
+                    )
+                    self._off_graph_by_id[node_id] = node
+                    self._off_graph_by_name.setdefault(node.name.lower(), node)
+
         logger.info(f"Indexed {len(self._nodes_by_id)} ascendancy nodes")
+
+    @staticmethod
+    def _node_from_record(
+        node_id: str,
+        node_data: Dict[str, Any],
+        asc_name: str,
+        base_class: str,
+        off_graph: bool = False,
+    ) -> "AscendancyNode":
+        replaces = node_data.get("replaces")
+        return AscendancyNode(
+            id=node_id,
+            name=node_data.get("name", node_id),
+            ascendancy=asc_name,
+            base_class=base_class,
+            stats=node_data.get("stats", []),
+            is_notable=node_data.get("kind", "notable") == "notable",
+            is_keystone=node_data.get("kind") == "keystone",
+            replaces=str(replaces) if replaces is not None else None,
+            replaces_name=node_data.get("replaces_name"),
+            off_graph=off_graph,
+            cut_content=bool(node_data.get("cut_content")),
+        )
 
     def get_ascendancy_info(self, ascendancy_name: str) -> Optional[Dict]:
         """
@@ -351,24 +385,27 @@ class AscendancyResolver:
 
         return nodes
 
-    def get_node(self, name_or_id: str) -> Optional[AscendancyNode]:
+    def get_node(
+        self, name_or_id: Union[str, int], include_off_graph: bool = False
+    ) -> Optional[AscendancyNode]:
         """
         Look up an ascendancy node by name or ID.
 
         Args:
             name_or_id: Node name (e.g., "Sacred Flow") or ID
+            include_off_graph: also search off-graph rows (choice options, cut content)
 
         Returns:
             AscendancyNode or None if not found
         """
         self._ensure_loaded()
+        key = str(name_or_id).strip()
 
-        # Try ID lookup first
-        if name_or_id in self._nodes_by_id:
-            return self._nodes_by_id[name_or_id]
-
-        # Try name lookup (case-insensitive)
-        return self._nodes_by_name.get(name_or_id.lower())
+        # Try ID lookup first, then name (case-insensitive)
+        node = self._nodes_by_id.get(key) or self._nodes_by_name.get(key.lower())
+        if node or not include_off_graph:
+            return node
+        return self._off_graph_by_id.get(key) or self._off_graph_by_name.get(key.lower())
 
     def get_base_class(self, ascendancy_name: str) -> Optional[str]:
         """

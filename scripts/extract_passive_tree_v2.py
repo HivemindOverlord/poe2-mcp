@@ -172,6 +172,58 @@ def load_ascendancies() -> Dict[int, Dict[str, Any]]:
     return out
 
 
+OVERRIDES_ROW_SIZE = 48
+DNT_NAME = re.compile(r"^\[?DNT", re.IGNORECASE)
+
+
+def load_ascendancy_overrides() -> List[Dict[str, Optional[int]]]:
+    """Swap-in ascendancy node overrides (ascendancypassiveskilloverrides.datc64).
+
+    Row layout (48 bytes, three 16-byte foreign keys):
+      @0  Ascendancy key     -> ascendancy.datc64 row (the swap-in ascendancy)
+      @16 PassiveSkill key   -> passiveskills row of the BASE graph node
+      @32 PassiveSkill key   -> passiveskills row of the OVERRIDE node
+    1.0: 13 rows, all Abyssal Lich (Witch3b) swapping Lich graph nodes. Nine of
+    the override rows carry no Ascendancy key in passiveskills itself, so this
+    table is the only game-file link between them and their ascendancy.
+    """
+    path = BALANCE / "ascendancypassiveskilloverrides.datc64"
+    if not path.exists():
+        return []
+    t = DatTable(path)
+    if t.row_count and t.row_size != OVERRIDES_ROW_SIZE:
+        raise SystemExit(
+            f"ascendancypassiveskilloverrides row_size {t.row_size} != {OVERRIDES_ROW_SIZE}: "
+            "layout drifted, update load_ascendancy_overrides()"
+        )
+    return [
+        {"ascendancy_key": t.key(i, 0), "base_row": t.key(i, 16), "override_row": t.key(i, 32)}
+        for i in range(t.row_count)
+    ]
+
+
+def find_cut_content(nodes: Dict[str, Dict[str, Any]], adjacency: Dict[int, set]) -> set:
+    """Graph-placed ascendancy nodes that are cut content, not allocatable.
+
+    GGG leaves cut nodes on passiveskillgraph.psg: DNT-named nodes, plus small
+    path nodes whose only purpose was leading to one (1.0: Blood Mage's
+    'DNT Risen Flesh' and the 'Minion Damage' small in front of it). A small
+    node is cut when it bordered a cut node and is left as a dead-end leaf.
+    """
+    cut = {int(nid) for nid, v in nodes.items() if v["in_tree_graph"] and DNT_NAME.match(v["name"])}
+    if not cut:
+        return cut
+    on_graph = {int(nid) for nid, v in nodes.items() if v["in_tree_graph"]}
+    for nid in sorted(on_graph - cut):
+        v = nodes[str(nid)]
+        if v["kind"] != "small" or not (adjacency.get(nid, set()) & cut):
+            continue
+        live_neighbours = (adjacency.get(nid, set()) & on_graph) - cut
+        if len(live_neighbours) <= 1:
+            cut.add(nid)
+    return cut
+
+
 def load_class_names() -> Dict[int, str]:
     t = DatTable(BALANCE / "characters.datc64")
     return {i: t.string(i, 8) for i in range(t.row_count)}  # Name @8
@@ -242,6 +294,9 @@ def main() -> int:
     rows = read_passive_skills(BALANCE)
     stat_ids = read_string_ids(BALANCE / "stats.datc64")
     ascs = load_ascendancies()
+    overrides = load_ascendancy_overrides()
+    override_by_row = {o["override_row"]: o for o in overrides if o["override_row"] is not None}
+    row_by_index = {r["row_index"]: r for r in rows}
     class_names = load_class_names()
     gem_names = read_skill_gem_names(BALANCE)
     masteries = load_mastery_effects()
@@ -280,8 +335,13 @@ def main() -> int:
             continue
         rendered = render_stats(r, stat_ids, renderer, gem_names)
         undescribed_counter.update(rendered["undescribed_stats"])
-        asc = ascs.get(r["ascendancy_key"]) if r["ascendancy_key"] is not None else None
+        override = override_by_row.get(r["row_index"])
+        asc_key = r["ascendancy_key"]
+        if asc_key is None and override:
+            asc_key = override["ascendancy_key"]  # override rows may lack their own key
+        asc = ascs.get(asc_key) if asc_key is not None else None
         asc_name = asc["display_name"] if asc and not asc["is_unused"] else ""
+        base_row = row_by_index.get(override["base_row"]) if override else None
         g = geo.get(r["node_id"])
         class_start = [class_names.get(k, "") for k in r["class_start_keys"]]
         node = {
@@ -305,6 +365,9 @@ def main() -> int:
             "flavour_text": clean_markup(r["flavour_text"]),
             "stats_source": "datc64+csd" if rendered["stats"] else "none",
         }
+        if base_row:
+            node["replaces"] = base_row["node_id"]
+            node["replaces_name"] = clean_markup(base_row["name"]) or base_row["id"]
         nodes_by_string[r["id"]] = node
 
         if asc_name:
@@ -319,6 +382,10 @@ def main() -> int:
                 "stats": node["stats"],
                 "in_tree_graph": node["in_tree_graph"],
             }
+            if base_row:
+                asc_nodes[asc_name][str(r["node_id"])].update(
+                    {"replaces": node["replaces"], "replaces_name": node["replaces_name"]}
+                )
 
     # PSG-keyed resolver dataset: every graph node, joined to its row.
     missing_rows = []
@@ -423,12 +490,30 @@ def main() -> int:
     # so notable_nodes mirrors what a player can click on the tree. An
     # ascendancy with NO graph nodes (Abyssal Lich: a Lich swap-in variant)
     # keeps its rows in the main map.
+    # Swap-in ascendancies (Abyssal Lich) list their override rows here, each
+    # carrying `replaces` = the base-ascendancy graph node it takes the place of.
+    # Cut content still sitting on the graph (DNT nodes and the dead-end smalls
+    # leading to them) is moved to the off-graph map with cut_content=true.
+    adjacency: Dict[int, set] = collections.defaultdict(set)
+    for nid, g in geo.items():
+        for other in g["connections"]:
+            adjacency[nid].add(other)
+            adjacency[other].add(nid)
     on_graph: Dict[str, Dict[str, Any]] = collections.defaultdict(dict)
     off_graph: Dict[str, Dict[str, Any]] = collections.defaultdict(dict)
+    cut_total = 0
     for asc_name, nodes in asc_nodes.items():
         has_graph = any(v["in_tree_graph"] for v in nodes.values())
+        cut = find_cut_content(nodes, adjacency)
+        cut_total += len(cut)
         for nid, v in nodes.items():
-            (on_graph if v["in_tree_graph"] or not has_graph else off_graph)[asc_name][nid] = v
+            if int(nid) in cut:
+                off_graph[asc_name][nid] = dict(v, cut_content=True)
+            elif v["in_tree_graph"] or not has_graph:
+                on_graph[asc_name][nid] = v
+            else:
+                off_graph[asc_name][nid] = v
+    print(f"ascendancy overrides: {len(overrides)} | cut-content graph nodes: {cut_total}")
     asc_node_total = sum(len(v) for v in on_graph.values())
     off_graph_total = sum(len(v) for v in off_graph.values())
     print(f"ascendancy nodes: {asc_node_total} allocatable + {off_graph_total} off-graph")
@@ -444,8 +529,14 @@ def main() -> int:
                 "in_tree_graph=false are not placed in passiveskillgraph.psg: "
                 "they live under ascendancy_off_graph_nodes (choice options such as "
                 "Infernalist covenants / Master at Arms weapon masteries, plus cut "
-                "content), except for graph-less swap-in ascendancies (Abyssal Lich)."
+                "content), except for graph-less swap-in ascendancies (Abyssal Lich). "
+                "Abyssal Lich's 13 nodes come from ascendancypassiveskilloverrides.datc64; "
+                "each carries `replaces` = the Lich graph node it swaps in for. "
+                "Graph nodes that are cut content (DNT-named, plus dead-end smalls "
+                "leading to them) sit in the off-graph map with cut_content=true."
             ),
+            "override_count": len(overrides),
+            "cut_content_count": cut_total,
             "extractor": "scripts/extract_passive_tree_v2.py",
             "patch_version": PATCH_VERSION,
             "generated_at": now,
@@ -477,6 +568,7 @@ def main() -> int:
                 "Data/balance/passiveskills.datc64",
                 "Data/balance/stats.datc64",
                 "Data/balance/ascendancy.datc64",
+                "Data/balance/ascendancypassiveskilloverrides.datc64",
                 "Data/balance/characters.datc64",
                 "Data/balance/skillgems.datc64",
                 "Data/balance/baseitemtypes.datc64",
@@ -507,6 +599,8 @@ def main() -> int:
                 "'Grants Skill', 'Grants N Passive Skill Points' and weapon-set point lines are composed "
                 "from the GrantedSkill / PassivePointsGranted / WeaponPointsGranted columns.",
                 "ascendancy is the display name for active ascendancies, '' for none or [DNT-UNUSED].",
+                "replaces / replaces_name (swap-in override rows only, e.g. Abyssal Lich) name the base "
+                "ascendancy graph node the row takes the place of (ascendancypassiveskilloverrides.datc64).",
                 "in_tree_graph=false rows are not placed on passiveskillgraph.psg (anoint-only, atlas, quest, "
                 "swap-in variants...).",
                 "1.0 layout: passiveskills row 487->500 bytes (ReminderTexts list removed at @119; 7 trailing "
