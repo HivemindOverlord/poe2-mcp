@@ -1,0 +1,102 @@
+poe2-mcp
+Copyright (C) 2025-2026 Porter Tech LLC
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program (see the LICENSE file). If not, see
+<https://www.gnu.org/licenses/>.
+
+-------------------------------------------------------------------------------
+PREVIOUS LICENSE
+-------------------------------------------------------------------------------
+
+Versions of poe2-mcp published before December 2026, including the v1.0.0
+package on PyPI and the GitHub releases up to and including data-v1.0.0-1,
+were released under the MIT License. Copies obtained under those terms
+remain available under them. All later versions are licensed under the
+GNU AGPL v3 or later.
+
+-------------------------------------------------------------------------------
+COMMUNITY PROJECT DISCLAIMER
+-------------------------------------------------------------------------------
+
+This is an independent, fan-made community project built out of love for
+Path of Exile 2. It is not affiliated with, endorsed by, or officially
+connected to Grinding Gear Games in any way.
+
+Path of Exile is a registered trademark of Grinding Gear Games. All game
+data, assets, and related intellectual property remain the property of
+Grinding Gear Games and their respective owners. The AGPL covers this
+project's own code and documentation; it does not grant any rights in
+Grinding Gear Games' data, assets or trademarks.
+
+-------------------------------------------------------------------------------
+CONTRIBUTIONS
+-------------------------------------------------------------------------------
+
+Contributions back to this repository are reviewed and accepted or rejected
+at the maintainer's sole discretion. By submitting a contribution you agree
+that it is licensed under the GNU AGPL v3 or later, the same license as the
+project. See CONTRIBUTING.md for details.
+
+-------------------------------------------------------------------------------
+THIRD-PARTY NOTICES
+-------------------------------------------------------------------------------
+
+1. Path of Building Community (PoE2)
+   https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
+
+   Parts of the game data under data/ (for example the PoB-joined skill gem
+   view, unique mod text and passive tree orbit radii) were extracted from
+   Path of Building Community, which is distributed under the following
+   license:
+
+   Copyright (c) 2016 David Gowor
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to permit
+   persons to whom the Software is furnished to do so, subject to the
+   following conditions:
+
+   The above copyright notice and this permission notice shall be included
+   in all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+   NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+   USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. Outside contributions made under the MIT License
+
+   The following changes were contributed to this repository while it was
+   MIT-licensed. They remain available under the MIT License (the same
+   permission notice reproduced in section 1, with each contributor as the
+   copyright holder) and are included in this AGPL-licensed project:
+
+   - Thiago Noronha: removal of top-level oneOf from three tool input
+     schemas in src/mcp_server.py (PR #199, landed as e02fb1f)
+   - Patrick Lecuyer: pin of the mcp dependency to <2.0.0 in pyproject.toml
+     and requirements.txt (PR #212, landed as 22c6dd0)
+   - Michael Malura: switch to sqlalchemy[asyncio] in pyproject.toml and
+     requirements.txt (PR #214, landed as 8018150)
+
+3. Dependencies
+
+   Python and npm dependencies are installed separately and keep their own
+   licenses (MIT, BSD, Apache-2.0, MPL-2.0, PSF, ISC and similar), all of
+   which are compatible with the GNU AGPL v3.

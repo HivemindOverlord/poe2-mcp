@@ -6,15 +6,17 @@ Thank you for your interest in this project!
 
 ## Usage and Forking
 
-This project is open source under the MIT License. You are free to:
+This project is open source under the GNU Affero General Public License v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. You are free to:
 - Use this software for any purpose
 - Fork and modify the code for your own projects
 - Distribute and share your modifications
 - Create derivative works
 
+As long as you keep the same license: anything you distribute, or run as a network service for other people, must make its full source available under the AGPL too. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Releases before December 2026 were published under the MIT License.
+
 ## Contributions to This Repository
 
-While this project is open source, **contributions to the main repository are gated and subject to approval**. This means:
+While this project is open source, **contributions to the main repository are gated and subject to approval**. Pull requests may be accepted or rejected at the maintainer's sole discretion. By submitting a contribution, you agree that it is licensed under AGPL-3.0-or-later, the same license as the project. This means:
 
 ### Pull Request Policy
 
