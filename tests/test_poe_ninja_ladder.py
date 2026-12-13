@@ -19,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.api.poe_ninja_ladder import (
+    STATUS_REMOVED,
     LadderClient,
     decode_search_response,
     parse_message,
@@ -73,23 +74,18 @@ def test_decode_rejects_non_search_payload():
 
 
 @pytest.mark.asyncio
-async def test_ladder_client_decodes_via_stub():
-    """Client plumbing test with a stubbed transport — no network."""
-
-    class _Resp:
-        status_code = 200
-        content = FIXTURE.read_bytes()
-
-        def json(self):
-            return {
-                "snapshotVersions": [
-                    {"url": "runesofaldur", "version": "v1", "snapshotName": "runes-of-aldur"}
-                ]
-            }
+async def test_ladder_search_is_removed_stub():
+    """poe.ninja no longer allows the builds search (Cloudflare-protected,
+    not for third-party use): top_builds/search send NO request and report
+    STATUS_REMOVED. The decoder above stays fixture-tested."""
 
     class _Client:
+        def __init__(self):
+            self.requested = []
+
         async def get(self, url, **kw):
-            return _Resp()
+            self.requested.append(url)
+            raise AssertionError(f"no request expected, got {url}")
 
         async def aclose(self):
             pass
@@ -98,24 +94,25 @@ async def test_ladder_client_decodes_via_stub():
         async def acquire(self):
             return None
 
-    lc = LadderClient(rate_limiter=_RL(), client=_Client())
-    rows = await lc.top_builds("runesofaldur", class_name="Lich")
-    assert len(rows) == 100
-    assert rows[0]["name"] == "ResurrectGodAura"
+    client = _Client()
+    lc = LadderClient(rate_limiter=_RL(), client=client)
+    assert await lc.top_builds("runesofaldur", class_name="Lich") == []
+    assert await lc.search("conquerorsofwraeclast", sort="level") is None
+    assert client.requested == []
+    assert lc.last_status == STATUS_REMOVED
+    assert "poe.ninja no longer allows this function" in lc.status_message()
 
 
 # ---------------------------------------------------------------------------
 # 1.0 discovery (recorded 2026-12-12, launch day +1): snapshot-versions is
 # the new home of snapshot discovery; index-state lost snapshotVersions; the
-# search moved to the Cloudflare-protected /api/protected/ path.
+# search moved to the Cloudflare-protected /api/protected/ path (now removed).
 # ---------------------------------------------------------------------------
 
 import json  # noqa: E402
 
 from src.api.poe_ninja_ladder import (  # noqa: E402
-    STATUS_BLOCKED,
     STATUS_NO_SNAPSHOT,
-    STATUS_NOT_FOUND,
     STATUS_OK,
     parse_build_index_state,
     pick_current_build_league,
@@ -233,21 +230,13 @@ async def test_get_snapshot_uses_snapshot_versions():
 
 
 @pytest.mark.asyncio
-async def test_search_blocked_degrades_with_status():
-    lc = LadderClient(rate_limiter=_RL(), client=_client_1_0(search_status=403))
-    rows = await lc.top_builds("conquerorsofwraeclast")
-    assert rows == []
-    assert lc.last_status == STATUS_BLOCKED
-    assert "protected against automated clients" in lc.status_message()
-
-
-@pytest.mark.asyncio
-async def test_search_succeeds_on_protected_path_when_served():
-    """If poe.ninja ever serves the 1.0 path to us, decoding just works."""
-    lc = LadderClient(rate_limiter=_RL(), client=_client_1_0(search_status=200))
-    rows = await lc.top_builds("conquerorsofwraeclast")
-    assert len(rows) == 100
-    assert lc.last_status == STATUS_OK
+async def test_search_never_hits_protected_path_even_if_served():
+    """Even when the protected path would answer, the stub sends nothing."""
+    client = _client_1_0(search_status=200)
+    lc = LadderClient(rate_limiter=_RL(), client=client)
+    assert await lc.top_builds("conquerorsofwraeclast") == []
+    assert lc.last_status == STATUS_REMOVED
+    assert not any("/search" in u or "/api/protected/" in u for u in client.requested)
 
 
 @pytest.mark.asyncio
@@ -259,20 +248,9 @@ async def test_no_snapshot_reports_not_published_yet():
         ]
     )
     lc = LadderClient(rate_limiter=_RL(), client=client)
-    assert await lc.top_builds("conquerorsofwraeclast") == []
+    assert await lc.get_snapshot("conquerorsofwraeclast") is None
     assert lc.last_status == STATUS_NO_SNAPSHOT
     assert "hasn't published ladder data" in lc.status_message()
-
-
-@pytest.mark.asyncio
-async def test_search_all_paths_404_is_not_found():
-    client = _RoutedClient(
-        [("/data/snapshot-versions", _R(200, _load("snapshot_versions_cow.json")))]
-    )
-    lc = LadderClient(rate_limiter=_RL(), client=client)
-    assert await lc.search("conquerorsofwraeclast") is None
-    assert lc.last_status == STATUS_NOT_FOUND
-    assert sum("/search" in u for u in client.requested) == 2  # current + legacy
 
 
 @pytest.mark.asyncio

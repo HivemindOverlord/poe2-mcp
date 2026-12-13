@@ -176,33 +176,19 @@ async def test_resolve_unknown_character_returns_none():
 
 
 # ---------------------------------------------------------------------------
-# PoB export via profile flow
+# PoB export: removed stub (poe.ninja no longer allows this function)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.asyncio
-async def test_get_pob_import_via_profile_flow():
-    """League auto-resolved from enumeration, export read from charModel."""
+async def test_get_pob_import_is_removed_stub():
+    """The export lived in the Cloudflare-protected character model; the stub
+    returns None, sets model_status='removed' and makes NO request (not even
+    the unprotected enumeration that used to resolve the league)."""
     api = _api()
-    code = await api.get_pob_import("Tomawar40-2671", "TomawarTheSeventh")
-    assert code == "eNrFAKEEXPORT"
-    # The resolved slug must appear in the char-level SSE + model URLs
-    char_urls = [u for u in api.client.requested if "runesofaldur" in u]
-    assert any("/api/events?" in u and "view=character" in u for u in char_urls)
-    assert any("/model/" in u for u in char_urls)
-
-
-@pytest.mark.asyncio
-async def test_get_pob_import_no_export_in_model():
-    api = _api()
-    api.client.model_payload = {"type": "full", "charModel": {"name": "X"}}
-    assert await api.get_pob_import("Acct", "TomawarTheSeventh") is None
-
-
-@pytest.mark.asyncio
-async def test_get_pob_import_unknown_character():
-    api = _api()
-    assert await api.get_pob_import("Acct", "NoSuchChar") is None
+    assert await api.get_pob_import("Tomawar40-2671", "TomawarTheSeventh") is None
+    assert api.model_status == "removed"
+    assert api.client.requested == []
 
 
 # ---------------------------------------------------------------------------
@@ -259,48 +245,28 @@ def test_events_url_sorted_and_encoded():
 
 
 @pytest.mark.asyncio
-async def test_model_blocked_sets_status():
-    """1.0: the protected model path answers 403 (Cloudflare) and the legacy
-    path 404 — status must say 'blocked', not a generic failure."""
+async def test_fetch_char_model_is_removed_stub():
+    """1.0 moved the model behind Cloudflare (/api/protected/..., 403 for
+    automated clients) and poe.ninja lists it as not for third-party use.
+    The fetch is a stub now: no SSE, no model request, status 'removed'."""
     api = _api()
-
-    async def _get(url, **kw):
-        api.client.requested.append(url)
-        if "/api/protected/" in url:
-            return _FakeJsonResponse(403, None)
-        return _FakeJsonResponse(404, None)
-
-    api.client.get = _get
     assert await api._fetch_char_model("Acct", "conquerorsofwraeclast", "Char") is None
-    assert api.model_status == "blocked"
-    model_urls = [u for u in api.client.requested if "/model/" in u]
-    assert model_urls[0].startswith(
-        "https://poe.ninja/api/protected/characters/poe2/profile/characters/"
-        "Acct/conquerorsofwraeclast/Char/model/"
-    )
+    assert api.model_status == "removed"
+    assert api.client.requested == []
+
+
+def test_removed_stub_deletes_character_version_helper():
+    """Only the removed model flow used the per-character SSE version."""
+    assert not hasattr(PoeNinjaAPI, "_character_version")
 
 
 @pytest.mark.asyncio
-async def test_model_not_found_when_no_sse_version():
-    api = _api()
-    api.client.sse_status = 404
-    assert await api._fetch_char_model("Acct", "conquerorsofwraeclast", "Char") is None
-    assert api.model_status == "not_found"
-
-
-@pytest.mark.asyncio
-async def test_character_fetcher_surfaces_block_message():
-    """CharacterFetcher must hand the player the block explanation and skip
-    the (useless) ladder/scrape fallbacks."""
+async def test_character_fetcher_removed_stub_notice():
+    """CharacterFetcher hands the player the 'no longer allows' notice, sends
+    no poe.ninja request and skips the (useless) ladder/scrape fallbacks."""
     from src.api.character_fetcher import CharacterFetcher
 
     api = _api()
-
-    async def _get(url, **kw):
-        api.client.requested.append(url)
-        return _FakeJsonResponse(403 if "/api/protected/" in url else 404, None)
-
-    api.client.get = _get
 
     fetcher = CharacterFetcher.__new__(CharacterFetcher)
     fetcher.cache_manager = None
@@ -308,12 +274,14 @@ async def test_character_fetcher_surfaces_block_message():
     fetcher.last_error_message = ""
 
     async def _boom(*a, **k):
-        raise AssertionError("fallback should not run when poe.ninja blocks the model")
+        raise AssertionError("fallback should not run when the poe.ninja lookup is removed")
 
     fetcher.get_character_from_ladder = _boom
     fetcher._scrape_character_direct = _boom
 
     result = await fetcher.get_character("Acct", "Char", "Conquerors of Wraeclast")
     assert result is None
-    assert "protected against automated clients" in fetcher.last_error_message
+    assert fetcher.poe_ninja_removed is True
+    assert "poe.ninja no longer allows this function" in fetcher.last_error_message
     assert "import_pob" in fetcher.last_error_message
+    assert api.client.requested == []
