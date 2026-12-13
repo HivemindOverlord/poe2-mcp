@@ -466,6 +466,6 @@ def test_calculate_dps_crit_chance_capped_at_100(calc):
         damage_types=["fire"],
         base_crit_chance=50.0,
     )
-    cm = CharacterModifiers(increased_crit_chance=200.0)  # 50 + 200 = 250 → capped to 100
+    cm = CharacterModifiers(increased_crit_chance=200.0)  # 50 x 3 = 150 → capped to 100
     result = calc.calculate_dps(spell, cm)
     assert result["crit_chance"] == 100.0

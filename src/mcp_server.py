@@ -4957,12 +4957,16 @@ Consider:
                 spell_source = "caller-supplied spell_stats"
             elif spell_name:
                 key = spell_name.lower()
-                if key in calc.SPELL_DATABASE:
+                # Canonical patch data first: skill_gems_v2 (#119, ~1,842 skill
+                # records) carries per-level damage for the current patch. The
+                # built-in SPELL_DATABASE holds hand-entered placeholder stats
+                # (e.g. Fireball 20-120 / 0.9s) and is only a fallback when the
+                # v2 file is absent or can't resolve the name.
+                v2 = resolve_spell_from_v2(spell_name, gem_level=gem_level)
+                if v2 is None and key in calc.SPELL_DATABASE:
                     spell = calc.SPELL_DATABASE[key]
                     spell_source = f"built-in SPELL_DATABASE[{key!r}]"
                 else:
-                    # Fall back to skill_gems_v2 lookup (#119, ~1,842 skill records).
-                    v2 = resolve_spell_from_v2(spell_name, gem_level=gem_level)
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [
