@@ -104,48 +104,27 @@ def test_league_slug_previous_leagues_still_resolve():
 
 
 @pytest.mark.asyncio
-async def test_fetch_builds_url_with_league_slug(monkeypatch):
+async def test_character_lookup_sends_no_request():
     """
-    Verify ``_fetch_from_poe_ninja_api`` injects the league slug into the
-    character SSE URLs at the position the API expects:
-      1.0:    /api/events?account={account}&game=poe2&league={leagueUrl}&name={char}&view=character
-      legacy: /poe2/api/events/character/{account}/{leagueUrl}/{char}
+    poe.ninja no longer allows character lookups (Cloudflare-protected, not
+    for third-party use), so ``_fetch_from_poe_ninja_api`` must return None
+    with the removed notice and send nothing to poe.ninja: no SSE version
+    probe, no model fetch.
     """
     from src.api.character_fetcher import CharacterFetcher
+    from src.api.poe_ninja_removed import STATUS_REMOVED
     from src.config import settings
 
     captured_urls: list[str] = []
 
-    # Lightweight async-context-manager fakes that record URLs and fail fast
-    # (we just want to verify URL shape, not a full happy path).
-
-    class _FakeStreamResponse:
-        status_code = 404
-
-        async def aiter_lines(self):
-            if False:
-                yield
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *a):
-            return False
-
-    class _FakeStreamCM:
-        def __init__(self, url):
+    class _RecordingClient:
+        def stream(self, _method, url, *a, **k):
             captured_urls.append(url)
-            self._resp = _FakeStreamResponse()
+            raise AssertionError(f"unexpected poe.ninja stream request: {url}")
 
-        async def __aenter__(self):
-            return self._resp
-
-        async def __aexit__(self, *a):
-            return False
-
-    class _FakeClient:
-        def stream(self, _method, url):
-            return _FakeStreamCM(url)
+        async def get(self, url, *a, **k):
+            captured_urls.append(url)
+            raise AssertionError(f"unexpected poe.ninja GET request: {url}")
 
     class _FakeRateLimiter:
         async def acquire(self):
@@ -155,7 +134,7 @@ async def test_fetch_builds_url_with_league_slug(monkeypatch):
 
     api = PoeNinjaAPI.__new__(PoeNinjaAPI)
     api.base_url = settings.POE_NINJA_PROFILE_URL
-    api.client = _FakeClient()
+    api.client = _RecordingClient()
     api.rate_limiter = _FakeRateLimiter()
     api.cache_manager = None
 
@@ -171,18 +150,7 @@ async def test_fetch_builds_url_with_league_slug(monkeypatch):
         league="Runes of Aldur",
     )
 
-    # We stubbed status 404, so the function returns None — that's fine.
-    # The assertion that matters is the URL we tried to hit.
     assert result is None
-    expected_base = settings.POE_NINJA_PROFILE_URL
-    # 1.0 unified events URL first, legacy path second (then the league
-    # re-resolution enumerates the account, which also 404s here).
-    assert captured_urls[0] == (
-        f"{expected_base}/api/events?account=Tomawar40-2671&game=poe2"
-        f"&league=runesofaldur&name=TomawarTheSeventh&view=character"
-    ), f"URL shape regression: {captured_urls[0]}"
-    assert captured_urls[1] == (
-        f"{expected_base}/poe2/api/events/character/"
-        f"Tomawar40-2671/runesofaldur/TomawarTheSeventh"
-    ), f"URL shape regression: {captured_urls[1]}"
-    assert "no public character" in f.last_error_message
+    assert captured_urls == []
+    assert api.model_status == STATUS_REMOVED
+    assert "no longer allows" in f.last_error_message

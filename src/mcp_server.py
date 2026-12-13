@@ -37,6 +37,11 @@ try:
     from .api.client_log_reader import ClientLogReader
     from .api.game_config_reader import GameConfigReader
     from .api.poe_api import PoEAPIClient
+    from .api.poe_ninja_removed import (
+        POE_NINJA_REMOVED_TOOL_NOTE,
+        STATUS_REMOVED,
+        poe_ninja_removed_markdown,
+    )
     from .api.rate_limiter import RateLimiter
     from .api.trade_api import TradeAPI
     from .calculator.build_scorer import BuildScorer
@@ -80,6 +85,11 @@ except ImportError:
     from src.api.client_log_reader import ClientLogReader
     from src.api.game_config_reader import GameConfigReader
     from src.api.poe_api import PoEAPIClient
+    from src.api.poe_ninja_removed import (
+        POE_NINJA_REMOVED_TOOL_NOTE,
+        STATUS_REMOVED,
+        poe_ninja_removed_markdown,
+    )
     from src.api.rate_limiter import RateLimiter
     from src.api.trade_api import TradeAPI
     from src.calculator.build_scorer import BuildScorer
@@ -583,11 +593,9 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="analyze_character",
                     description=(
-                        "Fetch PoE2 character data from poe.ninja API. Returns raw "
-                        "character stats, gear, skills, and passives for Claude to "
-                        "analyze. The response includes the raw `passive_node_ids` "
-                        "array (plus `unresolved_node_ids` against the local tree) "
-                        "so analyze_passive_tree can be chained directly (#149)."
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: fetch PoE2 character "
+                        "data (stats, gear, skills, passives) from poe.ninja by account "
+                        "and character name."
                     ),
                     inputSchema={
                         "type": "object",
@@ -612,7 +620,11 @@ class PoE2BuildOptimizerMCP:
                 # Compare to top players
                 types.Tool(
                     name="compare_to_top_players",
-                    description="Fetch top ladder players using the same skills for comparison. Returns raw data about what high-performers do differently.",
+                    description=(
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: compare a character "
+                        "with top poe.ninja ladder builds of the same class. Still shows "
+                        "poe.ninja's per-class population overview for the league."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -792,7 +804,10 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="get_pob_code",
-                    description="Fetch a ready-to-use PoB code from poe.ninja for a character.",
+                    description=(
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: fetch a character's "
+                        "Path of Building code from poe.ninja."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1328,7 +1343,11 @@ class PoE2BuildOptimizerMCP:
                 # URL Import Tool
                 types.Tool(
                     name="import_poe_ninja_url",
-                    description="Import and analyze a character directly from a poe.ninja profile URL. Parses the URL to extract account and character, then fetches full character data.",
+                    description=(
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: import and analyze a "
+                        "character from a poe.ninja profile URL. Still parses the URL and "
+                        "reports the account, character and league it names."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1805,11 +1824,20 @@ class PoE2BuildOptimizerMCP:
 
     # Tool Implementation Methods
 
+    def _poe_ninja_removed(self) -> bool:
+        """True when the last character lookup hit the removed poe.ninja stub
+        (poe.ninja no longer allows character lookups)."""
+        return getattr(self.char_fetcher, "poe_ninja_removed", False) is True
+
     def _character_fetch_failed_message(self, account: str, character: str, league: str) -> str:
         """Player-facing 'character fetch failed' report.
 
         Leads with the fetcher's concrete reason (e.g. poe.ninja's 1.0
         protected character-model endpoint) instead of a generic guess."""
+        if self._poe_ninja_removed():
+            return poe_ninja_removed_markdown(
+                f"**Character:** {character}\n**Account:** {account}\n**League:** {league}"
+            )
         reason = (getattr(self.char_fetcher, "last_error_message", "") or "").strip()
         profile_url = f"https://poe.ninja/poe2/profile/{account}"
         msg = f"""# Character Fetch Failed
@@ -2209,12 +2237,12 @@ class PoE2BuildOptimizerMCP:
             return [types.TextContent(type="text", text=f"PoB export failed: {str(e)}")]
 
     async def _handle_get_pob_code(self, args: dict) -> List[types.TextContent]:
-        """Get PoB code from poe.ninja"""
+        """Get PoB code from poe.ninja — now a removed stub (poe.ninja no
+        longer allows this function); returns the notice without a request."""
         account = args["account"]
         character = args["character"]
 
         try:
-            # Fetch PoB code from poe.ninja hidden API
             pob_code = await self.char_fetcher.ninja_api.get_pob_import(account, character)
 
             if pob_code:
@@ -2241,16 +2269,16 @@ class PoE2BuildOptimizerMCP:
                     )
                 ]
             else:
-                if getattr(self.char_fetcher.ninja_api, "model_status", "") == "blocked":
-                    reason = self.char_fetcher.NINJA_BLOCKED_MESSAGE
-                else:
-                    reason = "Character may not exist on poe.ninja or its profile may be private."
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"Could not fetch PoB code for {character}. {reason}",
+                if getattr(self.char_fetcher.ninja_api, "model_status", "") == STATUS_REMOVED:
+                    text = poe_ninja_removed_markdown(
+                        f"**Character:** {character}\n**Account:** {account}"
                     )
-                ]
+                else:
+                    text = (
+                        f"Could not fetch PoB code for {character}. Character may not "
+                        f"exist on poe.ninja or its profile may be private."
+                    )
+                return [types.TextContent(type="text", text=text)]
 
         except Exception as e:
             logger.error(f"Error fetching PoB code: {e}", exc_info=True)
@@ -2567,10 +2595,9 @@ class PoE2BuildOptimizerMCP:
                 error_msg += await self._ladder_overview_markdown(league)
                 return [types.TextContent(type="text", text=error_msg)]
 
-            # Perform comparison via the recovered protobuf ladder API (#61).
-            # The old snapshot-based top_player_fetcher path died in the 0.5
-            # Astro migration; LadderClient speaks the new columnar protobuf
-            # search endpoint directly.
+            # Ladder rows came from poe.ninja's protobuf builds search (#61),
+            # which is now a removed stub (poe.ninja no longer allows it). The
+            # code below still renders a comparison when given rows.
             try:
                 from .api.poe_ninja_ladder import LadderClient
             except ImportError:
@@ -2591,11 +2618,16 @@ class PoE2BuildOptimizerMCP:
                 await ladder.close()
 
             if not rows:
-                reason = ladder.status_message() or (
-                    f"The ladder search returned no rows for league '{league}' "
-                    f"(slug '{league_slug}')."
-                )
-                text = f"# Comparison Unavailable\n\n{reason}\n"
+                if ladder.last_status == STATUS_REMOVED:
+                    text = poe_ninja_removed_markdown(
+                        "The ladder search this comparison needs is one of those endpoints."
+                    )
+                else:
+                    reason = ladder.status_message() or (
+                        f"The ladder search returned no rows for league '{league}' "
+                        f"(slug '{league_slug}')."
+                    )
+                    text = f"# Comparison Unavailable\n\n{reason}\n"
                 text += await self._ladder_overview_markdown(league)
                 return [types.TextContent(type="text", text=text)]
 
@@ -3357,6 +3389,7 @@ Consider:
                     response += "Testing with known character: DoesFireWorkGoodNow\n\n"
 
                     try:
+                        # poe.ninja lookups are a removed stub; this makes no request.
                         test_char = await self.char_fetcher.get_character(
                             account_name="Tomawar40-2671",
                             character_name="DoesFireWorkGoodNow",
@@ -3398,6 +3431,11 @@ Consider:
                                     f"\n**⚠ Unexpected source: {test_char.get('source')}**\n"
                                 )
                                 warnings.append("May be using old fetcher code")
+                        elif self._poe_ninja_removed():
+                            response += (
+                                "**Fetch Result:** DISABLED — poe.ninja no longer allows "
+                                "character lookups. Use `import_pob` with a PoB code.\n"
+                            )
                         else:
                             response += "**Fetch Result:** FAILED ✗\n"
                             response += "Could not fetch test character\n"
@@ -3785,7 +3823,7 @@ Consider:
                 response += "⚠️ No caches found to clear\n"
 
             response += "\n**Next Steps:**\n"
-            response += "- Character data will be fetched fresh from poe.ninja API\n"
+            response += "- Cached data will be rebuilt on next use\n"
             response += "- Run `health_check verbose:true` to verify new data\n"
             response += "- Re-run your tests to confirm stats appear correctly\n"
 
@@ -6698,7 +6736,10 @@ Consider:
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def _handle_import_poe_ninja_url(self, args: dict) -> List[types.TextContent]:
-        """Import and analyze a character from a poe.ninja URL"""
+        """Parse a poe.ninja URL, then hand off to analyze_character — which is
+        a removed stub now (poe.ninja no longer allows character lookups), so
+        the player gets the notice with the account/character/league the URL
+        names."""
         try:
             from .api.poe_ninja_api import parse_poe_ninja_url
         except ImportError:

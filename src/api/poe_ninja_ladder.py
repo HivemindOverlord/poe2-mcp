@@ -20,12 +20,13 @@ Endpoint map (re-mined from the live _astro bundles 2026-12-12, 1.0 launch):
     GET /poe2/api/data/index-state                  -> JSON league lists
                                                        (legacy: snapshotVersions[])
     GET /api/protected/poe2/builds/{version}/search -> protobuf (columnar). 1.0 path.
-         Cloudflare-blocks non-browser clients (HTTP 403 "Sorry, you have
-         been blocked") — we do NOT work around that; it degrades to the
-         build-index-state class overview with a player-facing message.
-    GET /poe2/api/builds/{version}/search           -> legacy 0.5 path (404 at 1.0)
-         params: overview=<snapshotName>, plus optional filters that all
-         work as plain query params: name=, class=, sort=, ...
+         REMOVED: Cloudflare blocks non-browser clients (HTTP 403 "Sorry, you
+         have been blocked") and poe.ninja's API docs list builds endpoints
+         as not for third-party use. ``LadderClient.search`` no longer sends
+         a request; it reports ``STATUS_REMOVED`` ("poe.ninja no longer
+         allows this function"). The decoder below is kept, fixture-tested,
+         for captured payloads.
+    GET /poe2/api/builds/{version}/search           -> legacy 0.5 path (404 at 1.0; removed)
     GET /api/lookup/poe2/builds/dictionary/{hash}   -> string tables
     GET /api/lookup/poe2/builds/{version}/tooltip   -> per-row tooltip
 
@@ -60,8 +61,10 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
 try:
+    from .poe_ninja_removed import POE_NINJA_REMOVED_MESSAGE, STATUS_REMOVED
     from .rate_limiter import RateLimiter
 except ImportError:
+    from src.api.poe_ninja_removed import POE_NINJA_REMOVED_MESSAGE, STATUS_REMOVED
     from src.api.rate_limiter import RateLimiter
 
 logger = logging.getLogger(__name__)
@@ -211,10 +214,6 @@ def decode_search_response(payload: bytes) -> Dict[str, Any]:
 # LadderClient.last_status values -> player-facing explanations.
 STATUS_OK = "ok"
 STATUS_NO_SNAPSHOT = "no_snapshot"
-STATUS_BLOCKED = "blocked"
-STATUS_NOT_FOUND = "not_found"
-STATUS_DECODE_ERROR = "decode_error"
-STATUS_HTTP_ERROR = "http_error"
 
 STATUS_MESSAGES: Dict[str, str] = {
     STATUS_NO_SNAPSHOT: (
@@ -222,21 +221,11 @@ STATUS_MESSAGES: Dict[str, str] = {
         "(no builds snapshot exists). New leagues usually get one within a "
         "few hours of launch — try again later."
     ),
-    STATUS_BLOCKED: (
-        "poe.ninja publishes ladder data for this league, but its builds-search "
-        "endpoint is now protected against automated clients (HTTP 403 from "
-        "Cloudflare). The MCP will not try to get around that. Only the per-class "
-        "population overview is available; browse the full ladder at "
-        "https://poe.ninja/poe2/builds."
+    STATUS_REMOVED: (
+        POE_NINJA_REMOVED_MESSAGE + " The ladder search is one of those endpoints. "
+        "Only the per-class population overview is shown; browse the full ladder "
+        "at https://poe.ninja/poe2/builds in your browser."
     ),
-    STATUS_NOT_FOUND: (
-        "poe.ninja's builds-search endpoint was not found (HTTP 404) — the API "
-        "moved again. Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61."
-    ),
-    STATUS_DECODE_ERROR: (
-        "poe.ninja returned ladder data in a shape the decoder doesn't recognise."
-    ),
-    STATUS_HTTP_ERROR: "poe.ninja returned an unexpected HTTP error for the ladder request.",
 }
 
 # poe.ninja private leagues use 'pl<digits>' slugs; never pick them as "current".
@@ -307,22 +296,19 @@ def pick_current_build_league(index_state: Any) -> Optional[Dict[str, Any]]:
 
 
 class LadderClient:
-    """Builds-list / ladder access over the recovered protobuf API.
+    """poe.ninja league discovery + class overview.
 
     Data flow: league slug -> get_snapshot() (snapshot-versions, legacy
-    index-state fallback) -> search() (protobuf, current path then legacy)
-    -> decode_search_response(). ``last_status`` records why a call came
-    back empty so handlers can tell the player instead of returning None
-    silently; ``status_message()`` renders it."""
+    index-state fallback) for the passive-tree tag, and
+    get_league_overview() (build-index-state) for class shares. search() /
+    top_builds() are removed stubs: poe.ninja no longer allows the builds
+    search. ``last_status`` records why a call came back empty so handlers
+    can tell the player instead of returning None silently;
+    ``status_message()`` renders it."""
 
     SNAPSHOT_VERSIONS_PATH = "/poe2/api/data/snapshot-versions"
     INDEX_STATE_PATH = "/poe2/api/data/index-state"
     BUILD_INDEX_STATE_PATH = "/poe2/api/data/build-index-state"
-    # Current (1.0) path first, legacy 0.5 path as fallback.
-    SEARCH_PATHS = (
-        "/api/protected/poe2/builds/{version}/search",
-        "/poe2/api/builds/{version}/search",
-    )
 
     def __init__(
         self, rate_limiter: Optional[RateLimiter] = None, client: Optional[httpx.AsyncClient] = None
@@ -393,40 +379,24 @@ class LadderClient:
         return snap
 
     async def search(self, league_slug: str, **filters: str) -> Optional[Dict[str, Any]]:
-        """Search the builds list. Filters pass through as query params
-        (verified working at 0.5: name=, class=, sort=). Returns the decoded
-        {"total", "columns", "rows"} dict, or None (see ``last_status``)."""
-        snap = await self.get_snapshot(league_slug)
-        if not snap:
-            logger.warning(f"no snapshot for league slug '{league_slug}'")
-            return None
-        params = {"overview": snap.get("snapshotName"), **filters}
-        status = STATUS_NOT_FOUND
-        for template in self.SEARCH_PATHS:
-            await self.rate_limiter.acquire()
-            url = self.base_url + template.format(version=snap["version"])
-            r = await self.client.get(url, params=params)
-            if r.status_code == 200:
-                try:
-                    result = decode_search_response(r.content)
-                except ValueError as e:
-                    logger.error(f"search decode failed: {e}")
-                    status = STATUS_DECODE_ERROR
-                    continue
-                self.last_status = STATUS_OK
-                return result
-            logger.warning(f"builds search returned {r.status_code} at {template}")
-            if r.status_code == 403:
-                status = STATUS_BLOCKED
-            elif r.status_code != 404 and status == STATUS_NOT_FOUND:
-                status = STATUS_HTTP_ERROR
-        self.last_status = status
+        """REMOVED stub — poe.ninja no longer allows this function.
+
+        The builds search sits behind Cloudflare protection that blocks
+        automated clients, and poe.ninja's docs list it as not for
+        third-party use. No request is sent; returns None with
+        ``last_status = STATUS_REMOVED``."""
+        logger.info(
+            f"poe.ninja builds search for '{league_slug}' not requested: "
+            f"poe.ninja no longer allows this function"
+        )
+        self.last_status = STATUS_REMOVED
         return None
 
     async def top_builds(
         self, league_slug: str, class_name: Optional[str] = None, sort: str = "level"
     ) -> List[Dict[str, Any]]:
-        """First ladder page (100 rows), optionally class-filtered."""
+        """First ladder page, optionally class-filtered. Always [] now that
+        ``search`` is a removed stub (see ``last_status``)."""
         filters: Dict[str, str] = {"sort": sort}
         if class_name:
             filters["class"] = class_name
@@ -435,7 +405,8 @@ class LadderClient:
 
     async def get_league_overview(self, league_slug: str) -> Optional[Dict[str, Any]]:
         """Per-league build count + top-class share from build-index-state.
-        Unprotected JSON — the degraded view when search is unavailable."""
+        Unprotected JSON (not Cloudflare-blocked) — the degraded view shown
+        now that search is removed."""
         payload = await self._get_json(self.BUILD_INDEX_STATE_PATH)
         return parse_build_index_state(payload, league_slug)
 
