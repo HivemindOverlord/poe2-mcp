@@ -8,7 +8,7 @@
 >
 > This is an independent, fan-made community project built out of love for Path of Exile 2. It is **not affiliated with, endorsed by, or officially connected to Grinding Gear Games** in any way. Path of Exile is a trademark of Grinding Gear Games. All game data and assets remain the property of their respective owners.
 
-A Model Context Protocol (MCP) server for Path of Exile 2 character analysis and optimization. Provides 38 MCP tools for AI-powered build analysis, passive tree analysis, item mod validation, support gem validation, and Path of Building integration (including a live bridge to a running PoB instance).
+A Model Context Protocol (MCP) server for Path of Exile 2 character analysis and optimization. Provides 40 MCP tools for AI-powered build analysis, passive tree analysis, item mod validation, support gem validation, and Path of Building integration (including a live bridge to a running PoB instance).
 
 ## What is This?
 
@@ -193,7 +193,7 @@ Check each platform's documentation for MCP server configuration.
 
 ---
 
-## Available Tools (38 Registered)
+## Available Tools (40 Registered)
 
 Once connected, you can ask your AI assistant to use these tools. The
 authoritative list is `_register_tools()` in `src/mcp_server.py` — verify
@@ -211,6 +211,8 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 | `compare_to_top_players` | **Disabled:** poe.ninja no longer allows the ladder search. Still shows the league's per-class population overview |
 | `analyze_passive_tree` | Analyze allocated passive nodes with pathfinding |
 | `calculate_character_dps` | Server-side spell DPS, including the optional DoT layer (ignite/poison/bleed + skill DoT) |
+| `find_best_supports` | Best five 1.0 supports for one spell or attack (single-target hit DPS) |
+| `rank_damage_builds` | Rank level 80 builds across spells and attacks: supports, crafted weapon and ascendancy nodes |
 | `get_live_game_state` | Read the running PoE2 client's Client.txt (character, area, deaths) — local, no network |
 | `get_game_config` | Read local game config INI (gateway, input mode, renderer) |
 
@@ -281,7 +283,7 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 > Lua addon implement a TCP bridge (127.0.0.1:49085) to a running PoB
 > instance. The bridge client exists but its `pob_*` operations are **not
 > currently registered as MCP tools** — they are used internally / via the
-> integration test suite. They are not in the 38 above.
+> integration test suite. They are not in the 40 above.
 >
 > **Not registered:** DPS/EHP standalone calculators, optimizers, and the
 > live `pob_*` bridge ops have handlers/clients but no tool registration yet.
@@ -545,7 +547,7 @@ reverse-engineered file format and extraction methodology.
 poe2-mcp/
 ├── launch.py              # Entry point
 ├── src/
-│   ├── mcp_server.py      # Main MCP server (38 tools registered)
+│   ├── mcp_server.py      # Main MCP server (40 tools registered)
 │   ├── api/               # External API clients
 │   │   ├── poe_ninja_api.py
 │   │   ├── character_fetcher.py
@@ -597,7 +599,7 @@ python launch.py
 ```
 
 ### Key Files
-- `src/mcp_server.py` - MCP server with 38 registered tools
+- `src/mcp_server.py` - MCP server with 40 registered tools
 - `src/data/mod_data_provider.py` - Item mod data access layer
 - `src/calculator/ehp_calculator.py` - EHP calculations
 - `src/optimizer/gem_synergy_calculator.py` - Support gem logic
