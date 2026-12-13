@@ -7,6 +7,23 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ---
 
+## Unreleased - poe.ninja character and builds lookups removed
+
+poe.ninja moved its character model (`/api/protected/characters/...`) and builds search (`/api/protected/poe2/builds/.../search`) behind Cloudflare protection that blocks automated clients, and its API docs list both as internal, not for third-party use. The MCP no longer calls them.
+
+### Changed
+- `analyze_character`, `import_poe_ninja_url`, `get_pob_code` and `compare_to_top_players` now return a "poe.ninja no longer allows this function" notice that points to `import_pob`. No request is sent to the protected endpoints. Tool descriptions start with `DISABLED:`.
+- `import_poe_ninja_url` still parses the URL; `compare_to_top_players` still shows poe.ninja's per-class population overview (unprotected `build-index-state`).
+- `health_check verbose` reports the lookup as disabled instead of failed.
+
+### Removed
+- The character-model fetch, the PoB-export fetch, the ladder search request and the Cloudflare "blocked" status handling (`STATUS_BLOCKED`, `SEARCH_PATHS`, `_character_version`).
+
+### Unchanged
+- Economy price data, account character list, SSE version reads, `check_tree_freshness` (snapshot-versions / index-state) and the class overview: these endpoints are not Cloudflare-blocked.
+
+---
+
 ## Version 1.1.1 (2026-12-12) - 1.0 class/ascendancy matrix
 
 Runs every class-carrying tool path (passive tree, PoB export, poe.ninja lookup, build compare) across all 37 playable 1.0 identities (27 ascendancies plus 10 unascended classes) and fixes what failed.

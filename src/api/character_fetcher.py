@@ -1,10 +1,12 @@
 """
 Character Data Fetcher
-Fetches character data from multiple sources with intelligent fallback:
-1. poe.ninja API (primary)
-2. poe.ninja web scraping (fallback)
-3. Official PoE ladder API (fallback)
-4. Direct web scraping (last resort)
+
+poe.ninja character lookups are REMOVED: poe.ninja no longer allows this
+function (the character model is Cloudflare-protected and listed as not for
+third-party use — see poe_ninja_removed.py). ``get_character`` therefore
+returns None with ``last_error_message`` set to that notice and sends no
+request to poe.ninja. The normalisation code is kept for character data
+supplied from elsewhere (PoB imports, tests).
 """
 
 import logging
@@ -16,11 +18,21 @@ from bs4 import BeautifulSoup
 
 try:
     from ..api.poe_ninja_api import ASCENDANCY_TO_BASE_CLASS, PoeNinjaAPI
+    from ..api.poe_ninja_removed import (
+        POE_NINJA_REMOVED_MESSAGE,
+        POE_NINJA_REMOVED_WORKAROUND,
+        STATUS_REMOVED,
+    )
     from ..config import settings
     from ..pob.importer import PoBImporter
 except ImportError:
     from src.config import settings
     from src.api.poe_ninja_api import PoeNinjaAPI, ASCENDANCY_TO_BASE_CLASS
+    from src.api.poe_ninja_removed import (
+        POE_NINJA_REMOVED_MESSAGE,
+        POE_NINJA_REMOVED_WORKAROUND,
+        STATUS_REMOVED,
+    )
     from src.pob.importer import PoBImporter
 
 from .cache_manager import CacheManager
@@ -120,13 +132,12 @@ class CharacterFetcher:
         self, account_name: str, character_name: str, league: str = "Standard"
     ) -> Optional[Dict[str, Any]]:
         """
-        Fetch character data using all available sources with intelligent fallback
+        Fetch character data.
 
-        Priority order:
-        1. poe.ninja API (new enhanced client)
-        2. poe.ninja web scraping (SSE/model API)
-        3. Official ladder API
-        4. Direct HTML scraping
+        poe.ninja no longer allows character lookups, so the poe.ninja step
+        is a stub that sends no request and leaves the player-facing notice
+        in ``last_error_message``. In that case the ladder/scrape fallbacks
+        are skipped too: they can't supply a build.
 
         Args:
             account_name: PoE account name
@@ -142,27 +153,25 @@ class CharacterFetcher:
 
         # NOTE (#133): the former tier 1 (PoeNinjaAPI.get_character — snapshot
         # endpoint + HTML scrape) is retired; both its endpoints are dead
-        # post-0.5. The profile-API flow below is now the primary path.
-
-        # poe.ninja profile API (SSE events -> model) — the working 0.5 path
+        # post-0.5. Its successor (profile-API character model) is removed:
+        # poe.ninja no longer allows it.
         try:
             char_data = await self.get_character_from_poe_ninja(
                 account_name, character_name, league
             )
             if char_data and char_data.get("level", 0) > 0:
-                logger.info("Successfully fetched from poe.ninja SSE API")
                 self.last_error_message = ""  # Clear error on success
                 return char_data
         except Exception as e:
-            self.last_error_message = f"poe.ninja SSE API error: {str(e)}"
+            self.last_error_message = f"poe.ninja lookup error: {str(e)}"
             logger.warning(self.last_error_message)
 
         ninja_reason = self.last_error_message
-        if getattr(self.ninja_api, "model_status", "") == "blocked":
-            # The character exists; only the model download is refused. The
-            # ladder/scrape fallbacks can't supply a build, so don't spend
-            # requests on them.
-            logger.error(ninja_reason)
+        if self.poe_ninja_removed:
+            # Not a failure of this character: poe.ninja no longer allows the
+            # lookup. The ladder/scrape fallbacks can't supply a build, so
+            # don't spend requests on them.
+            logger.info(ninja_reason)
             return None
 
         # Fallback to ladder API
@@ -187,8 +196,6 @@ class CharacterFetcher:
             self.last_error_message = f"Direct scraping error: {str(e)}"
             logger.warning(self.last_error_message)
 
-        # All methods exhausted — the poe.ninja reason is the most informative
-        # one (e.g. the 1.0 protected-endpoint block), so keep it up front.
         self.last_error_message = ninja_reason or (
             f"Character '{character_name}' not found after trying all sources "
             f"(account: {account_name}, league: {league}). "
@@ -196,6 +203,11 @@ class CharacterFetcher:
         )
         logger.error(self.last_error_message)
         return None
+
+    @property
+    def poe_ninja_removed(self) -> bool:
+        """True when the last lookup hit the removed poe.ninja stub."""
+        return getattr(self.ninja_api, "model_status", "") == STATUS_REMOVED
 
     async def _scrape_character_direct(
         self, account_name: str, character_name: str
@@ -268,89 +280,45 @@ class CharacterFetcher:
         logger.warning(self.last_error_message)
         return None
 
-    # Player-facing explanation used when poe.ninja's protected model endpoint
-    # refuses automated clients (1.0+). Surfaced verbatim by the MCP handlers.
-    NINJA_BLOCKED_MESSAGE = (
-        "poe.ninja found this character, but its character-model endpoint is now "
-        "protected against automated clients (HTTP 403 from Cloudflare), so the MCP "
-        "can't download the build. The MCP will not try to get around that. "
-        "Workaround: open the character on poe.ninja (or in-game via Path of Building), "
-        "copy the Path of Building export code, and use `import_pob` with it."
-    )
+    # Player-facing notice for the removed poe.ninja character lookup.
+    # Surfaced verbatim by the MCP handlers.
+    NINJA_REMOVED_MESSAGE = f"{POE_NINJA_REMOVED_MESSAGE} {POE_NINJA_REMOVED_WORKAROUND}"
 
     async def get_character_from_poe_ninja(
         self, account_name: str, character_name: str, league: str = "Standard"
     ) -> Optional[Dict[str, Any]]:
         """
-        Fetch character data from poe.ninja's profile API.
+        REMOVED stub — poe.ninja no longer allows character lookups.
 
-        Data flow: league display name -> slug -> character SSE (version) ->
-        character model. If the SSE says "notfound" for the given league, the
-        league is re-resolved from the account's public character list (the
-        caller's league argument is often a stale default).
-
-        Args:
-            account_name: PoE account name (e.g., "Tomawar40-2671")
-            character_name: Character name
-            league: League name (default: "Standard")
-
-        Returns:
-            Character data dictionary or None if not found
+        Kept as the single entry point so callers keep one code path; it
+        sends no request and reads no cached poe.ninja data. Returns None
+        with ``last_error_message`` set to the player-facing notice.
         """
-        cache_key = f"poeninja_char:{account_name}:{character_name}"
-
-        if self.cache_manager:
-            cached_data = await self.cache_manager.get(cache_key)
-            if cached_data:
-                logger.info(f"Cache hit for character {character_name}")
-                return cached_data
-
-        character_data = await self._fetch_from_poe_ninja_api(account_name, character_name, league)
-        if character_data and self.cache_manager:
-            await self.cache_manager.set(cache_key, character_data, ttl=settings.CACHE_TTL)
-        return character_data
+        return await self._fetch_from_poe_ninja_api(account_name, character_name, league)
 
     async def _fetch_from_poe_ninja_api(
         self, account_name: str, character_name: str, league: str = "Standard"
     ) -> Optional[Dict[str, Any]]:
         """
-        Fetch + normalize a character model via ``PoeNinjaAPI._fetch_char_model``
-        (endpoint map lives there). Sets ``last_error_message`` to a
-        player-facing reason on failure.
+        Fetch + normalize a character model via ``PoeNinjaAPI._fetch_char_model``,
+        which is now a removed stub (poe.ninja no longer allows this
+        function). Sets ``last_error_message`` to the player-facing notice.
         """
         try:
             league_slug = self._to_poe_ninja_league_slug(league)
             model = await self.ninja_api._fetch_char_model(
                 account_name, league_slug, character_name
             )
-
-            if model is None and self.ninja_api.model_status == "not_found":
-                resolved = await self.ninja_api.resolve_character_league(
-                    account_name, character_name
-                )
-                if resolved and resolved != league_slug:
-                    logger.info(
-                        f"Re-resolved {character_name}'s league: {league_slug} -> {resolved}"
-                    )
-                    model = await self.ninja_api._fetch_char_model(
-                        account_name, resolved, character_name
-                    )
-
             if model is not None:
                 return self._normalize_character_data(model, account_name, character_name)
 
-            status = self.ninja_api.model_status
-            if status == "blocked":
-                self.last_error_message = self.NINJA_BLOCKED_MESSAGE
-            elif status == "not_found":
-                self.last_error_message = (
-                    f"poe.ninja has no public character '{character_name}' on account "
-                    f"'{account_name}' (league '{league_slug}'). Check the profile is public "
-                    f"and the names are exact."
-                )
+            if self.ninja_api.model_status == STATUS_REMOVED:
+                self.last_error_message = self.NINJA_REMOVED_MESSAGE
             else:
-                self.last_error_message = f"poe.ninja returned an unexpected error for {character_name}'s character model."
-            logger.warning(self.last_error_message)
+                self.last_error_message = (
+                    f"poe.ninja returned no character model for {character_name}."
+                )
+            logger.info(self.last_error_message)
             return None
 
         except Exception as e:

@@ -15,18 +15,19 @@ A Model Context Protocol (MCP) server for Path of Exile 2 character analysis and
 This is an **MCP server** - a backend service that gives AI assistants (like Claude, ChatGPT, Cursor, etc.) the ability to analyze your Path of Exile 2 characters and provide optimization recommendations.
 
 **What it does:**
-- Fetches your character data from poe.ninja
+- Imports your character from a Path of Building code
 - Analyzes defensive stats, skills, gear, and passive tree
 - Validates support gem combinations (prevents invalid recommendations)
 - Inspects spell and support gem data
 - Imports/exports Path of Building codes
-- Compares your build to top ladder players
 - Explains PoE2 game mechanics
 
 **What you need:**
 - An AI assistant that supports MCP (Claude Desktop, ChatGPT Desktop, Cursor, Windsurf, etc.)
 - Python 3.9+ installed
-- Your PoE2 character on poe.ninja (public profile)
+- A Path of Building (PoE2) export of your character
+
+> **poe.ninja character lookups are disabled.** poe.ninja moved its character and builds endpoints behind Cloudflare protection that blocks automated clients, and its API docs list them as internal, not for third-party use. `analyze_character`, `import_poe_ninja_url`, `get_pob_code` and `compare_to_top_players` now return a "poe.ninja no longer allows this function" notice instead of calling poe.ninja. To analyze a character, copy its PoB export from poe.ninja in your browser and use `import_pob`.
 
 ## Quick Start
 
@@ -193,9 +194,9 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 ### Character Analysis
 | Tool | Description |
 |------|-------------|
-| `analyze_character` | Full character analysis (defenses, skills, gear, passives); exposes raw `passive_node_ids` |
-| `import_poe_ninja_url` | Import character from a poe.ninja profile URL (league-segment aware) |
-| `compare_to_top_players` | Compare your build to ladder leaders (protobuf builds API) |
+| `analyze_character` | **Disabled:** poe.ninja no longer allows character lookups. Returns a notice pointing to `import_pob` |
+| `import_poe_ninja_url` | **Disabled:** parses the URL, then returns the poe.ninja notice (use `import_pob`) |
+| `compare_to_top_players` | **Disabled:** poe.ninja no longer allows the ladder search. Still shows the league's per-class population overview |
 | `analyze_passive_tree` | Analyze allocated passive nodes with pathfinding |
 | `calculate_character_dps` | Server-side spell DPS, including the optional DoT layer (ignite/poison/bleed + skill DoT) |
 | `get_live_game_state` | Read the running PoE2 client's Client.txt (character, area, deaths) — local, no network |
@@ -249,7 +250,7 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 |------|-------------|
 | `import_pob` | Import a PoB build — from `pob_file_path`, raw `pob_xml`, or inline `pob_code` |
 | `export_pob` | Export build to PoB format |
-| `get_pob_code` | Get a character's PoB export via the poe.ninja profile API |
+| `get_pob_code` | **Disabled:** poe.ninja no longer allows this. Copy the PoB export from poe.ninja in your browser instead |
 
 ### Trade & Items
 | Tool | Description |
@@ -279,9 +280,7 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 
 Once configured, just talk to your AI naturally:
 
-> "Analyze my character TomawarTheFourth from account Tomawar"
-
-> "Import this poe.ninja URL: https://poe.ninja/poe2/builds/char/..."
+> "Import this PoB code and analyze my build: eNrtW..."
 
 > "Can I use Faster Projectiles and Slower Projectiles together?" (uses `validate_support_combination`)
 
@@ -442,10 +441,9 @@ python launch.py
 - Ensure Python is in your PATH
 - Try running `python launch.py` manually to see errors
 
-### "No character found"
-- Your character must be on poe.ninja (public ladder)
-- Character name is case-sensitive
-- Try the full poe.ninja URL with `import_poe_ninja_url`
+### "poe.ninja no longer allows this function"
+- poe.ninja's character and builds endpoints are behind Cloudflare and marked not for third-party use, so the MCP no longer calls them
+- Open your character on poe.ninja in a browser, copy its Path of Building export, and pass it to `import_pob`
 
 ### Tools return empty results
 - Database may need initialization: `python launch.py` handles this
@@ -456,7 +454,7 @@ python launch.py
 ## Credits
 
 Data sources:
-- [poe.ninja](https://poe.ninja) - Character data and builds
+- [poe.ninja](https://poe.ninja) - Economy data and the per-class build overview
 - [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) - Skill data
 - [Path of Grinding](https://pathofgrinding.com) - Passive tree data
 
