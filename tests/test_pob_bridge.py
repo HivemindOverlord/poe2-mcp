@@ -527,3 +527,43 @@ def test_find_bridge_none_when_unreachable():
 def test_bridge_ports_includes_fallback_range():
     # The addon falls back to 49086-49088; discovery must cover them
     assert PoBClient.BRIDGE_PORTS == (49085, 49086, 49087, 49088)
+
+
+# ---------------------------------------------------------------------------
+# Configurable bridge host (POE2_MCP_POB_HOST), for the server in Docker
+# ---------------------------------------------------------------------------
+
+
+def test_bridge_host_defaults_to_loopback(monkeypatch):
+    monkeypatch.delenv("POE2_MCP_POB_HOST", raising=False)
+    assert PoBClient().host == "127.0.0.1"
+
+
+def test_bridge_host_from_env(monkeypatch):
+    monkeypatch.setenv("POE2_MCP_POB_HOST", "host.docker.internal")
+    assert PoBClient().host == "host.docker.internal"
+
+
+def test_bridge_host_blank_env_falls_back_to_loopback(monkeypatch):
+    monkeypatch.setenv("POE2_MCP_POB_HOST", "  ")
+    assert PoBClient().host == "127.0.0.1"
+
+
+def test_bridge_host_explicit_argument_wins(monkeypatch):
+    monkeypatch.setenv("POE2_MCP_POB_HOST", "host.docker.internal")
+    assert PoBClient(host="10.0.0.5").host == "10.0.0.5"
+
+
+def test_find_bridge_uses_env_host(monkeypatch, mock_bridge):
+    # "localhost" reaches the mock bridge on 127.0.0.1, proving the env host is used
+    monkeypatch.setenv("POE2_MCP_POB_HOST", "localhost")
+    client = PoBClient.find_bridge(ports=[mock_bridge.port], timeout=1.0)
+    assert client is not None
+    assert client.host == "localhost"
+
+
+def test_bridge_status_reports_env_host(monkeypatch):
+    monkeypatch.setenv("POE2_MCP_POB_HOST", "host.docker.internal.invalid")
+    status = installer.get_bridge_status(port=59997, pob_path=Path("/nonexistent"))
+    assert status["bridge_host"] == "host.docker.internal.invalid"
+    assert status["bridge_reachable"] is False

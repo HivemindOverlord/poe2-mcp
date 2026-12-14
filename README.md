@@ -278,13 +278,14 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 | `clear_cache` | Clear cached data |
 
 > **Live Path of Building bridge:** `src/pob/client.py` + the `pob_addon/`
-> Lua addon implement a TCP bridge (127.0.0.1:49085) to a running PoB
-> instance. The bridge client exists but its `pob_*` operations are **not
-> currently registered as MCP tools** — they are used internally / via the
-> integration test suite. They are not in the 38 above.
+> Lua addon implement a TCP bridge to a running PoB instance, on
+> 127.0.0.1:49085 or the host set in `POE2_MCP_POB_HOST`. Its tools are
+> registered: `pob_status`, `pob_install_addon`, `pob_get_passive_tree`,
+> `pob_get_build`, `pob_load_build` and `pob_get_calcs`. They are not in the
+> 38 above.
 >
-> **Not registered:** DPS/EHP standalone calculators, optimizers, and the
-> live `pob_*` bridge ops have handlers/clients but no tool registration yet.
+> **Not registered:** DPS/EHP standalone calculators and optimizers have
+> handlers but no tool registration yet.
 
 ---
 
@@ -468,6 +469,22 @@ Then ask, for example, "import the build in `/builds/My Build.xml`" or "read my 
 ```bash
 docker run --rm --entrypoint ls --mount "type=bind,src=<folder on your machine>,dst=/builds,readonly" poe2-mcp /builds
 ```
+
+### Live Path of Building
+
+The `pob_*` tools talk to a running Path of Building (PoE2) through the MCP Bridge add-on, so answers about DPS, life or resistances come from PoB's own calculations. PoB runs on your machine, not in the container. The image already points the server at your machine (`POE2_MCP_POB_HOST=host.docker.internal`), which works with Docker Desktop on Windows and macOS.
+
+The add-on has to be installed into PoB once. The image includes it: mount your PoB install folder at `/pob` (read-write, without `readonly`) and set `POB_PATH=/pob`. On Windows, PoB (PoE2) installs to `%APPDATA%\Path of Building Community (PoE2)` by default:
+
+```powershell
+claude mcp add --scope user poe2-optimizer -- docker run -i --rm --mount 'type=bind,src=C:\Users\YourName\AppData\Roaming\Path of Building Community (PoE2),dst=/pob' -e POB_PATH=/pob poe2-mcp
+```
+
+Then ask your assistant to "install the Path of Building add-on" (`pob_install_addon`), and restart PoB. Keep the mount if you want `pob_status` to repair the add-on after PoB updates; otherwise you can remove it once the add-on is installed. You can also install the add-on by hand, following [pob_addon/README.md](pob_addon/README.md).
+
+With PoB open, ask for the bridge status (`pob_status`). It should report `Bridge reachable (host.docker.internal:49085): True`.
+
+On Linux with Docker Engine, `host.docker.internal` doesn't reach programs that listen only on the host's `127.0.0.1`, as the add-on does. Run the container on the host network instead: add `--network host -e POE2_MCP_POB_HOST=127.0.0.1`.
 
 ### Keeping data between runs
 

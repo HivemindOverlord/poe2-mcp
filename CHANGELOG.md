@@ -13,6 +13,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
 * Add `scripts/docker_smoke_test.py`, which sends the MCP `initialize` handshake and `tools/list` to the image
 * Add a CI job that builds the image and runs the smoke test
+* The live PoB bridge host is configurable with `POE2_MCP_POB_HOST` (default `127.0.0.1`); the image sets it to `host.docker.internal` so the `pob_*` tools reach PoB on the host. `pob_status` shows the host it checked
 * Document client setup, settings, local-file mounts and the data volume in the README
 
 --- Licensing ---
