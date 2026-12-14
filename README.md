@@ -434,7 +434,7 @@ The container can't see your files. Mount the folders a tool needs, read-only, a
 
 | Tool | Argument | Folder to mount |
 |------|----------|-----------------|
-| `import_pob` | `pob_file_path` | Wherever you save PoB builds |
+| `import_pob` | `pob_file_path` | PoB's builds folder, by default `Documents\Path of Building (PoE2)\Builds` |
 | `get_live_game_state` | `log_path` | `...\Path of Exile 2\logs` (holds `Client.txt`) |
 | `get_game_config` | `config_path` | `Documents\My Games\Path of Exile 2` |
 
@@ -444,12 +444,12 @@ Each folder takes one `--mount` flag:
 --mount "type=bind,src=<folder on your machine>,dst=/builds,readonly"
 ```
 
-Claude Code on macOS or Linux:
+These paths contain spaces and brackets, so the whole `--mount` value must reach Docker as one argument. In a terminal, wrap it in quotes; PowerShell's single quotes take it literally. In a JSON or TOML file, each array item is already one argument.
 
-```bash
-claude mcp add --scope user poe2-optimizer -- docker run -i --rm \
-  --mount "type=bind,src=$HOME/PoB Builds,dst=/builds,readonly" \
-  poe2-mcp
+Claude Code in PowerShell:
+
+```powershell
+claude mcp add --scope user poe2-optimizer -- docker run -i --rm --mount 'type=bind,src=C:\Users\YourName\Documents\Path of Building (PoE2)\Builds,dst=/builds,readonly' poe2-mcp
 ```
 
 `mcpServers` JSON on Windows:
@@ -457,13 +457,17 @@ claude mcp add --scope user poe2-optimizer -- docker run -i --rm \
 ```json
 "args": [
   "run", "-i", "--rm",
-  "--mount", "type=bind,src=C:\\Users\\YourName\\Documents\\PoB Builds,dst=/builds,readonly",
+  "--mount", "type=bind,src=C:\\Users\\YourName\\Documents\\Path of Building (PoE2)\\Builds,dst=/builds,readonly",
   "--mount", "type=bind,src=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs,dst=/poe2-logs,readonly",
   "poe2-mcp"
 ]
 ```
 
-Then ask, for example, "import the build in `/builds/my_build.xml`" or "read my game state from `/poe2-logs/Client.txt`".
+Then ask, for example, "import the build in `/builds/My Build.xml`" or "read my game state from `/poe2-logs/Client.txt`". To list the files the container can see:
+
+```bash
+docker run --rm --entrypoint ls --mount "type=bind,src=<folder on your machine>,dst=/builds,readonly" poe2-mcp /builds
+```
 
 ### Keeping data between runs
 
