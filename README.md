@@ -51,7 +51,7 @@ git clone https://github.com/HivemindOverlord/poe2-mcp.git
 cd poe2-mcp
 docker build -t poe2-mcp .
 ```
-See [Docker](#docker) for the client configuration.
+See [Docker](#docker) to connect your AI assistant.
 
 ### 2. Connect to Your AI Assistant
 
@@ -144,28 +144,7 @@ Pre-built MCP bundles are available for one-click installation in Claude Desktop
 
 ### Option C: Docker
 
-Run the server in a container instead of installing Python and its dependencies on your machine. Build the image once (see [Install, Option C](#1-install)); the build also downloads the latest game-data bundle into the image.
-
-The server talks to the client over stdin/stdout, so the client starts the container itself with `docker run -i`. Do not add `-t`: a terminal mangles the protocol stream.
-
-```json
-{
-  "mcpServers": {
-    "poe2-optimizer": {
-      "command": "docker",
-      "args": ["run", "-i", "--rm", "poe2-mcp"]
-    }
-  }
-}
-```
-
-Docker must be running when the client starts. Claude Code:
-
-```bash
-claude mcp add poe2-optimizer -- docker run -i --rm poe2-mcp
-```
-
-See [Docker](#docker) for settings, local files and updates.
+See [Docker](#docker). The same setup works in Claude Desktop, Claude Code and any other MCP client.
 
 ---
 
@@ -357,13 +336,17 @@ In Docker, `setup_trade_auth` can't open a browser. Copy the `POESESSID` cookie 
 
 ## Docker
 
-The image runs `launch.py` as a non-root user. Python, the dependencies and the latest game-data bundle are built in. Build it from the repository root:
+Run the server in a container, so Docker is all you need on your machine. The image has Python, the dependencies and the latest game-data bundle built in, and runs the server as a non-root user.
+
+### Build the image
 
 ```bash
+git clone https://github.com/HivemindOverlord/poe2-mcp.git
+cd poe2-mcp
 docker build -t poe2-mcp .
 ```
 
-For an offline build, add `--build-arg FETCH_DATA=0`: the container then downloads the bundle each time it starts, unless you keep it in a volume (see below).
+For an offline build, add `--build-arg FETCH_DATA=0`. The container then downloads the bundle each time it starts, unless you keep it in a volume (see [Keeping data between runs](#keeping-data-between-runs)).
 
 To check that the image answers MCP requests (this needs Python on the host):
 
@@ -371,12 +354,76 @@ To check that the image answers MCP requests (this needs Python on the host):
 python scripts/docker_smoke_test.py poe2-mcp
 ```
 
-### Settings
+### Connect your AI assistant
 
-The container ignores your `.env` file. Pass settings with `-e`, before the image name. For example, the trade cookie:
+Every MCP client starts the server with the same command:
+
+```bash
+docker run -i --rm poe2-mcp
+```
+
+The client starts the container itself and talks to the server over the container's stdin and stdout (the `stdio` transport), so Docker must be running when the client starts. Keep `-i`, and don't add `-t`: a terminal breaks the protocol stream. The sections below add more flags; put them all before `poe2-mcp`.
+
+**Claude Code:**
+
+```bash
+claude mcp add --scope user poe2-optimizer -- docker run -i --rm poe2-mcp
+```
+
+`--scope user` makes the server available in every project. Leave it out to add it to the current project only. Run `claude mcp list` to check the connection.
+
+**OpenAI Codex CLI** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.poe2-optimizer]
+command = "docker"
+args = ["run", "-i", "--rm", "poe2-mcp"]
+```
+
+**Claude Desktop, Cursor, Gemini CLI, Windsurf** and other clients that use an `mcpServers` JSON file (`claude_desktop_config.json`, `~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.codeium/windsurf/mcp_config.json`):
 
 ```json
-"args": ["run", "-i", "--rm", "-e", "POESESSID=your_cookie_value", "poe2-mcp"]
+{
+  "mcpServers": {
+    "poe2-optimizer": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "poe2-mcp"]
+    }
+  }
+}
+```
+
+**Any other client:** add a `stdio` server with command `docker` and arguments `run -i --rm poe2-mcp`.
+
+**Podman:** the image is a standard OCI image. Build it with `podman build -t poe2-mcp .` and use `podman` wherever these examples say `docker`.
+
+### Settings
+
+The container doesn't read your `.env` file. Pass settings to it with `-e`. For a secret like the trade cookie, set the value in the client's environment and pass only the name, `-e POESESSID`. Docker then copies the value into the container, and the cookie stays out of the command line.
+
+Claude Code:
+
+```bash
+claude mcp add --scope user --env POESESSID=your_cookie_value poe2-optimizer -- docker run -i --rm -e POESESSID poe2-mcp
+```
+
+Codex CLI:
+
+```toml
+[mcp_servers.poe2-optimizer]
+command = "docker"
+args = ["run", "-i", "--rm", "-e", "POESESSID", "poe2-mcp"]
+env = { POESESSID = "your_cookie_value" }
+```
+
+`mcpServers` JSON:
+
+```json
+"poe2-optimizer": {
+  "command": "docker",
+  "args": ["run", "-i", "--rm", "-e", "POESESSID", "poe2-mcp"],
+  "env": { "POESESSID": "your_cookie_value" }
+}
 ```
 
 `SECRET_KEY` and `ENCRYPTION_KEY` are optional. Without them the server makes new random keys each time it starts, and the warning it logs about this is harmless.
@@ -391,7 +438,21 @@ The container can't see your files. Mount the folders a tool needs, read-only, a
 | `get_live_game_state` | `log_path` | `...\Path of Exile 2\logs` (holds `Client.txt`) |
 | `get_game_config` | `config_path` | `Documents\My Games\Path of Exile 2` |
 
-On Windows:
+Each folder takes one `--mount` flag:
+
+```bash
+--mount "type=bind,src=<folder on your machine>,dst=/builds,readonly"
+```
+
+Claude Code on macOS or Linux:
+
+```bash
+claude mcp add --scope user poe2-optimizer -- docker run -i --rm \
+  --mount "type=bind,src=$HOME/PoB Builds,dst=/builds,readonly" \
+  poe2-mcp
+```
+
+`mcpServers` JSON on Windows:
 
 ```json
 "args": [
@@ -406,13 +467,13 @@ Then ask, for example, "import the build in `/builds/my_build.xml`" or "read my 
 
 ### Keeping data between runs
 
-Without a volume, each run starts from the data built into the image and a fresh database. To keep the database, mount a named volume at `/app/data`:
+Without a volume, each run starts from the data built into the image and a fresh database. To keep the database, add a named volume at `/app/data`:
 
-```json
-"args": ["run", "-i", "--rm", "-v", "poe2-mcp-data:/app/data", "-e", "POE2_MCP_AUTO_UPDATE=1", "poe2-mcp"]
+```bash
+docker run -i --rm -v poe2-mcp-data:/app/data -e POE2_MCP_AUTO_UPDATE=1 poe2-mcp
 ```
 
-On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data, so a rebuilt image does not change it. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you choose, by removing the volume (`docker volume rm poe2-mcp-data`).
+On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data, so a rebuilt image doesn't change it. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you choose, by removing the volume (`docker volume rm poe2-mcp-data`).
 
 ### Updating
 
