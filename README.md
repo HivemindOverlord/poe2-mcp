@@ -45,6 +45,14 @@ cd poe2-mcp
 pip install -e .
 ```
 
+**Option C: Docker** (no Python needed on the host)
+```bash
+git clone https://github.com/HivemindOverlord/poe2-mcp.git
+cd poe2-mcp
+docker build -t poe2-mcp .
+```
+See [Docker](#docker) for the client configuration.
+
 ### 2. Connect to Your AI Assistant
 
 Choose your platform below:
@@ -133,6 +141,31 @@ Pre-built MCP bundles are available for one-click installation in Claude Desktop
 **Note:** The bundle is ~109MB as it includes all game data files. Python 3.9+ must be installed on your system.
 
 > **Recommendation:** For development or if you want automatic updates, use Option A (manual configuration) with `pip install poe2-mcp`.
+
+### Option C: Docker
+
+Run the server in a container instead of installing Python and its dependencies on your machine. Build the image once (see [Install, Option C](#1-install)); the build also downloads the latest game-data bundle into the image.
+
+The server talks to the client over stdin/stdout, so the client starts the container itself with `docker run -i`. Do not add `-t`: a terminal mangles the protocol stream.
+
+```json
+{
+  "mcpServers": {
+    "poe2-optimizer": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "poe2-mcp"]
+    }
+  }
+}
+```
+
+Docker must be running when the client starts. Claude Code:
+
+```bash
+claude mcp add poe2-optimizer -- docker run -i --rm poe2-mcp
+```
+
+See [Docker](#docker) for settings, local files and updates.
 
 ---
 
@@ -317,6 +350,78 @@ python scripts/setup_trade_auth.py
 ```
 
 This opens a browser for you to log in, then saves your session cookie.
+
+In Docker, `setup_trade_auth` can't open a browser. Copy the `POESESSID` cookie by hand (see `.env.example`) and pass it with `-e`, as shown in [Docker](#docker).
+
+---
+
+## Docker
+
+The image runs `launch.py` as a non-root user. Python, the dependencies and the latest game-data bundle are built in. Build it from the repository root:
+
+```bash
+docker build -t poe2-mcp .
+```
+
+For an offline build, add `--build-arg FETCH_DATA=0`: the container then downloads the bundle each time it starts, unless you keep it in a volume (see below).
+
+To check that the image answers MCP requests (this needs Python on the host):
+
+```bash
+python scripts/docker_smoke_test.py poe2-mcp
+```
+
+### Settings
+
+The container ignores your `.env` file. Pass settings with `-e`, before the image name. For example, the trade cookie:
+
+```json
+"args": ["run", "-i", "--rm", "-e", "POESESSID=your_cookie_value", "poe2-mcp"]
+```
+
+`SECRET_KEY` and `ENCRYPTION_KEY` are optional. Without them the server makes new random keys each time it starts, and the warning it logs about this is harmless.
+
+### Local files
+
+The container can't see your files. Mount the folders a tool needs, read-only, and give the tool the path inside the container:
+
+| Tool | Argument | Folder to mount |
+|------|----------|-----------------|
+| `import_pob` | `pob_file_path` | Wherever you save PoB builds |
+| `get_live_game_state` | `log_path` | `...\Path of Exile 2\logs` (holds `Client.txt`) |
+| `get_game_config` | `config_path` | `Documents\My Games\Path of Exile 2` |
+
+On Windows:
+
+```json
+"args": [
+  "run", "-i", "--rm",
+  "--mount", "type=bind,src=C:\\Users\\YourName\\Documents\\PoB Builds,dst=/builds,readonly",
+  "--mount", "type=bind,src=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs,dst=/poe2-logs,readonly",
+  "poe2-mcp"
+]
+```
+
+Then ask, for example, "import the build in `/builds/my_build.xml`" or "read my game state from `/poe2-logs/Client.txt`".
+
+### Keeping data between runs
+
+Without a volume, each run starts from the data built into the image and a fresh database. To keep the database, mount a named volume at `/app/data`:
+
+```json
+"args": ["run", "-i", "--rm", "-v", "poe2-mcp-data:/app/data", "-e", "POE2_MCP_AUTO_UPDATE=1", "poe2-mcp"]
+```
+
+On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data, so a rebuilt image does not change it. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you choose, by removing the volume (`docker volume rm poe2-mcp-data`).
+
+### Updating
+
+```bash
+git pull
+docker build -t poe2-mcp .
+```
+
+`launch.py` doesn't check for code updates inside the container, because the image has no git checkout.
 
 ---
 
