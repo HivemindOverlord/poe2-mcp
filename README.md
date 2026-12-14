@@ -284,6 +284,12 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 > `pob_get_build`, `pob_load_build` and `pob_get_calcs`. They are not in the
 > 38 above.
 >
+> The add-on answers only while PoB is the active window: in the background
+> PoB stops running frames, and `pob_*` calls time out. Click into PoB just
+> before asking for live data. A PoB update removes the add-on's loader line
+> from `Launch.lua`; `pob_status` (or `pob_install_addon`) puts it back, then
+> restart PoB.
+>
 > **Not registered:** DPS/EHP standalone calculators and optimizers have
 > handlers but no tool registration yet.
 
@@ -480,9 +486,14 @@ The add-on has to be installed into PoB once. The image includes it: mount your 
 claude mcp add --scope user poe2-optimizer -- docker run -i --rm --mount 'type=bind,src=C:\Users\YourName\AppData\Roaming\Path of Building Community (PoE2),dst=/pob' -e POB_PATH=/pob poe2-mcp
 ```
 
-Then ask your assistant to "install the Path of Building add-on" (`pob_install_addon`), and restart PoB. Keep the mount if you want `pob_status` to repair the add-on after PoB updates; otherwise you can remove it once the add-on is installed. You can also install the add-on by hand, following [pob_addon/README.md](pob_addon/README.md).
+Then ask your assistant to "install the Path of Building add-on" (`pob_install_addon`), and restart PoB. You can also install the add-on by hand, following [pob_addon/README.md](pob_addon/README.md).
 
 With PoB open, ask for the bridge status (`pob_status`). It should report `Bridge reachable (host.docker.internal:49085): True`.
+
+Known limitations of the add-on, with or without Docker:
+
+- **PoB must be the active window.** In the background PoB stops running frames, so the add-on doesn't answer and the `pob_*` tools time out. Click into PoB just before asking for live data; it keeps answering for a few seconds after you switch away.
+- **PoB updates remove the add-on's loader line** from `Launch.lua` (the add-on files themselves stay). Keep the `/pob` mount: `pob_status` notices and puts the line back, then restart PoB once more. Without the mount, install the add-on again after each PoB update.
 
 On Linux with Docker Engine, `host.docker.internal` doesn't reach programs that listen only on the host's `127.0.0.1`, as the add-on does. Run the container on the host network instead: add `--network host -e POE2_MCP_POB_HOST=127.0.0.1`.
 
