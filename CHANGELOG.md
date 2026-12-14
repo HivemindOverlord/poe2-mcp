@@ -14,6 +14,12 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
 * Update README badge and license section, CONTRIBUTING, `pyproject.toml` license and classifier, `src/__init__.py`, MCPB manifest, web and PoB addon metadata
 
+--- Bug Fixes ---
+* Fix `import_pob` missing config inputs (quest rewards) stored inside the active `<ConfigSet>` (#230)
+* Fix `import_pob` reporting no ascendancy nodes: split them from the main tree using canonical 1.0 node data, read the active tree spec, and count points like PoB (no start nodes or ascendancy choice options) (#230)
+* Fix `import_pob` dropping item mod lines without `+` or `%` (flat added damage, per-kill gains); mods are now every line after `Implicits:`, PoB tags stripped (#230)
+* Add `source` to `import_pob` skill groups so tree- and item-granted skills are distinguishable (#230)
+
 ## Unreleased - poe.ninja character and builds lookups removed
 
 poe.ninja moved its character model (`/api/protected/characters/...`) and builds search (`/api/protected/poe2/builds/.../search`) behind Cloudflare protection that blocks automated clients, and its API docs list both as internal, not for third-party use. The MCP no longer calls them.
