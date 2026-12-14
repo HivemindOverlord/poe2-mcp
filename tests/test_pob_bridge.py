@@ -165,6 +165,14 @@ class MockBridgeServer:
         self._thread.join(timeout=2.0)
 
 
+@pytest.fixture(autouse=True)
+def _default_bridge_host(monkeypatch):
+    """The mock bridge listens on 127.0.0.1. Clear POE2_MCP_POB_HOST (the
+    Docker image sets it) so clients default to loopback; tests that need
+    the variable set it themselves."""
+    monkeypatch.delenv("POE2_MCP_POB_HOST", raising=False)
+
+
 @pytest.fixture
 def mock_bridge():
     server = MockBridgeServer()
