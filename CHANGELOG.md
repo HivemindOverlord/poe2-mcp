@@ -10,6 +10,12 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 ## Unreleased
 
 --- MCP Tools ---
+* Fix `list_all_spells` sorting: `sort_by=dps` was ignored and `sort_by=base_damage` sorted on a hardcoded 0, so both returned alphabetical order. They now rank by level-20 base damage from the game files, list each spell's hit range, DoT and base DPS, and label the ranking as raw gem damage, not real DPS
+* Fix `list_all_spells` ignoring `min_damage`
+* `calculate_character_dps` reads spell base damage from the game files, summing every hit damage type, and falls back to the PoB snapshot only for skills without it
+
+--- Database ---
+* Add per-level `base_damage` and game-sourced `crit_chance` to `skill_gems.json`, read from `grantedeffectstatsetsperlevel.datc64` (newly decoded columns: crit @20, resolved values @28, float stats @92). Reconciled against the PoB oracle: 9,960 values match, 277 are PoB's monster-level multiplier form, 2 differ (a monster Fireball), and no player skill differs. Crit chance matches 4,281/4,281
 * Fix `find_stat_sources` finding no ascendancy nodes in a normal checkout: it now reads the git-tracked 1.0 `data/game/ascendancies/nodes.json` (27 ascendancies, notables, smalls and off-graph choice options) and keeps the untracked pre-0.5 `all_ascendancies.json` only as a fallback
 
 --- Docker ---

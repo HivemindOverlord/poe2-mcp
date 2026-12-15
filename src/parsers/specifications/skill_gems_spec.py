@@ -23,6 +23,7 @@ Datc64 conventions (see docs/DATC64_FORMAT.md):
 
 from __future__ import annotations
 
+import re
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -86,7 +87,15 @@ LAYOUTS: Dict[str, tuple] = {
         {
             "stat_set": (0, "key"),
             "gem_level": (16, "i32"),
+            # Crit chance in hundredths of a percent (900 = 9.00%). Valid on a
+            # skill's primary stat set; some secondary sets hold negative values.
+            "crit_chance": (20, "i32"),
+            # Per-level values of the float_stats below, paired by position
+            # (base hit damage, damage per minute). Decoded from the 1.0 table
+            # and reconciled against PoB: tests/test_skill_damage_datc64.py.
+            "base_resolved_values": (28, "list_i32"),
             "additional_stat_values": (44, "list_i32"),
+            "float_stats": (92, "list_key"),
             "additional_boolean_stats": (76, "list_key"),
             "additional_stats": (124, "list_key"),
         },
@@ -110,6 +119,13 @@ LAYOUTS: Dict[str, tuple] = {
         },
     ),
 }
+
+
+# Stats whose per-level values are base damage (hit min/max, damage per minute)
+DAMAGE_STAT_RE = re.compile(
+    r"^(?:spell|secondary)_(?:minimum|maximum)_base_\w+_damage$"
+    r"|^base_\w+_damage_to_deal_per_minute$"
+)
 
 
 class Datc64Table:
@@ -193,6 +209,40 @@ class SkillGemTables:
 
     def _rows(self, name: str) -> List[dict]:
         return self.table(name).rows(LAYOUTS[name][1])
+
+    def base_damage_by_effect_id(self) -> Dict[str, Dict[int, dict]]:
+        """Per-level base damage and crit chance for each granted effect.
+
+        Reads the effect's primary stat set in grantedeffectstatsetsperlevel:
+        float_stats paired by position with base_resolved_values, keeping the
+        damage stats (spell/secondary min/max base damage, damage per minute).
+        Returns {effect_id: {gem_level: {"crit_chance": float|None,
+        "base_damage": {stat_id: int}}}}; levels with neither are omitted.
+        """
+        stats = [r["id"] for r in self._rows("stats")]
+        by_set: Dict[int, Dict[int, dict]] = {}
+        for r in self._rows("grantedeffectstatsetsperlevel"):
+            if r["stat_set"] is None:
+                continue
+            damage = {
+                stats[k]: v
+                for k, v in zip(r["float_stats"], r["base_resolved_values"])
+                if k < len(stats) and DAMAGE_STAT_RE.search(stats[k])
+            }
+            # 0 means "no crit on this row": a few triggered skills take crit from
+            # elsewhere (PoB gives them 7%), so only positive values are kept.
+            crit = r["crit_chance"] / 100 if 0 < r["crit_chance"] <= 10000 else None
+            if damage or crit:
+                by_set.setdefault(r["stat_set"], {})[r["gem_level"]] = {
+                    "crit_chance": crit,
+                    "base_damage": damage,
+                }
+        out: Dict[str, Dict[int, dict]] = {}
+        for ge in self._rows("grantedeffects"):
+            levels = by_set.get(ge["stat_set"]) if ge["stat_set"] is not None else None
+            if levels:
+                out[ge["id"]] = levels
+        return out
 
     def gems(self) -> List[GemRecord]:
         """Every skillgems row joined to its name, effects, tags and level reqs."""

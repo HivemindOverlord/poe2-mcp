@@ -228,6 +228,22 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
     if dmg is None or chosen_statset is None:
         return None
     dmin, dmax = dmg
+    damage_source = "data/game/skill_gems/skill_gems_v2.json (PoB oracle, first damage pair)"
+
+    # Prefer the game-file base damage (all hit damage types summed) when the
+    # canonical skill_gems.json carries it for this effect and level.
+    try:
+        from src.data.skill_damage import get_base_damage
+    except ImportError:  # pragma: no cover - package-relative import
+        from ..data.skill_damage import get_base_damage
+    game = get_base_damage(skill_id, gem_level)
+    if game and game.hit:
+        dmin = float(sum(lo for lo, _ in game.hit.values()))
+        dmax = float(sum(hi for _, hi in game.hit.values()))
+        damage_source = (
+            "data/game/skill_gems/skill_gems.json base_damage "
+            "(grantedeffectstatsetsperlevel.datc64)"
+        )
 
     # crit chance lives on the gem-level entry (record.levels[N].critChance)
     base_crit_chance = 0.0
@@ -263,5 +279,6 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
             "statset_label": chosen_statset.get("label"),
             "gem_level": gem_level,
             "source": "data/game/skill_gems/skill_gems_v2.json",
+            "damage_source": damage_source,
         },
     }

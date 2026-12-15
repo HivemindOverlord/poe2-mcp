@@ -4,7 +4,7 @@
   "patch_version": "1.0",
   "patch_name": "1.0 Full Release",
   "patch_released": "2026-12-11",
-  "extracted_at": "2026-12-12T16:55:09Z",
+  "extracted_at": "2026-12-15T22:26:58Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_files": [
     "Bundles2/data/balance/skillgems.datc64",
@@ -25,7 +25,7 @@
   "extractor": "scripts/extract_gems_datc64_v3.py",
   "record_count": 706,
   "excluded_unreleased": 22,
-  "sha256": "221a016f972174a36b0d4ec0fb43997e196c2581c896954cc4b987806e6bc009",
+  "sha256": "9005f06e0b5240bf753ed95b13b18cc1038716d7b830d6896bd45889c80806c4",
   "bytes": 785153,
   "schema_notes": [
     "Top-level keys: metadata, support_gems (keyed by granted-effect id, e.g. SupportWildfirePlayer).",
