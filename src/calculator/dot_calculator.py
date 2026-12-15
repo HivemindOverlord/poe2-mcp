@@ -166,12 +166,11 @@ class DoTCalculator:
         # Mitigation: the DoT's own damage type vs enemy. Bleed bypasses
         # armor/ES; physical_resistance is generic phys reduction which
         # does not apply to bleed per the PoE2 knowledge base.
+        # Penetration only affects Hits, not Ailments (keywordpopups.datc64,
+        # "Penetration"); exposure can push resistance below 0%.
         resistance_mult = 1.0
         if rule.damage_type == "fire":
-            effective_res = max(
-                (enemy.fire_resistance - enemy.fire_exposure) - enemy.fire_penetration,
-                0.0,
-            )
+            effective_res = enemy.fire_resistance - enemy.fire_exposure
             resistance_mult = 1.0 - effective_res / 100.0
         elif rule.damage_type == "chaos":
             resistance_mult = 1.0 - enemy.chaos_resistance / 100.0
@@ -232,23 +231,11 @@ class DoTCalculator:
 
         damage_type = skill_dot.damage_type.lower().strip()
         resistance_mult = 1.0
-        if damage_type == "fire":
-            effective_res = max(
-                (enemy.fire_resistance - enemy.fire_exposure) - enemy.fire_penetration,
-                0.0,
-            )
-            resistance_mult = 1.0 - effective_res / 100.0
-        elif damage_type == "cold":
-            effective_res = max(
-                (enemy.cold_resistance - enemy.cold_exposure) - enemy.cold_penetration,
-                0.0,
-            )
-            resistance_mult = 1.0 - effective_res / 100.0
-        elif damage_type == "lightning":
-            effective_res = max(
-                (enemy.lightning_resistance - enemy.lightning_exposure)
-                - enemy.lightning_penetration,
-                0.0,
+        # Skill DoT is not a Hit, so Penetration does not apply; exposure can
+        # push resistance below 0% (keywordpopups.datc64).
+        if damage_type in ("fire", "cold", "lightning"):
+            effective_res = getattr(enemy, f"{damage_type}_resistance") - getattr(
+                enemy, f"{damage_type}_exposure"
             )
             resistance_mult = 1.0 - effective_res / 100.0
         elif damage_type == "chaos":
