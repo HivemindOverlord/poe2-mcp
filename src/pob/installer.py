@@ -1,8 +1,8 @@
 """
 Path of Building (PoE2) MCP Bridge — installation & detection.
 
-This module is the Python counterpart to pob_addon/src/install.bat. It lets the
-MCP server (and tests) do three things without a shell script:
+This module is the addon's installer (the pob_install_addon tool). It lets the
+MCP server (and tests) do three things:
 
   1. Detect where Path of Building (PoE2) is installed.
   2. Report whether the MCP Bridge addon is deployed AND whether Launch.lua is
@@ -35,7 +35,7 @@ from typing import Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-# The exact loader line install.bat injects into Launch.lua. Tab-indented to
+# The exact loader line injected into Launch.lua. Tab-indented to
 # match PoB's source style. Detection keys off the "Addons/init.lua" substring,
 # so the surrounding text can change without breaking idempotency.
 ADDON_LOADER_LINE = (
@@ -44,7 +44,7 @@ ADDON_LOADER_LINE = (
 ADDON_LOADER_MARKER = "Addons/init.lua"
 
 # Anchor we insert the loader after: the end of PoB's main-module Init block.
-# This mirrors install.bat and is stable across PoB versions.
+# This is stable across PoB versions.
 PATCH_ANCHOR = "self:ShowErrMsg(\"In 'Init': %s\", errMsg)"
 
 # Copy of PoB's unpatched Launch.lua, kept next to it.
@@ -52,7 +52,7 @@ LAUNCH_BACKUP_NAME = "Launch.lua.mcp_backup"
 
 
 def _candidate_install_paths() -> List[Path]:
-    """Common PoB (PoE2) install locations, mirroring install.bat plus the
+    """Common PoB (PoE2) install locations, plus the
     maintainer's dev clone documented in CLAUDE.md."""
     import os
 
@@ -223,7 +223,7 @@ def _patch_launch_lua(launch: Path) -> str:
         return "anchor_not_found"
 
     # Insert after the `end` that closes the `if errMsg then` block following the
-    # anchor (matches install.bat). Fall back to right after the anchor line.
+    # anchor. Fall back to right after the anchor line.
     insert_at = anchor_idx + 1
     for j in range(anchor_idx + 1, min(anchor_idx + 4, len(lines))):
         if lines[j].strip() == "end":
