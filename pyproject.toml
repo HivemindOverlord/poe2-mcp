@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=62.3", "wheel"]  # 62.3: recursive ** globs in package-data
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -99,7 +99,11 @@ where = ["."]
 include = ["src*"]
 
 [tool.setuptools.package-data]
-src = ["../data/*.json", "../config.yaml"]
+# data/game/** is the 1.0 canonical game data (passive tree, gems, stats,
+# stat descriptions, ascendancies, keywords). The data release zip only adds
+# the files listed in CANONICAL_FILES, so without this a pip install has none
+# of it (#210).
+src = ["../data/*.json", "../data/game/**/*.json", "../config.yaml"]
 
 [tool.black]
 line-length = 100
