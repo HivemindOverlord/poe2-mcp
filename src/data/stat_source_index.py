@@ -10,9 +10,11 @@ Sources (all local game data):
     carry the stat_ids each skill's effect applies (1,249 skills).
   - Passive tree: data/psg_passive_nodes.json — node stat TEXT lines
     plus keystone/notable flags.
-  - Ascendancy notables: data/complete_models/all_ascendancies.json —
-    node name + stat TEXT. This file is a local-only legacy artifact
-    (not tracked); the index degrades gracefully when absent.
+  - Ascendancy nodes: data/game/ascendancies/nodes.json (git-tracked, 1.0,
+    27 ascendancies) — node name + stat TEXT, including off-graph choice
+    options (e.g. Master at Arms masteries). Falls back to the pre-0.5
+    data/complete_models/all_ascendancies.json only when the canonical
+    file is absent.
   - Item mods: data/game/mods/mods.json — explicit stat_id per mod stat.
 
 Index is built lazily on first query and cached for the process.
@@ -40,7 +42,7 @@ class StatSourceIndex:
         self._mod_index: Dict[str, List[Dict[str, Any]]] = {}
         # passive nodes: {name, kind, stats(list of text lines)}
         self._passive_nodes: List[Dict[str, Any]] = []
-        # ascendancy notables: {ascendancy, base_class, name, stats}
+        # ascendancy nodes: {ascendancy, base_class, name, kind, stats}
         self._ascendancy_nodes: List[Dict[str, Any]] = []
 
     # ------------------------------------------------------------------
@@ -59,7 +61,7 @@ class StatSourceIndex:
             f"StatSourceIndex built: {len(self._skill_index)} skill stat_ids, "
             f"{len(self._mod_index)} mod stat_ids, "
             f"{len(self._passive_nodes)} passive nodes, "
-            f"{len(self._ascendancy_nodes)} ascendancy notables"
+            f"{len(self._ascendancy_nodes)} ascendancy nodes"
         )
 
     def _build_skill_index(self):
@@ -139,7 +141,10 @@ class StatSourceIndex:
             self._passive_nodes.append({"name": name, "kind": kind, "stats": stats})
 
     def _build_ascendancy_nodes(self):
-        # Legacy local-only artifact — see module docstring. Optional.
+        if self._build_ascendancy_nodes_canonical():
+            return
+        # Pre-0.5 local-only artifact — fallback for checkouts without
+        # data/game/ascendancies/. Notables only.
         path = self.data_dir / "complete_models" / "all_ascendancies.json"
         if not path.exists():
             logger.info(
@@ -166,9 +171,63 @@ class StatSourceIndex:
                         "ascendancy": asc_name,
                         "base_class": rec.get("base_class"),
                         "name": node["name"],
+                        "kind": "notable",
                         "stats": node.get("stats") or [],
                     }
                 )
+
+    def _build_ascendancy_nodes_canonical(self) -> bool:
+        """Load the 1.0 ascendancy nodes. Returns False when the file is absent."""
+        asc_dir = self.data_dir / "game" / "ascendancies"
+        path = asc_dir / "nodes.json"
+        if not path.exists():
+            return False
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            logger.error(f"StatSourceIndex: failed to read {path}: {e}")
+            return False
+
+        base_classes: Dict[str, Optional[str]] = {}
+        meta_path = asc_dir / "ascendancies.json"
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            for rec in meta.get("ascendancies") or []:
+                if isinstance(rec, dict) and not rec.get("is_unused"):
+                    base_classes[rec.get("display_name")] = rec.get("base_class")
+        except (OSError, json.JSONDecodeError):
+            pass  # base class is cosmetic in the output
+
+        # Graph nodes plus off-graph choice options (Infernalist covenants,
+        # Master at Arms masteries); "start" nodes carry no player stats.
+        for section, off_graph in (
+            ("ascendancy_nodes", False),
+            ("ascendancy_off_graph_nodes", True),
+        ):
+            for asc_name, nodes in (data.get(section) or {}).items():
+                if not isinstance(nodes, dict):
+                    continue
+                for node in nodes.values():
+                    if not isinstance(node, dict) or not node.get("name"):
+                        continue
+                    if node.get("cut_content") or node.get("kind") == "start":
+                        continue
+                    stats = node.get("stats") or []
+                    if not stats:
+                        continue
+                    kind = node.get("kind") or "small"
+                    if off_graph:
+                        kind = f"{kind}, choice option"
+                    self._ascendancy_nodes.append(
+                        {
+                            "ascendancy": asc_name,
+                            "base_class": base_classes.get(asc_name),
+                            "name": node["name"],
+                            "kind": kind,
+                            "stats": stats,
+                        }
+                    )
+        return True
 
     # ------------------------------------------------------------------
     # Query

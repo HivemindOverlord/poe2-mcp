@@ -4762,17 +4762,20 @@ Consider:
                     lines.append(f"- **{n['name']}** ({n['kind']}): {'; '.join(n['stats'][:3])}")
                 lines.append("")
             if sources["ascendancy_nodes"]:
-                lines.append("## Ascendancy notables")
+                lines.append("## Ascendancy nodes")
                 for n in sources["ascendancy_nodes"]:
+                    owner = n["ascendancy"]
+                    if n.get("base_class"):
+                        owner += f"/{n['base_class']}"
+                    kind = f", {n['kind']}" if n.get("kind") else ""
                     lines.append(
-                        f"- **{n['name']}** ({n['ascendancy']}/{n['base_class']}): "
-                        f"{'; '.join(n['stats'][:3])}"
+                        f"- **{n['name']}** ({owner}{kind}): " f"{'; '.join(n['stats'][:3])}"
                     )
                 lines.append("")
             elif not sources["ascendancy_data_available"]:
                 lines.append(
                     "*Ascendancy node data not available in this checkout "
-                    "(data/complete_models/all_ascendancies.json is a local-only artifact).*"
+                    "(data/game/ascendancies/nodes.json is missing).*"
                 )
                 lines.append("")
             if sources["mods"]:
@@ -4904,15 +4907,16 @@ Consider:
             if not sources["ascendancy_data_available"]:
                 lines.append(
                     "*Note: ascendancy node data unavailable in this checkout — "
-                    "data/complete_models/all_ascendancies.json is a local-only artifact.*"
+                    "data/game/ascendancies/nodes.json is missing.*"
                 )
                 lines.append("")
 
             lines.append("---")
             lines.append(
                 "**Sources**: skill_gems_v2 statSets (skills), psg_passive_nodes "
-                "(passives, stat-text match), all_ascendancies (notables, when "
-                "present), canonical mods table (stat_id match)."
+                "(passives, stat-text match), game/ascendancies/nodes.json "
+                "(ascendancy nodes, stat-text match), canonical mods table "
+                "(stat_id match)."
             )
             return [types.TextContent(type="text", text="\n".join(lines))]
 
