@@ -7,22 +7,10 @@ https://github.com/HivemindOverlord/poe2-mcp
 
 import json
 import logging
-import os
 import socket
 from typing import Any, Dict, Optional, Union
 
 logger = logging.getLogger(__name__)
-
-DEFAULT_BRIDGE_HOST = "127.0.0.1"
-# Where to reach the bridge when PoB doesn't run on this machine's loopback,
-# e.g. "host.docker.internal" when the MCP server runs in a Docker Desktop
-# container and PoB runs on the host.
-BRIDGE_HOST_ENV = "POE2_MCP_POB_HOST"
-
-
-def default_bridge_host() -> str:
-    """The bridge host: POE2_MCP_POB_HOST if set, else 127.0.0.1."""
-    return (os.environ.get(BRIDGE_HOST_ENV) or "").strip() or DEFAULT_BRIDGE_HOST
 
 
 class PoBConnectionError(Exception):
@@ -51,16 +39,16 @@ class PoBClient:
             print(f"DPS: {calcs.get('TotalDPS')}")
     """
 
-    def __init__(self, host: Optional[str] = None, port: int = 49085, timeout: float = 5.0):
+    def __init__(self, host: str = "127.0.0.1", port: int = 49085, timeout: float = 5.0):
         """
         Initialize PoB client.
 
         Args:
-            host: PoB bridge host (default: POE2_MCP_POB_HOST, else 127.0.0.1)
+            host: PoB bridge host (should always be localhost)
             port: PoB bridge port (default: 49085)
             timeout: Socket timeout in seconds
         """
-        self.host = host or default_bridge_host()
+        self.host = host
         self.port = port
         self.timeout = timeout
         self._request_id = 0
@@ -143,7 +131,7 @@ class PoBClient:
     @classmethod
     def find_bridge(
         cls,
-        host: Optional[str] = None,
+        host: str = "127.0.0.1",
         ports: Optional[tuple] = None,
         timeout: float = 1.5,
     ) -> Optional["PoBClient"]:
@@ -153,7 +141,6 @@ class PoBClient:
         Returns a connected PoBClient on the first port that answers ping(), or
         None if nothing is reachable. Use this instead of assuming 49085.
         """
-        host = host or default_bridge_host()
         for port in ports or cls.BRIDGE_PORTS:
             client = cls(host=host, port=port, timeout=timeout)
             if client.is_connected():

@@ -24,11 +24,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     # cannot run. Update by pulling or rebuilding the image instead.
     POE2_MCP_NO_CODE_CHECK=1
 
-# The live Path of Building bridge listens on the host's 127.0.0.1, which
-# inside the container is the container itself. Docker Desktop forwards
-# host.docker.internal to the host's loopback.
-ENV POE2_MCP_POB_HOST=host.docker.internal
-
 WORKDIR /app
 
 # Dependencies first, so code changes do not reinstall them. Playwright is

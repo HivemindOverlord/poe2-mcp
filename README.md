@@ -278,20 +278,13 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 | `clear_cache` | Clear cached data |
 
 > **Live Path of Building bridge:** `src/pob/client.py` + the `pob_addon/`
-> Lua addon implement a TCP bridge to a running PoB instance, on
-> 127.0.0.1:49085 or the host set in `POE2_MCP_POB_HOST`. Its tools are
-> registered: `pob_status`, `pob_install_addon`, `pob_get_passive_tree`,
-> `pob_get_build`, `pob_load_build` and `pob_get_calcs`. They are not in the
-> 38 above.
+> Lua addon implement a TCP bridge (127.0.0.1:49085) to a running PoB
+> instance. The bridge client exists but its `pob_*` operations are **not
+> currently registered as MCP tools** — they are used internally / via the
+> integration test suite. They are not in the 38 above.
 >
-> The add-on answers only while PoB is the active window: in the background
-> PoB stops running frames, and `pob_*` calls time out. Click into PoB just
-> before asking for live data. A PoB update removes the add-on's loader line
-> from `Launch.lua`; `pob_status` (or `pob_install_addon`) puts it back, then
-> restart PoB.
->
-> **Not registered:** DPS/EHP standalone calculators and optimizers have
-> handlers but no tool registration yet.
+> **Not registered:** DPS/EHP standalone calculators, optimizers, and the
+> live `pob_*` bridge ops have handlers/clients but no tool registration yet.
 
 ---
 
@@ -344,6 +337,8 @@ In Docker, `setup_trade_auth` can't open a browser. Copy the `POESESSID` cookie 
 ## Docker
 
 Run the server in a container, so Docker is all you need on your machine. The image has Python, the dependencies and the latest game-data bundle built in, and runs the server as a non-root user.
+
+The live Path of Building tools (`pob_*`) don't work from the container yet: they connect to PoB on `127.0.0.1`, which inside the container is the container itself. To read a build, save it in PoB and use `import_pob` with a mounted folder (see [Local files](#local-files)).
 
 ### Build the image
 
@@ -475,27 +470,6 @@ Then ask, for example, "import the build in `/builds/My Build.xml`" or "read my 
 ```bash
 docker run --rm --entrypoint ls --mount "type=bind,src=<folder on your machine>,dst=/builds,readonly" poe2-mcp /builds
 ```
-
-### Live Path of Building
-
-The `pob_*` tools talk to a running Path of Building (PoE2) through the MCP Bridge add-on, so answers about DPS, life or resistances come from PoB's own calculations. PoB runs on your machine, not in the container. The image already points the server at your machine (`POE2_MCP_POB_HOST=host.docker.internal`), which works with Docker Desktop on Windows and macOS.
-
-The add-on has to be installed into PoB once. The image includes it: mount your PoB install folder at `/pob` (read-write, without `readonly`) and set `POB_PATH=/pob`. On Windows, PoB (PoE2) installs to `%APPDATA%\Path of Building Community (PoE2)` by default:
-
-```powershell
-claude mcp add --scope user poe2-optimizer -- docker run -i --rm --mount 'type=bind,src=C:\Users\YourName\AppData\Roaming\Path of Building Community (PoE2),dst=/pob' -e POB_PATH=/pob poe2-mcp
-```
-
-Then ask your assistant to "install the Path of Building add-on" (`pob_install_addon`), and restart PoB. You can also install the add-on by hand, following [pob_addon/README.md](pob_addon/README.md).
-
-With PoB open, ask for the bridge status (`pob_status`). It should report `Bridge reachable (host.docker.internal:49085): True`.
-
-Known limitations of the add-on, with or without Docker:
-
-- **PoB must be the active window.** In the background PoB stops running frames, so the add-on doesn't answer and the `pob_*` tools time out. Click into PoB just before asking for live data; it keeps answering for a few seconds after you switch away.
-- **PoB updates remove the add-on's loader line** from `Launch.lua` (the add-on files themselves stay). Keep the `/pob` mount: `pob_status` notices and puts the line back, then restart PoB once more. Without the mount, install the add-on again after each PoB update.
-
-On Linux with Docker Engine, `host.docker.internal` doesn't reach programs that listen only on the host's `127.0.0.1`, as the add-on does. Run the container on the host network instead: add `--network host -e POE2_MCP_POB_HOST=127.0.0.1`.
 
 ### Keeping data between runs
 

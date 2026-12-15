@@ -820,7 +820,7 @@ class PoE2BuildOptimizerMCP:
                 # Live Path of Building Bridge (TCP to a running PoB instance)
                 types.Tool(
                     name="pob_status",
-                    description="Check the live Path of Building bridge: whether PoB (PoE2) is installed, whether the MCP Bridge addon is deployed and Launch.lua is patched, and whether a running PoB is reachable right now (127.0.0.1:49085, or the host in POE2_MCP_POB_HOST). Use this first before other pob_* tools.",
+                    description="Check the live Path of Building bridge: whether PoB (PoE2) is installed, whether the MCP Bridge addon is deployed and Launch.lua is patched, and whether a running PoB is reachable on 127.0.0.1:49085 right now. Use this first before other pob_* tools.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -2314,7 +2314,7 @@ class PoE2BuildOptimizerMCP:
                 from .pob import installer
             except ImportError:
                 from src.pob import installer
-            status = await asyncio.to_thread(installer.get_bridge_status, None, port)
+            status = await asyncio.to_thread(installer.get_bridge_status, "127.0.0.1", port)
 
             lines = ["Path of Building bridge status:"]
             lines.append(
@@ -2324,8 +2324,7 @@ class PoE2BuildOptimizerMCP:
             lines.append(f"  Addon deployed: {status['addon_installed']}")
             lines.append(f"  Launch.lua patched: {status['launch_patched']}")
             _bport = status.get("bridge_port") or port
-            _bhost = status.get("bridge_host") or "127.0.0.1"
-            lines.append(f"  Bridge reachable ({_bhost}:{_bport}): {status['bridge_reachable']}")
+            lines.append(f"  Bridge reachable (port {_bport}): {status['bridge_reachable']}")
             if status.get("ping"):
                 ping = status["ping"]
                 lines.append(

@@ -425,7 +425,7 @@ def ensure_installed(pob_path: Optional[Path] = None) -> Dict[str, object]:
 
 
 def get_bridge_status(
-    host: Optional[str] = None,
+    host: str = "127.0.0.1",
     port: int = 49085,
     pob_path: Optional[Path] = None,
 ) -> Dict[str, object]:
@@ -434,7 +434,6 @@ def get_bridge_status(
     bridge reachable right now?
 
     This is the data backing the ``pob_status`` MCP tool. It never raises.
-    ``host`` defaults to POE2_MCP_POB_HOST, else 127.0.0.1.
     """
     if pob_path is None:
         pob_path = find_pob_installation()
@@ -456,12 +455,10 @@ def get_bridge_status(
     # Probe the live bridge regardless of detected install (user may run a
     # custom path). Import here to avoid a hard dependency cycle.
     try:
-        from .client import PoBClient, default_bridge_host
+        from .client import PoBClient
     except ImportError:  # pragma: no cover - direct execution fallback
-        from src.pob.client import PoBClient, default_bridge_host  # type: ignore
+        from src.pob.client import PoBClient  # type: ignore
 
-    host = host or default_bridge_host()
-    result["bridge_host"] = host
     result["bridge_port"] = None
     try:
         # Scan the default + fallback ports (the addon may have bound 49086-49088
