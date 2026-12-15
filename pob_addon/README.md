@@ -162,6 +162,8 @@ Run `uninstall.bat` or manually:
 2. Remove the `pcall(dofile...)` line from `src/Launch.lua`
 3. (Optional) Restore `src/Launch.lua` from `src/Launch.lua.mcp_backup`
 
+> **If PoB has updated since you installed the addon, uninstall manually and skip step 3.** The backup is taken once, at first install, and re-patching after an update keeps it. It therefore holds the `Launch.lua` from the older PoB version. `uninstall.bat` restores the backup whenever it exists, which would put that older file back. Instead, do steps 1 and 2 by hand and delete `src/Launch.lua.mcp_backup`.
+
 ## Security
 
 - **Localhost only**: The server binds to `127.0.0.1` and cannot accept remote connections
@@ -170,7 +172,33 @@ Run `uninstall.bat` or manually:
 - **Non-destructive**: Your builds are never modified without explicit commands
 - **Easy removal**: Uninstaller restores original state completely
 
+## Known Limitations
+
+These apply to every install method (pip, source, `.mcpb`, Docker). Both were found in end-to-end testing for #229.
+
+### PoB must be the active window
+
+The bridge answers requests from inside PoB's `OnFrame` hook. When PoB is in the background or minimized it stops running frames, so requests sit unanswered and the MCP tools time out (default 5 s), even though the port accepts the connection.
+
+Bring PoB to the foreground and keep it there while the `pob_*` tools run, then retry.
+
+### A PoB update needs one extra restart
+
+A PoB update replaces `src/Launch.lua`, which removes the addon's loader line. The addon files in `src/Addons/MCPBridge/` stay, but PoB no longer loads them, so the bridge is unreachable after the update.
+
+Run `pob_status`. It detects the missing hook, re-applies it and tells you to restart PoB. After that one restart the bridge is back.
+
+The re-patch keeps the existing `Launch.lua.mcp_backup`, so the backup is still the `Launch.lua` from **before** the update. Do not restore it by hand after an update; see [Uninstallation](#uninstallation).
+
 ## Troubleshooting
+
+### Requests time out but the connection succeeds
+
+PoB is probably not the active window. See [PoB must be the active window](#pob-must-be-the-active-window).
+
+### Bridge stopped working after a PoB update
+
+See [A PoB update needs one extra restart](#a-pob-update-needs-one-extra-restart).
 
 ### PoB won't start after installation
 
