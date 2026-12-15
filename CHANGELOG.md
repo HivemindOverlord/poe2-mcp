@@ -36,9 +36,15 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 --- Knowledge ---
 * Rewrite the Runic Ward entry from the 1.0 game definition (`keywordpopups.datc64`): it only absorbs damage that would take Life to 0, regenerates 5% per second by default, prevents Culling on monsters, and comes from Runeforging at the Verisium Anvil. Replaces the 0.5 placeholder
 * Point `ward` at Runic Ward; the old entry described PoE1 Expedition Ward, which contradicts 1.0
+* Fix `get_formula` crit: the default Critical Damage Bonus is +100% (game definition), not 150%. Rewrite the entry with the crit-chance formula, Lucky, Bifurcated and Inevitable rules and a corrected reference table; drop the PoE1-only Elemental Overload note
+* Add `get_formula` entries `penetration` (Hit vs DoT resistance, Exposure) and `area` (Area of Effect to radius)
+* Show a Sources section in `get_formula`: each cited entry names the game table, or the PoB file, function and commit it was ported from
+* Fix the `explain_mechanic` penetration formula (missing 0% floor) and its Exposure example (-30% by default, not -10% to -25%)
 
 --- Calculators ---
 * Count Runic Ward in the EHP raw pool and the low-pool gap check, and pass it through from character data
+* Fix penetration discarding negative resistance: spell and DoT DPS clamped `(resistance - exposure) - penetration` at 0%, so Exposure that took an enemy below 0% added no damage. Penetration now floors only itself at 0% and leaves a resistance already at or below 0% unchanged (game definition; ported from PoB `calcPenResist`)
+* Fix `dot_calculator` applying Penetration to Ignite and skill damage over time: Penetration only affects Hits (game definition)
 
 --- Bug Fixes ---
 * Fix `import_pob` missing config inputs (quest rewards) stored inside the active `<ConfigSet>` (#230)

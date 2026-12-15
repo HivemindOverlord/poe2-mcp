@@ -227,23 +227,36 @@ def test_apply_resistances_uses_first_damage_type_as_primary(calc):
     assert result == 25.0
 
 
-def test_apply_resistances_penetration_cannot_make_negative(calc):
-    """If exposure + penetration would push effective res below 0, clamp at 0
-    (penetration can't ADD damage on top of negative-res enemies)."""
-    enemy = EnemyStats(fire_resistance=0, fire_exposure=20, fire_penetration=50)
-    # 0 - 20 - 50 = -70 → clamp to 0 → full damage
+def test_apply_resistances_penetration_stops_at_zero(calc):
+    """Penetration lowers resistance only down to 0% (keywordpopups "Penetration")."""
+    enemy = EnemyStats(fire_resistance=30, fire_penetration=50)
+    # 30 - 50 -> floored at 0 -> full damage
     assert calc._apply_resistances(100, ["fire"], enemy) == 100.0
 
 
-def test_apply_resistances_exposure_alone_can_go_negative(calc):
-    """Negative effective resistance (from exposure WITHOUT pen) means MORE
-    damage taken — exposure on a 0-res enemy goes negative pre-pen-clamp.
-    But with no penetration applied, the max() floor still applies.
-    Wait — re-reading: effective_resistance = max(base - exposure - pen, 0).
-    So even pure exposure on a 0-res enemy clamps to 0. Verify."""
+def test_apply_resistances_exposure_can_go_negative(calc):
+    """Exposure "can cause the enemy's Resistance to become negative"
+    (keywordpopups "Exposure"), and negative resistance means more damage."""
     enemy = EnemyStats(fire_resistance=0, fire_exposure=20)
-    # 0 - 20 - 0 = -20 → clamp to 0 → full damage
-    assert calc._apply_resistances(100, ["fire"], enemy) == 100.0
+    # 0 - 20 = -20% -> 120 damage
+    assert math.isclose(calc._apply_resistances(100, ["fire"], enemy), 120.0)
+
+
+def test_apply_resistances_penetration_ignores_negative_resistance(calc):
+    """A resistance already below 0% is not penetrated further, nor raised to 0
+    (PoB calcPenResist)."""
+    enemy = EnemyStats(fire_resistance=0, fire_exposure=20, fire_penetration=50)
+    assert math.isclose(calc._apply_resistances(100, ["fire"], enemy), 120.0)
+
+
+def test_penetrated_resistance_matches_pob_calc_pen_resist():
+    from src.calculator.spell_dps_calculator import penetrated_resistance
+
+    assert penetrated_resistance(75, 25) == 50
+    assert penetrated_resistance(20, 50) == 0
+    assert penetrated_resistance(0, 50) == 0
+    assert penetrated_resistance(-30, 50) == -30
+    assert penetrated_resistance(40, 50, minimum=10) == 10
 
 
 def test_apply_resistances_handles_each_element(calc):

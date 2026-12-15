@@ -34,7 +34,7 @@ Where:
             "More%": "Each 'more' modifier is MULTIPLICATIVE (applied separately)",
             "Attack_Speed": "Attacks per second (or cast speed for spells)",
             "Crit_Chance": "Chance to critically strike (0.0 to 1.0, capped at 1.0)",
-            "Crit_Multi": "Critical strike multiplier (default 1.5 = 150%)",
+            "Crit_Multi": "1 + Critical Damage Bonus (default bonus +100%, so 2.0×)",
         },
         "calculation_order": [
             "1. Calculate base damage (weapon + flat added damage)",
@@ -359,51 +359,149 @@ Stun Chance = 500 / (500 + 1000)
     # CRITICAL STRIKES
     # =========================================================================
     "crit": {
-        "name": "Critical Strike",
-        "formula": "Effective_Crit = Base_Crit × (1 + Increased_Crit%)",
+        "name": "Critical Hit",
+        "formula": "Crit_DPS_Factor = 1 + Crit_Chance × Crit_Damage_Bonus   (default bonus +100%)",
         "expanded": """
-Critical Strike Multiplier effect:
-Crit_DPS_Factor = 1 + (Crit_Chance × (Crit_Multi - 1))
+Crit_Chance = min(100%, round_0.01%((Base_Crit + Added_Crit) × (1 + Sum_Increased) × Product_More))
+Crit_DPS_Factor = 1 + Crit_Chance × Crit_Damage_Bonus
 
-Where Crit_Chance is capped at 100% (1.0)
+Crit_Damage_Bonus defaults to +100% (a crit deals twice the damage).
+
+Rerolling (Lucky / Bifurcated / Inevitable):
+  Lucky:       Crit_Chance' = 1 - (1 - Crit_Chance)^2
+  Inevitable:  re-roll until it crits; each re-roll gives 50% less bonus, so
+               Factor = 1 + Bonus × (c + 0.5 × c × (1 - c))
 """,
         "variables": {
-            "Base_Crit": "Skill or weapon base critical strike chance",
-            "Increased_Crit": "Sum of all 'increased critical strike chance' modifiers",
-            "Crit_Multi": "Critical strike multiplier (default 150%)",
-            "Lucky_Crits": "Roll twice, take higher (from Diamond Flask or other sources)",
+            "Base_Crit": "Skill base crit (spells, listed per gem level) or the weapon's base crit (attacks)",
+            "Added_Crit": "Flat additions such as '+1% to Critical Hit Chance'",
+            "Sum_Increased": "Sum of all 'increased Critical Hit Chance' modifiers (additive)",
+            "Product_More": "Product of 'more Critical Hit Chance' multipliers",
+            "Crit_Damage_Bonus": "+100% by default; raised by 'Critical Damage Bonus' modifiers",
         },
         "key_rules": [
+            "Critical Hits deal +100% extra damage by default (game definition), not 150% as in PoE1",
+            "Increased crit chance multiplies base crit: 100% increased on 7% base = 14%",
             "Crit chance is capped at 100%",
-            "Base crit varies by skill/weapon (5% to 10% common)",
-            "Increased crit is ADDITIVE with itself",
-            "Crit multi default is 150% (1.5×)",
-            "Lucky crits effectively square your miss chance",
-            "Elemental Overload alternative: no crit multi but damage bonus",
+            "Crit chance is rounded to 0.01% because the game rolls an integer permyriad (per PoB)",
+            "Lucky crit chance rolls twice and keeps the better roll: 1 - (1 - c)^2",
+            "Bifurcated: two rolls; one success is a crit, two successes apply the Critical Damage Bonus twice (game definition)",
+            "Inevitable: re-rolls until it crits, with 50% less Critical Damage Bonus per re-roll (game definition)",
+            "Damage over time and Ailments do not crit",
         ],
         "reference_table": """
-Crit Chance | Crit Multi | Effective DPS Multiplier
-------------|------------|-------------------------
-5%          | 150%       | 1.025× (+2.5%)
-25%         | 150%       | 1.125× (+12.5%)
-50%         | 150%       | 1.25× (+25%)
-50%         | 200%       | 1.50× (+50%)
-75%         | 200%       | 1.75× (+75%)
-100%        | 200%       | 2.00× (+100%)
-100%        | 300%       | 3.00× (+200%)
+Crit Chance | Crit Damage Bonus | DPS Factor
+------------|-------------------|-----------
+5%          | +100% (default)   | 1.05×
+25%         | +100%             | 1.25×
+50%         | +100%             | 1.50×
+50%         | +150%             | 1.75×
+100%        | +100%             | 2.00×
+100%        | +200%             | 3.00×
 """,
         "example": {
-            "scenario": "7% base crit, 500% increased crit, 200% crit multi",
+            "scenario": "Arc at gem level 20 (9% base crit), 100% increased crit chance, +50% Critical Damage Bonus",
             "calculation": """
-Effective Crit = 7% × (1 + 5.0) = 7% × 6 = 42%
-Capped at 100%, so Crit = 42%
-
-DPS Factor = 1 + (0.42 × (2.0 - 1))
-           = 1 + (0.42 × 1.0)
-           = 1.42 (+42% effective DPS)
+Crit Chance = 9% × (1 + 1.00) = 18%
+Bonus = 100% default + 50% = 150%
+DPS Factor = 1 + 0.18 × 1.5 = 1.27
 """,
-            "result": "42% crit chance, 1.42× DPS multiplier",
+            "result": "18% crit chance, 1.27× damage multiplier",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Critical Hits' and 'Critical Damage Bonus' (+100% default), 'Bifurcated Critical Hits', 'Inevitable Critical Hits', 'Rerolling Critical Hit Chance'",
+            "Game: grantedeffectstatsetsperlevel.datc64 crit column (Arc L20 = 900 = 9.00%)",
+            "Per PoB: src/Modules/CalcOffence.lua crit-chance block (permyriad rounding, Lucky, Inevitable re-roll sum) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
+    },
+    # =========================================================================
+    # PENETRATION / EXPOSURE
+    # =========================================================================
+    "penetration": {
+        "name": "Penetration and Exposure",
+        "formula": "R = Res - Exposure;  Hit_Res = max(R - Pen, 0%) if R > 0% else R",
+        "expanded": """
+Resistance the enemy has:      R = Base_Res + Res_Mods - Exposure      (may go below 0%)
+Resistance a HIT is checked against:
+    Hit_Res = max(R - Penetration, 0%)   when R > 0%
+    Hit_Res = R                          when R <= 0%
+Resistance damage over time and Ailments are checked against: R (no Penetration)
+
+Damage multiplier = 1 - Res / 100     (negative resistance means more damage)
+""",
+        "variables": {
+            "Base_Res": "Enemy's resistance to the damage type",
+            "Exposure": "-30% resistance by default, 15/30/50% less effect on Magic/Rare/Unique enemies",
+            "Penetration": "Lowers the resistance your Hits are calculated against",
+        },
+        "key_rules": [
+            "Penetration lowers resistance only down to 0% by default; excess is wasted",
+            "A resistance already at or below 0% is not changed by Penetration",
+            "Penetration affects only Hits: Ignite, Poison, Bleed and skill DoT ignore it",
+            "Exposure and other resistance reductions change the enemy's actual resistance, can make it negative, and do affect DoT and Ailments",
+            "Order: resistance modifiers and Exposure first, then Penetration for the Hit",
+        ],
+        "example": {
+            "scenario": "Boss with 50% fire resistance, Exposure (-30%, 50% less on Unique = -15%), 30% fire penetration",
+            "calculation": """
+R = 50% - 15% = 35%
+Hit_Res = max(35% - 30%, 0%) = 5%   -> hits deal 95%
+Ignite  checks R = 35%             -> ignite deals 65%
+""",
+            "result": "Hits 0.95×, Ignite 0.65×",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Penetration' (0% minimum, Hits only, not Ailments) and 'Exposure' (-30%, can go negative, rarity scaling)",
+            "Per PoB: src/Modules/CalcOffence.lua calcPenResist / calcHitResist — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+            "Implemented in src/calculator/spell_dps_calculator.py penetrated_resistance()",
+        ],
+    },
+    # =========================================================================
+    # AREA OF EFFECT
+    # =========================================================================
+    "area": {
+        "name": "Area of Effect and Radius",
+        "formula": "Radius = floor(Base_Radius × floor(100 × sqrt(Area_Mod)) / 100)",
+        "expanded": """
+Area_Mod = floor((100 + Sum_Increased_Area%) × (100 × Product_More_Area) / 100) / 100
+Radius_Percent = floor(100 × sqrt(Area_Mod))
+Radius_Percent = floor(Radius_Percent × Radius_Mod)     (final radius modifiers, if any)
+Radius = floor(Base_Radius × Radius_Percent / 100)
+
+Radius is in game units; 10 units = 1 metre.
+""",
+        "variables": {
+            "Base_Radius": "The skill's base radius in units",
+            "Sum_Increased_Area": "Sum of 'increased Area of Effect' modifiers",
+            "Product_More_Area": "Product of 'more Area of Effect' multipliers",
+            "Radius_Mod": "Modifiers that change radius directly, applied after area is converted",
+        },
+        "key_rules": [
+            "Area of Effect scales area; radius grows with its square root",
+            "100% increased Area of Effect = about 41% larger radius (sqrt 2)",
+            "Each step rounds down, so small modifiers can fail to add a unit",
+        ],
+        "reference_table": """
+Increased Area | Radius multiplier
+---------------|------------------
++25%           | 1.11×
++50%           | 1.22×
++100%          | 1.41×
++200%          | 1.73×
++300%          | 2.00×
+""",
+        "example": {
+            "scenario": "Skill with 24-unit base radius and 50% increased Area of Effect",
+            "calculation": """
+Area_Mod = floor(150 × 100 / 100) / 100 = 1.50
+Radius_Percent = floor(100 × sqrt(1.5)) = floor(122.47) = 122
+Radius = floor(24 × 122 / 100) = floor(29.28) = 29 units (2.9 m)
+""",
+            "result": "29-unit radius",
+        },
+        "sources": [
+            "Per PoB: src/Modules/CalcOffence.lua calcAreaMod / calcRadius — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
     },
     # =========================================================================
     # DAMAGE CONVERSION
@@ -637,7 +735,7 @@ def get_formulas_by_category(category: str) -> Dict[str, Dict[str, Any]]:
     Categories: damage, defense, resources, utility
     """
     category_map = {
-        "damage": ["dps", "crit", "conversion", "dot"],
+        "damage": ["dps", "crit", "penetration", "area", "conversion", "dot"],
         "defense": ["ehp", "armor", "resistance", "block", "evasion"],
         "resources": ["leech", "spirit", "charges"],
         "utility": ["stun", "accuracy"],

@@ -1568,7 +1568,8 @@ CALCULATION ORDER:
 7. = Effective resistance against your hit
 """,
             calculation_formula="""
-Effective Resistance = Enemy Resistance - Your Penetration
+Effective Resistance = max(Enemy Resistance - Your Penetration, 0%)
+                       (if Enemy Resistance is already 0% or lower, it is unchanged)
 Damage Multiplier = 1 - (Effective Resistance / 100)
 
 Example:
@@ -1586,6 +1587,8 @@ No Going Negative (1.0 in-game definition):
 - Damage multiplier = 1.00; excess penetration is wasted by default
 - To push resistance below 0%, lower the enemy's actual resistance
   (curses, Exposure) instead
+- Enemy at -20% resistance (from Exposure) with 50% penetration: stays
+  -20%, so you deal 120% damage; penetration neither helps nor hurts
 
 Physical Penetration:
 - Works the same but against physical damage reduction
@@ -1594,7 +1597,7 @@ Physical Penetration:
             examples=[
                 "Fire Penetration Support: Supported skills penetrate 20-37% fire resistance",
                 "Elemental Weakness curse reduces resistance (stacks with penetration)",
-                "Exposure applies -10% to -25% resistance (different from penetration)",
+                "Exposure lowers resistance by 30% by default and can make it negative; higher-rarity enemies are less affected (different from penetration)",
                 "Against 75% resistant boss: 37% pen = 38% res = 62% damage vs 25% without",
             ],
             common_questions={

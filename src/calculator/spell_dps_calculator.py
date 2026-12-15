@@ -16,6 +16,22 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 
+def penetrated_resistance(resistance: float, penetration: float, minimum: float = 0.0) -> float:
+    """Resistance a Hit is calculated against after Penetration.
+
+    Game rule (keywordpopups.datc64, "Penetration"): Resistances "can only be
+    Penetrated down to a minimum of 0% by default", and Penetration only
+    affects Hits, never Ailments or other damage over time.
+
+    Ported from Path of Building Community (MIT, (c) 2016 David Gowor):
+    src/Modules/CalcOffence.lua ``calcPenResist`` @ 76a451c47
+        return resist > minPen and m_max(resist - pen, minPen) or resist
+    """
+    if resistance > minimum:
+        return max(resistance - penetration, minimum)
+    return resistance
+
+
 @dataclass
 class SpellStats:
     """Spell base statistics"""
@@ -343,7 +359,8 @@ class SpellDPSCalculator:
         """Apply enemy resistances, exposure, and penetration to damage.
 
         Calculates effective resistance after applying exposure (which can go negative)
-        and penetration (which cannot reduce resistance below 0%).
+        and penetration (which lowers resistance only down to 0%, and leaves a
+        resistance already at or below 0% unchanged).
 
         Args:
             damage: Incoming damage before resistance mitigation
@@ -354,7 +371,8 @@ class SpellDPSCalculator:
             Final damage after resistance mitigation
 
         Formula:
-            Effective Resistance = max((Base Resistance - Exposure) - Penetration, 0)
+            R = Base Resistance - Exposure
+            Effective Resistance = max(R - Penetration, 0) if R > 0 else R
             Final Damage = Damage × (1 - Effective Resistance / 100)
 
         Examples:
@@ -390,8 +408,10 @@ class SpellDPSCalculator:
         # Step 1: Apply exposure (can go negative)
         res_after_exposure = base_res - exposure
 
-        # Step 2: Apply penetration (cannot go below 0%)
-        effective_resistance = max(res_after_exposure - penetration, 0.0)
+        # Step 2: Apply penetration. It lowers resistance only down to 0%, and
+        # a resistance already at or below 0% is unchanged, so negative
+        # resistance (from exposure) still increases damage taken.
+        effective_resistance = penetrated_resistance(res_after_exposure, penetration)
 
         # Calculate damage multiplier
         damage_multiplier = 1.0 - (effective_resistance / 100.0)
