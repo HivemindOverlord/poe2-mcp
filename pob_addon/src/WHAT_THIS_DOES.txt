@@ -66,7 +66,9 @@ WHAT THE INSTALLER DOES (Step by Step)
    Before making any changes, it copies:
      src\Launch.lua  -->  src\Launch.lua.mcp_backup
 
-   This backup is used by the uninstaller to restore the original file.
+   The backup is refreshed each time the loader line is added (first
+   install, or re-patch after a PoB update), so it always matches your
+   current PoB version. Use it to recover by hand if PoB will not start.
 
 3. COPIES THE ADDON FILES
 
@@ -150,9 +152,12 @@ Run uninstall.bat, OR manually:
 
 1. Delete the "src\Addons" folder (or just src\Addons\MCPBridge)
 
-2. Either:
-   - Restore src\Launch.lua from src\Launch.lua.mcp_backup
-   - OR remove the "pcall(dofile..." line you added
+2. Remove the "pcall(dofile..." line from src\Launch.lua
+
+3. Delete src\Launch.lua.mcp_backup
+
+The uninstaller removes only that one line, so it is safe after a PoB
+update.
 
 --------------------------------------------------------------------------------
 SECURITY NOTES
@@ -180,6 +185,6 @@ SUPPORT
 
 If you encounter issues:
   - GitHub Issues: https://github.com/HivemindOverlord/poe2-mcp/issues
-  - The uninstaller can restore your original Launch.lua
+  - src\Launch.lua.mcp_backup holds your unpatched Launch.lua
 
 ================================================================================

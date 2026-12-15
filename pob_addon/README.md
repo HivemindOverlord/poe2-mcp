@@ -25,6 +25,7 @@ The installer makes minimal changes to your PoB installation:
 
 1. **Adds** the `Addons/MCPBridge/` folder to `src/`
 2. **Adds ONE line** to `src/Launch.lua` to load the addon
+3. **Saves** the unpatched `src/Launch.lua` as `src/Launch.lua.mcp_backup`, refreshed each time the line is added (first install, or re-patch after a PoB update)
 
 See `WHAT_THIS_DOES.txt` for complete details on what the installer does.
 
@@ -158,11 +159,11 @@ MCPConfig.AUTO_START = true   -- Start server on PoB launch
 
 Run `uninstall.bat` or manually:
 
-1. Delete `src/Addons/MCPBridge/` folder
+1. Delete `src/Addons/MCPBridge/` folder and `src/Addons/init.lua`
 2. Remove the `pcall(dofile...)` line from `src/Launch.lua`
-3. (Optional) Restore `src/Launch.lua` from `src/Launch.lua.mcp_backup`
+3. Delete `src/Launch.lua.mcp_backup`
 
-> **If PoB has updated since you installed the addon, uninstall manually and skip step 3.** The backup is taken once, at first install, and re-patching after an update keeps it. It therefore holds the `Launch.lua` from the older PoB version. `uninstall.bat` restores the backup whenever it exists, which would put that older file back. Instead, do steps 1 and 2 by hand and delete `src/Launch.lua.mcp_backup`.
+Uninstalling removes only the loader line and leaves the rest of `Launch.lua` as it is, so it is safe after a PoB update. `src/Launch.lua.mcp_backup` is for recovery by hand if PoB will not start after installing.
 
 ## Security
 
@@ -186,9 +187,7 @@ Bring PoB to the foreground and keep it there while the `pob_*` tools run, then 
 
 A PoB update replaces `src/Launch.lua`, which removes the addon's loader line. The addon files in `src/Addons/MCPBridge/` stay, but PoB no longer loads them, so the bridge is unreachable after the update.
 
-Run `pob_status`. It detects the missing hook, re-applies it and tells you to restart PoB. After that one restart the bridge is back.
-
-The re-patch keeps the existing `Launch.lua.mcp_backup`, so the backup is still the `Launch.lua` from **before** the update. Do not restore it by hand after an update; see [Uninstallation](#uninstallation).
+Run `pob_status`. It detects the missing hook, re-applies it and tells you to restart PoB. After that one restart the bridge is back. The re-patch also refreshes `Launch.lua.mcp_backup` from the updated file, so the backup always matches your current PoB version.
 
 ## Troubleshooting
 
@@ -202,7 +201,7 @@ See [A PoB update needs one extra restart](#a-pob-update-needs-one-extra-restart
 
 ### PoB won't start after installation
 
-1. Run `uninstall.bat` to restore original files
+1. Copy `src/Launch.lua.mcp_backup` over `src/Launch.lua` (the backup is the unpatched file from your current PoB version), or run `uninstall.bat`
 2. Check that you have the correct PoB version (PoE2 fork)
 3. Report the issue on GitHub with any error messages
 

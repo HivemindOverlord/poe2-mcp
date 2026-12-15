@@ -47,6 +47,9 @@ ADDON_LOADER_MARKER = "Addons/init.lua"
 # This mirrors install.bat and is stable across PoB versions.
 PATCH_ANCHOR = "self:ShowErrMsg(\"In 'Init': %s\", errMsg)"
 
+# Copy of PoB's unpatched Launch.lua, kept next to it.
+LAUNCH_BACKUP_NAME = "Launch.lua.mcp_backup"
+
 
 def _candidate_install_paths() -> List[Path]:
     """Common PoB (PoE2) install locations, mirroring install.bat plus the
@@ -235,6 +238,33 @@ def _patch_launch_lua(launch: Path) -> str:
     return "patched"
 
 
+def _backup_and_patch_launch_lua(launch: Path) -> str:
+    """
+    Back up Launch.lua, then patch it. Returns what _patch_launch_lua returns.
+
+    The backup is refreshed every time the file is about to be patched: an
+    unpatched Launch.lua is exactly PoB's current file, so the backup always
+    matches the installed PoB version. Taking it only once (at first install)
+    left a pre-update Launch.lua in the backup after every PoB update.
+    """
+    backup = launch.with_name(LAUNCH_BACKUP_NAME)
+    text = launch.read_text(encoding="utf-8", errors="replace")
+    if ADDON_LOADER_MARKER not in text:
+        shutil.copy2(launch, backup)
+    return _patch_launch_lua(launch)
+
+
+def _strip_loader_line(launch: Path) -> bool:
+    """Remove the addon loader line from Launch.lua. Returns True if one was removed."""
+    text = launch.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines(keepends=True)
+    kept = [ln for ln in lines if ADDON_LOADER_MARKER not in ln]
+    if len(kept) == len(lines):
+        return False
+    launch.write_text("".join(kept), encoding="utf-8")
+    return True
+
+
 def install_addon(
     pob_path: Optional[Path] = None,
     source_dir: Optional[Path] = None,
@@ -295,13 +325,9 @@ def install_addon(
             f"Files needs admin): {e}",
         }
 
-    # Back up Launch.lua once, then patch.
     launch = _launch_lua_path(pob_path, layout)
-    backup = launch.with_name("Launch.lua.mcp_backup")
     try:
-        if not backup.exists():
-            shutil.copy2(launch, backup)
-        patch_result = _patch_launch_lua(launch)
+        patch_result = _backup_and_patch_launch_lua(launch)
     except OSError as e:
         return {
             "success": False,
@@ -329,7 +355,7 @@ def install_addon(
 
 def uninstall_addon(pob_path: Optional[Path] = None) -> Dict[str, object]:
     """
-    Remove the addon and restore Launch.lua from backup (or strip the loader line).
+    Remove the addon files and the Launch.lua loader line, and delete the backup.
     """
     if pob_path is None:
         pob_path = find_pob_installation()
@@ -350,15 +376,22 @@ def uninstall_addon(pob_path: Optional[Path] = None) -> Dict[str, object]:
         init_lua.unlink()
         removed.append(str(init_lua))
 
-    # Restore Launch.lua from backup if present, else strip the loader line.
+    # Strip only the loader line rather than restoring the backup: if PoB
+    # updated since the backup was taken, restoring it would put an older
+    # Launch.lua over the current one. The backup is then discarded.
     launch = _launch_lua_path(pob_path, layout)
-    backup = launch.with_name("Launch.lua.mcp_backup")
-    if backup.exists():
-        shutil.copy2(backup, launch)
-    elif launch.is_file():
-        text = launch.read_text(encoding="utf-8", errors="replace")
-        kept = [ln for ln in text.splitlines(keepends=True) if ADDON_LOADER_MARKER not in ln]
-        launch.write_text("".join(kept), encoding="utf-8")
+    try:
+        if launch.is_file():
+            _strip_loader_line(launch)
+        launch.with_name(LAUNCH_BACKUP_NAME).unlink(missing_ok=True)
+    except OSError as e:
+        return {
+            "success": False,
+            "pob_path": str(pob_path),
+            "removed": removed,
+            "message": f"Removed addon files, but could not clean Launch.lua: {e}. "
+            f"Remove the line containing '{ADDON_LOADER_MARKER}' from {launch} by hand.",
+        }
 
     return {
         "success": True,
@@ -400,11 +433,8 @@ def ensure_installed(pob_path: Optional[Path] = None) -> Dict[str, object]:
     # Files survived an update but the Launch.lua hook was wiped: re-patch only.
     if state["files_present"] and not state["launch_patched"]:
         launch = _launch_lua_path(pob_path)
-        backup = launch.with_name("Launch.lua.mcp_backup")
         try:
-            if not backup.exists():
-                shutil.copy2(launch, backup)
-            patch_result = _patch_launch_lua(launch)
+            patch_result = _backup_and_patch_launch_lua(launch)
         except OSError as e:
             return {"action": "failed", "message": f"Re-patch failed: {e}"}
         if patch_result == "anchor_not_found":
