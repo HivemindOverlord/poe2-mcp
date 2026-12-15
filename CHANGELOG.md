@@ -20,6 +20,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 --- Infrastructure ---
 * Add `async with PoE2BuildOptimizerMCP() as srv` for scripts that embed the server: it initializes and always runs `cleanup()`, so the aiosqlite worker thread no longer keeps the process alive after `asyncio.run()` returns
+* Ship `data/game/**` in the pip wheel: package-data only listed `data/*.json`, and the data release carries just the `CANONICAL_FILES`, so pip installs had no 1.0 passive tree, gems, stats, stat descriptions, ascendancies or keywords (#210)
 
 --- Licensing ---
 * Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
