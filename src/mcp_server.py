@@ -1925,6 +1925,7 @@ class PoE2BuildOptimizerMCP:
                     defensive_stats = DefensiveStats(
                         life=life,
                         energy_shield=energy_shield,
+                        runic_ward=stats.get("runicWard", stats.get("runic_ward", 0)) or 0,
                         armor=armor,
                         evasion=evasion,
                         block_chance=block_chance,
@@ -2965,6 +2966,7 @@ Consider:
             stats = DefensiveStats(
                 life=character_data.get("life", 0),
                 energy_shield=character_data.get("energy_shield", 0),
+                runic_ward=character_data.get("runic_ward", 0),
                 fire_res=character_data.get("fire_res", 0),
                 cold_res=character_data.get("cold_res", 0),
                 lightning_res=character_data.get("lightning_res", 0),

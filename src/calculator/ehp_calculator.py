@@ -61,7 +61,9 @@ class DefensiveStats:
     Attributes:
         life: Total life pool
         energy_shield: Total energy shield pool
-        runic_ward: Runic Ward pool (PoE2 0.5 - Verisium Runeforging). NOT yet layered into EHP.
+        runic_ward: Runic Ward pool. Absorbs only damage that would take Life to 0
+            (Life stops at 1, Ward takes the rest), so it adds to the pool a killing
+            hit must get through (keywordpopups.datc64, 1.0).
         armor: Armor rating (for physical damage reduction)
         evasion: Evasion rating (for hit avoidance)
         block_chance: Block chance % (capped at 50% in PoE2)
@@ -74,7 +76,7 @@ class DefensiveStats:
 
     life: float
     energy_shield: float = 0.0
-    runic_ward: float = 0.0  # TODO: 0.5 - requires local extraction; not yet layered into EHP calc
+    runic_ward: float = 0.0
     armor: float = 0.0
     evasion: float = 0.0
     block_chance: float = 0.0
@@ -90,6 +92,8 @@ class DefensiveStats:
             raise ValueError("Life cannot be negative")
         if self.energy_shield < 0:
             raise ValueError("Energy Shield cannot be negative")
+        if self.runic_ward < 0:
+            raise ValueError("Runic Ward cannot be negative")
         if self.life + self.energy_shield == 0:
             raise ValueError("Must have some life or energy shield")
 
@@ -118,7 +122,7 @@ class EHPResult:
 
     Attributes:
         damage_type: Type of damage
-        raw_hp: Total life + ES pool
+        raw_hp: Total Life + ES + Runic Ward pool
         evade_mitigation: Mitigation from evasion (0-1)
         block_mitigation: Mitigation from block (0-1)
         armor_dr: Damage reduction from armor % (physical only)
@@ -497,8 +501,8 @@ class EHPCalculator:
                     )
                 )
 
-        # Check 2: HP pool (life + ES)
-        total_hp = stats.life + stats.energy_shield
+        # Check 2: HP pool (life + ES + Runic Ward)
+        total_hp = stats.life + stats.energy_shield + stats.runic_ward
         min_hp_endgame = 3000.0
 
         if total_hp < min_hp_endgame:
@@ -793,12 +797,15 @@ class EHPCalculator:
 
         PoE2 Change: Chaos damage removes 2× ES (not bypass entirely)
         """
+        # Runic Ward takes post-mitigation damage that would otherwise be
+        # fatal, so for a killing hit it extends the pool one-for-one. The
+        # definition names no damage type it ignores.
         if damage_type == DamageType.CHAOS:
             # PoE2: Chaos removes ES at 2× rate
             effective_es = stats.energy_shield / 2.0
-            return stats.life + effective_es
+            return stats.life + effective_es + stats.runic_ward
         else:
-            return stats.life + stats.energy_shield
+            return stats.life + stats.energy_shield + stats.runic_ward
 
     def _calculate_evasion_mitigation(self, stats: DefensiveStats, threat: ThreatProfile) -> float:
         """Calculate mitigation from evasion (chance to avoid hit)."""
