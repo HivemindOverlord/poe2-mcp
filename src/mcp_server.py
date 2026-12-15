@@ -410,6 +410,21 @@ class PoE2BuildOptimizerMCP:
             debug_log(f"Traceback:\n{traceback.format_exc()}")
             raise
 
+    async def __aenter__(self) -> "PoE2BuildOptimizerMCP":
+        """Embed the server in a script: ``async with PoE2BuildOptimizerMCP() as srv``.
+
+        Initializes on entry and always runs cleanup() on exit. Without
+        cleanup(), aiosqlite's non-daemon worker thread keeps the Python
+        process alive after asyncio.run() returns; run() already cleans up
+        for the stdio server, but scripts that call initialize() directly
+        would hang.
+        """
+        await self.initialize()
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        await self.cleanup()
+
     async def cleanup(self):
         """Cleanup server resources"""
         try:
