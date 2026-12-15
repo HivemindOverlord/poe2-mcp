@@ -2,11 +2,11 @@
   "dataset": "skill_gems_v2",
   "filename": "skill_gems_v2.json",
   "schema_version": 2,
-  "patch_version": "0.5",
-  "patch_name": "Return of the Ancients",
-  "extracted_at": "2026-06-12T19:22:01Z",
+  "patch_version": "1.0",
+  "patch_name": "1.0 Full Release",
+  "extracted_at": "2026-12-12T16:50:57Z",
   "source_repo": "PathOfBuilding-PoE2",
-  "source_commit": "623f6dde035b96c833dde720526862a281aa636b",
+  "source_commit": "76a451c47424c483ed5efb1e90d8ce1db524119a",
   "source_files": [
     "src/Data/Skills/act_dex.lua",
     "src/Data/Skills/act_int.lua",
@@ -20,14 +20,14 @@
     "src/Data/Skills/sup_str.lua"
   ],
   "extractor": "scripts/extract_skill_gems_rich.py",
-  "record_count": 1373,
+  "record_count": 1842,
   "coverage": {
-    "with_qualityStats": 410,
-    "with_levels": 1373,
-    "with_statSets": 1372
+    "with_qualityStats": 586,
+    "with_levels": 1842,
+    "with_statSets": 1838
   },
-  "sha256": "88c365c2d5debfe3cbf8f8f34f882ac13c9139df05597c4b1fc42c5459861c36",
-  "bytes": 9551254,
+  "sha256": "feae27307b8ec2b7dedf7203b689395d198421a2b65482880159c4cb56a7b4d0",
+  "bytes": 13837954,
   "schema_notes": [
     "Captures qualityStats, per-level cost/critChance/levelRequirement, and statSets with baseEffectiveness/constantStats/per-level damage arrays.",
     "PoB's mod()/flag()/skill() inline helpers are stubbed to tagged dicts (see src/parsers/lua_skill_data.py). Other PoB globals are stubbed via a catch-all metatable; unknown identifiers resolve to placeholder dicts.",

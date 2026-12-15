@@ -1,10 +1,11 @@
 """
 Tests for the ascendancy node dataset (campaign C5, closes #137 row 1b).
 
-The 0.5 .datc64 extraction carries no ascendancy node data (verified on
-#137); data/game/ascendancies/nodes.json is generated from the PoB2
-community 0.5 tree under the established psg+pob precedent and merged
-into the resolver's notable_nodes contract.
+Since the 1.0 refresh data/game/ascendancies/nodes.json is canonical game
+data: node membership from passiveskills.datc64's Ascendancy key (@102),
+text rendered from the game's .csd stat descriptions
+(scripts/extract_passive_tree_v2.py). 0.5 used the PoB tree under the
+psg+pob precedent; that exception is no longer needed for ascendancies.
 """
 
 from __future__ import annotations
@@ -32,10 +33,31 @@ def test_dataset_ships_with_provenance():
         (PROJECT_ROOT / "data" / "game" / "ascendancies" / "nodes.json").read_text(encoding="utf-8")
     )
     meta = data["metadata"]
-    assert "PathOfBuilding" in meta["source"]
-    assert "psg+pob precedent" in meta["provenance"]
-    assert meta["ascendancy_count"] >= 20
-    assert meta["node_count"] >= 400
+    assert "passiveskills.datc64" in meta["source"]
+    assert "PathOfBuilding" not in meta["source"]
+    assert meta["patch_version"] == "1.0"
+    assert meta["ascendancy_count"] >= 27
+    assert meta["node_count"] >= 500
+
+
+@pytest.mark.parametrize(
+    "name,base_class",
+    [
+        ("Master at Arms", "Duelist"),
+        ("Knight", "Duelist"),
+        ("Assassin", "Shadow"),
+        ("Infiltrator", "Shadow"),
+    ],
+)
+def test_new_10_ascendancies_have_nodes(resolver, name, base_class):
+    """1.0 brought back Duelist and Shadow with two ascendancies each."""
+    info = resolver.get_ascendancy_info(name)
+    assert info, f"{name} not resolvable"
+    assert info["base_class"] == base_class
+    nodes = info.get("notable_nodes") or {}
+    assert len(nodes) >= 15, f"{name} has only {len(nodes)} nodes"
+    assert any(v.get("kind") == "start" for v in nodes.values())
+    assert any(v.get("kind") == "notable" for v in nodes.values())
 
 
 def test_new_05_ascendancies_have_nodes(resolver):
@@ -65,7 +87,7 @@ def test_existing_ascendancies_enriched_not_broken(resolver):
     nodes = info.get("notable_nodes") or {}
     names = {v.get("name") for v in nodes.values()}
     assert "Loyal Hellhound" in names
-    assert info.get("node_source") == "pob_0_5_tree"
+    assert info.get("node_source") == "datc64_1_0"
 
 
 def test_node_kinds_classified(resolver):

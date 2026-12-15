@@ -8,16 +8,18 @@ import logging
 import re
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 import httpx
 from bs4 import BeautifulSoup
 
 try:
     from ..api.cache_manager import CacheManager
+    from ..api.poe_ninja_removed import STATUS_REMOVED
     from ..api.rate_limiter import RateLimiter
 except ImportError:
     from src.api.cache_manager import CacheManager
+    from src.api.poe_ninja_removed import STATUS_REMOVED
     from src.api.rate_limiter import RateLimiter
 
 logger = logging.getLogger(__name__)
@@ -35,6 +37,7 @@ ASCENDANCY_TO_BASE_CLASS = {
     # Huntress ascendancies
     "Amazon": "Huntress",
     "Ritualist": "Huntress",
+    "Spirit Walker": "Huntress",
     # Witch ascendancies
     "Infernalist": "Witch",
     "Blood Mage": "Witch",
@@ -52,13 +55,32 @@ ASCENDANCY_TO_BASE_CLASS = {
     # Monk ascendancies
     "Invoker": "Monk",
     "Acolyte of Chayula": "Monk",
+    "Martial Artist": "Monk",
+    # Duelist ascendancies (1.0)
+    "Knight": "Duelist",
+    "Master at Arms": "Duelist",
+    "Master-at-Arms": "Duelist",
+    # Shadow ascendancies (1.0)
+    "Assassin": "Shadow",
+    "Infiltrator": "Shadow",
     # Druid ascendancies
     "Oracle": "Druid",
     "Shaman": "Druid",
 }
 
 # Base classes (not ascendancies)
-BASE_CLASSES = {"Warrior", "Ranger", "Huntress", "Witch", "Sorceress", "Mercenary", "Monk", "Druid"}
+BASE_CLASSES = {
+    "Warrior",
+    "Ranger",
+    "Huntress",
+    "Witch",
+    "Sorceress",
+    "Mercenary",
+    "Monk",
+    "Druid",
+    "Duelist",
+    "Shadow",
+}
 
 
 # poe.ninja URL shapes that identify a character. Ordered most-specific first;
@@ -133,8 +155,26 @@ class PoeNinjaAPI:
 
     # League name to URL slug mapping
     LEAGUE_MAPPINGS = {
-        # Runes of Aldur variants (current league - Patch 0.5 "Return of the Ancients")
-        # Slugs confirmed via /poe2/api/data/index-state on 2026-05-29
+        # Conquerors of Wraeclast variants (current league - PoE2 1.0 full release)
+        # Names + slugs verbatim from /poe2/api/data/index-state buildLeagues[]
+        # on 2026-12-12. The verbatim index-state display name comes FIRST per
+        # slug (league_slug_to_display returns the first match); the
+        # "<League> Hardcore/HC/SSF" aliases mirror the pre-1.0 naming style.
+        "Conquerors of Wraeclast": "conquerorsofwraeclast",
+        "HC Conquerors of Wraeclast": "conquerorsofwraeclasthc",
+        "Conquerors of Wraeclast Hardcore": "conquerorsofwraeclasthc",
+        "Conquerors of Wraeclast HC": "conquerorsofwraeclasthc",
+        "SSF Conquerors of Wraeclast": "conquerorsofwraeclastssf",
+        "Conquerors of Wraeclast SSF": "conquerorsofwraeclastssf",
+        "HC SSF Conquerors of Wraeclast": "conquerorsofwraeclasthcssf",
+        "Conquerors of Wraeclast HC SSF": "conquerorsofwraeclasthcssf",
+        "Conquerors of Wraeclast Hardcore SSF": "conquerorsofwraeclasthcssf",
+        # Early Access permanent leagues (index-state economyLeagues[], 2026-12-12)
+        "Early Access": "earlyaccess",
+        "HC Early Access": "earlyaccesshc",
+        # Runes of Aldur variants (previous league - Patch 0.5 "Return of the Ancients")
+        # Slugs confirmed via /poe2/api/data/index-state on 2026-05-29; now
+        # listed under oldBuildLeagues[] ("HC Runes of Aldur" verbatim).
         "Runes of Aldur": "runesofaldur",
         "RoA": "runesofaldur",
         "Runes of Aldur Hardcore": "runesofaldurhc",
@@ -142,6 +182,10 @@ class PoeNinjaAPI:
         "Runes of Aldur SSF": "runesofaldurssf",
         "Runes of Aldur HC SSF": "runesofaldurhcssf",
         "Runes of Aldur Hardcore SSF": "runesofaldurhcssf",
+        "HC Runes of Aldur": "runesofaldurhc",
+        # Forbidden Rites (index-state oldBuildLeagues[], 2026-12-12)
+        "Forbidden Rites": "forbiddenrites",
+        "HC Forbidden Rites": "forbiddenriteshc",
         # Vaal League variants (Fate of the Vaal - previous league)
         "Fate of the Vaal": "vaal",
         "FotV": "vaal",
@@ -216,7 +260,7 @@ class PoeNinjaAPI:
         return league.lower().replace(" ", "-")
 
     async def get_character(
-        self, account: str, character: str, league: str = "Runes of Aldur"
+        self, account: str, character: str, league: str = "Conquerors of Wraeclast"
     ) -> Optional[Dict[str, Any]]:
         """
         RETIRED (#133) — always returns None.
@@ -227,43 +271,84 @@ class PoeNinjaAPI:
         scrape fallback that is equally dead (Astro SPA shells carry no
         embedded data). Both code paths were removed.
 
-        The working per-character fetch is the no-auth profile API flow in
-        ``CharacterFetcher.get_character`` (events SSE → model — see #131).
-        Use ``list_account_characters`` here for account-level enumeration.
+        Its replacement, the profile-API character model, has since been
+        removed too: poe.ninja no longer allows that function (Cloudflare-
+        protected, not for third-party use — see poe_ninja_removed.py).
         """
         logger.debug(
-            f"PoeNinjaAPI.get_character({account}/{character}) is retired (#133) — "
-            f"use CharacterFetcher.get_character (profile API flow)"
+            f"PoeNinjaAPI.get_character({account}/{character}) is retired (#133); "
+            f"poe.ninja no longer allows character lookups"
         )
         return None
 
     # ------------------------------------------------------------------
-    # Profile API (post-0.5, no auth) — account enumeration + char model.
-    # Endpoint map from the 2026-06-02 HAR analysis (#133/#134):
-    #   GET /poe2/api/events/characters/{account}            -> SSE {"version": N}
+    # Profile API — account enumeration only. Endpoint map re-mined from the
+    # live _astro bundles on 2026-12-12 (1.0):
+    #   GET /api/events?account=A&game=poe2&view=characters
+    #        -> SSE "event: characters / data: {version}"   (404 + notfound if unknown)
     #   GET /poe2/api/profile/characters/{account}/{N}       -> JSON char list
-    #   GET /poe2/api/events/character/{acct}/{slug}/{char}  -> SSE {"version": M}
-    #   GET /poe2/api/profile/characters/{acct}/{slug}/{char}/model/{M}
-    #                                                        -> {type, charModel}
+    #
+    # REMOVED: the per-character model
+    #   GET /api/protected/characters/poe2/profile/characters/{acct}/{slug}/{char}/model/{M}
+    # is behind Cloudflare protection that blocks automated clients, and
+    # poe.ninja's API docs mark it internal / not for third-party use.
+    # ``_fetch_char_model`` and ``get_pob_import`` no longer send any request;
+    # they set ``model_status = "removed"`` (see poe_ninja_removed.py).
     # ------------------------------------------------------------------
 
-    async def _read_sse_version(self, url: str) -> Optional[int]:
-        """Read the first ``data: {"version": N}`` message from an SSE URL."""
+    # Class-level defaults so instances built via __new__ (tests) still work.
+    model_status: str = "ok"
+
+    def _events_url(self, **params: str) -> str:
+        """Unified SSE URL. poe.ninja's client sorts keys alphabetically."""
+        query = "&".join(f"{k}={quote(str(v), safe='')}" for k, v in sorted(params.items()))
+        return f"{self.base_url}/api/events?{query}"
+
+    async def _read_sse_version(self, url: str, event: Optional[str] = None) -> Optional[int]:
+        """Read the first ``{"version": N}`` payload from an SSE URL.
+
+        Handles both the legacy bare ``data:`` stream and the 1.0 named-event
+        stream (``event: characters`` / ``event: profile`` / ...): payloads
+        without a ``version`` (e.g. the ``profile`` privacy event) are
+        skipped, and when ``event`` is given only that event is accepted."""
         await self.rate_limiter.acquire()
         try:
             async with self.client.stream("GET", url) as response:
                 if response.status_code != 200:
                     logger.warning(f"SSE endpoint returned {response.status_code}: {url}")
                     return None
+                current_event = ""
                 async for line in response.aiter_lines():
-                    if line.startswith("data:"):
-                        try:
-                            return json.loads(line[5:].strip()).get("version")
-                        except (json.JSONDecodeError, AttributeError):
-                            continue
+                    if line.startswith("event:"):
+                        current_event = line[6:].strip()
+                        if current_event == "notfound":
+                            return None
+                        continue
+                    if not line.startswith("data:"):
+                        if line == "":
+                            current_event = ""
+                        continue
+                    if event and current_event and current_event != event:
+                        continue
+                    try:
+                        payload = json.loads(line[5:].strip())
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(payload, dict) and payload.get("version") is not None:
+                        return payload["version"]
         except Exception as e:
             logger.warning(f"SSE read failed for {url}: {e}")
         return None
+
+    async def _account_list_version(self, account: str) -> Optional[int]:
+        version = await self._read_sse_version(
+            self._events_url(account=account, game="poe2", view="characters"), "characters"
+        )
+        if version is None:  # legacy 0.5 path
+            version = await self._read_sse_version(
+                f"{self.base_url}/poe2/api/events/characters/{account}"
+            )
+        return version
 
     async def list_account_characters(self, account: str) -> Optional[List[Dict[str, Any]]]:
         """
@@ -283,9 +368,7 @@ class PoeNinjaAPI:
             if cached:
                 return cached
 
-        version = await self._read_sse_version(
-            f"{self.base_url}/poe2/api/events/characters/{account}"
-        )
+        version = await self._account_list_version(account)
         if version is None:
             logger.warning(f"No list version from account events SSE for {account}")
             return None
@@ -330,26 +413,18 @@ class PoeNinjaAPI:
     async def _fetch_char_model(
         self, account: str, league_url: str, character: str
     ) -> Optional[Dict[str, Any]]:
-        """Fetch the raw ``{type, charModel}`` blob via the profile API."""
-        version = await self._read_sse_version(
-            f"{self.base_url}/poe2/api/events/character/{account}/{league_url}/{character}"
+        """REMOVED stub — poe.ninja no longer allows this function.
+
+        The character model lives behind Cloudflare protection that blocks
+        automated clients, and poe.ninja's docs list it as not for
+        third-party use. No request is sent; ``model_status`` is set to
+        ``"removed"`` so callers can show the player-facing notice."""
+        logger.info(
+            f"poe.ninja character model for {account}/{character} not requested: "
+            f"poe.ninja no longer allows this function"
         )
-        if version is None:
-            return None
-        await self.rate_limiter.acquire()
-        try:
-            url = (
-                f"{self.base_url}/poe2/api/profile/characters/"
-                f"{account}/{league_url}/{character}/model/{version}"
-            )
-            response = await self.client.get(url)
-            if response.status_code != 200:
-                logger.warning(f"Model endpoint returned {response.status_code} for {character}")
-                return None
-            return response.json()
-        except Exception as e:
-            logger.error(f"Model fetch failed for {character}: {e}")
-            return None
+        self.model_status = STATUS_REMOVED
+        return None
 
     async def get_top_builds(
         self,
@@ -673,64 +748,18 @@ class PoeNinjaAPI:
             return []
 
     async def get_pob_import(self, account: str, character: str) -> Optional[str]:
-        """
-        Get the Path of Building export code for a character.
+        """REMOVED stub — poe.ninja no longer allows this function.
 
-        Rewired (#133): the old ``/poe2/api/builds/pob/import`` snapshot
-        endpoint is dead post-0.5. The export now comes from the profile
-        API's character model — ``charModel.pathOfBuildingExport`` — via:
-        enumeration (league resolution) → char SSE (version) → model.
-
-        Args:
-            account: Path of Exile account name
-            character: Character name (league auto-resolved from the
-                account's profile list)
-
-        Returns:
-            Base64-encoded PoB build code, or None when the account is
-            private, the character is unknown, or no export is embedded.
-        """
-        cache_key = f"ninja_pob_{account}_{character}"
-
-        if self.cache_manager:
-            cached = await self.cache_manager.get(cache_key)
-            if cached:
-                logger.info(f"✅ Cache hit for PoB code: {character}")
-                return cached
-
-        try:
-            logger.info(f"📦 Fetching PoB code via profile API: {character} (Account: {account})")
-
-            league_url = await self.resolve_character_league(account, character)
-            if not league_url:
-                logger.warning(
-                    f"⚠️ Could not resolve league for {character} — account "
-                    f"private or character not on {account}'s profile"
-                )
-                return None
-
-            model = await self._fetch_char_model(account, league_url, character)
-            if not model:
-                return None
-
-            char_model = model.get("charModel") or {}
-            pob_code = char_model.get("pathOfBuildingExport")
-
-            if pob_code:
-                logger.info(f"✅ Got PoB export from charModel for {character}")
-                if self.cache_manager:
-                    await self.cache_manager.set(cache_key, pob_code, ttl=3600)
-                return pob_code
-
-            logger.warning(
-                f"⚠️ Character model for {character} has no pathOfBuildingExport "
-                f"(keys: {list(char_model.keys())[:10]})"
-            )
-            return None
-
-        except Exception as e:
-            logger.error(f"❌ PoB export fetch failed: {e}", exc_info=True)
-            return None
+        The PoB export was read from the Cloudflare-protected character
+        model (``charModel.pathOfBuildingExport``). No request is sent;
+        returns None with ``model_status = "removed"``. The player can copy
+        the export from poe.ninja in a browser and use ``import_pob``."""
+        logger.info(
+            f"poe.ninja PoB export for {account}/{character} not requested: "
+            f"poe.ninja no longer allows this function"
+        )
+        self.model_status = STATUS_REMOVED
+        return None
 
     async def close(self):
         """Close HTTP client"""

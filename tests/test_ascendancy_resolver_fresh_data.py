@@ -44,11 +44,12 @@ def test_loads_fresh_data_with_new_ascendancies(resolver):
 
 
 def test_active_count_matches_fresh_extraction(resolver):
-    """Should expose exactly the 23 active ascendancies from the fresh extraction."""
+    """Should expose exactly the 27 active ascendancies from the 1.0 extraction
+    (0.5 had 23; 1.0 added Master at Arms, Knight, Assassin, Infiltrator)."""
     resolver._ensure_loaded()
     asc_dict = resolver._all_ascendancies.get("ascendancies", {})
-    assert len(asc_dict) == 23, (
-        f"expected 23 active ascendancies, got {len(asc_dict)}. "
+    assert len(asc_dict) == 27, (
+        f"expected 27 active ascendancies, got {len(asc_dict)}. "
         f"Did the fresh dataset get re-extracted with a different active count?"
     )
 
@@ -60,6 +61,11 @@ def test_get_base_class_works_for_new_ascendancies(resolver):
         "Martial Artist": "Monk",
         "Abyssal Lich": "Witch",
         "Disciple of Varashta": "Sorceress",
+        # 1.0: Duelist and Shadow return
+        "Master at Arms": "Duelist",
+        "Knight": "Duelist",
+        "Assassin": "Shadow",
+        "Infiltrator": "Shadow",
     }
     resolver._ensure_loaded()
     for asc, base in expected.items():

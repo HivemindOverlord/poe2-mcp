@@ -5,17 +5,93 @@ Complete XML parser for PoB builds
 
 import base64
 import binascii
+import json
 import logging
+import re
 import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, FrozenSet, List, Optional
 
 logger = logging.getLogger(__name__)
 
 # Standard base64 alphabet (post URL-safe normalisation) — used to pinpoint
 # corrupt characters in share codes instead of surfacing a raw binascii error.
 _B64_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=")
+
+# --- Item text parsing (#230) -------------------------------------------
+# "Implicits: N" separates PoB item metadata from mod lines.
+_IMPLICITS_RE = re.compile(r"^Implicits:\s*\d+$")
+# PoB inline tags on mod lines: {range:0.5}{crafted}{rune}{tags:...}
+_MOD_TAG_RE = re.compile(r"^(?:\{[^}]*\})+")
+# "Item Level: 80" / "LevelReq: 65" style metadata (fallback path only)
+_METADATA_LINE_RE = re.compile(r"^[A-Za-z][A-Za-z ]*:\s")
+_ITEM_TRAILER_LINES = frozenset({"Corrupted", "Twice Corrupted", "Mirrored", "Sanctified"})
+
+_TreeNodeSets = Dict[str, FrozenSet[int]]
+_tree_node_sets: Optional[_TreeNodeSets] = None
+
+
+def _load_tree_node_sets() -> _TreeNodeSets:
+    """
+    Node-id sets needed to split and count a PoB ``nodes`` list, cached:
+
+    - ``ascendancy``: every ascendancy node (data/game/ascendancies/nodes.json)
+    - ``choice``: off-graph ascendancy choice options (Master at Arms weapon
+      masteries, Infernalist covenants); PoB does not charge points for them
+    - ``free``: class and ascendancy start nodes (data/game/passive_tree/tree.json);
+      PoB saves them as allocated but does not charge points for them
+
+    Mirrors PoB's PassiveSpec:CountAllocNodes. Missing data gives empty sets,
+    so the parse falls back to "every node is a main-tree point".
+    """
+    global _tree_node_sets
+    if _tree_node_sets is not None:
+        return _tree_node_sets
+
+    game_dir = Path(__file__).resolve().parents[2] / "data" / "game"
+    ascendancy: set = set()
+    choice: set = set()
+    free: set = set()
+
+    nodes_path = game_dir / "ascendancies" / "nodes.json"
+    try:
+        data = json.loads(nodes_path.read_text(encoding="utf-8"))
+        for nodes in data.get("ascendancy_nodes", {}).values():
+            ascendancy.update(int(node_id) for node_id in nodes)
+        for nodes in data.get("ascendancy_off_graph_nodes", {}).values():
+            choice.update(int(node_id) for node_id in nodes)
+        ascendancy |= choice
+    except (OSError, ValueError) as e:
+        logger.warning(f"Ascendancy node data unavailable ({nodes_path}): {e}")
+
+    tree_path = game_dir / "passive_tree" / "tree.json"
+    try:
+        tree = json.loads(tree_path.read_text(encoding="utf-8"))
+        for node in tree.get("nodes", {}).values():
+            if node.get("class_start") or node.get("is_ascendancy_start"):
+                free.add(int(node["node_id"]))
+    except (OSError, ValueError, KeyError) as e:
+        logger.warning(f"Passive tree data unavailable ({tree_path}): {e}")
+
+    _tree_node_sets = {
+        "ascendancy": frozenset(ascendancy),
+        "choice": frozenset(choice),
+        "free": frozenset(free),
+    }
+    return _tree_node_sets
+
+    ids: set = set()
+    path = Path(__file__).resolve().parents[2] / "data" / "game" / "ascendancies" / "nodes.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for section in ("ascendancy_nodes", "ascendancy_off_graph_nodes"):
+            for nodes in data.get(section, {}).values():
+                ids.update(int(node_id) for node_id in nodes)
+    except (OSError, ValueError) as e:
+        logger.warning(f"Ascendancy node data unavailable ({path}): {e}")
+    _ascendancy_node_ids = frozenset(ids)
+    return _ascendancy_node_ids
 
 
 class PoBImporter:
@@ -202,9 +278,12 @@ class PoBImporter:
     def _get_ascendancy(self, root: ET.Element) -> Optional[str]:
         """Extract ascendancy class"""
         build_elem = root.find("./Build")
-        if build_elem is not None:
-            return build_elem.get("ascendClassName")
-        return None
+        if build_elem is None:
+            return None
+        name = (build_elem.get("ascendClassName") or "").strip()
+        # PoB writes ascendClassName="None" for unascended characters
+        # (PassiveTree.lua classes[0] = { name = "None" }); that is not an ascendancy.
+        return None if name.lower() in ("", "none") else name
 
     def _get_notes(self, root: ET.Element) -> str:
         """Extract build notes"""
@@ -368,21 +447,35 @@ class PoBImporter:
         return reqs
 
     def _extract_mods(self, text: str) -> List[str]:
-        """Extract item mods/affixes"""
-        # This is simplified - full implementation would parse all mod lines
-        lines = text.split("\n")
+        """
+        Extract item mod lines (implicits + explicits).
+
+        PoB's Item:BuildRaw writes metadata lines, then ``Implicits: N``,
+        then every rune/enchant/implicit/explicit mod line, then optional
+        trailer flags (Corrupted, Mirrored...). Everything after the
+        Implicits line is a mod, so take it wholesale; this keeps flat
+        lines like "Adds 6 to 13 Physical Damage" that a digit/+/%
+        heuristic dropped (#230). PoB's {range:..}/{rune}/{crafted} tags
+        are stripped. Text without an Implicits line (in-game copy) falls
+        back to "any line with a digit that is not Key: value metadata".
+        """
+        lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+        implicits_idx = next((i for i, ln in enumerate(lines) if _IMPLICITS_RE.match(ln)), None)
+
+        if implicits_idx is not None:
+            candidates = [ln for ln in lines[implicits_idx + 1 :] if ln not in _ITEM_TRAILER_LINES]
+        else:
+            candidates = [
+                ln
+                for ln in lines
+                if any(c.isdigit() for c in ln) and not _METADATA_LINE_RE.match(ln)
+            ]
+
         mods = []
-
-        # Skip header lines and find mod lines (usually between separators)
-        in_mods = False
-        for line in lines:
-            line = line.strip()
-            if not line:
-                continue
-            # Mod lines typically contain numbers and stats
-            if any(char.isdigit() for char in line) and "+" in line or "%" in line:
-                mods.append(line)
-
+        for line in candidates:
+            clean = _MOD_TAG_RE.sub("", line).strip()
+            if clean:
+                mods.append(clean)
         return mods
 
     def _parse_skills(self, root: ET.Element) -> List[Dict[str, Any]]:
@@ -400,6 +493,8 @@ class PoBImporter:
             for skill in skill_set.findall("Skill"):
                 skill_data = {
                     "label": skill.get("label", ""),
+                    # "Tree:30726" / "Item:..." for granted skills; None if added by hand
+                    "source": skill.get("source"),
                     "enabled": skill.get("enabled", "true") == "true",
                     "slot": skill.get("slot"),
                     "gems": [],
@@ -422,48 +517,77 @@ class PoBImporter:
 
     def _parse_tree(self, root: ET.Element) -> Dict[str, Any]:
         """
-        Parse passive tree data
+        Parse the ACTIVE passive tree spec.
+
+        PoB writes ascendancy node ids into the same ``nodes`` list as the
+        main tree (#230), so they are split out against the canonical
+        ascendancy node set (data/game/ascendancies/nodes.json).
+        Point counts skip class/ascendancy start nodes and ascendancy choice
+        options, as PoB's own counter does.
         """
         tree_elem = root.find("./Tree")
         if tree_elem is None:
             return {}
 
-        # Parse allocated nodes
-        spec_elem = tree_elem.find("Spec")
-        allocated_nodes = []
-
+        spec_elem = self._get_active_spec(tree_elem)
+        all_nodes: List[int] = []
         if spec_elem is not None:
             nodes_str = spec_elem.get("nodes", "")
-            if nodes_str:
-                allocated_nodes = [int(node) for node in nodes_str.split(",") if node.strip()]
+            all_nodes = [int(n) for n in nodes_str.split(",") if n.strip().isdigit()]
 
-        tree_data = {
-            "allocated_nodes": allocated_nodes,
-            "total_points": len(allocated_nodes),
-            "ascendancy_nodes": [],  # Could parse separately
+        sets = _load_tree_node_sets()
+        main_nodes = [n for n in all_nodes if n not in sets["ascendancy"]]
+        ascendancy_nodes = [n for n in all_nodes if n in sets["ascendancy"]]
+        uncharged = sets["free"] | sets["choice"]
+
+        return {
+            "allocated_nodes": main_nodes,
+            "total_points": sum(1 for n in main_nodes if n not in uncharged),
+            "ascendancy_nodes": ascendancy_nodes,
+            "ascendancy_points": sum(1 for n in ascendancy_nodes if n not in uncharged),
+            "tree_version": spec_elem.get("treeVersion") if spec_elem is not None else None,
             "mastery_effects": {},  # PoE 2 masteries
         }
 
-        return tree_data
+    @staticmethod
+    def _get_active_spec(tree_elem: ET.Element) -> Optional[ET.Element]:
+        """Return the Spec PoB marks active (Tree activeSpec, 1-based), else the first."""
+        specs = tree_elem.findall("Spec")
+        if not specs:
+            return None
+        try:
+            idx = int(tree_elem.get("activeSpec", "1")) - 1
+        except ValueError:
+            idx = 0
+        return specs[idx] if 0 <= idx < len(specs) else specs[0]
 
     def _parse_config(self, root: ET.Element) -> Dict[str, Any]:
         """
-        Parse configuration options
-        These affect calculations (boss, map mods, etc.)
-        """
-        config = {}
-        config_elem = root.find("./Config")
+        Parse configuration options (boss, quest rewards, map mods, ...).
 
-        if config_elem is not None:
-            for input_elem in config_elem.findall("Input"):
-                name = input_elem.get("name")
-                value = (
-                    input_elem.get("string")
-                    or input_elem.get("number")
-                    or input_elem.get("boolean")
-                )
-                if name:
-                    config[name] = value
+        Current PoB nests <Input> inside <ConfigSet id=N> and marks the
+        active set via <Config activeConfigSet=N> (#230); older files put
+        <Input> directly under <Config>. Read the active set when present,
+        falling back to direct children.
+        """
+        config: Dict[str, Any] = {}
+        config_elem = root.find("./Config")
+        if config_elem is None:
+            return config
+
+        source = config_elem
+        config_sets = config_elem.findall("ConfigSet")
+        if config_sets:
+            active_id = config_elem.get("activeConfigSet", "1")
+            source = next((cs for cs in config_sets if cs.get("id") == active_id), config_sets[0])
+
+        for input_elem in source.findall("Input"):
+            name = input_elem.get("name")
+            value = (
+                input_elem.get("string") or input_elem.get("number") or input_elem.get("boolean")
+            )
+            if name:
+                config[name] = value
 
         return config
 

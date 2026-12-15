@@ -443,6 +443,61 @@ def test_ensure_installed_noop_when_already_ok(fake_pob):
 
 
 # ---------------------------------------------------------------------------
+# Launch.lua backup across PoB updates (#232). The backup used to be taken
+# once at first install and kept forever, so after a PoB update it held the
+# OLD Launch.lua and uninstall restored it over the new one.
+# ---------------------------------------------------------------------------
+
+# A PoB update that changes Launch.lua (not just wipes our hook).
+UPDATED_LAUNCH_LUA = FAKE_LAUNCH_LUA.replace(
+    "function launch:OnInit()", "-- PoB 0.27.0\nfunction launch:OnInit()"
+)
+
+
+def _simulate_pob_update(fake_pob):
+    launch = fake_pob / "src" / "Launch.lua"
+    launch.write_text(UPDATED_LAUNCH_LUA, encoding="utf-8")
+    return launch
+
+
+def test_backup_is_unpatched_and_survives_reinstall(fake_pob):
+    backup = fake_pob / "src" / "Launch.lua.mcp_backup"
+    installer.install_addon(pob_path=fake_pob, source_dir=ADDON_SOURCE)
+    installer.install_addon(pob_path=fake_pob, source_dir=ADDON_SOURCE)  # already patched
+    assert backup.read_text(encoding="utf-8") == FAKE_LAUNCH_LUA
+
+
+def test_repatch_after_update_refreshes_backup(fake_pob):
+    assert UPDATED_LAUNCH_LUA != FAKE_LAUNCH_LUA
+    installer.install_addon(pob_path=fake_pob, source_dir=ADDON_SOURCE)
+    _simulate_pob_update(fake_pob)
+
+    assert installer.ensure_installed(fake_pob)["action"] == "repatched"
+    backup = fake_pob / "src" / "Launch.lua.mcp_backup"
+    assert backup.read_text(encoding="utf-8") == UPDATED_LAUNCH_LUA
+
+
+def test_uninstall_after_update_keeps_updated_launch_lua(fake_pob):
+    installer.install_addon(pob_path=fake_pob, source_dir=ADDON_SOURCE)
+    launch = _simulate_pob_update(fake_pob)
+    installer.ensure_installed(fake_pob)
+
+    assert installer.uninstall_addon(pob_path=fake_pob)["success"] is True
+    assert launch.read_text(encoding="utf-8") == UPDATED_LAUNCH_LUA
+    assert not (fake_pob / "src" / "Launch.lua.mcp_backup").exists()
+
+
+def test_uninstall_after_update_without_repatch_keeps_updated_launch_lua(fake_pob):
+    """Even with a stale backup left by an older install (no re-patch ran),
+    uninstall must not restore it: it only strips the loader line."""
+    installer.install_addon(pob_path=fake_pob, source_dir=ADDON_SOURCE)
+    launch = _simulate_pob_update(fake_pob)
+
+    assert installer.uninstall_addon(pob_path=fake_pob)["success"] is True
+    assert launch.read_text(encoding="utf-8") == UPDATED_LAUNCH_LUA
+
+
+# ---------------------------------------------------------------------------
 # Client wrappers for the build-editing / introspection commands
 # ---------------------------------------------------------------------------
 

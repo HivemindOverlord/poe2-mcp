@@ -114,4 +114,4 @@ The two subprojects are intentionally decoupled. If you want the calculator embe
 
 ## License
 
-MIT (matches parent repo).
+AGPL-3.0-or-later, copyright Porter Tech LLC (matches parent repo). See [LICENSE](../LICENSE).

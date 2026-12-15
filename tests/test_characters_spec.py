@@ -61,7 +61,7 @@ def make_character_row(
     actor_path_ptr: int = 0,
     attribute_count: int = 0,
 ) -> bytes:
-    """Construct a synthetic 656-byte character row with the named fields."""
+    """Construct a synthetic 672-byte character row with the named fields."""
     buf = bytearray(size)
     struct.pack_into("<Q", buf, 0, metadata_path_ptr)
     struct.pack_into("<Q", buf, 8, class_name_ptr)
@@ -77,7 +77,7 @@ def make_character_row(
 
 
 def test_character_row_size_constant():
-    assert CHARACTER_ROW_SIZE == 656
+    assert CHARACTER_ROW_SIZE == 672  # PoE2 1.0
 
 
 def test_character_row_count_constant():
@@ -212,13 +212,13 @@ def test_extract_attribute_type(path, expected):
 def test_parse_character_row_rejects_too_small():
     """Unlike mods_spec (which uses `<` for 0.5 growth), characters_spec uses
     strict `!=` — the format hasn't changed and any size mismatch is a real bug."""
-    with pytest.raises(ValueError, match="Expected 656"):
+    with pytest.raises(ValueError, match="Expected 672"):
         parse_character_row(b"\x00" * (CHARACTER_ROW_SIZE - 1))
 
 
 def test_parse_character_row_rejects_too_large():
     """Strict equality, not >= — oversized data also rejected."""
-    with pytest.raises(ValueError, match="Expected 656"):
+    with pytest.raises(ValueError, match="Expected 672"):
         parse_character_row(b"\x00" * (CHARACTER_ROW_SIZE + 1))
 
 
@@ -319,3 +319,28 @@ def test_get_class_to_starting_node_mapping_matches_psg_table():
         assert (
             node_id in valid_node_ids
         ), f"{class_name} -> {node_id}, not in PSG_STARTING_NODES values {valid_node_ids}"
+
+
+_CHARS_1_0 = PROJECT_ROOT / "data" / "extracted" / "Data" / "balance" / "characters.datc64"
+
+
+@pytest.mark.skipif(not _CHARS_1_0.exists(), reason="raw .datc64 extraction not present")
+def test_real_1_0_rows_parse_with_base_stats():
+    """PoE2 1.0 characters.datc64: 12 rows x 672 bytes; base stats decode."""
+    import struct as _struct
+
+    data = _CHARS_1_0.read_bytes()
+    rows = _struct.unpack_from("<I", data, 0)[0]
+    magic = data.find(b"\xbb" * 8)
+    assert rows == 12 and (magic - 4) // rows == CHARACTER_ROW_SIZE
+    recs = [
+        parse_character_row(data[4 + i * CHARACTER_ROW_SIZE : 4 + (i + 1) * CHARACTER_ROW_SIZE], i)
+        for i in range(rows)
+    ]
+    marauder = recs[0]
+    assert (marauder.base_strength, marauder.base_dexterity, marauder.base_intelligence) == (
+        15,
+        7,
+        7,
+    )
+    assert all(r.base_max_life == 16 and r.base_max_mana == 30 for r in recs)

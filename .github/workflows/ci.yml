@@ -35,7 +35,7 @@ jobs:
           python -m pytest tests/ -q -p no:cacheprovider
           -k "pob or bridge or installer or report_error or spirit or stun or resource or calculator
           or knowledge or formula or mechanic or synergy or validation_tools or scor or
-          archetype or optimizer or readiness or comparator or schema"
+          archetype or optimizer or readiness or comparator or schema or removed_stub"
 
   # ---- Blocking: addon Lua syntax ----------------------------------------
   # The MCP bridge is Lua; a syntax error breaks the addon *silently* (it just
@@ -52,6 +52,19 @@ jobs:
           set -e
           find pob_addon -name '*.lua' -print0 | xargs -0 -I{} luac5.1 -p "{}"
           echo "All addon Lua files are syntactically valid."
+
+  # ---- Blocking: Docker image --------------------------------------------
+  # Builds the image and drives one MCP handshake over stdio (initialize +
+  # tools/list), the way a client runs it. Catches a broken Dockerfile, a
+  # missing dependency, and anything that writes non-JSON to stdout.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t poe2-mcp .
+      - name: MCP stdio smoke test
+        run: python3 scripts/docker_smoke_test.py poe2-mcp
 
   # ---- Blocking: black formatting + isort import order -------------------
   # The codebase is black-clean (#197) and isort-clean, so both are gates.

@@ -38,7 +38,8 @@
   $: visibleNodes = Object.entries($passiveTree || {})
     .filter(([id, node]) => {
       if (node.is_ascendancy) return false;
-      if (!node.x || !node.y) return false;
+      // 1.0 has nodes sitting exactly on an axis (x or y == 0, e.g. the Witch start) - only skip missing coords
+      if (typeof node.x !== 'number' || typeof node.y !== 'number') return false;
       return true;
     })
     .map(([id, node]) => ({

@@ -407,4 +407,4 @@ Created by Claude for Path of Exile 2 Enhancement Service
 
 ## License
 
-Part of ClaudesPathOfExile2EnhancementService project
+Part of poe2-mcp. Copyright (C) 2025-2026 Porter Tech LLC, licensed under AGPL-3.0-or-later. See [LICENSE](../../LICENSE).

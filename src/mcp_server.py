@@ -37,6 +37,11 @@ try:
     from .api.client_log_reader import ClientLogReader
     from .api.game_config_reader import GameConfigReader
     from .api.poe_api import PoEAPIClient
+    from .api.poe_ninja_removed import (
+        POE_NINJA_REMOVED_TOOL_NOTE,
+        STATUS_REMOVED,
+        poe_ninja_removed_markdown,
+    )
     from .api.rate_limiter import RateLimiter
     from .api.trade_api import TradeAPI
     from .calculator.build_scorer import BuildScorer
@@ -47,6 +52,8 @@ try:
 
     # Fresh data provider - Single Source of Truth
     from .data.fresh_data_provider import get_fresh_data_provider
+    from .data.item_search import format_search_results
+    from .data.item_search import search_items as search_canonical_items
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .optimizer.gear_optimizer import GearOptimizer
@@ -78,6 +85,11 @@ except ImportError:
     from src.api.client_log_reader import ClientLogReader
     from src.api.game_config_reader import GameConfigReader
     from src.api.poe_api import PoEAPIClient
+    from src.api.poe_ninja_removed import (
+        POE_NINJA_REMOVED_TOOL_NOTE,
+        STATUS_REMOVED,
+        poe_ninja_removed_markdown,
+    )
     from src.api.rate_limiter import RateLimiter
     from src.api.trade_api import TradeAPI
     from src.calculator.build_scorer import BuildScorer
@@ -88,6 +100,8 @@ except ImportError:
 
     # Fresh data provider - Single Source of Truth
     from src.data.fresh_data_provider import get_fresh_data_provider
+    from src.data.item_search import format_search_results
+    from src.data.item_search import search_items as search_canonical_items
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.optimizer.gear_optimizer import GearOptimizer
@@ -125,9 +139,9 @@ def debug_log(message):
 # Shared text-search helpers (P2 / #115). Lives in a separate module so test
 # files can import the helper without triggering full mcp_server init.
 try:
-    from .text_search import did_you_mean
+    from .text_search import did_you_mean, rank_name_matches
 except ImportError:
-    from src.text_search import did_you_mean
+    from src.text_search import did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
 # at module top.
@@ -396,6 +410,21 @@ class PoE2BuildOptimizerMCP:
             debug_log(f"Traceback:\n{traceback.format_exc()}")
             raise
 
+    async def __aenter__(self) -> "PoE2BuildOptimizerMCP":
+        """Embed the server in a script: ``async with PoE2BuildOptimizerMCP() as srv``.
+
+        Initializes on entry and always runs cleanup() on exit. Without
+        cleanup(), aiosqlite's non-daemon worker thread keeps the Python
+        process alive after asyncio.run() returns; run() already cleans up
+        for the stdio server, but scripts that call initialize() directly
+        would hang.
+        """
+        await self.initialize()
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        await self.cleanup()
+
     async def cleanup(self):
         """Cleanup server resources"""
         try:
@@ -520,6 +549,11 @@ class PoE2BuildOptimizerMCP:
                 return await self._handle_list_all_notables(arguments)
             elif name == "inspect_passive_node":
                 return await self._handle_inspect_passive_node(arguments)
+            # UNIQUE ITEM TOOLS
+            elif name == "list_all_uniques":
+                return await self._handle_list_all_uniques(arguments)
+            elif name == "inspect_unique":
+                return await self._handle_inspect_unique(arguments)
             # BASE ITEM DATA TOOLS (2 new tools)
             elif name == "list_all_base_items":
                 return await self._handle_list_all_base_items(arguments)
@@ -574,11 +608,9 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="analyze_character",
                     description=(
-                        "Fetch PoE2 character data from poe.ninja API. Returns raw "
-                        "character stats, gear, skills, and passives for Claude to "
-                        "analyze. The response includes the raw `passive_node_ids` "
-                        "array (plus `unresolved_node_ids` against the local tree) "
-                        "so analyze_passive_tree can be chained directly (#149)."
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: fetch PoE2 character "
+                        "data (stats, gear, skills, passives) from poe.ninja by account "
+                        "and character name."
                     ),
                     inputSchema={
                         "type": "object",
@@ -594,7 +626,7 @@ class PoE2BuildOptimizerMCP:
                             "league": {
                                 "type": "string",
                                 "description": "League name (e.g., 'Abyss', 'Standard')",
-                                "default": "Abyss",
+                                "default": "Standard",
                             },
                         },
                         "required": ["account", "character"],
@@ -603,7 +635,11 @@ class PoE2BuildOptimizerMCP:
                 # Compare to top players
                 types.Tool(
                     name="compare_to_top_players",
-                    description="Fetch top ladder players using the same skills for comparison. Returns raw data about what high-performers do differently.",
+                    description=(
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: compare a character "
+                        "with top poe.ninja ladder builds of the same class. Still shows "
+                        "poe.ninja's per-class population overview for the league."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -615,7 +651,7 @@ class PoE2BuildOptimizerMCP:
                             "league": {
                                 "type": "string",
                                 "description": "League name",
-                                "default": "Standard",
+                                "default": "Conquerors of Wraeclast",
                             },
                             "top_player_limit": {
                                 "type": "integer",
@@ -629,17 +665,21 @@ class PoE2BuildOptimizerMCP:
                 # Database Searches
                 types.Tool(
                     name="search_items",
-                    description="Search the local game database for items by name, type, or filters.",
+                    description="Search local game data (1.0 base items + unique items) by name, "
+                    "base, or item class. Ranked: exact name > prefix > substring > class/base match.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "query": {
                                 "type": "string",
-                                "description": "Item name or type to search",
+                                "description": "Item name, base type, or class to search "
+                                "(e.g. 'Targe', 'Arvil's Wheel', 'tower shield')",
                             },
                             "filters": {
                                 "type": "object",
-                                "description": "Additional filters (rarity, item_class, etc.)",
+                                "description": "Optional filters: item_class (e.g. 'Targe', "
+                                "'Tower Shield', 'Crest Shield'), rarity ('unique' = uniques only; "
+                                "'normal'/'magic'/'rare' = bases only), slot (unique slot, e.g. 'boots')",
                             },
                         },
                         "required": ["query"],
@@ -779,7 +819,10 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="get_pob_code",
-                    description="Fetch a ready-to-use PoB code from poe.ninja for a character.",
+                    description=(
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: fetch a character's "
+                        "Path of Building code from poe.ninja."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -917,14 +960,14 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="check_tree_freshness",
-                    description="Self-diagnostic: compare local game-data version (data/game/version.json) against poe.ninja's current PassiveTree tag from index-state. Reports whether your local data/game/ datasets are up to date with the live patch, or behind. Strict change-detection only — does not download or modify any data.",
+                    description="Self-diagnostic: compare local game-data version (data/game/version.json) against poe.ninja's current PassiveTree tag (snapshot-versions for the current build league). Reports whether your local data/game/ datasets are up to date with the live patch, or behind. Strict change-detection only — does not download or modify any data.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "verbose": {
                                 "type": "boolean",
                                 "default": False,
-                                "description": "Include full index-state snapshot list and per-dataset breakdown",
+                                "description": "Include poe.ninja's build-league list",
                             }
                         },
                     },
@@ -1027,7 +1070,7 @@ class PoE2BuildOptimizerMCP:
                         "item mods grant or reference a stat. Accepts a stat_id, a "
                         "stat_id substring, or stat text (e.g. 'withered', "
                         "'spell_minimum_base_fire_damage', 'chance to Shock'). Sources: "
-                        "skill_gems_v2 statSets (1,249 skills), psg_passive_nodes "
+                        "skill_gems_v2 statSets (~1,842 records), psg_passive_nodes "
                         "(keystones/notables/smalls), ascendancy notables (when local "
                         "data present), and the canonical mods table."
                     ),
@@ -1069,7 +1112,7 @@ class PoE2BuildOptimizerMCP:
                                     "Spell name (e.g. 'Ice Nova', 'Fireball', 'Spark'). "
                                     "Looked up first in the built-in SPELL_DATABASE "
                                     "(arc/spark/fireball), then in data/game/skill_gems/"
-                                    "skill_gems_v2.json (~1,249 spells, post-#119). "
+                                    "skill_gems_v2.json (~1,842 skill records, post-#119). "
                                     "If neither resolves, supply spell_stats."
                                 ),
                             },
@@ -1172,8 +1215,8 @@ class PoE2BuildOptimizerMCP:
                                     "chaos, physical} override of the expected hit's type "
                                     "split — otherwise derived from spell base type + added "
                                     "damage}. PoE2 ailment math: ignite 20%/s of fire hit "
-                                    "for 4s; poison 20%/s of phys+chaos for 2s (stack limit "
-                                    "applies); bleed 15%/s of phys for 5s, x2 while moving/"
+                                    "for 5s; poison 20%/s of phys+chaos for 4s (stack limit "
+                                    "applies); bleed 30%/s of phys for 8s, x2 while moving/"
                                     "aggravated. Non-stacking ailments cap at 1 active."
                                 ),
                             },
@@ -1315,7 +1358,11 @@ class PoE2BuildOptimizerMCP:
                 # URL Import Tool
                 types.Tool(
                     name="import_poe_ninja_url",
-                    description="Import and analyze a character directly from a poe.ninja profile URL. Parses the URL to extract account and character, then fetches full character data.",
+                    description=(
+                        POE_NINJA_REMOVED_TOOL_NOTE + " Formerly: import and analyze a "
+                        "character from a poe.ninja profile URL. Still parses the URL and "
+                        "reports the account, character and league it names."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1399,6 +1446,78 @@ class PoE2BuildOptimizerMCP:
                                 "type": "integer",
                                 "description": "Numeric ID of the passive node (alternative to name)",
                             },
+                        },
+                    },
+                ),
+                # ============================================
+                # UNIQUE ITEM TOOLS
+                # ============================================
+                types.Tool(
+                    name="list_all_uniques",
+                    description=(
+                        "List PoE2 unique items with optional filters. Each entry carries base "
+                        "type, equipment slot, granted skill, league/drop source, and a rarity "
+                        "proxy (drop_tier: boss/league/vendor/general + base_competition). "
+                        "Roster + mod text sourced from the PoB2 community dataset (verify "
+                        "balance numbers against the in-game tooltip); in-game existence is "
+                        "flagged per item via confirmed_in_game_data."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "slot": {
+                                "type": "string",
+                                "description": "Filter by equipment slot (e.g. 'helmet', 'wand', 'ring', 'body', 'amulet')",
+                            },
+                            "base": {
+                                "type": "string",
+                                "description": "Filter by base item type substring (e.g. 'Greathelm', 'Sapphire Ring')",
+                            },
+                            "name": {
+                                "type": "string",
+                                "description": "Filter by unique name substring",
+                            },
+                            "league": {
+                                "type": "string",
+                                "description": "Filter by league restriction substring (e.g. 'Runes of Aldur')",
+                            },
+                            "drop_tier": {
+                                "type": "string",
+                                "enum": ["boss", "league", "vendor", "general"],
+                                "description": "Filter by rarity/drop tier. 'boss' = boss-locked (rarest), 'general' = shared drop pool.",
+                            },
+                            "confirmed_only": {
+                                "type": "boolean",
+                                "default": False,
+                                "description": "If true, only uniques whose name is confirmed present in the local extracted game data.",
+                            },
+                            "sort_by": {
+                                "type": "string",
+                                "enum": ["name", "base", "slot", "rarity"],
+                                "default": "name",
+                                "description": "Sort order. 'rarity' sorts rarest-first (boss > league > vendor > general).",
+                            },
+                            "limit": {"type": "integer", "default": 100},
+                            "offset": {"type": "integer", "default": 0},
+                        },
+                    },
+                ),
+                types.Tool(
+                    name="inspect_unique",
+                    description=(
+                        "Get complete details for a specific unique item by name: base type, "
+                        "slot, granted skill, implicits, sockets, all explicit mods (with variant "
+                        "tags), league/drop source, and rarity proxy. Mod text is from the PoB2 "
+                        "community dataset — verify balance-sensitive numbers against the in-game tooltip."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "unique_name": {
+                                "type": "string",
+                                "description": "Name of the unique (e.g. \"Runeseeker's Call\", 'Abyssus'). Punctuation-insensitive.",
+                            },
+                            "name": {"type": "string", "description": "Alias for unique_name"},
                         },
                     },
                 ),
@@ -1666,7 +1785,17 @@ class PoE2BuildOptimizerMCP:
         async def handle_read_resource(uri: str) -> str:
             """Read resource data"""
             if uri == "poe2://game-data/items":
-                items = await self.db_manager.get_all_items()
+                # Canonical 1.0 base items (the ORM Item table is never populated
+                # with current data).
+                base_items = get_fresh_data_provider().get_all_base_items()
+                items = [
+                    {
+                        "id": item_id,
+                        "name": d.get("name", item_id),
+                        "type": d.get("item_class_name") or d.get("item_class", ""),
+                    }
+                    for item_id, d in base_items.items()
+                ]
                 return json.dumps(items, indent=2)
             elif uri == "poe2://game-data/passives":
                 passives = await self.db_manager.get_passive_tree()
@@ -1710,6 +1839,41 @@ class PoE2BuildOptimizerMCP:
 
     # Tool Implementation Methods
 
+    def _poe_ninja_removed(self) -> bool:
+        """True when the last character lookup hit the removed poe.ninja stub
+        (poe.ninja no longer allows character lookups)."""
+        return getattr(self.char_fetcher, "poe_ninja_removed", False) is True
+
+    def _character_fetch_failed_message(self, account: str, character: str, league: str) -> str:
+        """Player-facing 'character fetch failed' report.
+
+        Leads with the fetcher's concrete reason (e.g. poe.ninja's 1.0
+        protected character-model endpoint) instead of a generic guess."""
+        if self._poe_ninja_removed():
+            return poe_ninja_removed_markdown(
+                f"**Character:** {character}\n**Account:** {account}\n**League:** {league}"
+            )
+        reason = (getattr(self.char_fetcher, "last_error_message", "") or "").strip()
+        profile_url = f"https://poe.ninja/poe2/profile/{account}"
+        msg = f"""# Character Fetch Failed
+
+**Character:** {character}
+**Account:** {account}
+**League:** {league}
+
+## Reason
+
+{reason or "No source returned data for this character."}
+
+## What you can do
+
+- **Use a PoB code instead** — copy the Path of Building export for this character and run `import_pob`; every analysis tool works from that.
+- **Check the profile is public** — <{profile_url}> should list the character.
+- **Exact names** — account (with `#1234`/`-1234` discriminator) and character names must match.
+- **Indexing delay** — brand-new characters can take 1-2 hours to appear on poe.ninja.
+"""
+        return msg
+
     async def _handle_analyze_character(self, args: dict) -> List[types.TextContent]:
         """Handle character analysis"""
         account = args["account"]
@@ -1719,58 +1883,14 @@ class PoE2BuildOptimizerMCP:
         try:
             # Fetch character data using the new API-based fetcher
             character_data = await self.char_fetcher.get_character(
-                account_name=account, character_name=character, league=args.get("league", "Abyss")
+                account_name=account,
+                character_name=character,
+                league=args.get("league", "Standard"),
             )
 
             if not character_data:
-                # Build the actual URLs attempted from the league + account + character.
-                # Slug derivation matches PoeNinjaAPI._get_league_slug (LEAGUE_MAPPINGS
-                # with lower+replace-spaces fallback) so the displayed URLs reflect what
-                # the fetcher actually tried.
                 league_arg = args.get("league", "Standard")
-                league_slug = league_arg.lower().replace(" ", "")
-                profile_url = (
-                    f"https://poe.ninja/poe2/builds/{league_slug}/character/{account}/{character}"
-                )
-
-                # CRITICAL #4 context — see issue #61. poe.ninja migrated to a
-                # client-side rendered Astro SPA at/around Patch 0.5 (2026-05-29).
-                # Both per-character data paths can fail without it being the user's
-                # fault: (a) JSON API returns 404 for characters not in the current
-                # snapshot version, (b) HTML scrape returns a 200 SPA shell with no
-                # embedded data. Surface this UP-FRONT so users don't waste time
-                # tweaking profile-privacy and account-format settings that aren't
-                # actually the problem.
-                error_msg = f"""# Character Fetch Failed
-
-**Character:** {character}
-**Account:** {account}
-**League:** {league_arg}
-
-## :warning: Likely cause: poe.ninja SPA migration (Patch 0.5)
-
-As of Patch 0.5 "Return of the Ancients" (2026-05-29), poe.ninja migrated their builds and character pages to a client-side rendered SPA. The endpoints this tool relies on either return 404 (for characters not in the current snapshot version) or return an SPA shell with no embedded data. **If your character page loads fine in your browser but the MCP can't fetch it, this is almost certainly the cause** — not a problem with your account or character settings.
-
-Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
-
-## How to verify it's the SPA migration vs your config
-
-1. Open your character's profile page in a browser: <{profile_url}>
-2. If the page loads with your character data visible → **SPA migration** (#61); nothing you can do on your end until poe.ninja's new endpoint shape is reverse-engineered
-3. If the page shows "Character not found" → your character isn't on poe.ninja's ladder/indexer; jump to the next-steps checklist below
-
-## Next-steps checklist (only if your browser ALSO can't see the character)
-
-- **Profile must be public** — check https://www.pathofexile.com/account/view-profile/{account}/characters
-- **Account name format** — try without discriminator (`{account.split('-')[0] if '-' in account else account.split('#')[0] if '#' in account else account}`) and with (`{account}`)
-- **Character name** — case-sensitive, no extra spaces, must be in current league
-- **poe.ninja indexing delay** — new characters take 1-2 hours to appear; very low-level characters may never index
-
-## Don't bother with these (also broken by #61)
-
-- `compare_to_top_players` — same SPA migration breaks ladder enumeration
-- `import_poe_ninja_url` — wraps `analyze_character`; same failure
-"""
+                error_msg = self._character_fetch_failed_message(account, character, league_arg)
                 return [types.TextContent(type="text", text=error_msg)]
 
             # Calculate actual stats instead of using stub build_scorer
@@ -1820,6 +1940,7 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
                     defensive_stats = DefensiveStats(
                         life=life,
                         energy_shield=energy_shield,
+                        runic_ward=stats.get("runicWard", stats.get("runic_ward", 0)) or 0,
                         armor=armor,
                         evasion=evasion,
                         block_chance=block_chance,
@@ -2132,12 +2253,12 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
             return [types.TextContent(type="text", text=f"PoB export failed: {str(e)}")]
 
     async def _handle_get_pob_code(self, args: dict) -> List[types.TextContent]:
-        """Get PoB code from poe.ninja"""
+        """Get PoB code from poe.ninja — now a removed stub (poe.ninja no
+        longer allows this function); returns the notice without a request."""
         account = args["account"]
         character = args["character"]
 
         try:
-            # Fetch PoB code from poe.ninja hidden API
             pob_code = await self.char_fetcher.ninja_api.get_pob_import(account, character)
 
             if pob_code:
@@ -2164,12 +2285,16 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
                     )
                 ]
             else:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"Could not fetch PoB code for {character}. Character may not exist on poe.ninja or the PoB API may not have data for this character.",
+                if getattr(self.char_fetcher.ninja_api, "model_status", "") == STATUS_REMOVED:
+                    text = poe_ninja_removed_markdown(
+                        f"**Character:** {character}\n**Account:** {account}"
                     )
-                ]
+                else:
+                    text = (
+                        f"Could not fetch PoB code for {character}. Character may not "
+                        f"exist on poe.ninja or its profile may be private."
+                    )
+                return [types.TextContent(type="text", text=text)]
 
         except Exception as e:
             logger.error(f"Error fetching PoB code: {e}", exc_info=True)
@@ -2382,39 +2507,32 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
             ]
 
     async def _handle_search_items(self, args: dict) -> List[types.TextContent]:
-        """Handle item search using .datc64 game database"""
-        query = args["query"]
-        filters = args.get("filters", {})
+        """Search base items + uniques in canonical data/game/ (FreshDataProvider).
 
+        Data flow: data/game/base_items + data/game/uniques -> FreshDataProvider
+        -> src/data/item_search.search_items (ranked) -> markdown. Replaces the
+        stale pre-0.5 data/poe2_datc64.db mirror.
+        """
         try:
-            items = await self.db_manager.search_items(query, filters)
-
-            if not items:
-                return [types.TextContent(type="text", text=f"No items found matching '{query}'")]
-
-            response = f"Found {len(items)} items matching '{query}':\n\n"
-
-            for item in items[:10]:  # Limit to 10 results
-                name = item.get("name", "Unknown")
-                item_class = item.get("item_class", "Unknown")
-                base_type = item.get("base_type", "")
-                width = item.get("width", 1)
-                height = item.get("height", 1)
-                drop_level = item.get("drop_level", 0)
-
-                response += f"- {name}\n"
-                response += f"  Class: {item_class}\n"
-                if base_type:
-                    response += f"  Base: {base_type}\n"
-                response += f"  Size: {width}x{height}"
-                if drop_level > 0:
-                    response += f" | Drop Level: {drop_level}"
-                response += "\n\n"
-
-            if len(items) > 10:
-                response += f"... and {len(items) - 10} more results\n"
-
-            return [types.TextContent(type="text", text=response)]
+            query = args.get("query", "")
+            filters = args.get("filters") or {}
+            provider = get_fresh_data_provider()
+            base_items = provider.get_all_base_items()
+            uniques = provider.get_all_uniques()
+            if not base_items and not uniques:
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Item search unavailable: canonical data/game/base_items and "
+                        "data/game/uniques are missing. Run `health_check` or reinstall the "
+                        "game-data release.",
+                    )
+                ]
+            try:
+                items = search_canonical_items(query, filters, base_items, uniques)
+            except ValueError as e:
+                return [types.TextContent(type="text", text=f"Invalid search: {e}")]
+            return [types.TextContent(type="text", text=format_search_results(query, items))]
 
         except Exception as e:
             logger.error(f"search_items error: {e}")
@@ -2439,11 +2557,42 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
         except Exception as e:
             return [types.TextContent(type="text", text=f"DPS calculation failed: {str(e)}")]
 
+    async def _ladder_overview_markdown(self, league: str) -> str:
+        """Degraded ladder view from poe.ninja's unprotected build-index-state:
+        total builds + top-class share. '' when unavailable (never raises)."""
+        try:
+            try:
+                from .api.poe_ninja_ladder import LadderClient
+            except ImportError:
+                from src.api.poe_ninja_ladder import LadderClient
+
+            league_slug = self.char_fetcher._to_poe_ninja_league_slug(league)
+            ladder = LadderClient(rate_limiter=self.char_fetcher.rate_limiter)
+            try:
+                overview = await ladder.get_league_overview(league_slug)
+            finally:
+                await ladder.close()
+        except Exception as e:
+            logger.warning(f"ladder overview unavailable: {e}")
+            return ""
+        if not overview:
+            return ""
+        out = f"\n## {overview.get('league') or league} — class overview (poe.ninja)\n\n"
+        total = overview.get("total")
+        if isinstance(total, int):
+            out += f"**Builds indexed:** {total:,}\n\n"
+        out += "| Class | Share |\n|---|---|\n"
+        for row in overview.get("classes", []):
+            pct = row.get("percentage")
+            pct_s = f"{pct:.1f}%" if isinstance(pct, (int, float)) else "?"
+            out += f"| {row.get('class')} | {pct_s} |\n"
+        return out
+
     async def _handle_compare_to_top_players(self, args: dict) -> List[types.TextContent]:
         """Handle comparison to top players"""
         account_name = args["account_name"]
         character_name = args["character_name"]
-        league = args.get("league", "Standard")
+        league = args.get("league", "Conquerors of Wraeclast")
         min_level = args.get("min_level")
         top_player_limit = args.get("top_player_limit", 10)
 
@@ -2455,40 +2604,16 @@ Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
             )
 
             if not user_character:
-                # Same SPA-migration-aware template as _handle_analyze_character.
-                # Most failures here are NOT user-config issues — they're poe.ninja's
-                # post-0.5 SPA migration (#61). Surface that up front.
-                league_slug = league.lower().replace(" ", "")
-                profile_url = f"https://poe.ninja/poe2/builds/{league_slug}/character/{account_name}/{character_name}"
-                error_msg = f"""# Character Fetch Failed
-
-**Character:** {character_name}
-**Account:** {account_name}
-**League:** {league}
-
-## :warning: Likely cause: poe.ninja SPA migration (Patch 0.5)
-
-poe.ninja migrated their builds/character pages to a client-side rendered SPA at/around Patch 0.5 (2026-05-29). Endpoints this tool uses either return 404 (for characters not in the snapshot) or an SPA shell with no embedded data. **If the page below loads in your browser, the problem is on poe.ninja's side**, not your account or character settings. Tracked at https://github.com/HivemindOverlord/poe2-mcp/issues/61.
-
-## Verify it's the SPA migration vs your config
-
-1. Open: <{profile_url}>
-2. Loads with character data → SPA migration (#61); no MCP-side fix until poe.ninja's new endpoint shape is reverse-engineered
-3. Shows "Character not found" → your character isn't on poe.ninja's ladder yet; continue with the next-steps checklist
-
-## Next-steps checklist (only if your browser ALSO can't see the character)
-
-- **Profile must be public** — check https://www.pathofexile.com/account/view-profile/{account_name}/characters
-- **Account name format** — try without discriminator (`{account_name.split('-')[0] if '-' in account_name else account_name.split('#')[0] if '#' in account_name else account_name}`) and with (`{account_name}`)
-- **League name** — make sure it matches the league your character is on (current: **{league}**)
-- **poe.ninja indexing delay** — new characters take 1-2 hours; very low-level characters may never index
-"""
+                error_msg = self._character_fetch_failed_message(
+                    account_name, character_name, league
+                )
+                # Still useful without the character: who's playing what.
+                error_msg += await self._ladder_overview_markdown(league)
                 return [types.TextContent(type="text", text=error_msg)]
 
-            # Perform comparison via the recovered protobuf ladder API (#61).
-            # The old snapshot-based top_player_fetcher path died in the 0.5
-            # Astro migration; LadderClient speaks the new columnar protobuf
-            # search endpoint directly.
+            # Ladder rows came from poe.ninja's protobuf builds search (#61),
+            # which is now a removed stub (poe.ninja no longer allows it). The
+            # code below still renders a comparison when given rows.
             try:
                 from .api.poe_ninja_ladder import LadderClient
             except ImportError:
@@ -2509,17 +2634,18 @@ poe.ninja migrated their builds/character pages to a client-side rendered SPA at
                 await ladder.close()
 
             if not rows:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=(
-                            f"# Comparison Unavailable\n\nThe ladder search returned no rows "
-                            f"for league '{league}' (slug '{league_slug}'). The league may "
-                            f"not be indexed, or poe.ninja changed the endpoint again — "
-                            f"check https://github.com/HivemindOverlord/poe2-mcp/issues/61."
-                        ),
+                if ladder.last_status == STATUS_REMOVED:
+                    text = poe_ninja_removed_markdown(
+                        "The ladder search this comparison needs is one of those endpoints."
                     )
-                ]
+                else:
+                    reason = ladder.status_message() or (
+                        f"The ladder search returned no rows for league '{league}' "
+                        f"(slug '{league_slug}')."
+                    )
+                    text = f"# Comparison Unavailable\n\n{reason}\n"
+                text += await self._ladder_overview_markdown(league)
+                return [types.TextContent(type="text", text=text)]
 
             if min_level:
                 rows = [
@@ -2663,7 +2789,7 @@ poe.ninja migrated their builds/character pages to a client-side rendered SPA at
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 # DEBUG: Log immediately after fetch
@@ -2825,7 +2951,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -2855,6 +2981,7 @@ Consider:
             stats = DefensiveStats(
                 life=character_data.get("life", 0),
                 energy_shield=character_data.get("energy_shield", 0),
+                runic_ward=character_data.get("runic_ward", 0),
                 fire_res=character_data.get("fire_res", 0),
                 cold_res=character_data.get("cold_res", 0),
                 lightning_res=character_data.get("lightning_res", 0),
@@ -2917,7 +3044,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -2990,7 +3117,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -3081,7 +3208,7 @@ Consider:
                 character_data = await self.char_fetcher.get_character(
                     account_name=account,
                     character_name=character,
-                    league=args.get("league", "Abyss"),
+                    league=args.get("league", "Standard"),
                 )
 
                 if not character_data:
@@ -3279,10 +3406,11 @@ Consider:
                     response += "Testing with known character: DoesFireWorkGoodNow\n\n"
 
                     try:
+                        # poe.ninja lookups are a removed stub; this makes no request.
                         test_char = await self.char_fetcher.get_character(
                             account_name="Tomawar40-2671",
                             character_name="DoesFireWorkGoodNow",
-                            league="Abyss",
+                            league="Standard",
                         )
 
                         if test_char:
@@ -3320,6 +3448,11 @@ Consider:
                                     f"\n**⚠ Unexpected source: {test_char.get('source')}**\n"
                                 )
                                 warnings.append("May be using old fetcher code")
+                        elif self._poe_ninja_removed():
+                            response += (
+                                "**Fetch Result:** DISABLED — poe.ninja no longer allows "
+                                "character lookups. Use `import_pob` with a PoB code.\n"
+                            )
                         else:
                             response += "**Fetch Result:** FAILED ✗\n"
                             response += "Could not fetch test character\n"
@@ -3470,45 +3603,55 @@ Consider:
                     response += f"- **Datasets:** {', '.join(ds.keys())}\n"
             response += "\n"
 
-            # 2. Probe poe.ninja index-state for the live PassiveTree tag
-            response += "## Live (poe.ninja index-state)\n\n"
+            # 2. Probe poe.ninja for the live PassiveTree tag. 1.0: the tag lives
+            #    in /data/snapshot-versions?league=<current build league>
+            #    (index-state lost snapshotVersions); LadderClient also tries
+            #    the legacy index-state shape.
+            response += "## Live (poe.ninja snapshot-versions)\n\n"
             live_passive_tree = None
             live_league_name = None
             live_league_slug = None
+            idx = None
             try:
-                import httpx
+                try:
+                    from .api.poe_ninja_ladder import LadderClient
+                except ImportError:
+                    from src.api.poe_ninja_ladder import LadderClient
 
-                async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as c:
-                    r = await c.get(
-                        "https://poe.ninja/poe2/api/data/index-state",
-                        headers={
-                            "User-Agent": "poe2-mcp/check_tree_freshness",
-                            "Accept": "application/json",
-                        },
-                    )
-                    if r.status_code != 200:
-                        response += f":warning: index-state returned HTTP {r.status_code}; can't verify freshness.\n\n"
-                    else:
-                        idx = r.json()
-                        # Find the FIRST non-private-league snapshot with a passiveTree tag
-                        # (private leagues have weird names; main league is what users care about)
-                        for snap in idx.get("snapshotVersions", []):
-                            pt = snap.get("passiveTree")
-                            url = (snap.get("url") or "").lower()
-                            # Skip private-league slugs (pattern: pl#####)
-                            if pt and not url.startswith("pl"):
-                                live_passive_tree = pt
-                                live_league_name = snap.get("name")
-                                live_league_slug = snap.get("url")
-                                break
-                        if not live_passive_tree:
-                            response += (
-                                ":warning: No PassiveTree tag found in index-state snapshots.\n\n"
+                ladder = LadderClient()
+                try:
+                    live = await ladder.get_passive_tree_tag()
+                    idx = ladder._index_state
+                finally:
+                    await ladder.close()
+                if live:
+                    live_passive_tree = live["tag"]
+                    live_league_name = live.get("league")
+                    live_league_slug = live.get("slug")
+                else:
+                    # Fall back to the local tree's own version so the report
+                    # still says what we have, and why it can't be compared.
+                    tree_meta_file = DATA_DIR / "game" / "passive_tree" / "metadata.json"
+                    local_tree = None
+                    if tree_meta_file.exists():
+                        try:
+                            local_tree = json.loads(tree_meta_file.read_text(encoding="utf-8")).get(
+                                "patch_version"
                             )
+                        except Exception:
+                            local_tree = None
+                    response += (
+                        ":warning: poe.ninja currently exposes no PassiveTree tag (no builds "
+                        "snapshot for the current league yet).\n"
+                    )
+                    if local_tree:
+                        response += (
+                            f"- **Local passive tree:** `{local_tree}` "
+                            f"(`data/game/passive_tree/metadata.json`)\n"
+                        )
+                    response += "\n"
             except Exception as e:
-                response += (
-                    f":warning: Could not reach poe.ninja index-state: {type(e).__name__}: {e}\n\n"
-                )
+                response += f":warning: Could not reach poe.ninja: {type(e).__name__}: {e}\n\n"
                 response += "(Are you offline? Is poe.ninja down? Check connectivity.)\n\n"
 
             if live_passive_tree:
@@ -3527,7 +3670,7 @@ Consider:
                     local_patch=local_patch
                 )
             else:
-                # Normalize: live is "PassiveTree-0.5" → "0.5"; local is "0.5" (just the patch)
+                # Normalize: live is "PassiveTree-<patch>" → "<patch>"; local is "<patch>" (e.g. "1.0")
                 live_normalized = live_passive_tree.replace("PassiveTree-", "")
                 if str(local_patch) == live_normalized:
                     response += f":white_check_mark: **Current.** Your local data ({local_source}) matches the live patch (`{live_passive_tree}`).\n"
@@ -3544,16 +3687,16 @@ Consider:
                     except ValueError:
                         response += f":grey_question: **Version mismatch (non-numeric).** Local: `{local_patch}`. Live: `{live_normalized}`. Manual inspection needed.\n"
 
-            # 4. Verbose mode: dump full index-state snapshot summary
-            if verbose and live_passive_tree:
+            # 4. Verbose mode: dump poe.ninja's build-league list
+            if verbose and idx:
                 try:
-                    response += "\n## Verbose: index-state snapshots\n\n"
-                    snaps = (idx or {}).get("snapshotVersions", [])
-                    response += f"| Name | Slug | PassiveTree |\n|---|---|---|\n"
-                    for snap in snaps[:20]:
-                        response += f"| {snap.get('name', '?')} | `{snap.get('url', '?')}` | `{snap.get('passiveTree', '-')}` |\n"
-                    if len(snaps) > 20:
-                        response += f"\n*(+{len(snaps) - 20} more snapshots)*\n"
+                    leagues = (idx or {}).get("buildLeagues", [])
+                    response += "\n## Verbose: poe.ninja build leagues\n\n"
+                    response += "| Name | Slug | Indexed |\n|---|---|---|\n"
+                    for lg in leagues[:20]:
+                        response += f"| {lg.get('name', '?')} | `{lg.get('url', '?')}` | {lg.get('indexed', '-')} |\n"
+                    if len(leagues) > 20:
+                        response += f"\n*(+{len(leagues) - 20} more leagues)*\n"
                 except Exception:
                     pass
 
@@ -3697,7 +3840,7 @@ Consider:
                 response += "⚠️ No caches found to clear\n"
 
             response += "\n**Next Steps:**\n"
-            response += "- Character data will be fetched fresh from poe.ninja API\n"
+            response += "- Cached data will be rebuilt on next use\n"
             response += "- Run `health_check verbose:true` to verify new data\n"
             response += "- Re-run your tests to confirm stats appear correctly\n"
 
@@ -3981,19 +4124,38 @@ Consider:
             # Defensive: mechanics_kb may not be initialized (lazy / failed
             # init / smoke-test path) — treat as "no Tier 2 available" and
             # fall through to Tier 1b substring search.
+            # ---- Tier 0: the in-game keyword definition (keywordpopups.datc64).
+            #      GGG's own text for a term ("Runic Ward", "Dual Wielding").
+            #      Shown first; the hand-authored entry, if any, follows it. ----
+            keyword_block = ""
+            try:
+                try:
+                    from .data.keyword_definitions import get_keyword_definitions
+                except ImportError:
+                    from src.data.keyword_definitions import get_keyword_definitions
+                keywords = get_keyword_definitions()
+                keyword = keywords.find(raw_query)
+                if keyword:
+                    keyword_block = keywords.format(keyword) + "\n"
+            except Exception as e:  # never let Tier 0 break the lookup
+                logger.debug(f"Keyword definition lookup failed: {e}")
+
             mechanic = None
             qa_answer = None
+            mentioned_in: List[str] = []
             if self.mechanics_kb is not None:
-                mechanic = self.mechanics_kb.get_mechanic(mechanic_name)
-                if not mechanic:
-                    search_results = self.mechanics_kb.search_mechanics(mechanic_name)
-                    if search_results:
-                        mechanic = search_results[0]
+                # Name / one-line-summary hits only. Body-text hits used to be
+                # returned as the answer ("pin" -> Projectiles, "totem" ->
+                # Taunt); they now fall through to the canonical tiers below
+                # and are listed as "mentioned in" pointers instead.
+                mechanic = self.mechanics_kb.find_mechanic(mechanic_name)
                 if not mechanic:
                     qa_answer = self.mechanics_kb.answer_question(mechanic_name)
+                if not mechanic and not qa_answer:
+                    mentioned_in = self.mechanics_kb.mentioned_in(mechanic_name)
             if qa_answer:
                 # Wrap with provenance disclaimer
-                response = (
+                response = keyword_block + (
                     "> **Source**: hand-authored summary in "
                     "`src/knowledge/poe2_mechanics.py` — community "
                     "interpretation of wiki sources, not extracted game text. "
@@ -4004,7 +4166,10 @@ Consider:
                 return [types.TextContent(type="text", text=response)]
 
             if mechanic:
-                response = (
+                response = keyword_block
+                if keyword_block:
+                    response += "## Hand-authored summary\n\n"
+                response += (
                     "> **Source**: hand-authored summary in "
                     "`src/knowledge/poe2_mechanics.py` — community "
                     "interpretation of wiki sources, not extracted game text. "
@@ -4040,6 +4205,23 @@ Consider:
                 logger.info(f"Explained via Tier 2: {mechanic_name}")
                 return [types.TextContent(type="text", text=response)]
 
+            # ---- Tier 0 alone: a game term with no hand-authored entry ("totem",
+            #      "quality", "pinned"). The definition beats a stat_id dump. ----
+            if keyword_block:
+                response = keyword_block
+                t1_hits = search_stat_descriptions(raw_query, limit=5)
+                if t1_hits:
+                    response += "## Related canonical stat descriptions\n"
+                    for h in t1_hits:
+                        response += f"- `{h['primary_stat_id']}` ({h['source_csd']})\n"
+                    response += (
+                        "\nQuery any of these stat_ids directly for the exact "
+                        "game-shipped text.\n"
+                    )
+                response += self._mentioned_in_note(raw_query, mentioned_in)
+                logger.info(f"Explained via Tier 0 keyword definition: {raw_query}")
+                return [types.TextContent(type="text", text=response)]
+
             # ---- Tier 1b: substring search across the canonical dataset ----
             # Augmented to also search the per-skill bundle (#129) — that's
             # +1,240 descriptions vs the root-level 16,533. Both sources tagged
@@ -4073,6 +4255,7 @@ Consider:
                     f"\n**Data source**: data/game/stat_descriptions/ — "
                     f"16,533 root-level + 1,240 per-skill canonical descriptions.\n"
                 )
+                response += self._mentioned_in_note(raw_query, mentioned_in)
                 return [types.TextContent(type="text", text=response)]
 
             # ---- Tier 1c: BM25 lexical ranking (#177). Substring match found
@@ -4106,6 +4289,7 @@ Consider:
                     "data/game/stat_descriptions/. For true paraphrase beyond "
                     "word-stem matching, refine the query toward in-game terms.\n"
                 )
+                response += self._mentioned_in_note(raw_query, mentioned_in)
                 return [types.TextContent(type="text", text=response)]
 
             # ---- Total miss: helpful failure with all-tier exhaustion noted ----
@@ -4125,6 +4309,7 @@ Consider:
                         f"Try a broader substring (`proliferation` instead of "
                         f"`fire_proliferation_radius_multiplier`), or call this tool "
                         f"without arguments to see what categories are available."
+                        + self._mentioned_in_note(raw_query, mentioned_in)
                     ),
                 )
             ]
@@ -4132,6 +4317,70 @@ Consider:
         except Exception as e:
             logger.error(f"Error explaining mechanic: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error explaining mechanic: {str(e)}")]
+
+    @staticmethod
+    def _mentioned_in_note(query: str, mentioned_in: List[str]) -> str:
+        """Point at hand-authored entries that mention the query in passing."""
+        if not mentioned_in:
+            return ""
+        return (
+            f"\nNo mechanic entry is about `{query}`, but these entries mention "
+            f"it: {', '.join(mentioned_in)}. Call ``explain_mechanic`` with one "
+            f"of those names to read it in context.\n"
+        )
+
+    @staticmethod
+    def _describe_name_match(
+        query: str,
+        chosen: dict,
+        is_exact: bool,
+        others: List[dict],
+        name_key: str = "name",
+    ) -> str:
+        """Explain which record a name lookup picked, for the response body.
+
+        - Near match: say so and list the other candidates, so a query for a
+          gem that doesn't exist is never answered as if it did.
+        - Exact match shared by several variants (e.g. the four "Parry"
+          gems): list the variant ids so the caller can pick the right one.
+        Returns "" for a unique exact match.
+        """
+
+        def label(rec: dict) -> str:
+            return str(rec.get(name_key) or rec.get("name") or rec.get("display_name") or "?")
+
+        chosen_name = label(chosen)
+        if not is_exact:
+            note = (
+                f"> **Near match**: no gem is named exactly '{query}'. "
+                f"Showing the closest match, **{chosen_name}**."
+            )
+            alts = []
+            for rec in others:
+                n = label(rec)
+                if n != chosen_name and n not in alts:
+                    alts.append(n)
+                if len(alts) >= 5:
+                    break
+            if alts:
+                note += " Other matches: " + ", ".join(alts) + "."
+            return note + "\n\n"
+
+        if query.strip().lower() != chosen_name.lower():
+            # Asked by id / variant id: the caller got exactly what they named.
+            return ""
+        same_name = [rec for rec in others if label(rec).lower() == chosen_name.lower()]
+        if same_name:
+            ids = [
+                str(rec.get("variant_id") or rec.get("gem_id") or "?")
+                for rec in [chosen] + same_name
+            ]
+            return (
+                f"> **{len(ids)} gems share the name '{chosen_name}'** "
+                f"(variant ids: {', '.join(ids)}). Showing `{ids[0]}`; query a "
+                f"variant id for the others.\n\n"
+            )
+        return ""
 
     def _format_stat_description_response(self, record: dict, query: str) -> str:
         """Format a Tier 1 stat_description record as the explain_mechanic response.
@@ -4243,7 +4492,7 @@ Consider:
                     spell = calc.SPELL_DATABASE[key]
                     spell_source = f"built-in SPELL_DATABASE[{key!r}]"
                 else:
-                    # Fall back to skill_gems_v2 lookup (#119, ~1,249 spells).
+                    # Fall back to skill_gems_v2 lookup (#119, ~1,842 skill records).
                     v2 = resolve_spell_from_v2(spell_name, gem_level=gem_level)
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
@@ -4286,7 +4535,7 @@ Consider:
                             "Error: provide spell_name (lookup) or spell_stats (custom). "
                             "Built-in spells: "
                             + ", ".join(sorted(calc.SPELL_DATABASE.keys()))
-                            + ". Or any of ~1,249 spells from data/game/skill_gems/skill_gems_v2.json."
+                            + ". Or any of ~1,842 skill records from data/game/skill_gems/skill_gems_v2.json."
                         ),
                     )
                 ]
@@ -4564,17 +4813,20 @@ Consider:
                     lines.append(f"- **{n['name']}** ({n['kind']}): {'; '.join(n['stats'][:3])}")
                 lines.append("")
             if sources["ascendancy_nodes"]:
-                lines.append("## Ascendancy notables")
+                lines.append("## Ascendancy nodes")
                 for n in sources["ascendancy_nodes"]:
+                    owner = n["ascendancy"]
+                    if n.get("base_class"):
+                        owner += f"/{n['base_class']}"
+                    kind = f", {n['kind']}" if n.get("kind") else ""
                     lines.append(
-                        f"- **{n['name']}** ({n['ascendancy']}/{n['base_class']}): "
-                        f"{'; '.join(n['stats'][:3])}"
+                        f"- **{n['name']}** ({owner}{kind}): " f"{'; '.join(n['stats'][:3])}"
                     )
                 lines.append("")
             elif not sources["ascendancy_data_available"]:
                 lines.append(
                     "*Ascendancy node data not available in this checkout "
-                    "(data/complete_models/all_ascendancies.json is a local-only artifact).*"
+                    "(data/game/ascendancies/nodes.json is missing).*"
                 )
                 lines.append("")
             if sources["mods"]:
@@ -4706,15 +4958,16 @@ Consider:
             if not sources["ascendancy_data_available"]:
                 lines.append(
                     "*Note: ascendancy node data unavailable in this checkout — "
-                    "data/complete_models/all_ascendancies.json is a local-only artifact.*"
+                    "data/game/ascendancies/nodes.json is missing.*"
                 )
                 lines.append("")
 
             lines.append("---")
             lines.append(
                 "**Sources**: skill_gems_v2 statSets (skills), psg_passive_nodes "
-                "(passives, stat-text match), all_ascendancies (notables, when "
-                "present), canonical mods table (stat_id match)."
+                "(passives, stat-text match), game/ascendancies/nodes.json "
+                "(ascendancy nodes, stat-text match), canonical mods table "
+                "(stat_id match)."
             )
             return [types.TextContent(type="text", text="\n".join(lines))]
 
@@ -5128,18 +5381,32 @@ Consider:
             # Use FreshDataProvider as Single Source of Truth
             fresh_provider = get_fresh_data_provider()
 
-            # Search for support (case-insensitive)
-            support_data = fresh_provider.get_support_gem_by_name(support_name)
-
-            # Also try direct ID match
+            # Exact display-name match first, then direct ID match.
+            support_data = fresh_provider.get_support_gem_by_name(support_name, exact_only=True)
             if not support_data:
                 support_data = fresh_provider.get_support_gem(support_name)
 
-            # Try search if still not found
+            # Then the best-ranked partial match, labelled as such so a near
+            # match ("Splash" -> "Minion Splash I") is never passed off as exact.
+            match_note = ""
             if not support_data:
                 results = fresh_provider.search_support_gems(support_name)
-                if results:
-                    support_data = results[0]
+                ranked = rank_name_matches(
+                    support_name,
+                    results,
+                    name_of=lambda g: (g.get("display_name") or g.get("name") or "")
+                    .replace(" Support", "")
+                    .strip(),
+                )
+                if ranked:
+                    support_data, is_exact = ranked[0]
+                    match_note = self._describe_name_match(
+                        support_name,
+                        support_data,
+                        is_exact,
+                        [r[0] for r in ranked[1:]],
+                        name_key="display_name",
+                    )
 
             # --- Tier 2 fallback: skill_gems.json (gem_type='Support') ---
             # PR #94 wired inspect_spell_gem similarly. Some support gems (e.g.
@@ -5159,45 +5426,50 @@ Consider:
                 if new_dataset_file.exists():
                     with open(new_dataset_file, "r", encoding="utf-8") as f:
                         new_data = json.load(f)
-                    needle = support_name.lower()
-                    for gem in new_data.get("skill_gems", []):
-                        if gem.get("gem_type") != "Support":
-                            continue
-                        name = (gem.get("name") or "").lower()
-                        gid = (gem.get("gem_id") or "").lower()
-                        vid = (gem.get("variant_id") or "").lower()
-                        if needle == name or needle == vid or needle in gid or needle in name:
-                            r = gem.get("requirements") or {}
-                            support_data = {
-                                "name": gem.get("name"),
-                                "tags": gem.get("tags") or [],
-                                "tier": gem.get("tier"),
-                                "requirements": {
-                                    "str": r.get("str", 0),
-                                    "dex": r.get("dex", 0),
-                                    "int": r.get("int", 0),
-                                },
-                                # spirit_cost / cost_multiplier / effects /
-                                # compatible_with / restrictions /
-                                # incompatible_with are NOT in the v1
-                                # skill_gems schema — leave unset so the
-                                # formatter just skips them.
-                                "notes": (
-                                    f"Tier-2 fallback record from "
-                                    f"data/game/skill_gems/ (gem_type='Support'). "
-                                    f"Some support-gem fields (spirit_cost, "
-                                    f"effects, compatibility) are NOT extracted "
-                                    f"in skill_gems v1 — query the .datc64 "
-                                    f"support_gems dataset directly for those "
-                                    f"if the gem is also present there."
-                                ),
-                            }
-                            tier2_source_note = (
-                                "**Data Source**: data/game/skill_gems/skill_gems.json "
-                                "(Tier-2 fallback — gem not in data/game/support_gems/; "
-                                "see notes field for v1 schema gaps).\n"
-                            )
-                            break
+                    supports = [
+                        g for g in new_data.get("skill_gems", []) if g.get("gem_type") == "Support"
+                    ]
+                    ranked_t2 = rank_name_matches(
+                        support_name,
+                        supports,
+                        name_of=lambda g: g.get("name") or "",
+                        ids_of=lambda g: (g.get("variant_id") or "", g.get("gem_id") or ""),
+                    )
+                    if ranked_t2:
+                        gem, is_exact = ranked_t2[0]
+                        match_note = self._describe_name_match(
+                            support_name, gem, is_exact, [r[0] for r in ranked_t2[1:]]
+                        )
+                        r = gem.get("requirements") or {}
+                        support_data = {
+                            "name": gem.get("name"),
+                            "tags": gem.get("tags") or [],
+                            "tier": gem.get("tier"),
+                            "requirements": {
+                                "str": r.get("str", 0),
+                                "dex": r.get("dex", 0),
+                                "int": r.get("int", 0),
+                            },
+                            # spirit_cost / cost_multiplier / effects /
+                            # compatible_with / restrictions /
+                            # incompatible_with are NOT in the v1
+                            # skill_gems schema — leave unset so the
+                            # formatter just skips them.
+                            "notes": (
+                                f"Tier-2 fallback record from "
+                                f"data/game/skill_gems/ (gem_type='Support'). "
+                                f"Some support-gem fields (spirit_cost, "
+                                f"effects, compatibility) are NOT extracted "
+                                f"in skill_gems v1 — query the .datc64 "
+                                f"support_gems dataset directly for those "
+                                f"if the gem is also present there."
+                            ),
+                        }
+                        tier2_source_note = (
+                            "**Data Source**: data/game/skill_gems/skill_gems.json "
+                            "(Tier-2 fallback — gem not in data/game/support_gems/; "
+                            "see notes field for v1 schema gaps).\n"
+                        )
 
             if not support_data:
                 # Did-you-mean suggestions (P2 / #115). Search both canonical
@@ -5253,6 +5525,7 @@ Consider:
 
             # Format response
             response = f"# {support_data.get('name', support_name)}\n\n"
+            response += match_note
 
             # Basic info
             if support_data.get("tags"):
@@ -5268,14 +5541,19 @@ Consider:
             reqs = support_data.get("requirements", {})
             if reqs:
                 req_parts = []
-                if "level" in reqs:
+                if reqs.get("level"):
                     req_parts.append(f"Level {reqs['level']}")
-                if "str" in reqs:
-                    req_parts.append(f"{reqs['str']} Str")
-                if "dex" in reqs:
-                    req_parts.append(f"{reqs['dex']} Dex")
-                if "int" in reqs:
-                    req_parts.append(f"{reqs['int']} Int")
+                attrs = {k: reqs.get(k) or 0 for k in ("str", "dex", "int")}
+                # 1.0 datc64 supports carry skillgems Str/Dex/Int as an
+                # attribute WEIGHTING that sums to 100 (e.g. 100 Dex = pure
+                # Dex gem), not flat requirements; label it so players don't
+                # read "100 Dex" as a flat stat requirement.
+                if sum(attrs.values()) == 100:
+                    weights = [f"{v}% {k.capitalize()}" for k, v in attrs.items() if v]
+                    if weights:
+                        req_parts.append(f"Attribute weighting {' / '.join(weights)}")
+                else:
+                    req_parts.extend(f"{v} {k.capitalize()}" for k, v in attrs.items() if v)
                 if req_parts:
                     response += f"**Requirements**: {', '.join(req_parts)}\n\n"
 
@@ -5365,86 +5643,97 @@ Consider:
             spell_data = None
             spell_id = None
             data_source_note = ""
+            match_note = ""
 
             if new_dataset_file.exists():
                 with open(new_dataset_file, "r", encoding="utf-8") as f:
                     new_data = json.load(f)
-                needle = spell_name.lower()
-                for gem in new_data.get("skill_gems", []):
-                    name = (gem.get("name") or "").lower()
-                    gid = (gem.get("gem_id") or "").lower()
-                    vid = (gem.get("variant_id") or "").lower()
-                    if needle == name or needle == vid or needle in gid or needle in name:
-                        # Translate the new schema into the legacy-shaped dict the
-                        # rest of this handler already understands. Saves a rewrite.
-                        ge = gem.get("granted_effect") or {}
-                        # Normalize levels: keys are strings in JSON already
-                        normalized_levels = {}
-                        for lvl_key, lvl in (ge.get("levels") or {}).items():
-                            entry = {}
-                            if "level_requirement" in lvl:
-                                entry["levelRequirement"] = lvl["level_requirement"]
-                            if "crit_chance" in lvl:
-                                entry["critChance"] = lvl["crit_chance"]
-                            if "cooldown" in lvl:
-                                entry["cooldown"] = lvl["cooldown"]
-                            if "cost" in lvl and isinstance(lvl["cost"], dict):
-                                c = lvl["cost"]
-                                entry["cost"] = {c.get("type", "Mana"): c.get("value", 0)}
-                            # Spirit reservation (campaign C1b): present since
-                            # the 0.5-current refresh (data-v0.5.0-r11)
-                            if "spirit_reservation_flat" in lvl:
-                                entry["spiritReservationFlat"] = lvl["spirit_reservation_flat"]
-                            if "reservation_flat" in lvl:
-                                entry["reservationFlat"] = lvl["reservation_flat"]
-                            normalized_levels[lvl_key] = entry
-                        normalized_stat_sets = []
-                        for ss in ge.get("stat_sets") or []:
-                            normalized_stat_sets.append(
-                                {
-                                    "label": ss.get("label"),
-                                    "baseEffectiveness": ss.get("base_effectiveness"),
-                                    "incrementalEffectiveness": ss.get("incremental_effectiveness"),
-                                }
-                            )
-                        spell_data = {
-                            "name": gem.get("name"),
-                            "description": None,  # not in v1 schema
-                            "skillTypes": ge.get("skill_types") or [],
-                            "castTime": ge.get("cast_time"),
-                            "levels": normalized_levels,
-                            "statSets": normalized_stat_sets,
-                            "qualityStats": [],  # not in v1 schema
-                            "_new_dataset_extras": {
-                                "gem_id": gem.get("gem_id"),
-                                "variant_id": gem.get("variant_id"),
-                                "gem_type": gem.get("gem_type"),
-                                "tier": gem.get("tier"),
-                                "natural_max_level": gem.get("natural_max_level"),
-                                "requirements": gem.get("requirements"),
-                                "weapon_requirements": gem.get("weapon_requirements"),
-                                "tags": gem.get("tags") or [],
-                                "tag_string": gem.get("tag_string"),
-                                "additional_stat_sets": gem.get("additional_stat_sets") or [],
-                            },
-                        }
-                        spell_id = gem.get("gem_id") or gem.get("variant_id")
-                        # Build the data-source note from metadata.json if available
-                        commit_ref = "PoB2 dev"
-                        extracted_at = "?"
-                        if new_dataset_meta.exists():
-                            try:
-                                with open(new_dataset_meta, "r", encoding="utf-8") as mf:
-                                    meta = json.load(mf)
-                                commit_ref = (meta.get("source_commit") or commit_ref)[:12]
-                                extracted_at = meta.get("extracted_at", extracted_at)
-                            except Exception:
-                                pass
-                        data_source_note = (
-                            f"**Data Source**: data/game/skill_gems/skill_gems.json "
-                            f"(PoB2 origin/dev @ {commit_ref}, extracted {extracted_at})\n"
+                gems = new_data.get("skill_gems", [])
+                ranked = rank_name_matches(
+                    spell_name,
+                    gems,
+                    name_of=lambda g: g.get("name") or "",
+                    ids_of=lambda g: (g.get("variant_id") or "", g.get("gem_id") or ""),
+                )
+                # Prefer non-support records: inspect_spell_gem is for active
+                # skills, and support gems share words with them.
+                non_support = [r for r in ranked if r[0].get("gem_type") != "Support"]
+                ranked = non_support or ranked
+                if ranked:
+                    gem, is_exact = ranked[0]
+                    match_note = self._describe_name_match(
+                        spell_name, gem, is_exact, [r[0] for r in ranked[1:]]
+                    )
+                    # Translate the new schema into the legacy-shaped dict the
+                    # rest of this handler already understands. Saves a rewrite.
+                    ge = gem.get("granted_effect") or {}
+                    # Normalize levels: keys are strings in JSON already
+                    normalized_levels = {}
+                    for lvl_key, lvl in (ge.get("levels") or {}).items():
+                        entry = {}
+                        if "level_requirement" in lvl:
+                            entry["levelRequirement"] = lvl["level_requirement"]
+                        if "crit_chance" in lvl:
+                            entry["critChance"] = lvl["crit_chance"]
+                        if "cooldown" in lvl:
+                            entry["cooldown"] = lvl["cooldown"]
+                        if "cost" in lvl and isinstance(lvl["cost"], dict):
+                            c = lvl["cost"]
+                            entry["cost"] = {c.get("type", "Mana"): c.get("value", 0)}
+                        # Spirit reservation (campaign C1b): present since
+                        # the 0.5-current refresh (data-v0.5.0-r11)
+                        if "spirit_reservation_flat" in lvl:
+                            entry["spiritReservationFlat"] = lvl["spirit_reservation_flat"]
+                        if "reservation_flat" in lvl:
+                            entry["reservationFlat"] = lvl["reservation_flat"]
+                        normalized_levels[lvl_key] = entry
+                    normalized_stat_sets = []
+                    for ss in ge.get("stat_sets") or []:
+                        normalized_stat_sets.append(
+                            {
+                                "label": ss.get("label"),
+                                "baseEffectiveness": ss.get("base_effectiveness"),
+                                "incrementalEffectiveness": ss.get("incremental_effectiveness"),
+                            }
                         )
-                        break
+                    spell_data = {
+                        "name": gem.get("name"),
+                        "description": None,  # not in v1 schema
+                        "skillTypes": ge.get("skill_types") or [],
+                        "castTime": ge.get("cast_time"),
+                        "levels": normalized_levels,
+                        "statSets": normalized_stat_sets,
+                        "qualityStats": [],  # not in v1 schema
+                        "_new_dataset_extras": {
+                            "gem_id": gem.get("gem_id"),
+                            "variant_id": gem.get("variant_id"),
+                            "gem_type": gem.get("gem_type"),
+                            "tier": gem.get("tier"),
+                            "natural_max_level": gem.get("natural_max_level"),
+                            "requirements": gem.get("requirements"),
+                            "weapon_requirements": gem.get("weapon_requirements"),
+                            "tags": gem.get("tags") or [],
+                            "tag_string": gem.get("tag_string"),
+                            "additional_stat_sets": gem.get("additional_stat_sets") or [],
+                            "effect_id": ge.get("effect_id"),
+                        },
+                    }
+                    spell_id = gem.get("gem_id") or gem.get("variant_id")
+                    # Build the data-source note from metadata.json if available
+                    commit_ref = "PoB2 dev"
+                    extracted_at = "?"
+                    if new_dataset_meta.exists():
+                        try:
+                            with open(new_dataset_meta, "r", encoding="utf-8") as mf:
+                                meta = json.load(mf)
+                            commit_ref = (meta.get("source_commit") or commit_ref)[:12]
+                            extracted_at = meta.get("extracted_at", extracted_at)
+                        except Exception:
+                            pass
+                    data_source_note = (
+                        f"**Data Source**: data/game/skill_gems/skill_gems.json "
+                        f"(PoB2 origin/dev @ {commit_ref}, extracted {extracted_at})\n"
+                    )
 
             # --- Tier 2: fall back to legacy pob_complete_skills.json ---
             if spell_data is None:
@@ -5467,18 +5756,20 @@ Consider:
                 # Search for spell by name (case-insensitive) or ID
                 skills = data.get("skills", {})
 
-                for skill_id_candidate, skill in skills.items():
-                    if not isinstance(skill, dict):
-                        continue
-                    skill_name = skill.get("name", "")
-                    if (
-                        skill_name.lower() == spell_name.lower()
-                        or skill_id_candidate.lower() == spell_name.lower()
-                        or spell_name.lower() in skill_name.lower()
-                    ):
-                        spell_data = skill
-                        spell_id = skill_id_candidate
-                        break
+                legacy_ranked = rank_name_matches(
+                    spell_name,
+                    [(sid, sk) for sid, sk in skills.items() if isinstance(sk, dict)],
+                    name_of=lambda pair: pair[1].get("name", ""),
+                    ids_of=lambda pair: (pair[0],),
+                )
+                if legacy_ranked:
+                    (spell_id, spell_data), is_exact = legacy_ranked[0]
+                    match_note = self._describe_name_match(
+                        spell_name,
+                        spell_data,
+                        is_exact,
+                        [pair[1] for pair, _exact in legacy_ranked[1:]],
+                    )
 
                 if not spell_data:
                     # Did-you-mean suggestions (P2 / #115). Pool names from
@@ -5541,7 +5832,15 @@ Consider:
                     from .calculator.v2_spell_db import get_v2_skill_record
                 except ImportError:
                     from src.calculator.v2_spell_db import get_v2_skill_record
-                v2_skill = get_v2_skill_record(spell_name)
+                # Look up v2 by the RESOLVED name so the stats always belong to
+                # the same gem as the header (a raw-query lookup let v2 pick
+                # "Sunder" while v1 had picked "Elemental Sundering").
+                extras = spell_data.get("_new_dataset_extras") or {}
+                v2_skill = None
+                if extras.get("effect_id"):
+                    v2_skill = get_v2_skill_record(extras["effect_id"])
+                if v2_skill is None:
+                    v2_skill = get_v2_skill_record(spell_data.get("name") or spell_name)
             except Exception:
                 v2_skill = None
 
@@ -5582,6 +5881,7 @@ Consider:
 
             # Format response
             response = f"# {spell_data.get('name', spell_name)}\n\n"
+            response += match_note
             response += f"**ID**: {spell_id}\n"
 
             # Description
@@ -6605,7 +6905,10 @@ Consider:
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def _handle_import_poe_ninja_url(self, args: dict) -> List[types.TextContent]:
-        """Import and analyze a character from a poe.ninja URL"""
+        """Parse a poe.ninja URL, then hand off to analyze_character — which is
+        a removed stub now (poe.ninja no longer allows character lookups), so
+        the player gets the notice with the account/character/league the URL
+        names."""
         try:
             from .api.poe_ninja_api import parse_poe_ninja_url
         except ImportError:
@@ -6640,7 +6943,7 @@ Could not extract account and character from URL.
         # back to the raw slug for leagues we don't know yet (the fetcher's
         # slug normalisation passes it through unchanged), then to the
         # current league.
-        league = parsed["league"] or parsed["league_slug"] or "Runes of Aldur"
+        league = parsed["league"] or parsed["league_slug"] or "Conquerors of Wraeclast"
 
         return await self._handle_analyze_character(
             {"account": parsed["account"], "character": parsed["character"], "league": league}
@@ -6825,6 +7128,196 @@ Could not extract account and character from URL.
             logger.error(f"Error inspecting keystone: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    # =========================================================================
+    # UNIQUE ITEM HANDLERS
+    # =========================================================================
+
+    # Rarest-first ordering for the 'rarity' sort + boss/league emphasis.
+    _UNIQUE_TIER_RANK = {"boss": 0, "league": 1, "vendor": 2, "general": 3, "unknown": 4}
+
+    async def _handle_list_all_uniques(self, args: dict) -> List[types.TextContent]:
+        """List unique items with slot/base/name/league/drop_tier filters."""
+        try:
+            from src.data.fresh_data_provider import get_fresh_data_provider
+
+            provider = get_fresh_data_provider()
+            uniques = provider.get_all_uniques()
+            if not uniques:
+                return [
+                    types.TextContent(
+                        type="text",
+                        text=(
+                            "Error: unique item data not available. Run "
+                            "`python scripts/extract_uniques_data.py` to build "
+                            "data/game/uniques/uniques.json."
+                        ),
+                    )
+                ]
+
+            slot = (args.get("slot") or "").strip().lower()
+            base = (args.get("base") or "").strip().lower()
+            name_f = (args.get("name") or "").strip().lower()
+            league_f = (args.get("league") or "").strip().lower()
+            drop_tier = (args.get("drop_tier") or "").strip().lower()
+            confirmed_only = bool(args.get("confirmed_only", False))
+            sort_by = args.get("sort_by", "name")
+            limit = int(args.get("limit", 100))
+            offset = int(args.get("offset", 0))
+
+            def keep(u: dict) -> bool:
+                if slot and (u.get("slot") or "").lower() != slot:
+                    return False
+                if base and base not in (u.get("base") or "").lower():
+                    return False
+                if name_f and name_f not in u.get("name", "").lower():
+                    return False
+                if league_f and league_f not in (u.get("league") or "").lower():
+                    return False
+                if drop_tier and u.get("rarity", {}).get("drop_tier") != drop_tier:
+                    return False
+                if confirmed_only and not u.get("confirmed_in_game_data"):
+                    return False
+                return True
+
+            filtered = [u for u in uniques if keep(u)]
+
+            if sort_by == "base":
+                filtered.sort(key=lambda u: ((u.get("base") or "").lower(), u["name"].lower()))
+            elif sort_by == "slot":
+                filtered.sort(key=lambda u: ((u.get("slot") or "").lower(), u["name"].lower()))
+            elif sort_by == "rarity":
+                filtered.sort(
+                    key=lambda u: (
+                        self._UNIQUE_TIER_RANK.get(
+                            u.get("rarity", {}).get("drop_tier", "unknown"), 5
+                        ),
+                        u["name"].lower(),
+                    )
+                )
+            else:
+                filtered.sort(key=lambda u: u["name"].lower())
+
+            total = len(filtered)
+            page = filtered[offset : offset + limit]
+
+            lines = [f"# Unique Items ({total} match{'es' if total != 1 else ''})"]
+            if offset or total > len(page):
+                lines.append(f"_Showing {len(page)} (offset {offset}, limit {limit})._")
+            lines.append("")
+            for u in page:
+                tier = u.get("rarity", {}).get("drop_tier", "unknown")
+                bits = [f"**{u['name']}**"]
+                if u.get("base"):
+                    bits.append(u["base"])
+                if u.get("slot"):
+                    bits.append(f"_{u['slot']}_")
+                tags = [tier]
+                if u.get("league"):
+                    tags.append(f"League: {u['league']}")
+                if not u.get("confirmed_in_game_data"):
+                    tags.append("unconfirmed-in-game-data")
+                lines.append(f"- {' — '.join(bits)}  ({', '.join(tags)})")
+
+            lines.append(
+                "\n"
+                + format_provenance(
+                    CANONICAL,
+                    source="data/game/uniques/uniques.json (game files; mod membership "
+                    "per record: mod_membership_source)",
+                )
+            )
+            return [types.TextContent(type="text", text="\n".join(lines))]
+
+        except Exception as e:
+            logger.error(f"Error listing uniques: {e}")
+            return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    async def _handle_inspect_unique(self, args: dict) -> List[types.TextContent]:
+        """Full detail for one unique. Accepts unique_name or name (alias)."""
+        try:
+            from src.data.fresh_data_provider import get_fresh_data_provider
+
+            unique_name = (args.get("unique_name") or args.get("name") or "").strip()
+            if not unique_name:
+                return [
+                    types.TextContent(
+                        type="text", text="Error: unique_name (or alias: name) is required"
+                    )
+                ]
+
+            provider = get_fresh_data_provider()
+            found = provider.get_unique_by_name(unique_name)
+
+            if not found:
+                all_names = [u["name"] for u in provider.get_all_uniques()]
+                suggestions = did_you_mean(unique_name, all_names, k=5)
+                if suggestions:
+                    body = f"# Unique Not Found\n\nNo match for '{unique_name}'. Did you mean:\n\n"
+                    body += "".join(f"- {n}\n" for n in suggestions)
+                    body += "\nCall `inspect_unique` with one of these names for full detail.\n"
+                else:
+                    body = (
+                        f"# Unique Not Found\n\nNo unique matching '{unique_name}'. "
+                        f"`list_all_uniques` enumerates every unique in the local dataset.\n"
+                    )
+                return [types.TextContent(type="text", text=body)]
+
+            rarity = found.get("rarity", {})
+            lines = [f"# {found['name']}"]
+            if found.get("base"):
+                lines.append(f"**Base:** {found['base']}")
+            if found.get("slot"):
+                lines.append(f"**Slot:** {found['slot']}")
+            if found.get("grants_skill"):
+                lines.append(f"**Grants Skill:** {found['grants_skill']}")
+            if found.get("sockets"):
+                lines.append(f"**Sockets:** {found['sockets']}")
+            if found.get("implicits"):
+                lines.append(f"**Implicits:** {found['implicits']}")
+
+            drop_bits = [f"tier `{rarity.get('drop_tier', 'unknown')}`"]
+            if rarity.get("base_competition"):
+                drop_bits.append(f"{rarity['base_competition']} uniques share this base")
+            lines.append(f"**Rarity:** {', '.join(drop_bits)}")
+            if found.get("source"):
+                lines.append(f"**Drop Source:** {found['source']}")
+            if found.get("league"):
+                lines.append(f"**League:** {found['league']}")
+            lines.append(
+                f"**In extracted game data:** {'yes' if found.get('confirmed_in_game_data') else 'no (not in the unique stash layout)'}"
+            )
+            if found.get("origin"):
+                lines.append(f"**Origin:** {found['origin']}")
+
+            if found.get("variants"):
+                lines.append("\n**Variants:** " + " | ".join(found["variants"]))
+
+            mods = found.get("mods", [])
+            lines.append("\n## Mods")
+            if mods:
+                for m in mods:
+                    lines.append(f"- {m}")
+            else:
+                lines.append(
+                    "_No mod text: the game client does not ship which mods this unique "
+                    "rolls (server-side), and no membership list exists for it yet._"
+                )
+            if found.get("flavour_text"):
+                lines.append("\n> " + found["flavour_text"].replace("\n", "\n> "))
+
+            # Mod text/values are rendered from 1.0 game files (mods.datc64 +
+            # stat_descriptions.csd); only the unique->mod-id membership comes
+            # from the PoB2 Export lists (the client has no such link).
+            src = "data/game/uniques/uniques.json (game files: mods.datc64 + .csd"
+            if found.get("mod_membership_source"):
+                src += f"; mod membership: {found['mod_membership_source']}"
+            lines.append("\n" + format_provenance(CANONICAL, source=src + ")"))
+            return [types.TextContent(type="text", text="\n".join(lines))]
+
+        except Exception as e:
+            logger.error(f"Error inspecting unique: {e}")
+            return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
     async def _handle_list_all_notables(self, args: dict) -> List[types.TextContent]:
         """List all notable passive nodes"""
         try:
@@ -6883,6 +7376,39 @@ Could not extract account and character from URL.
             logger.error(f"Error listing notables: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    def _format_ascendancy_node_fallback(self, query: Any) -> Optional[str]:
+        """inspect_passive_node text for an ascendancy row the PSG resolver lacks.
+
+        Returns None when the ascendancy data doesn't know the node either.
+        """
+        try:
+            from .parsers.ascendancy_resolver import get_ascendancy_resolver
+        except ImportError:
+            from src.parsers.ascendancy_resolver import get_ascendancy_resolver
+
+        if query is None or str(query).strip() == "":
+            return None
+        node = get_ascendancy_resolver().get_node(query, include_off_graph=True)
+        if node is None:
+            return None
+        kind = "Keystone" if node.is_keystone else "Notable" if node.is_notable else "Small"
+        text = f"# {node.name}\n\n"
+        text += f"**Type:** Ascendancy {kind.lower()} ({node.ascendancy}, {node.base_class})\n"
+        text += f"**Node ID:** {node.id}\n"
+        if node.replaces:
+            text += (
+                f"**Replaces:** {node.replaces_name or 'node'} ({node.replaces}) — "
+                f"{node.ascendancy} takes over that tree position from the base ascendancy\n"
+            )
+        if node.cut_content:
+            text += "**Status:** Cut content — present in the game files but not obtainable\n"
+        elif node.off_graph and not node.replaces:
+            text += "**Placement:** Choice option granted by another node, not a tree position\n"
+        text += "\n## Stats\n"
+        text += "".join(f"- {stat}\n" for stat in node.stats) or "*No stats*\n"
+        text += "\n" + format_provenance(CANONICAL, source="data/game/ascendancies/nodes.json")
+        return text
+
     async def _handle_inspect_passive_node(self, args: dict) -> List[types.TextContent]:
         """Get complete details for any passive node"""
         try:
@@ -6896,6 +7422,9 @@ Could not extract account and character from URL.
 
             node_name = args.get("node_name", "").strip()
             node_id = args.get("node_id")
+            # Clients often send numeric ids as strings ("7040"); the resolver keys on int.
+            if isinstance(node_id, str) and node_id.strip().isdigit():
+                node_id = int(node_id.strip())
 
             if not node_name and node_id is None:
                 return [
@@ -6935,6 +7464,16 @@ Could not extract account and character from URL.
                             break
 
             if not found:
+                # Ascendancy rows with no graph slot of their own: swap-in nodes
+                # (Abyssal Lich), choice options (Infernalist covenants, weapon
+                # masteries) and cut content. The PSG resolver can't see them.
+                asc_text = self._format_ascendancy_node_fallback(
+                    node_id if node_id is not None else node_name
+                )
+                if asc_text is None and node_name and node_id is not None:
+                    asc_text = self._format_ascendancy_node_fallback(node_name)
+                if asc_text:
+                    return [types.TextContent(type="text", text=asc_text)]
                 return [
                     types.TextContent(
                         type="text",
@@ -6988,46 +7527,50 @@ Could not extract account and character from URL.
             items_list = []
             source_label = "data/game/ (FreshDataProvider)"
 
+            if not base_items:
+                # Canonical data/game/base_items/ is the only source (the old
+                # items-DB fallback served stale pre-0.5 rows).
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Error: canonical base-item data (data/game/base_items/"
+                        "base_items.json) is missing. Reinstall the game-data release.",
+                    )
+                ]
             if base_items:
+                # If filter_type names an item class exactly (e.g. "targe",
+                # "Tower Shields"), match on class only -- substring matching
+                # would also pull in "Heist Targets" etc.
+                class_keys = {
+                    k.lower()
+                    for d in base_items.values()
+                    for k in (d.get("item_class") or "", d.get("item_class_name") or "")
+                    if k
+                }
+                exact_class = filter_type and (
+                    filter_type in class_keys or f"{filter_type}s" in class_keys
+                )
                 for item_id, item_data in base_items.items():
                     name = item_data.get("name", item_id)
+                    # Canonical records (data/game/base_items/) carry the item
+                    # class -- 1.0 split Shield into TowerShield/Targe/CrestShield.
+                    itype = item_data.get("item_class_name") or ""
+                    iclass = item_data.get("item_class") or ""
 
                     # Apply filters
-                    if (
-                        filter_type
-                        and filter_type not in item_id.lower()
-                        and filter_type not in name.lower()
+                    if exact_class:
+                        if filter_type not in (iclass.lower(), itype.lower()) and (
+                            f"{filter_type}s" != itype.lower()
+                        ):
+                            continue
+                    elif filter_type and not any(
+                        filter_type in field.lower() for field in (item_id, name, itype, iclass)
                     ):
                         continue
                     if filter_name and filter_name not in name.lower():
                         continue
 
-                    items_list.append({"id": item_id, "name": name, "type": ""})
-            else:
-                # Fallback: the FreshDataProvider base-item set is empty when the
-                # raw baseitemtypes.datc64 is absent and complete_models carries
-                # no base items. Use the curated items DB (same source as
-                # search_items) so the tool works instead of returning nothing.
-                source_label = "items database (db_manager)"
-                try:
-                    db_items = await self.db_manager.get_all_items()
-                except Exception as e:
-                    db_items = []
-                    logger.warning(f"Base-item DB fallback failed: {e}")
-                for it in db_items:
-                    name = (it.get("name") or "").strip()
-                    itype = (it.get("type") or "").strip()
-                    if not name:
-                        continue
-                    if (
-                        filter_type
-                        and filter_type not in itype.lower()
-                        and filter_type not in name.lower()
-                    ):
-                        continue
-                    if filter_name and filter_name not in name.lower():
-                        continue
-                    items_list.append({"id": name, "name": name, "type": itype})
+                    items_list.append({"id": item_id, "name": name, "type": itype})
 
             # Sort by name
             items_list.sort(key=lambda x: x["name"])
@@ -7082,12 +7625,22 @@ Could not extract account and character from URL.
             found_id = None
             item_name_lower = item_name.lower()
 
-            for item_id, item_data in base_items.items():
-                name = item_data.get("name", "")
-                if name.lower() == item_name_lower or item_name_lower in item_id.lower():
-                    found = item_data
-                    found_id = item_id
-                    break
+            # Exact display-name match first; when several rows share a name
+            # (legacy/non-droppable duplicates), prefer the droppable one.
+            exact = [
+                (item_id, item_data)
+                for item_id, item_data in base_items.items()
+                if item_data.get("name", "").lower() == item_name_lower
+            ]
+            if exact:
+                exact.sort(key=lambda kv: (kv[1].get("drop_level") or 0) <= 0)
+                found_id, found = exact[0]
+            else:
+                for item_id, item_data in base_items.items():
+                    if item_name_lower in item_id.lower():
+                        found = item_data
+                        found_id = item_id
+                        break
 
             # Try partial match
             if not found:
@@ -7097,29 +7650,6 @@ Could not extract account and character from URL.
                         found = item_data
                         found_id = item_id
                         break
-
-            # Fallback: FreshDataProvider base-item set empty/missing the item.
-            # Query the curated items DB (same source as search_items) so the
-            # tool returns real data with correct display names.
-            if not found:
-                try:
-                    db_matches = await self.db_manager.search_items(item_name)
-                except Exception as e:
-                    db_matches = []
-                    logger.warning(f"Base-item DB fallback failed: {e}")
-                if db_matches:
-                    # Prefer an exact (case-insensitive) name match, else first.
-                    best = next(
-                        (m for m in db_matches if (m.get("name", "")).lower() == item_name_lower),
-                        db_matches[0],
-                    )
-                    response = f"# {best.get('name', item_name)}\n\n"
-                    for key, value in best.items():
-                        if value in (None, "", 0):
-                            continue
-                        response += f"**{key.replace('_', ' ').title()}:** {value}\n"
-                    response += "\n*Source: items database (db_manager)*\n"
-                    return [types.TextContent(type="text", text=response)]
 
             if not found:
                 return [
@@ -7135,8 +7665,13 @@ Could not extract account and character from URL.
 
             # Show all available fields
             for key, value in found.items():
-                if key not in ("name", "id", "row_index"):
-                    response += f"**{key.replace('_', ' ').title()}:** {value}\n"
+                if key in ("name", "id", "row_index"):
+                    continue
+                if isinstance(value, dict):
+                    value = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in value.items())
+                elif isinstance(value, list):
+                    value = ", ".join(str(v) for v in value) if value else "none"
+                response += f"**{key.replace('_', ' ').title()}:** {value}\n"
 
             response += "\n" + format_provenance(
                 CANONICAL, source="data/game/base_items/ (via FreshDataProvider)"

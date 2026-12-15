@@ -96,3 +96,70 @@ def test_geometry_validates(tables):
     """The spec's geometry check rejects malformed input."""
     with pytest.raises(ValueError):
         tables._geometry(b"\x05\x00\x00\x00" + b"\x00" * 7)  # no magic
+
+
+# ---------------------------------------------------------------------------
+# PoE2 1.0 re-map (2026-12-12): GEPL grew 116 -> 120 bytes (one i32
+# appended @116); spirit lives @84; the cost list is count-gated @92.
+# ---------------------------------------------------------------------------
+
+
+@needs_tables
+def test_spirit_reservation_column(tables):
+    """Spirit is in GEPL @84 (the pre-1.0 doc said it wasn't in the table)."""
+    spirit = tables.spirit_by_effect_id()
+    assert spirit["HeraldOfAshPlayer"][1] == 30
+    assert "FireballPlayer" not in spirit
+
+
+@needs_tables
+def test_cost_list_is_count_gated(tables):
+    """Spirit gems have CostAmounts count 0 but a stale shared pointer
+    (-> 10). The legacy view must not report that phantom cost."""
+    assert "HeraldOfAshPlayer" not in tables.costs_by_effect_id()
+
+
+@needs_tables
+def test_typed_costs_resolve_cost_type_names(tables):
+    typed = tables.typed_costs_by_effect_id()
+    assert typed["FireballPlayer"][1] == {"Mana": 10}
+    assert "Mana" in tables.cost_type_names()
+
+
+@needs_tables
+def test_full_corpus_typed_costs_and_spirit_vs_pob_oracle(tables):
+    """Every per-level cost dict (all resource types) and every spirit
+    reservation in the PoB oracle snapshot must match .datc64 exactly."""
+    v2_path = PROJECT_ROOT / "data" / "game" / "skill_gems" / "skill_gems_v2.json"
+    v2 = json.loads(v2_path.read_text(encoding="utf-8"))["skills"]
+    typed = tables.typed_costs_by_effect_id()
+    spirit = tables.spirit_by_effect_id()
+    compared = mismatched = 0
+    for sid, skill in v2.items():
+        if not isinstance(skill, dict) or sid not in tables.effect_rows():
+            continue
+        for n, lv in enumerate(skill.get("levels") or []):
+            if not isinstance(lv, dict):
+                continue
+            if lv.get("cost"):
+                compared += 1
+                mismatched += typed.get(sid, {}).get(n + 1) != lv["cost"]
+            if "spiritReservationFlat" in lv:
+                compared += 1
+                mismatched += spirit.get(sid, {}).get(n + 1) != lv["spiritReservationFlat"]
+    assert compared > 10000, f"reconciliation corpus too small: {compared}"
+    assert mismatched == 0, f"{mismatched}/{compared} cost/spirit mismatches vs PoB oracle"
+
+
+@needs_tables
+def test_skill_gem_join_names_requirements_and_level_reqs():
+    from src.parsers.specifications.skill_gems_spec import load_skill_gem_tables
+
+    gems = {g.name: g for g in load_skill_gem_tables(EXTRACTED).gems() if g.effects}
+    fb = gems["Fireball"]
+    assert not fb.is_support
+    assert fb.requirements == {"str": 0, "dex": 0, "int": 100}
+    assert fb.effects[0]["granted_effect_id"] == "FireballPlayer"
+    assert fb.level_requirements[1] == 0 and fb.level_requirements[2] == 3
+    wf = gems["Wildfire"]
+    assert wf.is_support and wf.effects[0]["granted_effect_id"] == "SupportWildfirePlayer"

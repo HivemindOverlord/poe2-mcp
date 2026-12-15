@@ -7,6 +7,126 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ---
 
+## Unreleased
+
+--- MCP Tools ---
+* Fix `find_stat_sources` finding no ascendancy nodes in a normal checkout: it now reads the git-tracked 1.0 `data/game/ascendancies/nodes.json` (27 ascendancies, notables, smalls and off-graph choice options) and keeps the untracked pre-0.5 `all_ascendancies.json` only as a fallback
+
+--- Docker ---
+* Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
+* Add `scripts/docker_smoke_test.py`, which sends the MCP `initialize` handshake and `tools/list` to the image
+* Add a CI job that builds the image and runs the smoke test
+* Document client setup, settings, local-file mounts and the data volume in the README
+
+--- Infrastructure ---
+* Add `async with PoE2BuildOptimizerMCP() as srv` for scripts that embed the server: it initializes and always runs `cleanup()`, so the aiosqlite worker thread no longer keeps the process alive after `asyncio.run()` returns
+* Ship `data/game/**` in the pip wheel: package-data only listed `data/*.json`, and the data release carries just the `CANONICAL_FILES`, so pip installs had no 1.0 passive tree, gems, stats, stat descriptions, ascendancies or keywords (#210)
+
+--- Licensing ---
+* Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
+* Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
+* Update README badge and license section, CONTRIBUTING, `pyproject.toml` license and classifier, `src/__init__.py`, MCPB manifest, web and PoB addon metadata
+
+--- Knowledge ---
+* Rewrite the Runic Ward entry from the 1.0 game definition (`keywordpopups.datc64`): it only absorbs damage that would take Life to 0, regenerates 5% per second by default, prevents Culling on monsters, and comes from Runeforging at the Verisium Anvil. Replaces the 0.5 placeholder
+* Point `ward` at Runic Ward; the old entry described PoE1 Expedition Ward, which contradicts 1.0
+
+--- Calculators ---
+* Count Runic Ward in the EHP raw pool and the low-pool gap check, and pass it through from character data
+
+--- Bug Fixes ---
+* Fix `import_pob` missing config inputs (quest rewards) stored inside the active `<ConfigSet>` (#230)
+* Fix `import_pob` reporting no ascendancy nodes: split them from the main tree using canonical 1.0 node data, read the active tree spec, and count points like PoB (no start nodes or ascendancy choice options) (#230)
+* Fix `import_pob` dropping item mod lines without `+` or `%` (flat added damage, per-kill gains); mods are now every line after `Implicits:`, PoB tags stripped (#230)
+* Add `source` to `import_pob` skill groups so tree- and item-granted skills are distinguishable (#230)
+* Fix `inspect_spell_gem` showing one gem's header over another gem's stats ("Sunder" gave Elemental Sundering's header with Sunder's stats); exact names now win over earlier substring hits, and v2 enrichment is looked up by the resolved gem's effect id (#233)
+* Fix `inspect_spell_gem` and `inspect_support_gem` returning a different gem for an exact name ("Parry" gave Arcane Parry, "Cyclone" gave Arctic Cyclone); gems sharing a name list their variant ids, and near matches are labelled with the other candidates (#233)
+* Fix `explain_mechanic` answering from unrelated entries that only mention the term ("pin" gave Projectiles, "totem" gave Taunt, "quality" gave Flask, "armour" gave Runic Ward); it now matches entry names and summaries as whole words, accepts common spellings (armour, critical strike, aoe), and lists body-text mentions as pointers (#233)
+* Add the in-game keyword definitions (910 terms from `keywordpopups.datc64`) to `explain_mechanic` as Tier 0: GGG's own definition is shown before the hand-authored summary, and game terms with no summary (totem, quality, pinned) get their definition instead of a stat_id list. New extractor `scripts/extract_keyword_popups_v1.py` writes `data/game/keywords/keywords.json`
+
+## Unreleased - poe.ninja character and builds lookups removed
+
+poe.ninja moved its character model (`/api/protected/characters/...`) and builds search (`/api/protected/poe2/builds/.../search`) behind Cloudflare protection that blocks automated clients, and its API docs list both as internal, not for third-party use. The MCP no longer calls them.
+
+### Changed
+- `analyze_character`, `import_poe_ninja_url`, `get_pob_code` and `compare_to_top_players` now return a "poe.ninja no longer allows this function" notice that points to `import_pob`. No request is sent to the protected endpoints. Tool descriptions start with `DISABLED:`.
+- `import_poe_ninja_url` still parses the URL; `compare_to_top_players` still shows poe.ninja's per-class population overview (unprotected `build-index-state`).
+- `health_check verbose` reports the lookup as disabled instead of failed.
+
+### Removed
+- The character-model fetch, the PoB-export fetch, the ladder search request and the Cloudflare "blocked" status handling (`STATUS_BLOCKED`, `SEARCH_PATHS`, `_character_version`).
+
+### Unchanged
+- Economy price data, account character list, SSE version reads, `check_tree_freshness` (snapshot-versions / index-state) and the class overview: these endpoints are not Cloudflare-blocked.
+
+---
+
+## Version 1.1.1 (2026-12-12) - 1.0 class/ascendancy matrix
+
+Runs every class-carrying tool path (passive tree, PoB export, poe.ninja lookup, build compare) across all 37 playable 1.0 identities (27 ascendancies plus 10 unascended classes) and fixes what failed.
+
+--- MCP Tools ---
+* Fix `export_pob` producing codes PoB 1.0 cannot load: the tool ran a stub that wrote a `PathOfBuilding` root with no Spec, losing class and ascendancy for every class; it now uses `PoBXMLGenerator` (PathOfBuilding2, 1.0 class/ascendancy ids)
+* Fix `export_pob` silently exporting a Warrior for unknown classes or poe.ninja's "class = ascendancy name" shape; unknown classes and class/ascendancy mismatches now return a clear error
+* Fix `inspect_passive_node` not finding Abyssal Lich nodes, ascendancy choice options or cut content; it falls back to ascendancy data and shows what the node replaces
+* Fix `inspect_passive_node` returning "Node Not Found" for numeric ids sent as strings
+
+--- Database ---
+* Fix Abyssal Lich listing 4 of its 13 nodes; overrides now come from `ascendancypassiveskilloverrides.datc64`, and each node records the Lich node it `replaces`
+* Fix Blood Mage listing the cut "DNT Risen Flesh" notable and the dead-end small leading to it; both move to off-graph with `cut_content`
+
+--- Bug Fixes ---
+* Fix PoB import reporting an ascendancy of "None" for unascended characters, which sent "None" as the ladder class filter in `compare_to_top_players`
+
+--- Infrastructure ---
+* Add `test_class_ascendancy_matrix_1_0.py`: 227 tests across 37 class/ascendancy rows and 4 tool paths, with expected ids taken from game data
+
+## Version 1.1.0 (2026-12-12) - PoE2 1.0 Full Release data
+
+Re-extracts every game dataset from the patched 1.0 install (1,105 balance tables, 849 stat-description files, passive graph) and updates specs, resolvers and runtime code for the 1.0 schema.
+
+--- BREAKING CHANGES ---
+* Update `compare_to_top_players` default league to "Conquerors of Wraeclast" (`conquerorsofwraeclast` + hc/ssf/hcssf); character tools default to Standard and resolve the real league from the account; retired Abyss / Runes of Aldur defaults removed
+* Rename 54 gems per 1.0 (e.g. Projectile Deceleration -> Heavy Projectiles I, Concentrated Effect -> Concentrated Area, Increased Area of Effect -> Magnified Area I/II); old names still resolve in incompatibility rules
+
+--- MCP Tools ---
+* Fix `list_all_base_items` / `inspect_base_item` never reaching extracted base items (fell back to a Nov-2025 DB); `filter_type` now matches item class exactly
+* Fix `inspect_support_gem` showing attribute weighting as flat requirements
+* Fix support gems reporting a phantom 10 mana cost on spirit gems
+* Update support lookup to be accent-insensitive
+* Update `search_items` to search canonical base-item, unique and mod JSON (`src/data/item_search.py`); removes the stale `poe2_datc64.db` dependency
+* Update `inspect_unique` / `list_uniques` to show game-rendered mod text, flavour text, origin and mod-membership source
+* Update `check_tree_freshness` to read the 1.0 `snapshot-versions` endpoint (`PassiveTree-1.0`)
+* Update `compare_to_top_players`, `analyze_character`, `import_poe_ninja_url` and `get_pob_code` to report the poe.ninja Cloudflare block with an `import_pob` workaround and a league class overview
+
+--- Calculators ---
+* Update ailment constants from 1.0 `gameconstants.datc64`: poison 4s, ignite 5s, bleed 30%/s for 8s (60%/s moving)
+
+--- Database ---
+* Update `mods` to 18,697 records; 1.0 inserted a 16-byte column at offset 238; Stat5/Stat6 now extracted
+* Update `stats` to 30,149 records; 1.0 renumbered stat rows
+* Update `passive_tree` to 10,948 rows with real node ids, ascendancy keys and stat text rendered from game `.csd` files
+* Update `ascendancies` to 27 active, adding Duelist (Master at Arms, Knight) and Shadow (Assassin, Infiltrator); ascendancy nodes now datc64-sourced
+* Update `support_gems` to 706 records sourced from datc64 with stat effects
+* Update `skill_gems` to 1,244 gems; level requirement, cost and spirit overlaid from datc64 (100% reconciled against PoB 1.0)
+* Update `stat_descriptions` to 18,472 entries across 27 families, plus 826 per-skill files
+* Add `base_items` dataset (5,855 player-visible bases; Shield split into TowerShield/Targe/CrestShield)
+* Add `uniques` dataset (514 uniques; 430 with mod text and roll values rendered from 1.0 game files; unique-to-mod membership from PoB Export, labelled per record since the client does not ship it; 84 without mods yet)
+* Fix `stat_descriptions` dropping multi-stat descriptions; one shared `.csd` grammar (`csd_parser.py`) recovers 977 root and 1,169 per-skill records
+* Fix `spawn_tags.json` reading a stale tag table and listing zero-weight tags
+* Update `schema_fingerprints.json` baseline to 1,105 tables
+
+--- API ---
+* Add 1.0 league mappings from poe.ninja index-state
+* Update poe.ninja client for 1.0 endpoints: `snapshot-versions`, `build-index-state`, `/api/events` SSE and `/api/protected/` paths with legacy fallback; a 403 is reported, not bypassed
+
+--- Infrastructure ---
+* Add `passiveskills_spec.py`, `skill_gems_spec.py` and `csd_renderer.py`; update `mods_spec`, `granted_effects_spec` and `characters_spec` for 1.0 layouts
+* Add `extract_passive_tree_v2.py`, `extract_gems_datc64_v3.py` and `extract_base_items_v1.py`; un-ignore the full extraction pipeline so 1.0 data can be reproduced
+* Add `build_web_passive_tree_v1.py`; the web Timeless Jewel calculator now runs on the 1.0 tree (4,935 nodes, 60 jewel sockets)
+* Fix timeless jewel leader mapping (Amanamu, Kulemak, Kurgal, Tecrod, Ulaman) in `timeless_seed_mapper.py` and `seedMapper.js`
+* Fix PoB XML export emitting `0_3` versions and PoE1 class ids; now emits `targetVersion="0_1"` / `treeVersion="1_0"` with 1.0 class and ascendancy ids
+
 ## Version 1.0.4 (2026-06-16) - permissioned self-update
 
 Closes the "no data release published" gap and adds a consent-based self-update path so the server updates its game data and code only with the user's permission.

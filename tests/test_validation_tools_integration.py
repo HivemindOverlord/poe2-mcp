@@ -277,17 +277,17 @@ class TestValidationToolsIntegration:
     def test_trace_dps_invalid_combination(self, gem_calculator):
         """Test that DPS trace detects invalid combinations.
 
-        Uses the PoE2 gem names (Projectile Acceleration/Deceleration —
-        PoE2's equivalent of PoE1's Faster/Slower Projectiles, which don't
-        exist in the 0.5 dataset)."""
+        Uses the PoE2 1.0 gem names: Projectile Acceleration vs Heavy
+        Projectiles I (SupportProjectileDecelerationPlayer — the 0.5
+        "Projectile Deceleration" display name was renamed in 1.0)."""
         trace = gem_calculator.trace_dps_calculation(
             spell_name="fireball",
-            support_names=["Projectile Acceleration", "Projectile Deceleration"],  # INVALID!
+            support_names=["Projectile Acceleration", "Heavy Projectiles I"],  # INVALID!
             max_spirit=100,
         )
 
         # Should be invalid
-        assert trace["valid"] is False, "Acceleration + Deceleration should be INVALID"
+        assert trace["valid"] is False, "Acceleration + Heavy Projectiles should be INVALID"
         assert len(trace["errors"]) > 0, "Should have error messages"
         assert any(
             "incompatible" in err.lower() or "conflict" in err.lower() for err in trace["errors"]

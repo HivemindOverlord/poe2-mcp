@@ -1,52 +1,178 @@
 {
   "dataset": "ascendancies",
   "filename": "ascendancies.json",
-  "patch_version": "0.5",
-  "patch_name": "Return of the Ancients",
-  "patch_released": "2026-05-29",
-  "extracted_at": "2026-05-30T19:00:00Z",
+  "patch_version": "1.0",
+  "patch_name": "1.0 Full Release",
+  "patch_released": "2026-12-11",
+  "extracted_at": "2026-12-12T16:57:11Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_file": "Bundles2/data/balance/ascendancy.datc64",
-  "source_bytes": 15255,
+  "source_bytes": 16441,
   "source_row_count": 37,
   "source_row_size": 165,
   "extractor": "scripts/extract_ascendancies_v2.py",
   "record_count": 37,
-  "active_count": 23,
-  "unused_count": 14,
-  "sha256": "44213deb95453c61292d688bc9f492edbf93b41f1dce24f7aa83f1f0eabc3130",
-  "bytes": 6437,
+  "active_count": 27,
+  "unused_count": 10,
+  "sha256": "ed8e5d4ec2b6b0c24a7cd8ebcf536109aca67a86488769216356b1eedf6f14a6",
+  "bytes": 6397,
   "schema_notes": [
     "Each entry has row_index, id, display_name, base_class, is_unused.",
     "base_class is derived from the id prefix (e.g. Warrior1 -> Warrior, Witch3b -> Witch, Sorceress2 -> Sorceress). Promoted to a first-class field 2026-05-31 so AI callers can filter 'show me all Witch ascendancies' without parsing the id prefix.",
     "display_name is now the canonical name from ascendancy.datc64 offset 44 (verified clean across all 37 rows; previous heuristic-of-longest-string approach was wrong and produced art-asset paths and flavor text).",
-    "is_unused=true for [DNT-UNUSED] placeholder rows (e.g. fishing-themed PoE1 leftovers); 14 of 37 rows are placeholders.",
-    "id is the canonical internal name (e.g., 'Warrior1' = Titan, 'Witch3' = Lich, 'Witch3b' = Abyssal Lich)."
+    "is_unused=true for [DNT-UNUSED] placeholder rows (e.g. fishing-themed PoE1 leftovers); 10 of 37 rows are placeholders in 1.0 (14 in 0.5).",
+    "id is the canonical internal name (e.g., 'Warrior1' = Titan, 'Witch3' = Lich, 'Witch3b' = Abyssal Lich).",
+    "1.0 (2026-12-11): rows Duelist1/Duelist2/Shadow1/Shadow2 changed from [DNT-UNUSED] placeholders to Master at Arms, Knight, Assassin, Infiltrator. No rows removed; layout unchanged (165B)."
   ],
   "active_ascendancies": [
-    {"id": "Warrior1", "display_name": "Titan", "base_class": "Warrior"},
-    {"id": "Warrior2", "display_name": "Warbringer", "base_class": "Warrior"},
-    {"id": "Warrior3", "display_name": "Smith of Kitava", "base_class": "Warrior"},
-    {"id": "Ranger1", "display_name": "Deadeye", "base_class": "Ranger"},
-    {"id": "Ranger3", "display_name": "Pathfinder", "base_class": "Ranger"},
-    {"id": "Huntress1", "display_name": "Amazon", "base_class": "Huntress"},
-    {"id": "Huntress2", "display_name": "Spirit Walker", "base_class": "Huntress", "note": "NEW in Patch 0.5"},
-    {"id": "Huntress3", "display_name": "Ritualist", "base_class": "Huntress"},
-    {"id": "Witch1", "display_name": "Infernalist", "base_class": "Witch"},
-    {"id": "Witch2", "display_name": "Blood Mage", "base_class": "Witch"},
-    {"id": "Witch3", "display_name": "Lich", "base_class": "Witch"},
-    {"id": "Witch3b", "display_name": "Abyssal Lich", "base_class": "Witch", "note": "Variant of Lich"},
-    {"id": "Sorceress1", "display_name": "Stormweaver", "base_class": "Sorceress"},
-    {"id": "Sorceress2", "display_name": "Chronomancer", "base_class": "Sorceress"},
-    {"id": "Sorceress3", "display_name": "Disciple of Varashta", "base_class": "Sorceress"},
-    {"id": "Mercenary1", "display_name": "Tactician", "base_class": "Mercenary"},
-    {"id": "Mercenary2", "display_name": "Witchhunter", "base_class": "Mercenary"},
-    {"id": "Mercenary3", "display_name": "Gemling Legionnaire", "base_class": "Mercenary"},
-    {"id": "Druid1", "display_name": "Oracle", "base_class": "Druid"},
-    {"id": "Druid2", "display_name": "Shaman", "base_class": "Druid"},
-    {"id": "Monk1", "display_name": "Martial Artist", "base_class": "Monk", "note": "NEW in Patch 0.5"},
-    {"id": "Monk2", "display_name": "Invoker", "base_class": "Monk"},
-    {"id": "Monk3", "display_name": "Acolyte of Chayula", "base_class": "Monk"}
+    {
+      "id": "Warrior1",
+      "display_name": "Titan",
+      "base_class": "Warrior"
+    },
+    {
+      "id": "Warrior2",
+      "display_name": "Warbringer",
+      "base_class": "Warrior"
+    },
+    {
+      "id": "Warrior3",
+      "display_name": "Smith of Kitava",
+      "base_class": "Warrior"
+    },
+    {
+      "id": "Ranger1",
+      "display_name": "Deadeye",
+      "base_class": "Ranger"
+    },
+    {
+      "id": "Ranger3",
+      "display_name": "Pathfinder",
+      "base_class": "Ranger"
+    },
+    {
+      "id": "Huntress1",
+      "display_name": "Amazon",
+      "base_class": "Huntress"
+    },
+    {
+      "id": "Huntress2",
+      "display_name": "Spirit Walker",
+      "base_class": "Huntress"
+    },
+    {
+      "id": "Huntress3",
+      "display_name": "Ritualist",
+      "base_class": "Huntress"
+    },
+    {
+      "id": "Witch1",
+      "display_name": "Infernalist",
+      "base_class": "Witch"
+    },
+    {
+      "id": "Witch2",
+      "display_name": "Blood Mage",
+      "base_class": "Witch"
+    },
+    {
+      "id": "Witch3",
+      "display_name": "Lich",
+      "base_class": "Witch"
+    },
+    {
+      "id": "Witch3b",
+      "display_name": "Abyssal Lich",
+      "base_class": "Witch",
+      "note": "Variant of Lich"
+    },
+    {
+      "id": "Sorceress1",
+      "display_name": "Stormweaver",
+      "base_class": "Sorceress"
+    },
+    {
+      "id": "Sorceress2",
+      "display_name": "Chronomancer",
+      "base_class": "Sorceress"
+    },
+    {
+      "id": "Sorceress3",
+      "display_name": "Disciple of Varashta",
+      "base_class": "Sorceress"
+    },
+    {
+      "id": "Duelist1",
+      "display_name": "Master at Arms",
+      "base_class": "Duelist",
+      "note": "NEW in 1.0 (Duelist class returns)"
+    },
+    {
+      "id": "Duelist2",
+      "display_name": "Knight",
+      "base_class": "Duelist",
+      "note": "NEW in 1.0 (Duelist class returns)"
+    },
+    {
+      "id": "Mercenary1",
+      "display_name": "Tactician",
+      "base_class": "Mercenary"
+    },
+    {
+      "id": "Mercenary2",
+      "display_name": "Witchhunter",
+      "base_class": "Mercenary"
+    },
+    {
+      "id": "Mercenary3",
+      "display_name": "Gemling Legionnaire",
+      "base_class": "Mercenary"
+    },
+    {
+      "id": "Druid1",
+      "display_name": "Oracle",
+      "base_class": "Druid"
+    },
+    {
+      "id": "Druid2",
+      "display_name": "Shaman",
+      "base_class": "Druid"
+    },
+    {
+      "id": "Shadow1",
+      "display_name": "Assassin",
+      "base_class": "Shadow",
+      "note": "NEW in 1.0 (Shadow class returns)"
+    },
+    {
+      "id": "Shadow2",
+      "display_name": "Infiltrator",
+      "base_class": "Shadow",
+      "note": "NEW in 1.0 (Shadow class returns)"
+    },
+    {
+      "id": "Monk1",
+      "display_name": "Martial Artist",
+      "base_class": "Monk"
+    },
+    {
+      "id": "Monk2",
+      "display_name": "Invoker",
+      "base_class": "Monk"
+    },
+    {
+      "id": "Monk3",
+      "display_name": "Acolyte of Chayula",
+      "base_class": "Monk"
+    }
   ],
-  "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data."
+  "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data.",
+  "node_dataset": {
+    "filename": "nodes.json",
+    "extractor": "scripts/extract_passive_tree_v2.py",
+    "source": "passiveskills.datc64 Ascendancy key @102 + stats.datc64 + statdescriptions csd + passiveskillgraph.psg",
+    "ascendancy_count": 27,
+    "node_count": 512,
+    "off_graph_node_count": 108
+  }
 }

@@ -222,11 +222,16 @@ def test_gem_type_distribution_contains_core_categories(gems):
 
 def test_spell_count_matches_handler_expectation(gems):
     """list_all_spells (PR #94) uses gem_type=='Spell' as its filter.
-    Count locked at 99 after the 2026-06-12 0.5-current refresh
-    (campaign C1; was 83 on the Dec-2025 PoB ref — +16 new 0.5 spells)."""
+    Count locked at 135 after the 2026-12-12 PoE2 1.0 refresh (PoB oracle
+    76a451c4). Was 99 on 0.5 (83 on Dec-2025). Verified against .datc64:
+    every one of the 135 maps to a real, non-[DNT] skillgems row
+    (124 regular + 8 ascendancy + 3 unique-item-granted variants; the
+    same-name pairs - Spark, Lightning Bolt, Ember Fusillade, Decompose -
+    are distinct base items). +35 new 1.0 spells, -2 removed
+    (Elemental Expression, Runic Reprieve)."""
     spells = [g for g in gems if g.get("gem_type") == "Spell"]
-    assert len(spells) == 99, (
-        f"gem_type=='Spell' count is {len(spells)}, not 99 — dataset or "
+    assert len(spells) == 135, (
+        f"gem_type=='Spell' count is {len(spells)}, not 135 — dataset or "
         "handler expectation drifted"
     )
 

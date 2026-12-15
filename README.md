@@ -2,7 +2,7 @@
 
 [![PyPI version](https://badge.fury.io/py/poe2-mcp.svg)](https://pypi.org/project/poe2-mcp/)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
 > **Community Project Disclaimer**
 >
@@ -15,18 +15,19 @@ A Model Context Protocol (MCP) server for Path of Exile 2 character analysis and
 This is an **MCP server** - a backend service that gives AI assistants (like Claude, ChatGPT, Cursor, etc.) the ability to analyze your Path of Exile 2 characters and provide optimization recommendations.
 
 **What it does:**
-- Fetches your character data from poe.ninja
+- Imports your character from a Path of Building code
 - Analyzes defensive stats, skills, gear, and passive tree
 - Validates support gem combinations (prevents invalid recommendations)
 - Inspects spell and support gem data
 - Imports/exports Path of Building codes
-- Compares your build to top ladder players
 - Explains PoE2 game mechanics
 
 **What you need:**
 - An AI assistant that supports MCP (Claude Desktop, ChatGPT Desktop, Cursor, Windsurf, etc.)
 - Python 3.9+ installed
-- Your PoE2 character on poe.ninja (public profile)
+- A Path of Building (PoE2) export of your character
+
+> **poe.ninja character lookups are disabled.** poe.ninja moved its character and builds endpoints behind Cloudflare protection that blocks automated clients, and its API docs list them as internal, not for third-party use. `analyze_character`, `import_poe_ninja_url`, `get_pob_code` and `compare_to_top_players` now return a "poe.ninja no longer allows this function" notice instead of calling poe.ninja. To analyze a character, copy its PoB export from poe.ninja in your browser and use `import_pob`.
 
 ## Quick Start
 
@@ -43,6 +44,14 @@ git clone https://github.com/HivemindOverlord/poe2-mcp.git
 cd poe2-mcp
 pip install -e .
 ```
+
+**Option C: Docker** (no Python needed on the host)
+```bash
+git clone https://github.com/HivemindOverlord/poe2-mcp.git
+cd poe2-mcp
+docker build -t poe2-mcp .
+```
+See [Docker](#docker) to connect your AI assistant.
 
 ### 2. Connect to Your AI Assistant
 
@@ -133,6 +142,10 @@ Pre-built MCP bundles are available for one-click installation in Claude Desktop
 
 > **Recommendation:** For development or if you want automatic updates, use Option A (manual configuration) with `pip install poe2-mcp`.
 
+### Option C: Docker
+
+See [Docker](#docker). The same setup works in Claude Desktop, Claude Code and any other MCP client.
+
 ---
 
 ## Other AI Platforms
@@ -193,9 +206,9 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 ### Character Analysis
 | Tool | Description |
 |------|-------------|
-| `analyze_character` | Full character analysis (defenses, skills, gear, passives); exposes raw `passive_node_ids` |
-| `import_poe_ninja_url` | Import character from a poe.ninja profile URL (league-segment aware) |
-| `compare_to_top_players` | Compare your build to ladder leaders (protobuf builds API) |
+| `analyze_character` | **Disabled:** poe.ninja no longer allows character lookups. Returns a notice pointing to `import_pob` |
+| `import_poe_ninja_url` | **Disabled:** parses the URL, then returns the poe.ninja notice (use `import_pob`) |
+| `compare_to_top_players` | **Disabled:** poe.ninja no longer allows the ladder search. Still shows the league's per-class population overview |
 | `analyze_passive_tree` | Analyze allocated passive nodes with pathfinding |
 | `calculate_character_dps` | Server-side spell DPS, including the optional DoT layer (ignite/poison/bleed + skill DoT) |
 | `get_live_game_state` | Read the running PoE2 client's Client.txt (character, area, deaths) — local, no network |
@@ -249,12 +262,12 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 |------|-------------|
 | `import_pob` | Import a PoB build — from `pob_file_path`, raw `pob_xml`, or inline `pob_code` |
 | `export_pob` | Export build to PoB format |
-| `get_pob_code` | Get a character's PoB export via the poe.ninja profile API |
+| `get_pob_code` | **Disabled:** poe.ninja no longer allows this. Copy the PoB export from poe.ninja in your browser instead |
 
 ### Trade & Items
 | Tool | Description |
 |------|-------------|
-| `search_items` | Search local item database |
+| `search_items` | Search 1.0 base items + uniques (canonical game data) |
 | `search_trade_items` | Search official trade site (requires auth) |
 | `setup_trade_auth` | Set up trade site authentication |
 
@@ -279,9 +292,7 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 
 Once configured, just talk to your AI naturally:
 
-> "Analyze my character TomawarTheFourth from account Tomawar"
-
-> "Import this poe.ninja URL: https://poe.ninja/poe2/builds/char/..."
+> "Import this PoB code and analyze my build: eNrtW..."
 
 > "Can I use Faster Projectiles and Slower Projectiles together?" (uses `validate_support_combination`)
 
@@ -318,6 +329,166 @@ python scripts/setup_trade_auth.py
 ```
 
 This opens a browser for you to log in, then saves your session cookie.
+
+In Docker, `setup_trade_auth` can't open a browser. Copy the `POESESSID` cookie by hand (see `.env.example`) and pass it with `-e`, as shown in [Docker](#docker).
+
+---
+
+## Docker
+
+Run the server in a container, so Docker is all you need on your machine. The image has Python, the dependencies and the latest game-data bundle built in, and runs the server as a non-root user.
+
+The live Path of Building tools (`pob_*`) don't work from the container yet: they connect to PoB on `127.0.0.1`, which inside the container is the container itself. To read a build, save it in PoB and use `import_pob` with a mounted folder (see [Local files](#local-files)).
+
+### Build the image
+
+```bash
+git clone https://github.com/HivemindOverlord/poe2-mcp.git
+cd poe2-mcp
+docker build -t poe2-mcp .
+```
+
+For an offline build, add `--build-arg FETCH_DATA=0`. The container then downloads the bundle each time it starts, unless you keep it in a volume (see [Keeping data between runs](#keeping-data-between-runs)).
+
+To check that the image answers MCP requests (this needs Python on the host):
+
+```bash
+python scripts/docker_smoke_test.py poe2-mcp
+```
+
+### Connect your AI assistant
+
+Every MCP client starts the server with the same command:
+
+```bash
+docker run -i --rm poe2-mcp
+```
+
+The client starts the container itself and talks to the server over the container's stdin and stdout (the `stdio` transport), so Docker must be running when the client starts. Keep `-i`, and don't add `-t`: a terminal breaks the protocol stream. The sections below add more flags; put them all before `poe2-mcp`.
+
+**Claude Code:**
+
+```bash
+claude mcp add --scope user poe2-optimizer -- docker run -i --rm poe2-mcp
+```
+
+`--scope user` makes the server available in every project. Leave it out to add it to the current project only. Run `claude mcp list` to check the connection.
+
+**OpenAI Codex CLI** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.poe2-optimizer]
+command = "docker"
+args = ["run", "-i", "--rm", "poe2-mcp"]
+```
+
+**Claude Desktop, Cursor, Gemini CLI, Windsurf** and other clients that use an `mcpServers` JSON file (`claude_desktop_config.json`, `~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.codeium/windsurf/mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "poe2-optimizer": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "poe2-mcp"]
+    }
+  }
+}
+```
+
+**Any other client:** add a `stdio` server with command `docker` and arguments `run -i --rm poe2-mcp`.
+
+**Podman:** the image is a standard OCI image. Build it with `podman build -t poe2-mcp .` and use `podman` wherever these examples say `docker`.
+
+### Settings
+
+The container doesn't read your `.env` file. Pass settings to it with `-e`. For a secret like the trade cookie, set the value in the client's environment and pass only the name, `-e POESESSID`. Docker then copies the value into the container, and the cookie stays out of the command line.
+
+Claude Code:
+
+```bash
+claude mcp add --scope user --env POESESSID=your_cookie_value poe2-optimizer -- docker run -i --rm -e POESESSID poe2-mcp
+```
+
+Codex CLI:
+
+```toml
+[mcp_servers.poe2-optimizer]
+command = "docker"
+args = ["run", "-i", "--rm", "-e", "POESESSID", "poe2-mcp"]
+env = { POESESSID = "your_cookie_value" }
+```
+
+`mcpServers` JSON:
+
+```json
+"poe2-optimizer": {
+  "command": "docker",
+  "args": ["run", "-i", "--rm", "-e", "POESESSID", "poe2-mcp"],
+  "env": { "POESESSID": "your_cookie_value" }
+}
+```
+
+`SECRET_KEY` and `ENCRYPTION_KEY` are optional. Without them the server makes new random keys each time it starts, and the warning it logs about this is harmless.
+
+### Local files
+
+The container can't see your files. Mount the folders a tool needs, read-only, and give the tool the path inside the container:
+
+| Tool | Argument | Folder to mount |
+|------|----------|-----------------|
+| `import_pob` | `pob_file_path` | PoB's builds folder, by default `Documents\Path of Building (PoE2)\Builds` |
+| `get_live_game_state` | `log_path` | `...\Path of Exile 2\logs` (holds `Client.txt`) |
+| `get_game_config` | `config_path` | `Documents\My Games\Path of Exile 2` |
+
+Each folder takes one `--mount` flag:
+
+```bash
+--mount "type=bind,src=<folder on your machine>,dst=/builds,readonly"
+```
+
+These paths contain spaces and brackets, so the whole `--mount` value must reach Docker as one argument. In a terminal, wrap it in quotes; PowerShell's single quotes take it literally. In a JSON or TOML file, each array item is already one argument.
+
+Claude Code in PowerShell:
+
+```powershell
+claude mcp add --scope user poe2-optimizer -- docker run -i --rm --mount 'type=bind,src=C:\Users\YourName\Documents\Path of Building (PoE2)\Builds,dst=/builds,readonly' poe2-mcp
+```
+
+`mcpServers` JSON on Windows:
+
+```json
+"args": [
+  "run", "-i", "--rm",
+  "--mount", "type=bind,src=C:\\Users\\YourName\\Documents\\Path of Building (PoE2)\\Builds,dst=/builds,readonly",
+  "--mount", "type=bind,src=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs,dst=/poe2-logs,readonly",
+  "poe2-mcp"
+]
+```
+
+Then ask, for example, "import the build in `/builds/My Build.xml`" or "read my game state from `/poe2-logs/Client.txt`". To list the files the container can see:
+
+```bash
+docker run --rm --entrypoint ls --mount "type=bind,src=<folder on your machine>,dst=/builds,readonly" poe2-mcp /builds
+```
+
+### Keeping data between runs
+
+Without a volume, each run starts from the data built into the image and a fresh database. To keep the database, add a named volume at `/app/data`:
+
+```bash
+docker run -i --rm -v poe2-mcp-data:/app/data -e POE2_MCP_AUTO_UPDATE=1 poe2-mcp
+```
+
+On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data, so a rebuilt image doesn't change it. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you choose, by removing the volume (`docker volume rm poe2-mcp-data`).
+
+### Updating
+
+```bash
+git pull
+docker build -t poe2-mcp .
+```
+
+`launch.py` doesn't check for code updates inside the container, because the image has no git checkout.
 
 ---
 
@@ -442,10 +613,9 @@ python launch.py
 - Ensure Python is in your PATH
 - Try running `python launch.py` manually to see errors
 
-### "No character found"
-- Your character must be on poe.ninja (public ladder)
-- Character name is case-sensitive
-- Try the full poe.ninja URL with `import_poe_ninja_url`
+### "poe.ninja no longer allows this function"
+- poe.ninja's character and builds endpoints are behind Cloudflare and marked not for third-party use, so the MCP no longer calls them
+- Open your character on poe.ninja in a browser, copy its Path of Building export, and pass it to `import_pob`
 
 ### Tools return empty results
 - Database may need initialization: `python launch.py` handles this
@@ -456,7 +626,7 @@ python launch.py
 ## Credits
 
 Data sources:
-- [poe.ninja](https://poe.ninja) - Character data and builds
+- [poe.ninja](https://poe.ninja) - Economy data and the per-class build overview
 - [Path of Building (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) - Skill data
 - [Path of Grinding](https://pathofgrinding.com) - Passive tree data
 
@@ -468,7 +638,13 @@ MCP Protocol:
 
 ## License
 
-MIT License - See [LICENSE](LICENSE) for details.
+Copyright (C) 2025-2026 Porter Tech LLC.
+
+poe2-mcp is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE). If you run a modified version as a network service, the AGPL requires you to offer its source to the people who use it.
+
+Releases before December 2026, including the v1.0.0 PyPI package and the GitHub releases up to and including `data-v1.0.0-1`, were published under the MIT License, and copies obtained under those terms stay available under them.
+
+Parts of the game data under `data/` come from [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). A few early outside contributions were made under MIT. Both are listed with their notices in [NOTICE](NOTICE).
 
 This is a community project. Not affiliated with Grinding Gear Games.
 

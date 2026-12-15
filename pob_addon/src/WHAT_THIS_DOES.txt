@@ -1,6 +1,6 @@
 ================================================================================
   MCP Bridge Addon - Transparency Documentation
-  What the install.bat script does to your Path of Building installation
+  What pob_install_addon does to your Path of Building installation
 ================================================================================
 
 --------------------------------------------------------------------------------
@@ -50,23 +50,33 @@ other computers on your network.
 WHAT THE INSTALLER DOES (Step by Step)
 --------------------------------------------------------------------------------
 
+The installer is the pob_install_addon tool in poe2-mcp (src/pob/installer.py).
+pob_status runs the same re-patch step after a PoB update.
+
 1. FINDS YOUR POB INSTALLATION
 
-   The script checks these common locations:
+   It checks these common locations:
    - %USERPROFILE%\Path of Building (PoE2)
    - %LOCALAPPDATA%\Path of Building (PoE2)
+   - %APPDATA%\Path of Building Community (PoE2)   (packaged Windows release)
+   - %PROGRAMDATA%\Path of Building (PoE2)
    - C:\Path of Building (PoE2)
    - C:\Program Files\Path of Building (PoE2)
    - C:\Program Files (x86)\Path of Building (PoE2)
+   - "Path of Building Community (PoE2)" under %USERPROFILE% and %LOCALAPPDATA%
 
-   If not found, it asks you to enter the path manually.
+   If PoB is elsewhere, pass its folder as pob_path. In the packaged Windows
+   release PoB's files sit directly in that folder, with no "src" subfolder;
+   read "src\" below as the PoB folder itself.
 
 2. CREATES A BACKUP OF Launch.lua
 
    Before making any changes, it copies:
      src\Launch.lua  -->  src\Launch.lua.mcp_backup
 
-   This backup is used by the uninstaller to restore the original file.
+   The backup is refreshed each time the loader line is added (first
+   install, or re-patch after a PoB update), so it always matches your
+   current PoB version. Use it to recover by hand if PoB will not start.
 
 3. COPIES THE ADDON FILES
 
@@ -123,7 +133,7 @@ The addon:
   - Can be disabled by setting ENABLED = false in config.lua
 
 --------------------------------------------------------------------------------
-MANUAL INSTALLATION (If you prefer not to run the .bat)
+MANUAL INSTALLATION (If you prefer not to use pob_install_addon)
 --------------------------------------------------------------------------------
 
 1. Copy the entire "Addons" folder to your PoB's "src" folder
@@ -146,13 +156,16 @@ MANUAL INSTALLATION (If you prefer not to run the .bat)
 UNINSTALLATION
 --------------------------------------------------------------------------------
 
-Run uninstall.bat, OR manually:
+poe2-mcp has no uninstall tool. Remove the addon by hand:
 
 1. Delete the "src\Addons" folder (or just src\Addons\MCPBridge)
 
-2. Either:
-   - Restore src\Launch.lua from src\Launch.lua.mcp_backup
-   - OR remove the "pcall(dofile..." line you added
+2. Remove the "pcall(dofile..." line from src\Launch.lua
+
+3. Delete src\Launch.lua.mcp_backup
+
+Removing only that one line leaves the rest of Launch.lua as it is, so this
+is safe after a PoB update.
 
 --------------------------------------------------------------------------------
 SECURITY NOTES
@@ -180,6 +193,6 @@ SUPPORT
 
 If you encounter issues:
   - GitHub Issues: https://github.com/HivemindOverlord/poe2-mcp/issues
-  - The uninstaller can restore your original Launch.lua
+  - src\Launch.lua.mcp_backup holds your unpatched Launch.lua
 
 ================================================================================

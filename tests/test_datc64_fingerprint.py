@@ -78,7 +78,7 @@ def test_baseline_generation_matches_disk():
     fp = fingerprint_balance_dir(BALANCE)
     assert fp["table_count"] >= 1000
     gepl = fp["tables"]["grantedeffectsperlevel"]
-    assert gepl["row_size"] == 116  # the C1 spec's layout anchor
+    assert gepl["row_size"] == 120  # 1.0 layout anchor (0.5 was 116; +1 int appended @116)
     assert gepl["row_count"] >= 34000
 
 

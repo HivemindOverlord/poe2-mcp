@@ -85,7 +85,7 @@ EHP ≈ Life × Armor_Factor × Resistance_Factor × Other_Mitigation
             "Life": "Maximum life pool",
             "Armor_Reduction": "Physical damage reduction from armor (vs specific hit size)",
             "Resistance": "Elemental resistance (capped at 90% in PoE2)",
-            "Other_Mitigation": "Additional damage reduction sources (fortify, endurance charges, etc.)",
+            "Other_Mitigation": "Additional damage reduction sources (e.g. damage taken modifiers)",
         },
         "calculation_order": [
             "1. Calculate armor reduction for expected hit size",
@@ -525,55 +525,41 @@ With 50% block: Half of incoming attacks are negated
     # =========================================================================
     "charges": {
         "name": "Charge Mechanics (Endurance, Frenzy, Power)",
-        "formula": "Bonus = Charges × Bonus_Per_Charge",
+        "formula": "Charges have no inherent bonus; Effect = what the consuming skill or 'per charge' modifier grants",
         "expanded": """
-Three charge types with different bonuses:
+In-game definition (keywordpopups.datc64, 1.0, "Charges"):
 
-ENDURANCE CHARGES:
-- +4% Physical Damage Reduction per charge
-- +4% to all Elemental Resistances per charge
-- Default max: 3 charges
+  "Charges can be gained from a number of Skills, passives, and other effects.
+  They do not grant any inherent benefits, but can be consumed to fuel many
+  skills and other effects. Charges last for 15 seconds by default, refreshing
+  whenever you gain another charge of the same type. There are three types of
+  Charges - Endurance, Frenzy and Power. By default players can have up to 3
+  of each type of Charge at once."
 
-FRENZY CHARGES:
-- +4% increased Attack Speed per charge
-- +4% increased Cast Speed per charge
-- +4% MORE Damage per charge
-- Default max: 3 charges
-
-POWER CHARGES:
-- +40% increased Critical Strike Chance per charge
-- Default max: 3 charges
+There is no per-charge base bonus to multiply. Read the bonus from the skill
+that consumes the charges, or from modifiers that say "per Endurance/Frenzy/
+Power Charge".
 """,
         "variables": {
-            "Charges": "Current number of charges",
+            "Charges": "Current number of charges of one type",
             "Max_Charges": "Maximum charges (default 3, can be increased)",
-            "Duration": "Charge duration (default 10 seconds)",
-            "Generation": "How charges are gained (skills, on-kill, on-hit)",
+            "Duration": "Charge duration (default 15 seconds)",
+            "Generation": "How charges are gained (skills, passives, other effects)",
         },
         "key_rules": [
-            "Charges expire after duration (default 10 sec)",
-            "Gaining a charge refreshes ALL charges of that type",
-            "Max charges can be increased by passives/gear",
-            "Some skills CONSUME charges for bonus effects",
-            "Charge generation varies (on-kill, on-hit, on-crit, skills)",
+            "No inherent benefit - charges are consumed or counted by modifiers",
+            "Charges last 15 seconds by default",
+            "Gaining another charge of the same type refreshes the duration",
+            "Default maximum 3 of each type",
+            "Source: keywordpopups.datc64 (Charges), patch 1.0",
         ],
-        "reference_table": """
-Charges | Endurance (Phys Red) | Frenzy (More Dmg) | Power (Crit)
---------|---------------------|-------------------|-------------
-1       | 4% phys red, +4% res | 4% more damage    | +40% crit
-2       | 8% phys red, +8% res | 8% more damage    | +80% crit
-3       | 12% phys red, +12% res | 12% more damage | +120% crit
-6       | 24% phys red, +24% res | 24% more damage | +240% crit
-""",
         "example": {
-            "scenario": "3 Frenzy charges with 1000 base DPS",
+            "scenario": "A modifier grants 5% increased Attack Speed per Frenzy Charge; you hold 3",
             "calculation": """
-Frenzy bonus: 3 × 4% = 12% MORE damage
-DPS = 1000 × (1 + 0.12) = 1120 DPS
-
-Also: +12% attack speed, +12% cast speed
+Bonus = 3 x 5% = 15% increased Attack Speed (from the modifier, not the charges)
+Without that modifier, holding 3 Frenzy Charges grants nothing by itself
 """,
-            "result": "1,120 DPS (+12%), +12% attack/cast speed",
+            "result": "15% increased Attack Speed from the per-charge modifier",
         },
     },
     # =========================================================================

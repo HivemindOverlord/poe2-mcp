@@ -7,12 +7,16 @@ Models the DoT layer that hit-DPS math cannot see:
   - Combined sustained DPS (hit + ailments + skill DoT)
 
 Ailment constants come from the local knowledge base
-(src/knowledge/poe2_mechanics.py — PoE2 values, NOT PoE1):
-  - Ignite: 20% of the hit's FIRE damage per second for 4s. No stacking.
-  - Poison: 20% of the hit's PHYSICAL+CHAOS damage per second for 2s.
+(src/knowledge/poe2_mechanics.py — PoE2 values, NOT PoE1), verified for
+1.0 against the local gameconstants.datc64 (BaseIgniteDuration=5,
+BasePoisonDuration=4, BaseBleedingDuration=8,
+Ignite/PoisonHitDamagePercentPerMinute=1200,
+BleedingHitDamagePercentPerMinute=1800):
+  - Ignite: 20% of the hit's FIRE damage per second for 5s. No stacking.
+  - Poison: 20% of the hit's PHYSICAL+CHAOS damage per second for 4s.
     Default stack limit 1 (Escalating Poison etc. raise it).
-  - Bleed: 15% of the hit's PHYSICAL damage per second for 5s; 100% more
-    (30%/s) while the target moves or when aggravated. No stacking.
+  - Bleed: 30% of the hit's PHYSICAL damage per second for 8s; 100% more
+    (60%/s) while the target moves or when aggravated. No stacking.
 
 Mitigation model:
   - Ignite is fire damage -> enemy fire resistance (with exposure/pen).
@@ -57,21 +61,21 @@ AILMENT_RULES: Dict[str, AilmentRule] = {
     "ignite": AilmentRule(
         name="Ignite",
         hit_fraction=0.20,
-        base_duration=4.0,
+        base_duration=5.0,
         basis_types=("fire",),
         damage_type="fire",
     ),
     "poison": AilmentRule(
         name="Poison",
         hit_fraction=0.20,
-        base_duration=2.0,
+        base_duration=4.0,
         basis_types=("physical", "chaos"),
         damage_type="chaos",
     ),
     "bleed": AilmentRule(
         name="Bleed",
-        hit_fraction=0.15,
-        base_duration=5.0,
+        hit_fraction=0.30,
+        base_duration=8.0,
         basis_types=("physical",),
         damage_type="physical",
         moving_multiplier=2.0,

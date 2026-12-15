@@ -2,14 +2,18 @@
 """
 Ascendancy Data Resolver - Resolves ascendancy node data.
 
-Primary source (PoE 2 0.5+):
+Primary source (PoE 2 1.0):
 - data/game/ascendancies/ascendancies.json
-  Fresh extraction (2026-05-31) from data/balance/ascendancy.datc64. Contains
-  the canonical 23 active ascendancies including the 4 the legacy file misses:
-  Spirit Walker (Huntress), Martial Artist (Monk), Abyssal Lich (Witch),
-  Disciple of Varashta (Sorceress). Schema is a flat list of records with
-  id / display_name / base_class / is_unused. NO per-node data — that's the
-  domain of the passive tree.
+  Extracted from data/balance/ascendancy.datc64 (scripts/extract_ascendancies_v2.py).
+  27 active ascendancies in 1.0 — the 0.5 set plus the returning Duelist
+  (Master at Arms, Knight) and Shadow (Assassin, Infiltrator). Schema is a flat
+  list of records with id / display_name / base_class / is_unused.
+- data/game/ascendancies/nodes.json
+  Per-node data (scripts/extract_passive_tree_v2.py): node set from
+  passiveskills.datc64's Ascendancy key, text rendered from the game's .csd
+  stat descriptions. Canonical game data since 1.0 (0.5 used the PoB tree
+  under the psg+pob precedent). ``ascendancy_off_graph_nodes`` holds choice
+  options / cut rows that are not allocatable tree nodes.
 
 Detailed node fallback:
 - data/complete_models/druid_ascendancies.json
@@ -33,7 +37,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +54,14 @@ class AscendancyNode:
     stat_effects: Dict[str, Any] = field(default_factory=dict)
     is_notable: bool = False
     is_keystone: bool = False
+    # Swap-in ascendancies (Abyssal Lich): the base-ascendancy graph node this
+    # row takes the place of (ascendancypassiveskilloverrides.datc64).
+    replaces: Optional[str] = None
+    replaces_name: Optional[str] = None
+    # Off-graph rows: choice options (Infernalist covenants, weapon masteries...)
+    # or cut content still shipped in passiveskills.datc64.
+    off_graph: bool = False
+    cut_content: bool = False
 
 
 class AscendancyResolver:
@@ -81,15 +93,20 @@ class AscendancyResolver:
         # Huntress (DEX)
         "Amazon": "Huntress",
         "Ritualist": "Huntress",
-        "Spirit Walker": "Huntress",  # 0.5 (new) - node data pending local extraction
+        "Spirit Walker": "Huntress",
         # Witch (INT)
         "Infernalist": "Witch",
         "Blood Mage": "Witch",
         "Bloodmage": "Witch",
         "Lich": "Witch",
+        "Abyssal Lich": "Witch",
         # Sorceress (INT)
         "Stormweaver": "Sorceress",
         "Chronomancer": "Sorceress",
+        "Disciple of Varashta": "Sorceress",
+        # Duelist (STR/DEX) - returns in 1.0
+        "Master at Arms": "Duelist",
+        "Knight": "Duelist",
         # Mercenary (STR/DEX)
         "Tactician": "Mercenary",
         "Witchhunter": "Mercenary",
@@ -100,7 +117,10 @@ class AscendancyResolver:
         # Monk (DEX/INT)
         "Invoker": "Monk",
         "Acolyte of Chayula": "Monk",
-        "Martial Artist": "Monk",  # 0.5 (new) - node data pending local extraction
+        "Martial Artist": "Monk",
+        # Shadow (DEX/INT) - returns in 1.0
+        "Assassin": "Shadow",
+        "Infiltrator": "Shadow",
     }
 
     def __init__(self, data_dir: Optional[Path] = None):
@@ -118,6 +138,8 @@ class AscendancyResolver:
         self._druid_detailed: Dict = {}
         self._nodes_by_name: Dict[str, AscendancyNode] = {}
         self._nodes_by_id: Dict[str, AscendancyNode] = {}
+        self._off_graph_by_name: Dict[str, AscendancyNode] = {}
+        self._off_graph_by_id: Dict[str, AscendancyNode] = {}
         self._loaded = False
 
     def _ensure_loaded(self):
@@ -143,12 +165,12 @@ class AscendancyResolver:
             except Exception as e:
                 logger.error(f"Failed to load fresh ascendancies.json: {e}")
 
-        # Node data (campaign C5, closes #137 row 1b): the .datc64 extraction
-        # carries NO ascendancy node data (verified — see #137), so per-node
-        # name/stats come from data/game/ascendancies/nodes.json, generated
-        # from the PoB2 community 0.5 tree under the established psg+pob
-        # precedent. Merged into notable_nodes so every existing consumer
-        # (get_ascendancy_info, node indices) picks them up unchanged.
+        # Node data: data/game/ascendancies/nodes.json. Since 1.0 this is
+        # canonical .datc64 data (passiveskills Ascendancy key @102 — the
+        # 0.5-era "no ascendancy node data in .datc64" finding was a misread).
+        # Merged into notable_nodes so every existing consumer
+        # (get_ascendancy_info, node indices) picks them up unchanged;
+        # off-graph choice options ride along as ``off_graph_nodes``.
         nodes_path = self.data_dir / "game" / "ascendancies" / "nodes.json"
         if loaded_fresh and nodes_path.exists():
             try:
@@ -156,15 +178,20 @@ class AscendancyResolver:
                     node_data = json.load(f)
                 merged = 0
                 ascs = self._all_ascendancies.get("ascendancies", {})
+                node_meta = node_data.get("metadata", {})
+                node_source = (
+                    f"datc64_{str(node_meta.get('patch_version', '1.0')).replace('.', '_')}"
+                )
+                off_graph = node_data.get("ascendancy_off_graph_nodes", {})
                 for asc_name, nodes in node_data.get("ascendancy_nodes", {}).items():
                     if asc_name in ascs:
                         ascs[asc_name]["notable_nodes"] = nodes
-                        ascs[asc_name]["node_source"] = "pob_0_5_tree"
+                        ascs[asc_name]["off_graph_nodes"] = off_graph.get(asc_name, {})
+                        ascs[asc_name]["node_source"] = node_source
                         merged += 1
                 logger.info(
                     f"Merged node data for {merged} ascendancies from nodes.json "
-                    f"({node_data.get('metadata', {}).get('node_count', '?')} nodes, "
-                    f"source: PoB 0_5 tree per psg+pob precedent)"
+                    f"({node_meta.get('node_count', '?')} nodes, source: {node_source})"
                 )
             except Exception as e:
                 logger.error(f"Failed to load ascendancy nodes.json: {e}")
@@ -182,7 +209,8 @@ class AscendancyResolver:
                     logger.warning(
                         "Loaded legacy data/complete_models/all_ascendancies.json "
                         "(pre-0.5; missing Spirit Walker / Martial Artist / "
-                        "Abyssal Lich / Disciple of Varashta). Run extraction "
+                        "Abyssal Lich / Disciple of Varashta and the 1.0 "
+                        "Duelist / Shadow ascendancies). Run extraction "
                         "(#138) and re-deploy data/game/ to fix."
                     )
                 except Exception as e:
@@ -203,7 +231,7 @@ class AscendancyResolver:
         self._build_indices()
 
         # Augment the hardcoded class map with fresh-data discoveries so
-        # ``get_base_class`` returns correct values for the new 0.5
+        # ``get_base_class`` returns correct values for newly added (0.5 / 1.0)
         # ascendancies even if a caller doesn't iterate via the data dict.
         self._augment_class_map_from_data()
 
@@ -215,7 +243,7 @@ class AscendancyResolver:
         Convert the data/game/ascendancies/ascendancies.json flat-list schema
         into the resolver's expected dict-keyed-by-display-name shape.
 
-        Skips ``is_unused`` placeholder rows (the source datc64 has 14 of
+        Skips ``is_unused`` placeholder rows (the source datc64 has 10 in 1.0, 14 in 0.5, of
         them — internal slots for cut/scrapped ascendancies that ship with
         ``[DNT-UNUSED]`` display names).
         """
@@ -278,19 +306,43 @@ class AscendancyResolver:
                     if node_id in self._nodes_by_id:
                         continue
 
-                    node = AscendancyNode(
-                        id=node_id,
-                        name=node_data.get("name", node_id),
-                        ascendancy=asc_name,
-                        base_class=base_class,
-                        stats=node_data.get("stats", []),
-                        is_notable=True,
-                        is_keystone=False,
-                    )
+                    node = self._node_from_record(node_id, node_data, asc_name, base_class)
                     self._nodes_by_id[node_id] = node
                     self._nodes_by_name[node.name.lower()] = node
 
+                # Off-graph rows are indexed separately so get_ascendancy_nodes()
+                # stays the allocatable set; get_node(include_off_graph=True) finds them.
+                for node_id, node_data in asc_data.get("off_graph_nodes", {}).items():
+                    node = self._node_from_record(
+                        node_id, node_data, asc_name, base_class, off_graph=True
+                    )
+                    self._off_graph_by_id[node_id] = node
+                    self._off_graph_by_name.setdefault(node.name.lower(), node)
+
         logger.info(f"Indexed {len(self._nodes_by_id)} ascendancy nodes")
+
+    @staticmethod
+    def _node_from_record(
+        node_id: str,
+        node_data: Dict[str, Any],
+        asc_name: str,
+        base_class: str,
+        off_graph: bool = False,
+    ) -> "AscendancyNode":
+        replaces = node_data.get("replaces")
+        return AscendancyNode(
+            id=node_id,
+            name=node_data.get("name", node_id),
+            ascendancy=asc_name,
+            base_class=base_class,
+            stats=node_data.get("stats", []),
+            is_notable=node_data.get("kind", "notable") == "notable",
+            is_keystone=node_data.get("kind") == "keystone",
+            replaces=str(replaces) if replaces is not None else None,
+            replaces_name=node_data.get("replaces_name"),
+            off_graph=off_graph,
+            cut_content=bool(node_data.get("cut_content")),
+        )
 
     def get_ascendancy_info(self, ascendancy_name: str) -> Optional[Dict]:
         """
@@ -333,24 +385,27 @@ class AscendancyResolver:
 
         return nodes
 
-    def get_node(self, name_or_id: str) -> Optional[AscendancyNode]:
+    def get_node(
+        self, name_or_id: Union[str, int], include_off_graph: bool = False
+    ) -> Optional[AscendancyNode]:
         """
         Look up an ascendancy node by name or ID.
 
         Args:
             name_or_id: Node name (e.g., "Sacred Flow") or ID
+            include_off_graph: also search off-graph rows (choice options, cut content)
 
         Returns:
             AscendancyNode or None if not found
         """
         self._ensure_loaded()
+        key = str(name_or_id).strip()
 
-        # Try ID lookup first
-        if name_or_id in self._nodes_by_id:
-            return self._nodes_by_id[name_or_id]
-
-        # Try name lookup (case-insensitive)
-        return self._nodes_by_name.get(name_or_id.lower())
+        # Try ID lookup first, then name (case-insensitive)
+        node = self._nodes_by_id.get(key) or self._nodes_by_name.get(key.lower())
+        if node or not include_off_graph:
+            return node
+        return self._off_graph_by_id.get(key) or self._off_graph_by_name.get(key.lower())
 
     def get_base_class(self, ascendancy_name: str) -> Optional[str]:
         """

@@ -54,6 +54,30 @@ async def mcp():
     return instance
 
 
+class _MissingProvider:
+    """Fresh-provider stand-in that misses every support lookup, forcing
+    inspect_support_gem down its Tier-2 (skill_gems.json) fallback."""
+
+    def get_support_gem_by_name(self, name, exact_only=False):
+        return None
+
+    def get_support_gem(self, gem_id):
+        return None
+
+    def search_support_gems(self, query):
+        return []
+
+    def get_all_support_gems(self):
+        return {}
+
+
+@pytest.fixture
+def force_tier2(monkeypatch):
+    import src.mcp_server as server_mod
+
+    monkeypatch.setattr(server_mod, "get_fresh_data_provider", lambda: _MissingProvider())
+
+
 async def _call_inspect(mcp_instance, name):
     """Helper: call inspect_support_gem with the given name."""
     result = await mcp_instance._handle_inspect_support_gem({"support_name": name})
@@ -81,6 +105,11 @@ async def test_tier1_known_support_returns_existing_record(mcp):
 # ---------------------------------------------------------------------------
 # Tier 2 — Fire Attunement (only exists in skill_gems, gem_type='Support')
 #
+# NOTE (2026-12-12, PoE2 1.0): the .datc64 support_gems extract now covers
+# every released support gem (706), so no real gem is Tier-2-only any more.
+# These tests force the fallback with the `force_tier2` fixture (provider
+# misses every lookup) to keep the wiring under test.
+#
 # NOTE (2026-06-11): the original probe gem, Wildfire, graduated into the
 # 0.5 canonical support_gems extraction (data-v0.5.0-r10) and now resolves
 # via Tier 1. The fallback wiring is still load-bearing — ~347 supports
@@ -91,7 +120,7 @@ async def test_tier1_known_support_returns_existing_record(mcp):
 
 @needs_pr107
 @pytest.mark.asyncio
-async def test_tier2_resolves_via_fallback(mcp):
+async def test_tier2_resolves_via_fallback(mcp, force_tier2):
     """A skill_gems-only support resolves through the fallback. Lock the
     Data Source line so any future change that breaks the wiring is
     caught here."""
@@ -107,7 +136,7 @@ async def test_tier2_resolves_via_fallback(mcp):
 
 @needs_pr107
 @pytest.mark.asyncio
-async def test_tier2_carries_v1_schema_gap_note(mcp):
+async def test_tier2_carries_v1_schema_gap_note(mcp, force_tier2):
     """The Tier-2 fallback notes field explicitly tells the caller which
     fields aren't extracted in v1 (spirit_cost, effects, compatibility).
     Without this, an LLM might assume the silence on those fields means
@@ -123,7 +152,7 @@ async def test_tier2_carries_v1_schema_gap_note(mcp):
 
 @needs_pr107
 @pytest.mark.asyncio
-async def test_tier2_surfaces_locked_metadata(mcp):
+async def test_tier2_surfaces_locked_metadata(mcp, force_tier2):
     """The Tier-2 record's gem metadata (tags, tier, attribute
     requirements) must actually surface in the handler output."""
     text = await _call_inspect(mcp, "Fire Attunement")
@@ -132,9 +161,11 @@ async def test_tier2_surfaces_locked_metadata(mcp):
     # dropped the 'attack' tag from Fire Attunement — support+fire remain)
     assert "support" in text.lower()
     assert "fire" in text.lower()
-    # Tier and the 100 Str requirement from the same record
+    # Tier and the Str attribute weighting from the same record (the
+    # str/dex/int fields sum to 100 and are a weighting, not a flat
+    # requirement, so the formatter labels them as such since 1.0)
     assert "**Tier**: 1" in text
-    assert "100 Str" in text or "Str: 100" in text or "Str 100" in text
+    assert "Attribute weighting 100% Str" in text
 
 
 # ---------------------------------------------------------------------------

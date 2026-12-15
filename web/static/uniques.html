@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 Unique Item Browser</title>
+<style>
+  :root {
+    --bg: #0d0f13;
+    --panel: #161a21;
+    --panel-2: #1e232c;
+    --border: #2b323d;
+    --text: #d7dae0;
+    --muted: #8a929f;
+    --unique: #af6025;      /* PoE unique item orange */
+    --unique-bright: #d08a3e;
+    --boss: #e0485a;        /* boss-locked = rarest */
+    --league: #a874e0;      /* league-restricted */
+    --vendor: #4a9edb;      /* vendor / quest */
+    --general: #6b7480;     /* shared drop pool */
+    --accent: #c8a04f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #12151b, var(--bg));
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: 0.3px;
+    color: var(--unique-bright);
+    font-weight: 600;
+  }
+  .sub { color: var(--muted); font-size: 13px; }
+  .sub code { color: var(--accent); background: #00000040; padding: 1px 5px; border-radius: 4px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  /* Tier tabs */
+  .tiers { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+  .tier-tab {
+    cursor: pointer; user-select: none;
+    padding: 8px 14px; border-radius: 8px;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    transition: border-color .12s, background .12s;
+  }
+  .tier-tab:hover { border-color: #3d4655; }
+  .tier-tab .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .tier-tab .count {
+    color: var(--muted); font-size: 12px;
+    background: #00000033; padding: 0 7px; border-radius: 10px;
+  }
+  .tier-tab.active { background: var(--panel-2); }
+  .tier-tab.active[data-tier="all"]     { border-color: var(--accent); }
+  .tier-tab.active[data-tier="boss"]    { border-color: var(--boss); }
+  .tier-tab.active[data-tier="league"]  { border-color: var(--league); }
+  .tier-tab.active[data-tier="vendor"]  { border-color: var(--vendor); }
+  .tier-tab.active[data-tier="general"] { border-color: var(--general); }
+  .dot.all { background: var(--accent); } .dot.boss { background: var(--boss); }
+  .dot.league { background: var(--league); } .dot.vendor { background: var(--vendor); }
+  .dot.general { background: var(--general); }
+
+  .tier-note { color: var(--muted); font-size: 12px; margin: 6px 0 12px; min-height: 16px; }
+
+  /* Controls */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 12px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 14px;
+  }
+  .controls input[type="text"], .controls select {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 10px; font-size: 13px; outline: none;
+  }
+  .controls input[type="text"] { flex: 1; min-width: 180px; }
+  .controls input:focus, .controls select:focus { border-color: var(--accent); }
+  .controls label { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .chk { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .result-count { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  /* Cards */
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; padding-bottom: 40px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-left: 3px solid var(--general); border-radius: 10px;
+    padding: 12px 14px; transition: border-color .12s;
+  }
+  .card:hover { border-color: #3d4655; }
+  .card[data-tier="boss"]    { border-left-color: var(--boss); }
+  .card[data-tier="league"]  { border-left-color: var(--league); }
+  .card[data-tier="vendor"]  { border-left-color: var(--vendor); }
+  .card[data-tier="general"] { border-left-color: var(--general); }
+  .card-name { color: var(--unique-bright); font-weight: 600; font-size: 15px; }
+  .card-base { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: #00000033; border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.tier { color: #0d0f13; font-weight: 600; border: none; }
+  .badge.tier.boss { background: var(--boss); } .badge.tier.league { background: var(--league); }
+  .badge.tier.vendor { background: var(--vendor); } .badge.tier.general { background: var(--general); color: #fff; }
+  .badge.slot { color: var(--text); }
+  .badge.unconfirmed { color: #e0b04a; border-color: #5c4a1e; }
+  .meta { margin-top: 9px; font-size: 12.5px; color: var(--muted); }
+  .meta b { color: var(--text); font-weight: 500; }
+  details { margin-top: 9px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 12.5px; outline: none; }
+  .mods { margin: 7px 0 2px; padding-left: 2px; list-style: none; }
+  .mods li { color: #b7c4d6; font-size: 12.5px; padding: 1px 0; }
+  .mods li.implicit { color: #7a97c9; }
+
+  .status { padding: 40px 20px; text-align: center; color: var(--muted); }
+  footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 16px 20px; text-align: center; }
+  footer a { color: var(--accent); }
+  @media (max-width: 560px) { #grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Path of Exile 2 &mdash; Unique Item Browser</h1>
+    <div class="sub">
+      Browse every unique by drop rarity. Mod text and roll ranges are rendered from the
+      local 1.0 game files via <code>scripts/extract_uniques_data.py</code>; which mods a
+      unique rolls is server-side, so that list comes from PoB2 mod-id data.
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tiers" id="tiers"></div>
+  <div class="tier-note" id="tierNote"></div>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search name or base type…" autocomplete="off">
+    <select id="slot"><option value="">All slots</option></select>
+    <select id="league"><option value="">All leagues</option></select>
+    <select id="sort">
+      <option value="name">Sort: Name (A–Z)</option>
+      <option value="base">Sort: Base type</option>
+      <option value="slot">Sort: Slot</option>
+      <option value="competition_desc">Sort: Most base competition</option>
+      <option value="competition_asc">Sort: Least base competition</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="confirmed"> In-game confirmed only</label>
+    <span class="result-count" id="count"></span>
+  </div>
+
+  <div id="status" class="status">Loading unique data…</div>
+  <div id="grid"></div>
+</div>
+
+<footer>
+  Data source: game files (<code>mods.datc64</code> + stat descriptions); mod membership: PoB2 Export ids.
+  Part of the <a href="./index.html">PoE2 MCP</a> project.
+</footer>
+
+<script>
+const TIERS = [
+  { key: "all",     label: "All",         desc: "" },
+  { key: "boss",    label: "Boss-locked", desc: "Drops only from a specific boss/encounter — the rarest tier. Effectively 0% from the general pool." },
+  { key: "league",  label: "League",      desc: "Restricted to a league mechanic (e.g. Runes of Aldur, Fate of the Vaal)." },
+  { key: "vendor",  label: "Vendor",      desc: "Obtained from a vendor, quest, or fixed source rather than random drops." },
+  { key: "general", label: "General",     desc: "Drops from the shared unique pool for its base type. Rarity scales with how many uniques share that base." },
+];
+
+let ALL = [];
+let activeTier = "all";
+
+const $ = (id) => document.getElementById(id);
+const norm = (s) => (s || "").toLowerCase();
+
+function tierOf(u) { return (u.rarity && u.rarity.drop_tier) || "general"; }
+
+async function load() {
+  try {
+    const res = await fetch("./data/uniques.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    ALL = data.uniques || [];
+  } catch (e) {
+    $("status").textContent = "Failed to load unique data (" + e.message + ").";
+    return;
+  }
+  buildTiers();
+  buildFilters();
+  bind();
+  render();
+}
+
+function counts() {
+  const c = { all: ALL.length, boss: 0, league: 0, vendor: 0, general: 0 };
+  for (const u of ALL) { const t = tierOf(u); if (c[t] !== undefined) c[t]++; }
+  return c;
+}
+
+function buildTiers() {
+  const c = counts();
+  $("tiers").innerHTML = TIERS.map(t => `
+    <div class="tier-tab ${t.key === activeTier ? "active" : ""}" data-tier="${t.key}">
+      <span class="dot ${t.key}"></span>${t.label}
+      <span class="count">${c[t.key] ?? 0}</span>
+    </div>`).join("");
+  $("tiers").querySelectorAll(".tier-tab").forEach(el => {
+    el.addEventListener("click", () => {
+      activeTier = el.dataset.tier;
+      $("tiers").querySelectorAll(".tier-tab").forEach(x => x.classList.toggle("active", x === el));
+      $("tierNote").textContent = TIERS.find(t => t.key === activeTier).desc;
+      render();
+    });
+  });
+  $("tierNote").textContent = TIERS.find(t => t.key === activeTier).desc;
+}
+
+function buildFilters() {
+  const slots = [...new Set(ALL.map(u => u.slot).filter(Boolean))].sort();
+  const leagues = [...new Set(ALL.map(u => u.league).filter(Boolean))].sort();
+  $("slot").innerHTML = '<option value="">All slots</option>' +
+    slots.map(s => `<option value="${s}">${s}</option>`).join("");
+  $("league").innerHTML = '<option value="">All leagues</option>' +
+    leagues.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+}
+
+function bind() {
+  ["search", "slot", "league", "sort", "confirmed"].forEach(id =>
+    $(id).addEventListener("input", render));
+}
+
+function currentList() {
+  const q = norm($("search").value.trim());
+  const slot = $("slot").value;
+  const league = $("league").value;
+  const confirmedOnly = $("confirmed").checked;
+
+  let list = ALL.filter(u => {
+    if (activeTier !== "all" && tierOf(u) !== activeTier) return false;
+    if (slot && u.slot !== slot) return false;
+    if (league && u.league !== league) return false;
+    if (confirmedOnly && !u.confirmed_in_game_data) return false;
+    if (q && !(norm(u.name).includes(q) || norm(u.base).includes(q))) return false;
+    return true;
+  });
+
+  const comp = (u) => (u.rarity && u.rarity.base_competition) || 0;
+  const by = $("sort").value;
+  list.sort((a, b) => {
+    switch (by) {
+      case "base":  return norm(a.base).localeCompare(norm(b.base)) || norm(a.name).localeCompare(norm(b.name));
+      case "slot":  return norm(a.slot).localeCompare(norm(b.slot)) || norm(a.name).localeCompare(norm(b.name));
+      case "competition_desc": return comp(b) - comp(a) || norm(a.name).localeCompare(norm(b.name));
+      case "competition_asc":  return comp(a) - comp(b) || norm(a.name).localeCompare(norm(b.name));
+      default: return norm(a.name).localeCompare(norm(b.name));
+    }
+  });
+  return list;
+}
+
+function render() {
+  const list = currentList();
+  $("count").textContent = list.length + " item" + (list.length === 1 ? "" : "s");
+  $("status").style.display = "none";
+  $("grid").innerHTML = list.map(cardHtml).join("") ||
+    '<div class="status">No uniques match these filters.</div>';
+}
+
+function cardHtml(u) {
+  const tier = tierOf(u);
+  const comp = (u.rarity && u.rarity.base_competition) || 0;
+  const badges = [`<span class="badge tier ${tier}">${tier}</span>`];
+  if (u.slot) badges.push(`<span class="badge slot">${escapeHtml(u.slot)}</span>`);
+  if (!u.confirmed_in_game_data) badges.push(`<span class="badge unconfirmed">unconfirmed in game data</span>`);
+
+  const meta = [];
+  if (u.grants_skill) meta.push(`<div class="meta">Grants: <b>${escapeHtml(u.grants_skill)}</b></div>`);
+  if (u.league) meta.push(`<div class="meta">League: <b>${escapeHtml(u.league)}</b></div>`);
+  if (u.source) meta.push(`<div class="meta">Source: <b>${escapeHtml(u.source)}</b></div>`);
+  if (tier === "general" && comp) meta.push(`<div class="meta"><b>${comp}</b> uniques share this base</div>`);
+  if (u.sockets) meta.push(`<div class="meta">Sockets: <b>${escapeHtml(u.sockets)}</b></div>`);
+
+  const mods = (u.mods || []);
+  const modsHtml = mods.length ? `
+    <details>
+      <summary>${mods.length} mod line${mods.length === 1 ? "" : "s"}</summary>
+      <ul class="mods">${mods.map(m => `<li>${escapeHtml(m)}</li>`).join("")}</ul>
+    </details>` : "";
+
+  return `
+    <div class="card" data-tier="${tier}">
+      <div class="card-name">${escapeHtml(u.name)}</div>
+      <div class="card-base">${escapeHtml(u.base || "—")}</div>
+      <div class="badges">${badges.join("")}</div>
+      ${meta.join("")}
+      ${modsHtml}
+    </div>`;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+load();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@
     "name": "HivemindOverlord",
     "url": "https://github.com/HivemindOverlord/poe2-mcp"
   },
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "homepage": "https://github.com/HivemindOverlord/poe2-mcp",
   "repository": {
     "type": "git",

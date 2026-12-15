@@ -251,18 +251,17 @@ alembic upgrade head
 alembic downgrade -1
 ```
 
-### Direct Database Access
+### Direct Game Data Access (item search)
 
 ```python
-from src.database.manager import DatabaseManager
+from src.data.fresh_data_provider import get_fresh_data_provider
+from src.data.item_search import search_items
 
-async def query_data():
-    db = DatabaseManager()
-    await db.initialize()
-
-    items = await db.search_items("sword")
-
-    await db.close()
+provider = get_fresh_data_provider()
+items = search_items(
+    "sword", {"rarity": "normal"},
+    provider.get_all_base_items(), provider.get_all_uniques(),
+)
 ```
 
 ## Debugging

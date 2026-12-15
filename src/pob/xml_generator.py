@@ -7,9 +7,10 @@ https://github.com/HivemindOverlord/poe2-mcp
 
 import base64
 import logging
+import re
 import xml.etree.ElementTree as ET
 import zlib
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -21,43 +22,86 @@ class PoBXMLGenerator:
     Supports conversion from poe.ninja character format to PoB XML.
     """
 
-    # Class name to ID mapping
+    # PoB build-XML format constants (reconciled against PoB-PoE2 upstream
+    # src/GameVersions.lua for the 1.0 release). targetVersion is the GAME
+    # version slot (PoB's liveTargetVersion), NOT the tree version — any other
+    # value makes PoB null it and park the build on its "convert" screen.
+    TARGET_VERSION = "0_1"
+    TREE_VERSION = "1_0"
+
+    # Class name -> PoB classId. PoB re-keys tree classes by their
+    # ``integerId`` (PassiveTree.lua), so classId == integerId in TreeData/1_0.
     CLASS_IDS = {
-        "Warrior": 0,
-        "Ranger": 1,
-        "Witch": 2,
+        "Witch": 1,
+        "Ranger": 2,
         "Duelist": 3,
-        "Marauder": 4,
-        "Shadow": 5,
-        "Templar": 6,
-        "Mercenary": 7,
-        "Monk": 8,
-        "Huntress": 9,
-        "Sorceress": 10,
+        "Shadow": 4,
+        "Warrior": 6,
+        "Sorceress": 7,
+        "Huntress": 8,
+        "Mercenary": 9,
+        "Monk": 10,
         "Druid": 11,
     }
 
-    # Ascendancy to ID mapping (within class)
-    ASCENDANCY_IDS = {
-        # Warrior
-        "Titan": 1,
-        "Warbringer": 2,
-        # Ranger
-        "Deadeye": 1,
-        "Pathfinder": 2,
+    # Ascendancy name -> (ascendClassId within its class, PoB internalId).
+    # ascendClassId is the 1-based index in the 1_0 tree's class.ascendancies;
+    # internalId is emitted as ``ascendancyInternalId`` (PoB's "new format",
+    # which wins over the numeric id on load and survives tree re-ordering).
+    ASCENDANCIES = {
         # Witch
-        "Lich": 1,
-        "Infernalist": 2,
-        # Mercenary
-        "Witchhunter": 1,
-        "Gemling Legionnaire": 2,
-        # Monk
-        "Invoker": 1,
-        "Acolyte of Chayula": 2,
+        "Infernalist": (1, "Witch1"),
+        "Blood Mage": (2, "Witch2"),
+        "Lich": (3, "Witch3"),
+        "Abyssal Lich": (4, "Witch3b"),
+        # Ranger
+        "Deadeye": (1, "Ranger1"),
+        "Pathfinder": (2, "Ranger3"),
+        # Duelist
+        "Master at Arms": (1, "Duelist1"),
+        "Knight": (2, "Duelist2"),
+        # Shadow
+        "Assassin": (1, "Shadow1"),
+        "Infiltrator": (2, "Shadow2"),
+        # Warrior
+        "Titan": (1, "Warrior1"),
+        "Warbringer": (2, "Warrior2"),
+        "Smith of Kitava": (3, "Warrior3"),
         # Sorceress
-        "Stormweaver": 1,
-        "Chronomancer": 2,
+        "Stormweaver": (1, "Sorceress1"),
+        "Chronomancer": (2, "Sorceress2"),
+        "Disciple of Varashta": (3, "Sorceress3"),
+        # Huntress
+        "Amazon": (1, "Huntress1"),
+        "Spirit Walker": (2, "Huntress2"),
+        "Ritualist": (3, "Huntress3"),
+        # Mercenary
+        "Tactician": (1, "Mercenary1"),
+        "Witchhunter": (2, "Mercenary2"),
+        "Gemling Legionnaire": (3, "Mercenary3"),
+        # Monk
+        "Martial Artist": (1, "Monk1"),
+        "Invoker": (2, "Monk2"),
+        "Acolyte of Chayula": (3, "Monk3"),
+        # Druid
+        "Oracle": (1, "Druid1"),
+        "Shaman": (2, "Druid2"),
     }
+
+    # Back-compat view: ascendancy name -> ascendClassId
+    ASCENDANCY_IDS = {name: ids[0] for name, ids in ASCENDANCIES.items()}
+
+    # Ascendancy name -> base class, derived from the internalId prefix
+    # ("Witch3b" -> "Witch") so it can never drift from ASCENDANCIES.
+    ASCENDANCY_TO_CLASS = {
+        name: re.sub(r"\d+[a-z]*$", "", internal) for name, (_, internal) in ASCENDANCIES.items()
+    }
+
+    # Spellings seen in poe.ninja / older PoB exports.
+    ASCENDANCY_ALIASES = {"bloodmage": "Blood Mage", "master-at-arms": "Master at Arms"}
+
+    # What PoB writes for "no ascendancy" (PassiveTree.lua classes[0] = "None").
+    NO_ASCENDANCY = {"", "none"}
 
     # Slot name mapping from poe.ninja to PoB
     SLOT_MAPPING = {
@@ -77,6 +121,86 @@ class PoBXMLGenerator:
 
     def __init__(self):
         """Initialize the XML generator."""
+
+    @classmethod
+    def _canonical_ascendancy(cls, name: Optional[str]) -> Optional[str]:
+        """Exact PoB ascendancy name for `name` (case/alias-insensitive), else None."""
+        if not name or name.strip().lower() in cls.NO_ASCENDANCY:
+            return None
+        key = name.strip().lower()
+        key = cls.ASCENDANCY_ALIASES.get(key, key).lower()
+        return next((a for a in cls.ASCENDANCIES if a.lower() == key), None)
+
+    @classmethod
+    def _canonical_class(cls, name: Optional[str]) -> Optional[str]:
+        """Exact PoB class name for `name` (case-insensitive), else None."""
+        if not name:
+            return None
+        key = name.strip().lower()
+        return next((c for c in cls.CLASS_IDS if c.lower() == key), None)
+
+    @classmethod
+    def resolve_class_identity(cls, data: Dict[str, Any]) -> Tuple[str, Optional[str]]:
+        """Return (base class, ascendancy or None) for character data.
+
+        Accepts every shape the MCP sees: {"class": "Witch", "ascendancy":
+        "Infernalist"}, poe.ninja's {"class": "Infernalist"} (ascendancy name in
+        the class field), PoB's ascendClassName "None" for unascended, and an
+        ascendancy with no class. Raises ValueError for an unknown class or a
+        class/ascendancy mismatch instead of silently exporting a Warrior.
+        """
+        raw_class = data.get("class")
+        raw_asc = data.get("ascendancy")
+
+        ascendancy = cls._canonical_ascendancy(raw_asc)
+        if raw_asc and raw_asc.strip().lower() not in cls.NO_ASCENDANCY and not ascendancy:
+            raise ValueError(
+                f"Unknown ascendancy '{raw_asc}'. Known 1.0 ascendancies: "
+                f"{', '.join(sorted(cls.ASCENDANCIES))}"
+            )
+
+        base = cls._canonical_class(raw_class)
+        if base is None and raw_class:
+            as_asc = cls._canonical_ascendancy(raw_class)
+            if as_asc is None:
+                raise ValueError(
+                    f"Unknown class '{raw_class}'. Known 1.0 classes: "
+                    f"{', '.join(sorted(cls.CLASS_IDS))}"
+                )
+            if ascendancy and ascendancy != as_asc:
+                raise ValueError(
+                    f"class '{raw_class}' is the {as_asc} ascendancy but ascendancy "
+                    f"'{raw_asc}' was also given"
+                )
+            ascendancy = as_asc
+        if base is None:
+            if ascendancy is None:
+                raise ValueError("Character data needs a 'class' (or an 'ascendancy').")
+            base = cls.ASCENDANCY_TO_CLASS[ascendancy]
+        if ascendancy and cls.ASCENDANCY_TO_CLASS[ascendancy] != base:
+            raise ValueError(
+                f"{ascendancy} is a {cls.ASCENDANCY_TO_CLASS[ascendancy]} ascendancy, "
+                f"not {base}"
+            )
+        return base, ascendancy
+
+    @staticmethod
+    def _passive_hashes(data: Dict[str, Any]) -> List[int]:
+        """Allocated node ids from {"passives": {"hashes": [...]}} or a normalised
+        character's "passive_tree" (a plain id list or a dict with nodes/hashes)."""
+        passives = data.get("passives")
+        if isinstance(passives, dict):
+            return list(passives.get("hashes", []))
+        if isinstance(passives, list):
+            return list(passives)
+        tree = data.get("passive_tree")
+        if isinstance(tree, dict):
+            return list(
+                tree.get("hashes") or tree.get("allocated_nodes") or tree.get("nodes") or []
+            )
+        if isinstance(tree, list):
+            return [n for n in tree if isinstance(n, int) or str(n).isdigit()]
+        return []
         pass
 
     def generate(self, character_data: Dict[str, Any]) -> str:
@@ -97,6 +221,11 @@ class PoBXMLGenerator:
         Returns:
             XML string compatible with Path of Building
         """
+        base_class, ascendancy = self.resolve_class_identity(character_data)
+        character_data = dict(
+            character_data, **{"class": base_class, "ascendancy": ascendancy or ""}
+        )
+
         root = ET.Element("PathOfBuilding2")
 
         # Build section
@@ -106,7 +235,7 @@ class PoBXMLGenerator:
         self._add_import_section(root, character_data)
 
         # Spec section (passive tree)
-        if "passives" in character_data:
+        if self._passive_hashes(character_data):
             self._add_spec_section(root, character_data)
 
         # Tree section (wrapper for multiple specs)
@@ -132,13 +261,11 @@ class PoBXMLGenerator:
     def _add_build_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Build element with character metadata."""
         build = ET.SubElement(root, "Build")
-        build.set("targetVersion", "0_3")
+        build.set("targetVersion", self.TARGET_VERSION)
         build.set("level", str(data.get("level", 1)))
-        build.set("className", data.get("class", "Warrior"))
-
-        ascendancy = data.get("ascendancy", "")
-        if ascendancy:
-            build.set("ascendClassName", ascendancy)
+        build.set("className", data["class"])
+        # PoB writes "None" for an unascended character (PassiveTree.lua classes[0]).
+        build.set("ascendClassName", data.get("ascendancy") or "None")
 
         build.set("mainSocketGroup", "1")
         build.set("viewMode", "TREE")
@@ -153,26 +280,36 @@ class PoBXMLGenerator:
                 "importLink", f"https://poe.ninja/poe2/builds/char/{account}/{character}"
             )
 
+    def _set_spec_identity(self, spec: ET.Element, data: Dict[str, Any]):
+        """Set nodes / class / ascendancy / treeVersion on a Spec element.
+
+        Shared by the top-level Spec and the Tree>Spec PoB actually loads.
+        Without ``treeVersion`` PoB's TreeTab:Load falls back to
+        ``defaultTreeVersion`` ("0_1"), loading the build on the wrong tree.
+        """
+        hashes = self._passive_hashes(data)
+        spec.set("nodes", ",".join(str(h) for h in hashes))
+
+        # generate() has already resolved/validated class + ascendancy.
+        class_id = self.CLASS_IDS[data["class"]]
+        spec.set("classId", str(class_id))
+        spec.set("classInternalId", str(class_id))
+
+        ascendancy = data.get("ascendancy", "")
+        ascend_id, ascend_internal = self.ASCENDANCIES.get(ascendancy, (0, ""))
+        spec.set("ascendClassId", str(ascend_id))
+        spec.set("ascendancyInternalId", ascend_internal)
+
+        spec.set("treeVersion", self.TREE_VERSION)
+
     def _add_spec_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Spec element with passive tree allocation."""
         spec = ET.SubElement(root, "Spec")
-
-        passives = data.get("passives", {})
-        hashes = passives.get("hashes", [])
-
-        # Convert to comma-separated string
-        spec.set("nodes", ",".join(str(h) for h in hashes))
-
-        class_name = data.get("class", "Warrior")
-        spec.set("classId", str(self.CLASS_IDS.get(class_name, 0)))
-
-        ascendancy = data.get("ascendancy", "")
-        spec.set("ascendClassId", str(self.ASCENDANCY_IDS.get(ascendancy, 0)))
-
-        spec.set("treeVersion", "0_3")
+        self._set_spec_identity(spec, data)
 
         # Add jewel sockets if present
-        jewel_data = passives.get("jewel_data", {})
+        passives = data.get("passives")
+        jewel_data = passives.get("jewel_data", {}) if isinstance(passives, dict) else {}
         if jewel_data:
             sockets = ET.SubElement(spec, "Sockets")
             for node_id, jewel_info in jewel_data.items():
@@ -186,19 +323,9 @@ class PoBXMLGenerator:
         tree = ET.SubElement(root, "Tree")
         tree.set("activeSpec", "1")
 
-        # Create spec entry
-        passives = data.get("passives", {})
-        hashes = passives.get("hashes", [])
-
         spec = ET.SubElement(tree, "Spec")
         spec.set("title", "Main")
-        spec.set("nodes", ",".join(str(h) for h in hashes))
-
-        class_name = data.get("class", "Warrior")
-        spec.set("classId", str(self.CLASS_IDS.get(class_name, 0)))
-
-        ascendancy = data.get("ascendancy", "")
-        spec.set("ascendClassId", str(self.ASCENDANCY_IDS.get(ascendancy, 0)))
+        self._set_spec_identity(spec, data)
 
     def _add_items_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Items element with equipment."""

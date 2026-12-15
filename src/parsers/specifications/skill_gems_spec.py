@@ -1,0 +1,281 @@
+"""
+Skill/support gem .datc64 spec (PoE2 1.0, mapped 2026-12-12).
+
+Joins the gem item tables into one record per gem, purely from game files:
+
+    skillgems ──BaseItemType──> baseitemtypes (display name)
+       │ ──GemEffects[]──> gemeffects ──GrantedEffect──> grantedeffects
+       │                      └─Tags[]──> gemtags (display tag names)
+       └─GemLevelProgression──> itemexperienceperlevel (PlayerLevel per gem level)
+    supportgems ──SkillGem──> skillgems
+
+Column offsets below were read from the PoB2 1.0 Export/spec.lua column
+order (whose computed widths match the 1.0 row sizes exactly for every
+table here) and then verified against known rows (Fireball, Arc, Herald
+of Ash, every support's IsSupport flag). The schema-fingerprint gate
+(data/game/schema_fingerprints.json) fails loudly if any width moves.
+
+Datc64 conventions (see docs/DATC64_FORMAT.md):
+  * String  = u64 offset (relative to the 0xBB magic) to UTF-16LE text
+  * Key     = 16 bytes: u64 row index (+ u64 unused); null = 0xFEFE...FE
+  * List    = u64 count + u64 offset to the packed element array
+"""
+
+from __future__ import annotations
+
+import struct
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from .granted_effects_spec import MAGIC, read_utf16_string
+
+NULL_KEY = 0xFEFEFEFEFEFEFEFE
+
+# table -> (expected 1.0 row size, {field: (offset, kind)})
+#   kinds: str, key, i32, bool, f32, list_key, list_i32
+LAYOUTS: Dict[str, tuple] = {
+    "skillgems": (
+        250,
+        {
+            "base_item_type": (0, "key"),
+            "str": (16, "i32"),
+            "dex": (20, "i32"),
+            "int": (24, "i32"),
+            "is_support": (61, "bool"),
+            "gem_colour": (83, "i32"),
+            "min_level_req": (87, "i32"),
+            "gem_level_progression": (91, "key"),
+            "gem_effects": (140, "list_key"),
+            "tier": (177, "i32"),
+            "support_tier": (203, "i32"),
+        },
+    ),
+    "gemeffects": (
+        146,
+        {
+            "id": (0, "str"),
+            "name": (8, "str"),
+            "granted_effect": (16, "key"),
+            "description": (32, "str"),
+            "secondary_support_name": (40, "str"),
+            "tags": (48, "list_key"),
+            "additional_granted_effects": (100, "list_key"),
+            "spirit_gem": (116, "bool"),
+        },
+    ),
+    "supportgems": (
+        94,
+        {"skill_gem": (0, "key"), "family": (28, "list_key"), "lineage": (44, "bool")},
+    ),
+    "supportgemfamily": (16, {"id": (0, "str"), "name": (8, "str")}),
+    "activeskilltype": (24, {"id": (0, "str")}),
+    "stats": (106, {"id": (0, "str")}),
+    "grantedeffectstatsets": (
+        125,
+        {
+            "id": (0, "str"),
+            "constant_stats": (40, "list_key"),
+            "constant_stat_values": (56, "list_i32"),
+            "base_effectiveness": (72, "f32"),
+            "incremental_effectiveness": (76, "f32"),
+        },
+    ),
+    "grantedeffectstatsetsperlevel": (
+        180,
+        {
+            "stat_set": (0, "key"),
+            "gem_level": (16, "i32"),
+            "additional_stat_values": (44, "list_i32"),
+            "additional_boolean_stats": (76, "list_key"),
+            "additional_stats": (124, "list_key"),
+        },
+    ),
+    "gemtags": (64, {"id": (0, "str"), "name": (8, "str")}),
+    "baseitemtypes": (365, {"id": (0, "str"), "name": (32, "str")}),
+    "itemexperienceperlevel": (
+        28,
+        {"type": (0, "key"), "level": (16, "i32"), "player_level": (24, "i32")},
+    ),
+    "grantedeffects": (
+        298,
+        {
+            "id": (0, "str"),
+            "is_support": (8, "bool"),
+            "support_types": (9, "list_key"),
+            "add_types": (34, "list_key"),
+            "exclude_types": (50, "list_key"),
+            "cast_time": (76, "i32"),
+            "stat_set": (169, "key"),
+        },
+    ),
+}
+
+
+class Datc64Table:
+    """Minimal typed reader over one .datc64 table."""
+
+    def __init__(self, path: Path, expected_row_size: Optional[int] = None):
+        self.path = Path(path)
+        self.data = self.path.read_bytes()
+        self.row_count = struct.unpack_from("<I", self.data, 0)[0]
+        self.magic_pos = self.data.find(MAGIC)
+        if self.magic_pos < 4:
+            raise ValueError(f"{self.path.name}: no datc64 magic")
+        self.row_size = (self.magic_pos - 4) // self.row_count if self.row_count else 0
+        if expected_row_size is not None and self.row_size != expected_row_size:
+            raise ValueError(
+                f"{self.path.name}: row size {self.row_size} != spec {expected_row_size} "
+                f"- layout changed, re-map skill_gems_spec.LAYOUTS"
+            )
+
+    def _base(self, row: int) -> int:
+        return 4 + row * self.row_size
+
+    def read(self, row: int, offset: int, kind: str):
+        b = self._base(row) + offset
+        d = self.data
+        if kind == "i32":
+            return struct.unpack_from("<i", d, b)[0]
+        if kind == "f32":
+            return struct.unpack_from("<f", d, b)[0]
+        if kind == "bool":
+            return d[b] == 1
+        if kind == "str":
+            return read_utf16_string(d, self.magic_pos, struct.unpack_from("<Q", d, b)[0]) or ""
+        if kind == "key":
+            v = struct.unpack_from("<Q", d, b)[0]
+            return None if v == NULL_KEY or v >= 1 << 32 else v
+        if kind in ("list_key", "list_i32"):
+            count, off = struct.unpack_from("<QQ", d, b)
+            if count == 0 or count > 4096:
+                return []
+            start = self.magic_pos + off
+            if kind == "list_i32":
+                return list(struct.unpack_from(f"<{count}i", d, start))
+            return [struct.unpack_from("<Q", d, start + 16 * k)[0] for k in range(count)]
+        raise ValueError(kind)
+
+    def row(self, row: int, layout: Dict[str, tuple]) -> dict:
+        return {name: self.read(row, off, kind) for name, (off, kind) in layout.items()}
+
+    def rows(self, layout: Dict[str, tuple]) -> List[dict]:
+        return [self.row(i, layout) for i in range(self.row_count)]
+
+
+@dataclass
+class GemRecord:
+    """One gem item, joined across the gem tables."""
+
+    skillgem_row: int
+    base_item_id: str
+    name: str
+    is_support: bool
+    requirements: Dict[str, int]
+    tier: int
+    gem_colour: int
+    effects: List[dict] = field(default_factory=list)  # gemeffects rows (resolved)
+    level_requirements: Dict[int, int] = field(default_factory=dict)  # gem level -> player level
+
+
+class SkillGemTables:
+    """Joined, read-only view over the 1.0 gem tables."""
+
+    def __init__(self, balance_dir: Path):
+        self.balance_dir = Path(balance_dir)
+        self._tables: Dict[str, Datc64Table] = {}
+
+    def table(self, name: str) -> Datc64Table:
+        if name not in self._tables:
+            size = LAYOUTS[name][0]
+            self._tables[name] = Datc64Table(self.balance_dir / f"{name}.datc64", size)
+        return self._tables[name]
+
+    def _rows(self, name: str) -> List[dict]:
+        return self.table(name).rows(LAYOUTS[name][1])
+
+    def gems(self) -> List[GemRecord]:
+        """Every skillgems row joined to its name, effects, tags and level reqs."""
+        skillgems = self._rows("skillgems")
+        gemeffects = self._rows("gemeffects")
+        gemtags = self._rows("gemtags")
+        ge = self._rows("grantedeffects")
+        bit = self.table("baseitemtypes")
+        bit_layout = LAYOUTS["baseitemtypes"][1]
+
+        progression: Dict[int, Dict[int, int]] = {}
+        for r in self._rows("itemexperienceperlevel"):
+            if r["type"] is not None:
+                progression.setdefault(r["type"], {})[r["level"]] = r["player_level"]
+
+        out: List[GemRecord] = []
+        for i, sg in enumerate(skillgems):
+            if sg["base_item_type"] is None:
+                continue
+            base = bit.row(sg["base_item_type"], bit_layout)
+            effects = []
+            for e in sg["gem_effects"]:
+                if e >= len(gemeffects):
+                    continue
+                gef = gemeffects[e]
+                gid = gef["granted_effect"]
+                effects.append(
+                    {
+                        "gem_effect_id": gef["id"],
+                        "name": gef["name"],
+                        "granted_effect_id": (
+                            ge[gid]["id"] if gid is not None and gid < len(ge) else None
+                        ),
+                        "granted_effect_is_support": (
+                            ge[gid]["is_support"] if gid is not None and gid < len(ge) else None
+                        ),
+                        "cast_time_ms": (
+                            ge[gid]["cast_time"] if gid is not None and gid < len(ge) else None
+                        ),
+                        "additional_granted_effect_ids": [
+                            ge[a]["id"] for a in gef["additional_granted_effects"] if a < len(ge)
+                        ],
+                        "tags": [gemtags[t]["id"] for t in gef["tags"] if t < len(gemtags)],
+                        "tag_names": [
+                            gemtags[t]["name"]
+                            for t in gef["tags"]
+                            if t < len(gemtags) and gemtags[t]["name"]
+                        ],
+                        "spirit_gem": gef["spirit_gem"],
+                        "secondary_support_name": gef["secondary_support_name"] or None,
+                    }
+                )
+            # PoB parity: level requirement is the running max of the gem's
+            # ItemExperiencePerLevel.PlayerLevel (monotonic across levels).
+            reqs: Dict[int, int] = {}
+            prog = (
+                progression.get(sg["gem_level_progression"])
+                if sg["gem_level_progression"] is not None
+                else None
+            )
+            running = 0
+            for lvl in sorted(prog or {}):
+                running = max(running, prog[lvl])
+                reqs[lvl] = running
+            out.append(
+                GemRecord(
+                    skillgem_row=i,
+                    base_item_id=base["id"],
+                    name=base["name"],
+                    is_support=sg["is_support"],
+                    requirements={"str": sg["str"], "dex": sg["dex"], "int": sg["int"]},
+                    tier=sg["tier"],
+                    gem_colour=sg["gem_colour"],
+                    effects=effects,
+                    level_requirements=reqs,
+                )
+            )
+        return out
+
+
+def load_skill_gem_tables(extracted_root: Path | str) -> SkillGemTables:
+    root = Path(extracted_root)
+    balance = root / "data" / "balance"
+    if not balance.exists():
+        balance = root / "Data" / "balance"
+    return SkillGemTables(balance)

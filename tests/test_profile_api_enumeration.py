@@ -143,8 +143,8 @@ async def test_list_account_characters():
     api = _api()
     chars = await api.list_account_characters("Tomawar40-2671")
     assert chars == CHAR_LIST
-    # SSE first, then the versioned list URL
-    assert "/poe2/api/events/characters/Tomawar40-2671" in api.client.requested[0]
+    # 1.0 unified SSE first, then the versioned list URL
+    assert "/api/events?account=Tomawar40-2671&game=poe2&view=characters" in api.client.requested[0]
     assert "/poe2/api/profile/characters/Tomawar40-2671/4197557768" in api.client.requested[1]
 
 
@@ -176,30 +176,112 @@ async def test_resolve_unknown_character_returns_none():
 
 
 # ---------------------------------------------------------------------------
-# PoB export via profile flow
+# PoB export: removed stub (poe.ninja no longer allows this function)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.asyncio
-async def test_get_pob_import_via_profile_flow():
-    """League auto-resolved from enumeration, export read from charModel."""
+async def test_get_pob_import_is_removed_stub():
+    """The export lived in the Cloudflare-protected character model; the stub
+    returns None, sets model_status='removed' and makes NO request (not even
+    the unprotected enumeration that used to resolve the league)."""
     api = _api()
-    code = await api.get_pob_import("Tomawar40-2671", "TomawarTheSeventh")
-    assert code == "eNrFAKEEXPORT"
-    # The resolved slug must appear in the char-level SSE + model URLs
-    char_urls = [u for u in api.client.requested if "runesofaldur" in u]
-    assert any("/poe2/api/events/character/" in u for u in char_urls)
-    assert any("/model/" in u for u in char_urls)
+    assert await api.get_pob_import("Tomawar40-2671", "TomawarTheSeventh") is None
+    assert api.model_status == "removed"
+    assert api.client.requested == []
+
+
+# ---------------------------------------------------------------------------
+# 1.0 endpoint shapes (re-mined 2026-12-12): unified /api/events SSE with
+# named events, Cloudflare-protected character model.
+# ---------------------------------------------------------------------------
+
+# Verbatim shape of the 1.0 owner-view stream: a 'profile' privacy event
+# precedes the versioned event and carries no version.
+SSE_1_0_OWNER = [
+    ":",
+    "",
+    "event: profile",
+    'data: {"private":false}',
+    "",
+    "event: character",
+    'data: {"version":216,"id":"poe2:7b1480a236a9"}',
+    "",
+]
+SSE_1_0_NOTFOUND = ["event: notfound", "data:", ""]
 
 
 @pytest.mark.asyncio
-async def test_get_pob_import_no_export_in_model():
+async def test_sse_skips_versionless_events():
     api = _api()
-    api.client.model_payload = {"type": "full", "charModel": {"name": "X"}}
-    assert await api.get_pob_import("Acct", "TomawarTheSeventh") is None
+    api.client.sse_lines = SSE_1_0_OWNER
+    assert await api._read_sse_version("https://poe.ninja/api/events?x=1", "character") == 216
 
 
 @pytest.mark.asyncio
-async def test_get_pob_import_unknown_character():
+async def test_sse_event_filter_ignores_other_named_events():
     api = _api()
-    assert await api.get_pob_import("Acct", "NoSuchChar") is None
+    api.client.sse_lines = ["event: characters", 'data: {"version":337}', ""]
+    assert await api._read_sse_version("u", "character") is None
+    assert await api._read_sse_version("u", "characters") == 337
+
+
+@pytest.mark.asyncio
+async def test_sse_notfound_event_returns_none():
+    api = _api()
+    api.client.sse_lines = SSE_1_0_NOTFOUND
+    assert await api._read_sse_version("u", "character") is None
+
+
+def test_events_url_sorted_and_encoded():
+    api = _api()
+    url = api._events_url(
+        view="character", name="Char Name", game="poe2", account="A#1", league="l"
+    )
+    assert url == (
+        "https://poe.ninja/api/events?account=A%231&game=poe2&league=l&name=Char%20Name"
+        "&view=character"
+    )
+
+
+@pytest.mark.asyncio
+async def test_fetch_char_model_is_removed_stub():
+    """1.0 moved the model behind Cloudflare (/api/protected/..., 403 for
+    automated clients) and poe.ninja lists it as not for third-party use.
+    The fetch is a stub now: no SSE, no model request, status 'removed'."""
+    api = _api()
+    assert await api._fetch_char_model("Acct", "conquerorsofwraeclast", "Char") is None
+    assert api.model_status == "removed"
+    assert api.client.requested == []
+
+
+def test_removed_stub_deletes_character_version_helper():
+    """Only the removed model flow used the per-character SSE version."""
+    assert not hasattr(PoeNinjaAPI, "_character_version")
+
+
+@pytest.mark.asyncio
+async def test_character_fetcher_removed_stub_notice():
+    """CharacterFetcher hands the player the 'no longer allows' notice, sends
+    no poe.ninja request and skips the (useless) ladder/scrape fallbacks."""
+    from src.api.character_fetcher import CharacterFetcher
+
+    api = _api()
+
+    fetcher = CharacterFetcher.__new__(CharacterFetcher)
+    fetcher.cache_manager = None
+    fetcher.ninja_api = api
+    fetcher.last_error_message = ""
+
+    async def _boom(*a, **k):
+        raise AssertionError("fallback should not run when the poe.ninja lookup is removed")
+
+    fetcher.get_character_from_ladder = _boom
+    fetcher._scrape_character_direct = _boom
+
+    result = await fetcher.get_character("Acct", "Char", "Conquerors of Wraeclast")
+    assert result is None
+    assert fetcher.poe_ninja_removed is True
+    assert "poe.ninja no longer allows this function" in fetcher.last_error_message
+    assert "import_pob" in fetcher.last_error_message
+    assert api.client.requested == []

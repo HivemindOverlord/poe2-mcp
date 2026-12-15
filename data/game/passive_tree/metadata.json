@@ -1,31 +1,50 @@
 {
   "dataset": "passive_tree",
   "filename": "tree.json",
-  "patch_version": "0.5",
-  "patch_name": "Return of the Ancients",
-  "patch_released": "2026-05-29",
-  "extracted_at": "2026-05-30T13:46:00Z",
+  "patch_version": "1.0",
+  "patch_name": "1.0 Full Release",
+  "patch_released": "2026-12-11",
+  "extracted_at": "2026-12-12T21:23:46Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_files": [
-    "Bundles2/data/balance/passiveskills.datc64",
-    "Bundles2/data/balance/passivetreeexpansionjewels.datc64",
-    "Bundles2/data/balance/masteryeffects.datc64"
+    "Data/balance/passiveskills.datc64",
+    "Data/balance/stats.datc64",
+    "Data/balance/ascendancy.datc64",
+    "Data/balance/ascendancypassiveskilloverrides.datc64",
+    "Data/balance/characters.datc64",
+    "Data/balance/skillgems.datc64",
+    "Data/balance/baseitemtypes.datc64",
+    "Data/balance/passiveskillmasteryeffects.datc64",
+    "Data/statdescriptions/passive_skill_stat_descriptions.csd (+ includes)",
+    "metadata/passiveskillgraph.psg"
   ],
-  "extractor": "scripts/extract_complete_passive_tree.py",
-  "record_count": 9605,
-  "keystones": 82,
-  "notables": 2151,
+  "source_row_count": 10948,
+  "source_row_size": 500,
+  "extractor": "scripts/extract_passive_tree_v2.py",
+  "record_count": 10948,
+  "graph_node_count": 5613,
+  "keystones": 165,
+  "notables": 2491,
+  "graph_keystones": 38,
+  "graph_notables": 1407,
   "ascendancy_classes_iterated": 37,
-  "mastery_effects": 332,
-  "sha256": "01884bd55889a86237606fe787674a8a49e8c2b531f0a3a1f8b6e77944573071",
-  "bytes": 4989323,
+  "ascendancy_nodes": 519,
+  "mastery_effects": 326,
+  "sha256": "d983f1eadbce56962b987e2a9c144664bcf65264e9695ffa68ab1862e1f48bdd",
+  "bytes": 8193718,
   "schema_notes": [
-    "Top-level keys: metadata, ascendancy_classes, nodes (dict keyed by node ID string), mastery_effects.",
-    "PoE2 0.5 grew the tree by ~32% (3.78 MB -> 4.99 MB; pre-0.5 had ~4094 resolvable nodes, 0.5 has 9605)."
+    "Top-level keys: metadata, ascendancy_classes, nodes (dict keyed by string Id), mastery_effects.",
+    "node_id is PassiveSkillNodeId (@48) - the poe.ninja / PSG / PoB node id. The pre-1.0 'graph_id' field was the Stats list COUNT misread as an id and has been removed.",
+    "stats are rendered from stat ids+values via the game's .csd stat descriptions (src/parsers/csd_renderer.py); stat_values keeps the raw {stat_id: value} map.",
+    "'Grants Skill', 'Grants N Passive Skill Points' and weapon-set point lines are composed from the GrantedSkill / PassivePointsGranted / WeaponPointsGranted columns.",
+    "ascendancy is the display name for active ascendancies, '' for none or [DNT-UNUSED].",
+    "replaces / replaces_name (swap-in override rows only, e.g. Abyssal Lich) name the base ascendancy graph node the row takes the place of (ascendancypassiveskilloverrides.datc64).",
+    "in_tree_graph=false rows are not placed on passiveskillgraph.psg (anoint-only, atlas, quest, swap-in variants...).",
+    "1.0 layout: passiveskills row 487->500 bytes (ReminderTexts list removed at @119; 7 trailing columns added). See src/parsers/specifications/passiveskills_spec.py."
   ],
   "known_caveats": [
-    "Ascendancy nodes extraction returned 0 - the extractor's ascendancy-detection logic did not fire against 0.5 data. The 6 reworked ascendancies (Acolyte of Chayula, Blood Mage, Chronomancer, Gemling Legionnaire, Pathfinder, Witchhunter) and 2 new ones (Martial Artist, Spirit Walker) are NOT yet broken out into per-ascendancy node sets in this extract. Pending follow-up fix.",
-    "Stat enrichment uses pre-0.5 reference files (psg_passive_nodes.json, merged_passive_tree.json, passive_tree_positions.json) - structural data is fresh 0.5 but some stat text may be stale."
+    "62 stat ids have no description in the passive csd chain (mostly *_no_display / internal stack caps); they remain in stat_values only.",
+    "x/y in data/psg_passive_nodes.json use PSG group coordinates + client orbit radii (psg+pob precedent). Ascendancy groups keep raw PSG coordinates, not PoB's re-arranged display layout."
   ],
   "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data."
 }

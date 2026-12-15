@@ -1,10 +1,14 @@
 {
   "metadata": {
-    "source_file": "C:\\Users\\tanki\\poe2-mcp\\data\\extracted\\data\\alternatepassiveskills.datc64",
-    "extraction_date": "2026-01-16T21:45:51.335808Z",
+    "source_file": "data/extracted/Data/balance/alternatepassiveskills.datc64",
+    "patch_version": "1.0",
     "tree_version": 7,
     "faction": "Abyss",
     "jewel_name": "Undying Hate",
+    "jewel_mod": "UniqueJewelAlternateTreeInRadiusAbyssal",
+    "seed_min": 79,
+    "seed_max": 30977,
+    "radius": 1500,
     "total_keystones": 5,
     "total_notables": 30
   },
@@ -14,35 +18,40 @@
       "name": "Sacrifice of Flesh",
       "leader": "Amanamu",
       "spawn_weight": 100,
-      "flavor_text": "I pledge my soul to you, Liege of the Lightless, and vow to conquer nations in your name!"
+      "flavor_text": "I pledge my soul to you, Liege of the Lightless, and vow to conquer nations in your name!",
+      "stat_id": "keystone_amanamus_defiance"
     },
     {
       "id": "abyss_keystone_2",
       "name": "Sacrifice of Loyalty",
-      "leader": "Ulaman",
+      "leader": "Kulemak",
       "spawn_weight": 100,
-      "flavor_text": "I pledge my soul to you, Lord of Liches, and vow to end the scourge of Life itself!"
+      "flavor_text": "I pledge my soul to you, Lord of Liches, and vow to end the scourge of Life itself!",
+      "stat_id": "keystone_kulemaks_sovereignty"
     },
     {
       "id": "abyss_keystone_3",
       "name": "Sacrifice of Mind",
       "leader": "Kurgal",
       "spawn_weight": 100,
-      "flavor_text": "I pledge my soul to you, the Blackblooded, and vow to usurp the power of Darkness!"
+      "flavor_text": "I pledge my soul to you, the Blackblooded, and vow to usurp the power of Darkness!",
+      "stat_id": "keystone_kurgals_ambition"
     },
     {
       "id": "abyss_keystone_4",
       "name": "Sacrifice of Blood",
-      "leader": "Tacati",
+      "leader": "Tecrod",
       "spawn_weight": 100,
-      "flavor_text": "I pledge my soul to you, Hated Slave, and vow to exact revenge upon your kind!"
+      "flavor_text": "I pledge my soul to you, Hated Slave, and vow to exact revenge upon your kind!",
+      "stat_id": "keystone_tecrods_brutality"
     },
     {
       "id": "abyss_keystone_5",
       "name": "Sacrifice of Sight",
-      "leader": "Doryani",
+      "leader": "Ulaman",
       "spawn_weight": 100,
-      "flavor_text": "I pledge my soul to you, Sovereign of the Well, and vow to bring eternal night!"
+      "flavor_text": "I pledge my soul to you, Sovereign of the Well, and vow to bring eternal night!",
+      "stat_id": "keystone_ulamans_vision"
     }
   ],
   "notables": [
@@ -93,7 +102,7 @@
     },
     {
       "id": "abyss_notable_10",
-      "name": "Expidited Horrors",
+      "name": "Expedited Horrors",
       "spawn_weight": 100
     },
     {
@@ -113,7 +122,7 @@
     },
     {
       "id": "abyss_notable_14",
-      "name": "Gluttenous Presence",
+      "name": "Gluttonous Presence",
       "spawn_weight": 100
     },
     {

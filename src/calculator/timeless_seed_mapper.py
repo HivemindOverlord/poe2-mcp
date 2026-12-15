@@ -32,23 +32,27 @@ from .tinymt32 import TinyMT32
 logger = logging.getLogger(__name__)
 
 
-# Abyss faction leader-to-keystone mapping
+# Abyss faction leader-to-keystone mapping, in abyss_keystone_1..5 order.
+# Leaders come from each keystone row's stat in 1.0 alternatepassiveskills.datc64
+# (keystone_amanamus_defiance, keystone_kulemaks_sovereignty, keystone_kurgals_ambition,
+#  keystone_tecrods_brutality, keystone_ulamans_vision).
 ABYSS_LEADERS = {
     "Amanamu": "Sacrifice of Flesh",
-    "Ulaman": "Sacrifice of Loyalty",
+    "Kulemak": "Sacrifice of Loyalty",
     "Kurgal": "Sacrifice of Mind",
-    "Tacati": "Sacrifice of Blood",
-    "Doryani": "Sacrifice of Sight",
+    "Tecrod": "Sacrifice of Blood",
+    "Ulaman": "Sacrifice of Sight",
 }
 
-# Alternate spellings/variations
+# Alternate spellings/variations ("tacati"/"doryani" were pre-1.0 guesses for slots 4/5)
 LEADER_ALIASES = {
     "amanamu": "Amanamu",
-    "ulaman": "Ulaman",
+    "kulemak": "Kulemak",
     "kurgal": "Kurgal",
-    "tacati": "Tacati",
-    "tecrod": "Tacati",  # Alternate name seen in some sources
-    "doryani": "Doryani",
+    "tecrod": "Tecrod",
+    "tacati": "Tecrod",
+    "ulaman": "Ulaman",
+    "doryani": "Ulaman",
 }
 
 
@@ -272,7 +276,7 @@ class TimelessSeedMapper:
         Args:
             socket_id: The psg_id of the jewel socket
             seed: Timeless Jewel seed (79-30977 for Undying Hate)
-            tribute: Leader name (Amanamu, Ulaman, Kurgal, Tacati, Doryani)
+            tribute: Leader name (Amanamu, Kulemak, Kurgal, Tecrod, Ulaman)
             radius: Jewel radius (default: 1500 for Very Large)
 
         Returns:
@@ -455,7 +459,7 @@ def analyze_undying_hate(
     Args:
         socket_id: Jewel socket node ID
         seed: Seed number (79-30977)
-        tribute: Leader name (Amanamu, Ulaman, Kurgal, Tacati, Doryani)
+        tribute: Leader name (Amanamu, Kulemak, Kurgal, Tecrod, Ulaman)
         radius: Jewel radius (default 1500 for Very Large)
 
     Returns:

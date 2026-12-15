@@ -1,0 +1,186 @@
+{
+ "economyLeagues": [
+  {
+   "name": "Conquerors of Wraeclast",
+   "url": "conquerorsofwraeclast",
+   "displayName": "Conquerors of Wraeclast",
+   "hardcore": false,
+   "indexed": true,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Conquerors of Wraeclast",
+   "url": "conquerorsofwraeclasthc",
+   "displayName": "HC Conquerors of Wraeclast",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "Standard",
+   "url": "standard",
+   "displayName": "Standard",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "Hardcore",
+   "url": "hardcore",
+   "displayName": "Hardcore",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "Early Access",
+   "url": "earlyaccess",
+   "displayName": "Early Access",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Early Access",
+   "url": "earlyaccesshc",
+   "displayName": "HC Early Access",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  }
+ ],
+ "oldEconomyLeagues": [
+  {
+   "name": "Forbidden Rites",
+   "url": "forbiddenrites",
+   "displayName": "Forbidden Rites",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "Runes of Aldur",
+   "url": "runesofaldur",
+   "displayName": "Runes of Aldur",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Forbidden Rites",
+   "url": "forbiddenriteshc",
+   "displayName": "HC Forbidden Rites",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Runes of Aldur",
+   "url": "runesofaldurhc",
+   "displayName": "HC Runes of Aldur",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  }
+ ],
+ "buildLeagues": [
+  {
+   "name": "Conquerors of Wraeclast",
+   "url": "conquerorsofwraeclast",
+   "displayName": "Conquerors of Wraeclast",
+   "hardcore": false,
+   "indexed": true,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Conquerors of Wraeclast",
+   "url": "conquerorsofwraeclasthc",
+   "displayName": "HC Conquerors of Wraeclast",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "SSF Conquerors of Wraeclast",
+   "url": "conquerorsofwraeclastssf",
+   "displayName": "SSF Conquerors of Wraeclast",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "HC SSF Conquerors of Wraeclast",
+   "url": "conquerorsofwraeclasthcssf",
+   "displayName": "HC SSF Conquerors of Wraeclast",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "Standard",
+   "url": "standard",
+   "displayName": "Standard",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "alabamabeachmouseJAM (PL88906)",
+   "url": "pl88906",
+   "displayName": "alabamabeachmouseJAM",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": true
+  },
+  {
+   "name": "Jonathans Backdoor (PL89415)",
+   "url": "pl89415",
+   "displayName": "Jonathans Backdoor",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": true
+  },
+  {
+   "name": "Conquerors Private League (PL89362)",
+   "url": "pl89362",
+   "displayName": "Conquerors Private League",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": true
+  }
+ ],
+ "oldBuildLeagues": [
+  {
+   "name": "Forbidden Rites",
+   "url": "forbiddenrites",
+   "displayName": "Forbidden Rites",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "Runes of Aldur",
+   "url": "runesofaldur",
+   "displayName": "Runes of Aldur",
+   "hardcore": false,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Forbidden Rites",
+   "url": "forbiddenriteshc",
+   "displayName": "HC Forbidden Rites",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  },
+  {
+   "name": "HC Runes of Aldur",
+   "url": "runesofaldurhc",
+   "displayName": "HC Runes of Aldur",
+   "hardcore": true,
+   "indexed": false,
+   "isPrivate": false
+  }
+ ]
+}

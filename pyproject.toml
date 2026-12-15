@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=62.3", "wheel"]  # 62.3: recursive ** globs in package-data
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "poe2-mcp"
 version = "1.0.0"
 description = "AI-powered Path of Exile 2 build optimization MCP server"
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "AGPL-3.0-or-later"}
 requires-python = ">=3.9"
 authors = [
     {name = "HivemindOverlord", email = "connor@portertech.llc"}
@@ -25,7 +25,7 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: End Users/Desktop",
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
@@ -99,7 +99,11 @@ where = ["."]
 include = ["src*"]
 
 [tool.setuptools.package-data]
-src = ["../data/*.json", "../config.yaml"]
+# data/game/** is the 1.0 canonical game data (passive tree, gems, stats,
+# stat descriptions, ascendancies, keywords). The data release zip only adds
+# the files listed in CANONICAL_FILES, so without this a pip install has none
+# of it (#210).
+src = ["../data/*.json", "../data/game/**/*.json", "../config.yaml"]
 
 [tool.black]
 line-length = 100
