@@ -35,6 +35,16 @@ ALIASES = {
     "es": "EnergyShield",
     "aoe": "AoESkill",
     "dualwield": "DualWield",
+    # Verb or noun forms players type where the game id uses another form
+    "bleed": "Bleeding",
+    "wither": "Withered",
+    "fortify": "Fortified",
+    "cull": "CullingStrike",
+    "cooldown": "CooldownRecovery",
+    # The three charge types share one "Charges" definition
+    "endurancecharge": "Charges",
+    "frenzycharge": "Charges",
+    "powercharge": "Charges",
 }
 
 
@@ -102,13 +112,16 @@ class KeywordDefinitions:
         self._load()
         if not query or not query.strip():
             return None
-        for key in _variants(query):
+        variants = list(_variants(query))
+        for key in variants:
             hit = self._by_key.get(key)
             if hit:
                 return hit
-        alias = ALIASES.get(_norm(query))
-        if alias:
-            return self._by_id.get(alias)
+        # Aliases go second so a real id or term always wins over them
+        for key in variants:
+            alias = ALIASES.get(key)
+            if alias:
+                return self._by_id.get(alias)
         return None
 
     def get_by_id(self, keyword_id: str) -> Optional[Dict[str, Any]]:

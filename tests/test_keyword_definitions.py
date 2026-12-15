@@ -98,6 +98,13 @@ def test_missing_file_is_empty(tmp_path):
         ("dual wield", "does not confer any passive benefits"),
         ("chill", "8 seconds on non-players"),
         ("flammability", "1% chance to Ignite the target for every 5%"),
+        ("bleed", "Physical damage over time"),
+        ("wither", "Damage Over Time Taken"),
+        ("fortify", "doubles your Stun Threshold"),
+        ("cull", "35% or below"),
+        ("cooldown", "Cooldown Recovery Rate"),
+        ("frenzy charges", "do not grant any inherent benefits"),
+        ("endurance charge", "15 seconds"),
     ],
 )
 def test_real_definitions(kw, query, phrase):
