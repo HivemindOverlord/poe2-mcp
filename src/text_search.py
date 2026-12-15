@@ -8,7 +8,10 @@ helpers without triggering full mcp_server initialization.
 from __future__ import annotations
 
 import difflib
-from typing import Iterable, List
+import re
+from typing import Callable, Iterable, List, Sequence, Tuple, TypeVar
+
+T = TypeVar("T")
 
 
 def did_you_mean(query: str, candidates: Iterable[str], k: int = 5) -> List[str]:
@@ -74,3 +77,49 @@ def did_you_mean(query: str, candidates: Iterable[str], k: int = 5) -> List[str]
                             return out
                     break
     return out
+
+
+def rank_name_matches(
+    query: str,
+    items: Sequence[T],
+    name_of: Callable[[T], str],
+    ids_of: Callable[[T], Iterable[str]] = lambda _item: (),
+) -> List[Tuple[T, bool]]:
+    """Rank records by how well their name/ids match ``query``.
+
+    Returns ``(item, is_exact)`` pairs, best first:
+      1. Exact (case-insensitive) match on the display name.
+      2. Exact match on any id.
+      3. Substring hits on name or id, ranked so a whole-word name hit
+         beats a mid-word hit, a prefix beats a later position, and a
+         shorter name beats a longer one.
+
+    Exists because several inspect_* handlers took the FIRST substring hit
+    in file order, so "Sunder" resolved to "Elemental Sundering" and
+    "Parry" to "Arcane Parry" even though exact-name gems exist.
+    """
+    q = (query or "").strip().lower()
+    if not q:
+        return []
+
+    exact_name: List[Tuple[T, bool]] = []
+    exact_id: List[Tuple[T, bool]] = []
+    partial: List[Tuple[Tuple[int, int, int], int, T]] = []
+    word_re = re.compile(rf"(?<![a-z0-9]){re.escape(q)}(?![a-z0-9])")
+
+    for order, item in enumerate(items):
+        name = (name_of(item) or "").lower()
+        ids = [i.lower() for i in ids_of(item) if i]
+        if name == q:
+            exact_name.append((item, True))
+        elif q in ids:
+            exact_id.append((item, True))
+        elif q in name or any(q in i for i in ids):
+            if q in name:
+                key = (0 if word_re.search(name) else 1, name.find(q), len(name))
+            else:
+                key = (2, 0, len(name))
+            partial.append((key, order, item))
+
+    partial.sort(key=lambda t: (t[0], t[1]))
+    return exact_name + exact_id + [(item, False) for _k, _o, item in partial]

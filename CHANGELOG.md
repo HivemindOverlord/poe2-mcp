@@ -25,6 +25,9 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Fix `import_pob` reporting no ascendancy nodes: split them from the main tree using canonical 1.0 node data, read the active tree spec, and count points like PoB (no start nodes or ascendancy choice options) (#230)
 * Fix `import_pob` dropping item mod lines without `+` or `%` (flat added damage, per-kill gains); mods are now every line after `Implicits:`, PoB tags stripped (#230)
 * Add `source` to `import_pob` skill groups so tree- and item-granted skills are distinguishable (#230)
+* Fix `inspect_spell_gem` showing one gem's header over another gem's stats ("Sunder" gave Elemental Sundering's header with Sunder's stats); exact names now win over earlier substring hits, and v2 enrichment is looked up by the resolved gem's effect id
+* Fix `inspect_spell_gem` and `inspect_support_gem` returning a different gem for an exact name ("Parry" gave Arcane Parry, "Cyclone" gave Arctic Cyclone); gems sharing a name list their variant ids, and near matches are labelled with the other candidates
+* Fix `explain_mechanic` answering from unrelated entries that only mention the term ("pin" gave Projectiles, "totem" gave Taunt, "quality" gave Flask, "armour" gave Runic Ward); it now matches entry names and summaries as whole words, accepts common spellings (armour, critical strike, aoe), and lists body-text mentions as pointers
 
 ## Unreleased - poe.ninja character and builds lookups removed
 

@@ -139,9 +139,9 @@ def debug_log(message):
 # Shared text-search helpers (P2 / #115). Lives in a separate module so test
 # files can import the helper without triggering full mcp_server init.
 try:
-    from .text_search import did_you_mean
+    from .text_search import did_you_mean, rank_name_matches
 except ImportError:
-    from src.text_search import did_you_mean
+    from src.text_search import did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
 # at module top.
@@ -4109,14 +4109,17 @@ Consider:
             # fall through to Tier 1b substring search.
             mechanic = None
             qa_answer = None
+            mentioned_in: List[str] = []
             if self.mechanics_kb is not None:
-                mechanic = self.mechanics_kb.get_mechanic(mechanic_name)
-                if not mechanic:
-                    search_results = self.mechanics_kb.search_mechanics(mechanic_name)
-                    if search_results:
-                        mechanic = search_results[0]
+                # Name / one-line-summary hits only. Body-text hits used to be
+                # returned as the answer ("pin" -> Projectiles, "totem" ->
+                # Taunt); they now fall through to the canonical tiers below
+                # and are listed as "mentioned in" pointers instead.
+                mechanic = self.mechanics_kb.find_mechanic(mechanic_name)
                 if not mechanic:
                     qa_answer = self.mechanics_kb.answer_question(mechanic_name)
+                if not mechanic and not qa_answer:
+                    mentioned_in = self.mechanics_kb.mentioned_in(mechanic_name)
             if qa_answer:
                 # Wrap with provenance disclaimer
                 response = (
@@ -4199,6 +4202,7 @@ Consider:
                     f"\n**Data source**: data/game/stat_descriptions/ — "
                     f"16,533 root-level + 1,240 per-skill canonical descriptions.\n"
                 )
+                response += self._mentioned_in_note(raw_query, mentioned_in)
                 return [types.TextContent(type="text", text=response)]
 
             # ---- Tier 1c: BM25 lexical ranking (#177). Substring match found
@@ -4232,6 +4236,7 @@ Consider:
                     "data/game/stat_descriptions/. For true paraphrase beyond "
                     "word-stem matching, refine the query toward in-game terms.\n"
                 )
+                response += self._mentioned_in_note(raw_query, mentioned_in)
                 return [types.TextContent(type="text", text=response)]
 
             # ---- Total miss: helpful failure with all-tier exhaustion noted ----
@@ -4251,6 +4256,7 @@ Consider:
                         f"Try a broader substring (`proliferation` instead of "
                         f"`fire_proliferation_radius_multiplier`), or call this tool "
                         f"without arguments to see what categories are available."
+                        + self._mentioned_in_note(raw_query, mentioned_in)
                     ),
                 )
             ]
@@ -4258,6 +4264,70 @@ Consider:
         except Exception as e:
             logger.error(f"Error explaining mechanic: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error explaining mechanic: {str(e)}")]
+
+    @staticmethod
+    def _mentioned_in_note(query: str, mentioned_in: List[str]) -> str:
+        """Point at hand-authored entries that mention the query in passing."""
+        if not mentioned_in:
+            return ""
+        return (
+            f"\nNo mechanic entry is about `{query}`, but these entries mention "
+            f"it: {', '.join(mentioned_in)}. Call ``explain_mechanic`` with one "
+            f"of those names to read it in context.\n"
+        )
+
+    @staticmethod
+    def _describe_name_match(
+        query: str,
+        chosen: dict,
+        is_exact: bool,
+        others: List[dict],
+        name_key: str = "name",
+    ) -> str:
+        """Explain which record a name lookup picked, for the response body.
+
+        - Near match: say so and list the other candidates, so a query for a
+          gem that doesn't exist is never answered as if it did.
+        - Exact match shared by several variants (e.g. the four "Parry"
+          gems): list the variant ids so the caller can pick the right one.
+        Returns "" for a unique exact match.
+        """
+
+        def label(rec: dict) -> str:
+            return str(rec.get(name_key) or rec.get("name") or rec.get("display_name") or "?")
+
+        chosen_name = label(chosen)
+        if not is_exact:
+            note = (
+                f"> **Near match**: no gem is named exactly '{query}'. "
+                f"Showing the closest match, **{chosen_name}**."
+            )
+            alts = []
+            for rec in others:
+                n = label(rec)
+                if n != chosen_name and n not in alts:
+                    alts.append(n)
+                if len(alts) >= 5:
+                    break
+            if alts:
+                note += " Other matches: " + ", ".join(alts) + "."
+            return note + "\n\n"
+
+        if query.strip().lower() != chosen_name.lower():
+            # Asked by id / variant id: the caller got exactly what they named.
+            return ""
+        same_name = [rec for rec in others if label(rec).lower() == chosen_name.lower()]
+        if same_name:
+            ids = [
+                str(rec.get("variant_id") or rec.get("gem_id") or "?")
+                for rec in [chosen] + same_name
+            ]
+            return (
+                f"> **{len(ids)} gems share the name '{chosen_name}'** "
+                f"(variant ids: {', '.join(ids)}). Showing `{ids[0]}`; query a "
+                f"variant id for the others.\n\n"
+            )
+        return ""
 
     def _format_stat_description_response(self, record: dict, query: str) -> str:
         """Format a Tier 1 stat_description record as the explain_mechanic response.
@@ -5254,18 +5324,32 @@ Consider:
             # Use FreshDataProvider as Single Source of Truth
             fresh_provider = get_fresh_data_provider()
 
-            # Search for support (case-insensitive)
-            support_data = fresh_provider.get_support_gem_by_name(support_name)
-
-            # Also try direct ID match
+            # Exact display-name match first, then direct ID match.
+            support_data = fresh_provider.get_support_gem_by_name(support_name, exact_only=True)
             if not support_data:
                 support_data = fresh_provider.get_support_gem(support_name)
 
-            # Try search if still not found
+            # Then the best-ranked partial match, labelled as such so a near
+            # match ("Splash" -> "Minion Splash I") is never passed off as exact.
+            match_note = ""
             if not support_data:
                 results = fresh_provider.search_support_gems(support_name)
-                if results:
-                    support_data = results[0]
+                ranked = rank_name_matches(
+                    support_name,
+                    results,
+                    name_of=lambda g: (g.get("display_name") or g.get("name") or "")
+                    .replace(" Support", "")
+                    .strip(),
+                )
+                if ranked:
+                    support_data, is_exact = ranked[0]
+                    match_note = self._describe_name_match(
+                        support_name,
+                        support_data,
+                        is_exact,
+                        [r[0] for r in ranked[1:]],
+                        name_key="display_name",
+                    )
 
             # --- Tier 2 fallback: skill_gems.json (gem_type='Support') ---
             # PR #94 wired inspect_spell_gem similarly. Some support gems (e.g.
@@ -5285,45 +5369,50 @@ Consider:
                 if new_dataset_file.exists():
                     with open(new_dataset_file, "r", encoding="utf-8") as f:
                         new_data = json.load(f)
-                    needle = support_name.lower()
-                    for gem in new_data.get("skill_gems", []):
-                        if gem.get("gem_type") != "Support":
-                            continue
-                        name = (gem.get("name") or "").lower()
-                        gid = (gem.get("gem_id") or "").lower()
-                        vid = (gem.get("variant_id") or "").lower()
-                        if needle == name or needle == vid or needle in gid or needle in name:
-                            r = gem.get("requirements") or {}
-                            support_data = {
-                                "name": gem.get("name"),
-                                "tags": gem.get("tags") or [],
-                                "tier": gem.get("tier"),
-                                "requirements": {
-                                    "str": r.get("str", 0),
-                                    "dex": r.get("dex", 0),
-                                    "int": r.get("int", 0),
-                                },
-                                # spirit_cost / cost_multiplier / effects /
-                                # compatible_with / restrictions /
-                                # incompatible_with are NOT in the v1
-                                # skill_gems schema — leave unset so the
-                                # formatter just skips them.
-                                "notes": (
-                                    f"Tier-2 fallback record from "
-                                    f"data/game/skill_gems/ (gem_type='Support'). "
-                                    f"Some support-gem fields (spirit_cost, "
-                                    f"effects, compatibility) are NOT extracted "
-                                    f"in skill_gems v1 — query the .datc64 "
-                                    f"support_gems dataset directly for those "
-                                    f"if the gem is also present there."
-                                ),
-                            }
-                            tier2_source_note = (
-                                "**Data Source**: data/game/skill_gems/skill_gems.json "
-                                "(Tier-2 fallback — gem not in data/game/support_gems/; "
-                                "see notes field for v1 schema gaps).\n"
-                            )
-                            break
+                    supports = [
+                        g for g in new_data.get("skill_gems", []) if g.get("gem_type") == "Support"
+                    ]
+                    ranked_t2 = rank_name_matches(
+                        support_name,
+                        supports,
+                        name_of=lambda g: g.get("name") or "",
+                        ids_of=lambda g: (g.get("variant_id") or "", g.get("gem_id") or ""),
+                    )
+                    if ranked_t2:
+                        gem, is_exact = ranked_t2[0]
+                        match_note = self._describe_name_match(
+                            support_name, gem, is_exact, [r[0] for r in ranked_t2[1:]]
+                        )
+                        r = gem.get("requirements") or {}
+                        support_data = {
+                            "name": gem.get("name"),
+                            "tags": gem.get("tags") or [],
+                            "tier": gem.get("tier"),
+                            "requirements": {
+                                "str": r.get("str", 0),
+                                "dex": r.get("dex", 0),
+                                "int": r.get("int", 0),
+                            },
+                            # spirit_cost / cost_multiplier / effects /
+                            # compatible_with / restrictions /
+                            # incompatible_with are NOT in the v1
+                            # skill_gems schema — leave unset so the
+                            # formatter just skips them.
+                            "notes": (
+                                f"Tier-2 fallback record from "
+                                f"data/game/skill_gems/ (gem_type='Support'). "
+                                f"Some support-gem fields (spirit_cost, "
+                                f"effects, compatibility) are NOT extracted "
+                                f"in skill_gems v1 — query the .datc64 "
+                                f"support_gems dataset directly for those "
+                                f"if the gem is also present there."
+                            ),
+                        }
+                        tier2_source_note = (
+                            "**Data Source**: data/game/skill_gems/skill_gems.json "
+                            "(Tier-2 fallback — gem not in data/game/support_gems/; "
+                            "see notes field for v1 schema gaps).\n"
+                        )
 
             if not support_data:
                 # Did-you-mean suggestions (P2 / #115). Search both canonical
@@ -5379,6 +5468,7 @@ Consider:
 
             # Format response
             response = f"# {support_data.get('name', support_name)}\n\n"
+            response += match_note
 
             # Basic info
             if support_data.get("tags"):
@@ -5496,86 +5586,97 @@ Consider:
             spell_data = None
             spell_id = None
             data_source_note = ""
+            match_note = ""
 
             if new_dataset_file.exists():
                 with open(new_dataset_file, "r", encoding="utf-8") as f:
                     new_data = json.load(f)
-                needle = spell_name.lower()
-                for gem in new_data.get("skill_gems", []):
-                    name = (gem.get("name") or "").lower()
-                    gid = (gem.get("gem_id") or "").lower()
-                    vid = (gem.get("variant_id") or "").lower()
-                    if needle == name or needle == vid or needle in gid or needle in name:
-                        # Translate the new schema into the legacy-shaped dict the
-                        # rest of this handler already understands. Saves a rewrite.
-                        ge = gem.get("granted_effect") or {}
-                        # Normalize levels: keys are strings in JSON already
-                        normalized_levels = {}
-                        for lvl_key, lvl in (ge.get("levels") or {}).items():
-                            entry = {}
-                            if "level_requirement" in lvl:
-                                entry["levelRequirement"] = lvl["level_requirement"]
-                            if "crit_chance" in lvl:
-                                entry["critChance"] = lvl["crit_chance"]
-                            if "cooldown" in lvl:
-                                entry["cooldown"] = lvl["cooldown"]
-                            if "cost" in lvl and isinstance(lvl["cost"], dict):
-                                c = lvl["cost"]
-                                entry["cost"] = {c.get("type", "Mana"): c.get("value", 0)}
-                            # Spirit reservation (campaign C1b): present since
-                            # the 0.5-current refresh (data-v0.5.0-r11)
-                            if "spirit_reservation_flat" in lvl:
-                                entry["spiritReservationFlat"] = lvl["spirit_reservation_flat"]
-                            if "reservation_flat" in lvl:
-                                entry["reservationFlat"] = lvl["reservation_flat"]
-                            normalized_levels[lvl_key] = entry
-                        normalized_stat_sets = []
-                        for ss in ge.get("stat_sets") or []:
-                            normalized_stat_sets.append(
-                                {
-                                    "label": ss.get("label"),
-                                    "baseEffectiveness": ss.get("base_effectiveness"),
-                                    "incrementalEffectiveness": ss.get("incremental_effectiveness"),
-                                }
-                            )
-                        spell_data = {
-                            "name": gem.get("name"),
-                            "description": None,  # not in v1 schema
-                            "skillTypes": ge.get("skill_types") or [],
-                            "castTime": ge.get("cast_time"),
-                            "levels": normalized_levels,
-                            "statSets": normalized_stat_sets,
-                            "qualityStats": [],  # not in v1 schema
-                            "_new_dataset_extras": {
-                                "gem_id": gem.get("gem_id"),
-                                "variant_id": gem.get("variant_id"),
-                                "gem_type": gem.get("gem_type"),
-                                "tier": gem.get("tier"),
-                                "natural_max_level": gem.get("natural_max_level"),
-                                "requirements": gem.get("requirements"),
-                                "weapon_requirements": gem.get("weapon_requirements"),
-                                "tags": gem.get("tags") or [],
-                                "tag_string": gem.get("tag_string"),
-                                "additional_stat_sets": gem.get("additional_stat_sets") or [],
-                            },
-                        }
-                        spell_id = gem.get("gem_id") or gem.get("variant_id")
-                        # Build the data-source note from metadata.json if available
-                        commit_ref = "PoB2 dev"
-                        extracted_at = "?"
-                        if new_dataset_meta.exists():
-                            try:
-                                with open(new_dataset_meta, "r", encoding="utf-8") as mf:
-                                    meta = json.load(mf)
-                                commit_ref = (meta.get("source_commit") or commit_ref)[:12]
-                                extracted_at = meta.get("extracted_at", extracted_at)
-                            except Exception:
-                                pass
-                        data_source_note = (
-                            f"**Data Source**: data/game/skill_gems/skill_gems.json "
-                            f"(PoB2 origin/dev @ {commit_ref}, extracted {extracted_at})\n"
+                gems = new_data.get("skill_gems", [])
+                ranked = rank_name_matches(
+                    spell_name,
+                    gems,
+                    name_of=lambda g: g.get("name") or "",
+                    ids_of=lambda g: (g.get("variant_id") or "", g.get("gem_id") or ""),
+                )
+                # Prefer non-support records: inspect_spell_gem is for active
+                # skills, and support gems share words with them.
+                non_support = [r for r in ranked if r[0].get("gem_type") != "Support"]
+                ranked = non_support or ranked
+                if ranked:
+                    gem, is_exact = ranked[0]
+                    match_note = self._describe_name_match(
+                        spell_name, gem, is_exact, [r[0] for r in ranked[1:]]
+                    )
+                    # Translate the new schema into the legacy-shaped dict the
+                    # rest of this handler already understands. Saves a rewrite.
+                    ge = gem.get("granted_effect") or {}
+                    # Normalize levels: keys are strings in JSON already
+                    normalized_levels = {}
+                    for lvl_key, lvl in (ge.get("levels") or {}).items():
+                        entry = {}
+                        if "level_requirement" in lvl:
+                            entry["levelRequirement"] = lvl["level_requirement"]
+                        if "crit_chance" in lvl:
+                            entry["critChance"] = lvl["crit_chance"]
+                        if "cooldown" in lvl:
+                            entry["cooldown"] = lvl["cooldown"]
+                        if "cost" in lvl and isinstance(lvl["cost"], dict):
+                            c = lvl["cost"]
+                            entry["cost"] = {c.get("type", "Mana"): c.get("value", 0)}
+                        # Spirit reservation (campaign C1b): present since
+                        # the 0.5-current refresh (data-v0.5.0-r11)
+                        if "spirit_reservation_flat" in lvl:
+                            entry["spiritReservationFlat"] = lvl["spirit_reservation_flat"]
+                        if "reservation_flat" in lvl:
+                            entry["reservationFlat"] = lvl["reservation_flat"]
+                        normalized_levels[lvl_key] = entry
+                    normalized_stat_sets = []
+                    for ss in ge.get("stat_sets") or []:
+                        normalized_stat_sets.append(
+                            {
+                                "label": ss.get("label"),
+                                "baseEffectiveness": ss.get("base_effectiveness"),
+                                "incrementalEffectiveness": ss.get("incremental_effectiveness"),
+                            }
                         )
-                        break
+                    spell_data = {
+                        "name": gem.get("name"),
+                        "description": None,  # not in v1 schema
+                        "skillTypes": ge.get("skill_types") or [],
+                        "castTime": ge.get("cast_time"),
+                        "levels": normalized_levels,
+                        "statSets": normalized_stat_sets,
+                        "qualityStats": [],  # not in v1 schema
+                        "_new_dataset_extras": {
+                            "gem_id": gem.get("gem_id"),
+                            "variant_id": gem.get("variant_id"),
+                            "gem_type": gem.get("gem_type"),
+                            "tier": gem.get("tier"),
+                            "natural_max_level": gem.get("natural_max_level"),
+                            "requirements": gem.get("requirements"),
+                            "weapon_requirements": gem.get("weapon_requirements"),
+                            "tags": gem.get("tags") or [],
+                            "tag_string": gem.get("tag_string"),
+                            "additional_stat_sets": gem.get("additional_stat_sets") or [],
+                            "effect_id": ge.get("effect_id"),
+                        },
+                    }
+                    spell_id = gem.get("gem_id") or gem.get("variant_id")
+                    # Build the data-source note from metadata.json if available
+                    commit_ref = "PoB2 dev"
+                    extracted_at = "?"
+                    if new_dataset_meta.exists():
+                        try:
+                            with open(new_dataset_meta, "r", encoding="utf-8") as mf:
+                                meta = json.load(mf)
+                            commit_ref = (meta.get("source_commit") or commit_ref)[:12]
+                            extracted_at = meta.get("extracted_at", extracted_at)
+                        except Exception:
+                            pass
+                    data_source_note = (
+                        f"**Data Source**: data/game/skill_gems/skill_gems.json "
+                        f"(PoB2 origin/dev @ {commit_ref}, extracted {extracted_at})\n"
+                    )
 
             # --- Tier 2: fall back to legacy pob_complete_skills.json ---
             if spell_data is None:
@@ -5598,18 +5699,20 @@ Consider:
                 # Search for spell by name (case-insensitive) or ID
                 skills = data.get("skills", {})
 
-                for skill_id_candidate, skill in skills.items():
-                    if not isinstance(skill, dict):
-                        continue
-                    skill_name = skill.get("name", "")
-                    if (
-                        skill_name.lower() == spell_name.lower()
-                        or skill_id_candidate.lower() == spell_name.lower()
-                        or spell_name.lower() in skill_name.lower()
-                    ):
-                        spell_data = skill
-                        spell_id = skill_id_candidate
-                        break
+                legacy_ranked = rank_name_matches(
+                    spell_name,
+                    [(sid, sk) for sid, sk in skills.items() if isinstance(sk, dict)],
+                    name_of=lambda pair: pair[1].get("name", ""),
+                    ids_of=lambda pair: (pair[0],),
+                )
+                if legacy_ranked:
+                    (spell_id, spell_data), is_exact = legacy_ranked[0]
+                    match_note = self._describe_name_match(
+                        spell_name,
+                        spell_data,
+                        is_exact,
+                        [pair[1] for pair, _exact in legacy_ranked[1:]],
+                    )
 
                 if not spell_data:
                     # Did-you-mean suggestions (P2 / #115). Pool names from
@@ -5672,7 +5775,15 @@ Consider:
                     from .calculator.v2_spell_db import get_v2_skill_record
                 except ImportError:
                     from src.calculator.v2_spell_db import get_v2_skill_record
-                v2_skill = get_v2_skill_record(spell_name)
+                # Look up v2 by the RESOLVED name so the stats always belong to
+                # the same gem as the header (a raw-query lookup let v2 pick
+                # "Sunder" while v1 had picked "Elemental Sundering").
+                extras = spell_data.get("_new_dataset_extras") or {}
+                v2_skill = None
+                if extras.get("effect_id"):
+                    v2_skill = get_v2_skill_record(extras["effect_id"])
+                if v2_skill is None:
+                    v2_skill = get_v2_skill_record(spell_data.get("name") or spell_name)
             except Exception:
                 v2_skill = None
 
@@ -5713,6 +5824,7 @@ Consider:
 
             # Format response
             response = f"# {spell_data.get('name', spell_name)}\n\n"
+            response += match_note
             response += f"**ID**: {spell_id}\n"
 
             # Description
