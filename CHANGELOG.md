@@ -9,6 +9,9 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ## Unreleased
 
+--- MCP Tools ---
+* Fix `find_stat_sources` finding no ascendancy nodes in a normal checkout: it now reads the git-tracked 1.0 `data/game/ascendancies/nodes.json` (27 ascendancies, notables, smalls and off-graph choice options) and keeps the untracked pre-0.5 `all_ascendancies.json` only as a fallback
+
 --- Docker ---
 * Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
 * Add `scripts/docker_smoke_test.py`, which sends the MCP `initialize` handshake and `tools/list` to the image
