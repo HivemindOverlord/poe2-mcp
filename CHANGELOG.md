@@ -15,6 +15,9 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Add a CI job that builds the image and runs the smoke test
 * Document client setup, settings, local-file mounts and the data volume in the README
 
+--- Infrastructure ---
+* Add `async with PoE2BuildOptimizerMCP() as srv` for scripts that embed the server: it initializes and always runs `cleanup()`, so the aiosqlite worker thread no longer keeps the process alive after `asyncio.run()` returns
+
 --- Licensing ---
 * Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
 * Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
