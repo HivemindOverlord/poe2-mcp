@@ -180,11 +180,13 @@ Removing only the loader line leaves the rest of `Launch.lua` as it is, so this 
 
 These apply to every install method (pip, source, `.mcpb`, Docker). Both were found in end-to-end testing for #229.
 
-### PoB must be the active window
+### PoB only answers while it is running frames
 
-The bridge answers requests from inside PoB's `OnFrame` hook. When PoB is in the background or minimized it stops running frames, so requests sit unanswered and the MCP tools time out (default 5 s), even though the port accepts the connection.
+The bridge answers requests from inside PoB's `OnFrame` hook, and PoB only runs a frame when its render window receives window messages. An idle, backgrounded or minimized PoB accepts the TCP connection (the OS does that) but never reads the request.
 
-Bring PoB to the foreground and keep it there while the `pob_*` tools run, then retry.
+On Windows, `PoBClient` handles this itself (`src/pob/frame_pump.py`): while a command is in flight, and for 1.5 s afterwards so PoB can finish the recalculation the command scheduled, it posts `WM_MOUSEMOVE` to PoB's render window every 50 ms. It does not focus the window or move the cursor, and it works while PoB is minimized. PoB opens two windows with the same title (the SimpleGraphic console and the `GLFW30` render window), and only the render window drives frames, so the pump matches on the window class.
+
+On other platforms, or for clients other than `PoBClient`, keep PoB in the foreground while the `pob_*` tools run.
 
 ### A PoB update needs one extra restart
 
@@ -196,7 +198,7 @@ Run `pob_status`. It detects the missing hook, re-applies it and tells you to re
 
 ### Requests time out but the connection succeeds
 
-PoB is probably not the active window. See [PoB must be the active window](#pob-must-be-the-active-window).
+PoB is not running frames. With `PoBClient` on Windows this is handled automatically; otherwise bring PoB to the foreground. See [PoB only answers while it is running frames](#pob-only-answers-while-it-is-running-frames).
 
 ### Bridge stopped working after a PoB update
 

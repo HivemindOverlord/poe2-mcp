@@ -12,10 +12,8 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 --- MCP Tools ---
 * Fix `list_all_spells` sorting: `sort_by=dps` was ignored and `sort_by=base_damage` sorted on a hardcoded 0, so both returned alphabetical order. They now rank by level-20 base damage from the game files, list each spell's hit range, DoT and base DPS, and label the ranking as raw gem damage, not real DPS
 * Fix `list_all_spells` ignoring `min_damage`
-* `calculate_character_dps` reads spell base damage from the game files, summing every hit damage type, and falls back to the PoB snapshot only for skills without it
-
---- Database ---
-* Add per-level `base_damage` and game-sourced `crit_chance` to `skill_gems.json`, read from `grantedeffectstatsetsperlevel.datc64` (newly decoded columns: crit @20, resolved values @28, float stats @92). Reconciled against the PoB oracle: 9,960 values match, 277 are PoB's monster-level multiplier form, 2 differ (a monster Fireball), and no player skill differs. Crit chance matches 4,281/4,281
+* Update `calculate_character_dps` to read spell base damage from the game files, summing every hit damage type, and falls back to the PoB snapshot only for skills without it
+* Fix the live PoB bridge timing out whenever PoB was in the background or minimized: PoB only runs `OnFrame`, where the bridge reads requests, while its render window gets messages. `PoBClient` now posts `WM_MOUSEMOVE` to that window during each command and for 1.5 s after it (Windows only, no focus change, works minimized), so PoB no longer has to be the active window
 * Fix `find_stat_sources` finding no ascendancy nodes in a normal checkout: it now reads the git-tracked 1.0 `data/game/ascendancies/nodes.json` (27 ascendancies, notables, smalls and off-graph choice options) and keeps the untracked pre-0.5 `all_ascendancies.json` only as a fallback
 
 --- Docker ---
@@ -32,6 +30,9 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
 * Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
 * Update README badge and license section, CONTRIBUTING, `pyproject.toml` license and classifier, `src/__init__.py`, MCPB manifest, web and PoB addon metadata
+
+--- Database ---
+* Add per-level `base_damage` and game-sourced `crit_chance` to `skill_gems.json`, read from `grantedeffectstatsetsperlevel.datc64` (newly decoded columns: crit @20, resolved values @28, float stats @92). Reconciled against the PoB oracle: 9,960 values match, 277 are PoB's monster-level multiplier form, 2 differ (a monster Fireball), and no player skill differs. Crit chance matches 4,281/4,281
 
 --- Knowledge ---
 * Rewrite the Runic Ward entry from the 1.0 game definition (`keywordpopups.datc64`): it only absorbs damage that would take Life to 0, regenerates 5% per second by default, prevents Culling on monsters, and comes from Runeforging at the Verisium Anvil. Replaces the 0.5 placeholder
