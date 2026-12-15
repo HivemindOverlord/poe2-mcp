@@ -333,15 +333,16 @@ big single hits are generally better for ignite builds than many small hits.
 """,
             how_it_works="""
 1. You deal fire damage with a hit
-2. Chance to ignite based on: (Fire Damage / Enemy Ailment Threshold) x 25%
-3. Base ignite chance is 25% per 100% of ailment threshold dealt
+2. Chance to ignite based on: (Fire Damage / Enemy Ailment Threshold) x 20%
+3. Base ignite chance is 20% per 100% of ailment threshold dealt
+   (gameconstants IgniteChanceMultiplier=20; Shock and other ailments use 25)
 4. Ignite deals 20% of the fire damage per second (100% total over 5 seconds)
 5. Base duration is 5 seconds (1.0; was 4s in 0.5)
 6. Does NOT stack - only strongest ignite deals damage
 7. New ignites replace old ones if they would deal more total damage
 """,
             calculation_formula="""
-Ignite Chance = 25% x (Fire Damage Dealt / Enemy Ailment Threshold)
+Ignite Chance = 20% x (Fire Damage Dealt / Enemy Ailment Threshold)
 Ignite DPS = 20% of Fire Hit Damage per second
 Total Duration = 5 seconds base
 Total Ignite Damage = Fire Hit x 0.20 x 5 = 100% of hit over 5 seconds
@@ -349,7 +350,7 @@ Total Ignite Damage = Fire Hit x 0.20 x 5 = 100% of hit over 5 seconds
 Example:
 - Enemy has 10,000 ailment threshold (usually = max life)
 - You hit for 5,000 fire damage
-- Ignite chance = 25% x (5000/10000) = 12.5% chance to ignite
+- Ignite chance = 20% x (5000/10000) = 10% chance to ignite
 - If ignited: 5000 x 0.20 = 1000 fire DPS for 5 seconds
 - Total damage: 5000 fire hit + 5000 ignite = 10,000 total
 
@@ -476,14 +477,15 @@ enemy ailment threshold, up to a maximum of 50% slow.
 1. Any cold damage hit applies Chill
 2. Chill magnitude = Based on cold damage vs enemy threshold
 3. Maximum chill effect is 50% reduced action speed
-4. Base chill duration is 2 seconds
+4. Base chill duration is 8 seconds on enemies, 2 seconds on players
+   (gameconstants BaseChillDuration=8, BaseChillDurationPlayer=2)
 5. Stronger chills replace weaker ones
 6. Independent from Freeze - can have both active
 """,
             calculation_formula="""
 Chill Magnitude = (Cold Damage / Ailment Threshold) x scaling factor
 Maximum Chill = 50% reduced action speed
-Base Duration = 2 seconds
+Base Duration = 8 seconds on enemies, 2 seconds on players
 
 Example:
 - Deal 5,000 cold damage to enemy with 10,000 threshold
@@ -530,13 +532,14 @@ and builds that deal multiple damage types.
 2. Shock chance = 25% per 100% of ailment threshold dealt
 3. Shocked enemies take 20% INCREASED damage from ALL sources
 4. This is a FLAT 20% - does not scale with damage dealt
-5. Base shock duration is 4 seconds
+5. Base shock duration is 8 seconds on enemies, 4 seconds on players
+   (gameconstants BaseShockDuration=8, BaseShockDurationPlayer=4)
 6. Shock does not stack - only one shock can be active
 """,
             calculation_formula="""
 Shock Chance = 25% x (Lightning Damage / Ailment Threshold)
 Shock Effect = FLAT 20% increased damage taken
-Duration = 4 seconds base
+Duration = 8 seconds base on enemies, 4 seconds on players
 
 THIS IS NOT LIKE POE1:
 - PoE1: Shock magnitude scaled with damage (up to 50%)
@@ -1006,30 +1009,37 @@ in 20 seconds before modifiers.
             category=MechanicCategory.DEFENSE,
             short_description="Chance to completely block strikes and projectiles (not area)",
             detailed_explanation="""
-Block gives you a chance to completely negate incoming damage from strikes and
-projectiles. When you block, you take zero damage and prevent any ailments
-that hit would have applied.
+In-game definition (keywordpopups.datc64, 1.0): "Blocking completely prevents
+the damage of an incoming Hit. You will still take any Stun from the Blocked
+hit. You can't Block while Stunned or Frozen. Some Skills used by Bosses cannot
+be blocked. These are indicated by a red glow and audio cue during the windup
+of the Skill."
 
-Block requires a shield (25% base) or dual wielding (20% base) and is capped at 50%.
+Chance to Block comes from shields (each base type lists its own block chance)
+and modifiers. Dual wielding grants no block: the game states it confers no
+passive benefits. Blocking skills (raising a shield, Parry) block regardless
+of Chance to Block.
+
+NOT VERIFIED against 1.0 data: the 50% cap and the area-damage rule below.
 
 NOTE: Glancing Blows in PoE2 works DIFFERENTLY than PoE1. It now affects
 Evade/Deflect mechanics, not Block.
 """,
             how_it_works="""
-1. Shield provides base 25% block chance
-2. Dual wielding provides base 20% block chance
-3. Block is capped at 50% maximum
-4. Successful block = zero damage taken
-5. Blocked hits cannot apply ailments
-6. Does NOT work against area damage by default
+1. Shields provide Chance to Block (value depends on the base type)
+2. Dual wielding provides no block chance
+3. Block is capped at 50% maximum (not verified against 1.0 data)
+4. Successful block = zero damage taken, but you still take the Stun
+5. Cannot block while Stunned or Frozen; red-glow boss skills are unblockable
+6. Does NOT work against area damage by default (not verified against 1.0 data)
 """,
             calculation_formula="""
-Block Chance = Base (25% shield, 20% dual wield) + modifiers
+Block Chance = Shield base block + modifiers
 Capped at 50%
 
 On successful block:
-- Take 0 damage
-- No ailments applied
+- Take 0 damage from the hit
+- Stun from the hit still applies
 
 NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
 - Makes Evade chance Unlucky
@@ -1037,8 +1047,8 @@ NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
 """,
             examples=[
                 "50% block cap - solid defense layer",
-                "Shields provide 25% base block",
-                "Blocks prevent ailments too",
+                "Shields provide base block chance, set per base type",
+                "Blocked hits still stun",
                 "Glancing Blows in PoE2 affects Evade/Deflect, not Block",
             ],
             common_questions={
@@ -1051,9 +1061,9 @@ NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
             related_mechanics=["armor", "evasion", "deflect", "spell_block"],
             important_notes=[
                 "50% cap on block chance",
-                "Successful block = 0 damage AND no ailments",
+                "Successful block = 0 damage, but Stun still applies",
                 "Does NOT work against area by default",
-                "Shield = 25% base, Dual wield = 20% base",
+                "Dual wielding grants no block chance in 1.0",
                 "Glancing Blows in PoE2 affects Evade/Deflect, NOT block",
             ],
             changed_from_poe1="""
@@ -3610,7 +3620,7 @@ CHANGES from PoE1:
         self.mechanics["attack_speed"] = MechanicExplanation(
             name="Attack Speed",
             category=MechanicCategory.SCALING,
-            short_description="Base attack time, more vs increased speed, animation mechanics, dual wield bonus",
+            short_description="Base attack time, more vs increased speed, animation mechanics, dual wield alternation",
             detailed_explanation="""
 Attack Speed determines how quickly you can perform attack skills. Understanding
 attack speed is crucial for optimizing DPS and gameplay feel.
@@ -3622,8 +3632,9 @@ KEY CONCEPTS:
 - Animation Lock: Period during attack where you can't act
 
 DUAL WIELDING:
-In PoE2, dual wielding provides a 20% MORE attack speed bonus while attacking.
-This is multiplicative and very powerful for dual-wield builds.
+Dual Wielding does not confer any passive benefits (keywordpopups.datc64, 1.0).
+Many attacks change their behaviour while dual wielding; attacks that do not
+specify it alternate which weapon is used each time you attack.
 
 ANIMATION CANCELING:
 PoE2 has improved animation canceling compared to PoE1. You can cancel attack
@@ -3649,8 +3660,8 @@ APS = 1 / Attack_Time
 - 0.25 second attack time = 4.0 APS
 
 DUAL WIELD MECHANICS:
-1. 20% MORE attack speed while dual wielding (PoE2)
-2. Alternates between main hand and off-hand weapons
+1. No inherent attack speed or block bonus (game definition)
+2. Attacks without dual-wield behaviour alternate main hand and off hand
 3. Each hand uses its own weapon stats
 4. Total DPS considers both weapons
 
@@ -3667,7 +3678,7 @@ APS = 1 / Attack_Time
 Example:
 - Base weapon time: 1.5 seconds
 - 50% + 30% increased attack speed = 80% increased
-- 20% more (dual wield)
+- 20% more (from a support gem, for example)
 - Attack Time = 1.5 / 1.80 / 1.20 = 0.694 seconds
 - APS = 1 / 0.694 = 1.44 attacks per second
 
@@ -3688,7 +3699,7 @@ Speed Breakpoints:
 - Generally aim for smooth gameplay feel over max APS
 """,
             examples=[
-                "Dual wielding: 20% MORE attack speed is huge multiplicative bonus",
+                "Dual wielding gives no passive bonus; its value is skills that use both weapons",
                 "Fast weapon (1.3 base) vs slow weapon (1.7 base): ~30% APS difference",
                 "Berserker with Rage: Stacking speed for rapid attacks",
                 "Animation cancel: Move after damage point to skip recovery",
@@ -3696,7 +3707,7 @@ Speed Breakpoints:
             ],
             common_questions={
                 "Is attack speed better than damage?": "Depends on build. Speed helps leech, on-hit effects, and gameplay feel. Damage per hit better for ailments, big hits.",
-                "Does dual wield attack faster?": "Yes! 20% MORE attack speed while dual wielding in PoE2.",
+                "Does dual wield attack faster?": "No. In 1.0 dual wielding confers no passive benefits; many attacks change behaviour while dual wielding, and the rest alternate weapons.",
                 "What's animation canceling?": "Moving after the damage point to skip attack recovery. Speeds up effective APS and improves mobility.",
                 "Is there a speed cap?": "No hard cap, but server ticks and diminishing returns limit practical benefit at extreme speeds.",
                 "Local vs global attack speed?": "Local only affects that weapon. Global affects all attacks. Both are 'increased' and add together.",
@@ -3706,14 +3717,14 @@ Speed Breakpoints:
                 "Lower base attack time = faster weapon",
                 "All 'increased' attack speed is additive",
                 "'More' attack speed is multiplicative",
-                "Dual wielding grants 20% MORE attack speed in PoE2",
+                "Dual wielding confers no passive benefits in 1.0 (keywordpopups.datc64)",
                 "Animation canceling can improve effective speed",
                 "Attacks alternate between main/off hand when dual wielding",
                 "Very high APS has diminishing returns due to server ticks",
             ],
             changed_from_poe1="""
 CHANGES from PoE1:
-- Dual wield bonus is now 20% MORE (was 10% more + 15% block)
+- Dual wielding has no inherent bonus (PoE1: 10% more attack speed + 15% block)
 - Animation canceling more responsive
 - Some attack speed sources adjusted
 - Server tick interaction may differ
@@ -4894,9 +4905,12 @@ BUILDUP AILMENTS (Freeze, Electrocute):
 
 INSTANT AILMENTS (Ignite, Shock, Poison, Bleed):
 - Chance = Base Ailment Chance x (Damage / Threshold)
-- Example: 25% base ignite chance, deal 50% of threshold = 12.5% ignite chance
-- Deal 100% of threshold in one hit = 25% ignite chance
-- Deal 200% of threshold = 50% ignite chance (if you have enough base chance)
+- Base chance per 100% of threshold: Ignite 20%, Shock and others 25%
+  (gameconstants IgniteChanceMultiplier / ShockChanceMultiplier /
+  MiscAilmentChanceMultiplier)
+- Example: deal 50% of threshold as fire = 10% ignite chance
+- Deal 100% of threshold in one hit = 20% ignite chance
+- Deal 200% of threshold = 40% ignite chance
 
 BUILDUP AILMENTS (Freeze, Electrocute):
 - Each hit adds to a buildup bar
@@ -4914,14 +4928,14 @@ AILMENT THRESHOLD VALUE:
 INSTANT AILMENT CHANCE:
 Chance = Base Chance x (Damage Dealt / Ailment Threshold)
 
-Example (Ignite with 25% base chance):
+Example (Ignite, 20% base chance per 100% of threshold):
 - Enemy threshold: 10,000 (their max life)
 - You deal 5,000 fire damage
-- Ignite chance = 25% x (5000 / 10000) = 12.5%
+- Ignite chance = 20% x (5000 / 10000) = 10%
 
 Example (higher damage):
 - Same enemy, 10,000 fire damage
-- Ignite chance = 25% x (10000 / 10000) = 25%
+- Ignite chance = 20% x (10000 / 10000) = 20%
 
 BUILDUP AILMENTS:
 Buildup Added = (Damage / Threshold) x Buildup Modifier
