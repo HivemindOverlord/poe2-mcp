@@ -9,6 +9,12 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 ## Unreleased
 
+--- Docker ---
+* Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
+* Add `scripts/docker_smoke_test.py`, which sends the MCP `initialize` handshake and `tools/list` to the image
+* Add a CI job that builds the image and runs the smoke test
+* Document client setup, settings, local-file mounts and the data volume in the README
+
 --- Licensing ---
 * Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
 * Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
