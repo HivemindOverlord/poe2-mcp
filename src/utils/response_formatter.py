@@ -186,7 +186,20 @@ SUPPORT_GEM_FIELDS = {
 
 SPELL_GEM_FIELDS = {
     "summary": ["name", "element"],
-    "standard": ["name", "element", "base_multiplier", "cast_time", "mana_cost", "tags"],
+    "standard": [
+        "name",
+        "element",
+        "base_multiplier",
+        "base_hit_min",
+        "base_hit_max",
+        "average_hit",
+        "dot_per_second",
+        "base_dps",
+        "damage_types",
+        "cast_time",
+        "mana_cost",
+        "tags",
+    ],
     "full": None,  # All fields
 }
 

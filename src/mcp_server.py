@@ -54,6 +54,7 @@ try:
     from .data.fresh_data_provider import get_fresh_data_provider
     from .data.item_search import format_search_results
     from .data.item_search import search_items as search_canonical_items
+    from .data.skill_damage import get_base_damage
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .optimizer.gear_optimizer import GearOptimizer
@@ -102,6 +103,7 @@ except ImportError:
     from src.data.fresh_data_provider import get_fresh_data_provider
     from src.data.item_search import format_search_results
     from src.data.item_search import search_items as search_canonical_items
+    from src.data.skill_damage import get_base_damage
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.optimizer.gear_optimizer import GearOptimizer
@@ -6253,6 +6255,17 @@ Consider:
                     # v1 schema: cost is {type: 'Mana', value: N}
                     mana_cost = cost.get("value", 0) if cost.get("type") == "Mana" else 0
 
+                    # Base damage at gem level 20 from the game files
+                    # (src/data/skill_damage.py); None for skills without it.
+                    dmg = get_base_damage(ge.get("effect_id") or "", 20)
+                    cast_time = ge.get("cast_time") or 0
+                    avg_hit = dmg.average_hit if dmg else 0.0
+                    dot_dps = dmg.total_dot_per_second if dmg else 0.0
+                    base_dps = (avg_hit / cast_time if cast_time else 0.0) + dot_dps
+
+                    if min_damage is not None and avg_hit < min_damage:
+                        continue
+
                     all_spells.append(
                         {
                             "name": gem.get("name"),
@@ -6260,7 +6273,13 @@ Consider:
                             "element": element,
                             "tags": skill_types,
                             "base_multiplier": 0,  # not in v1 schema
-                            "cast_time": ge.get("cast_time") or 0,
+                            "base_hit_min": sum(lo for lo, _ in dmg.hit.values()) if dmg else 0,
+                            "base_hit_max": sum(hi for _, hi in dmg.hit.values()) if dmg else 0,
+                            "average_hit": round(avg_hit, 1),
+                            "dot_per_second": round(dot_dps, 1),
+                            "base_dps": round(base_dps, 1),
+                            "damage_types": dmg.damage_types if dmg else [],
+                            "cast_time": cast_time,
                             "mana_cost": mana_cost,
                             "description": "",  # not in v1 schema
                             "skill_types": skill_types,
@@ -6334,8 +6353,16 @@ Consider:
                         }
                     )
 
-            # Sort
-            if sort_by == "base_damage" or sort_by == "base_multiplier":
+            # Sort. base_damage / dps use level-20 game-file base damage when the
+            # canonical dataset is loaded; the legacy fallback only has base_multiplier.
+            if sort_by == "dps":
+                all_spells.sort(key=lambda x: x.get("base_dps", 0), reverse=True)
+            elif sort_by == "base_damage":
+                all_spells.sort(
+                    key=lambda x: (x.get("average_hit", 0) or 0, x.get("dot_per_second", 0) or 0),
+                    reverse=True,
+                )
+            elif sort_by == "base_multiplier":
                 all_spells.sort(key=lambda x: x["base_multiplier"], reverse=True)
             elif sort_by == "cast_time":
                 all_spells.sort(key=lambda x: x["cast_time"] if x["cast_time"] > 0 else 999)
@@ -6362,6 +6389,15 @@ Consider:
                     "Spell Gems",
                     item_formatter=lambda s: self._format_spell_item(s, detail),
                 )
+                if sort_by in ("dps", "base_damage"):
+                    response += (
+                        "\n_Base DPS = average base hit / cast time + base damage over time, "
+                        "gem level 20, from the game files. It ignores supports, gear, passives, "
+                        "chains, projectile count, stages, cooldowns and enemy mitigation, so "
+                        "it ranks raw gem damage, not real DPS. Spells without base damage "
+                        "(curses, buffs, meta gems) sort last. For real DPS use the live PoB "
+                        "bridge (pob_get_calcs)._\n"
+                    )
 
             return [types.TextContent(type="text", text=response)]
 
@@ -6374,16 +6410,33 @@ Consider:
         if detail == "summary":
             return f"- {spell.get('name', 'Unknown')} ({spell.get('element', 'Physical')})\n"
 
-        mult_str = (
-            f"{spell.get('base_multiplier', 0):.1f}x"
-            if spell.get("base_multiplier", 0) > 0
-            else "N/A"
-        )
+        if spell.get("average_hit") or spell.get("dot_per_second"):
+            parts = []
+            if spell.get("average_hit"):
+                parts.append(
+                    f"hit {spell['base_hit_min']:,}-{spell['base_hit_max']:,} "
+                    f"(avg {spell['average_hit']:,.0f})"
+                )
+            if spell.get("dot_per_second"):
+                parts.append(f"DoT {spell['dot_per_second']:,.0f}/s")
+            parts.append(f"base DPS {spell['base_dps']:,.0f}")
+            mult_str = None
+            damage_line = "  Damage @20: " + ", ".join(parts) + "\n"
+        else:
+            damage_line = ""
+            mult_str = (
+                f"{spell.get('base_multiplier', 0):.1f}x"
+                if spell.get("base_multiplier", 0) > 0
+                else "N/A"
+            )
         cast_str = f"{spell.get('cast_time', 0):.2f}s" if spell.get("cast_time", 0) > 0 else "N/A"
         mana_str = f"{spell.get('mana_cost', 0)}" if spell.get("mana_cost", 0) > 0 else "N/A"
 
         result = f"**{spell.get('name', 'Unknown')}** ({spell.get('element', 'Physical')})\n"
-        result += f"  Base Mult: {mult_str}, Cast: {cast_str}, Mana: {mana_str}\n"
+        if mult_str is None:
+            result += f"  Cast: {cast_str}, Mana: {mana_str}\n" + damage_line
+        else:
+            result += f"  Base Mult: {mult_str}, Cast: {cast_str}, Mana: {mana_str}\n"
         if spell.get("tags"):
             result += f"  Tags: {', '.join(spell['tags'][:4])}\n"
         result += "\n"

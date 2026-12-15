@@ -37,8 +37,8 @@
     "src/Data/Skills/other.lua": 334,
     "src/Data/Skills/spectre.lua": 258
   },
-  "bytes": 7180847,
-  "sha256": "e4a0a5f500ad755f73fdd9289e5047f15382b3ac2a2f05b69413f596f783278c",
+  "bytes": 7659229,
+  "sha256": "b42bbe06be5f50ebff8136cc3408aeb477d6b5fb92e1a10e4414f9d16d153fa6",
   "schema_notes": [
     "schema_version=1. One record per gem (joined view): Gems.lua metadata + matched Skills/*.lua granted_effect.",
     "granted_effect MAY be null when grantedEffectId is missing or doesn't appear in any Skills file (e.g. UI-only gems, legacy entries).",
@@ -50,14 +50,26 @@
   "data_policy": "Extracted from the upstream PathOfBuilding-PoE2 community repo (open-source). No third-party wiki / scraped data.",
   "datc64_overlay": {
     "extractor": "scripts/extract_gems_datc64_v3.py",
-    "applied_at": "2026-12-12T16:55:09Z",
+    "applied_at": "2026-12-15T22:26:58Z",
     "fields": [
       "granted_effect.levels[*].level_requirement",
       "granted_effect.levels[*].cost / costs",
-      "granted_effect.levels[*].spirit_reservation_flat"
+      "granted_effect.levels[*].spirit_reservation_flat",
+      "granted_effect.levels[*].crit_chance",
+      "granted_effect.levels[*].base_damage (added; not in PoB's v1 view)"
     ],
+    "damage_reconciliation": {
+      "damage": {
+        "match": 9960,
+        "pob_multiplier_form": 277,
+        "mismatch": 2
+      },
+      "crit": {
+        "match": 4281
+      }
+    },
     "records_overlaid": 1244,
-    "levels_changed_vs_pob": 13521,
+    "levels_changed_vs_pob": 3080,
     "oracle_reconciliation": {
       "cost": {
         "gem_pct": 100.0,

@@ -27,6 +27,7 @@ Run order for a patch refresh:
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import re
@@ -282,8 +283,64 @@ def reconcile(gems, get, v2_skills: dict, v1_gems: list) -> Dict[str, Any]:
     return {"summary": stats, "mismatches": mismatches}
 
 
-def overlay_skill_gems(v1: dict, gems, get) -> Dict[str, int]:
-    """Replace per-level level_requirement / cost / spirit with .datc64 values."""
+def reconcile_damage(damage: Dict[str, Dict[int, dict]], v2_skills: dict) -> Dict[str, Any]:
+    """Compare .datc64 base damage and crit to the PoB oracle, per effect and level.
+
+    PoB keeps some minion/monster damage as the float multiplier it resolves
+    by monster level at runtime (e.g. 0.1 / 1.9); those count as
+    "pob_multiplier_form", not mismatches.
+    """
+    out = {"damage": collections.Counter(), "crit": collections.Counter()}
+    mismatches: List[tuple] = []
+    for eid, levels in damage.items():
+        rec = v2_skills.get(eid)
+        if not isinstance(rec, dict) or not rec.get("statSets"):
+            continue
+        ss = rec["statSets"][0]
+        names = ss.get("stats") or []
+        pob_levels = ss.get("levels") or []
+        rec_levels = rec.get("levels") or []
+        for lvl, game in levels.items():
+            pl = (
+                pob_levels.get(str(lvl))
+                if isinstance(pob_levels, dict)
+                else (pob_levels[lvl - 1] if 0 < lvl <= len(pob_levels) else None)
+            )
+            if isinstance(pl, dict):
+                for i, name in enumerate(names):
+                    if name not in game["base_damage"]:
+                        continue
+                    pv = pl.get(str(i + 1))
+                    if not isinstance(pv, (int, float)):
+                        continue
+                    gv = game["base_damage"][name]
+                    if abs(pv - gv) < 1e-6:
+                        out["damage"]["match"] += 1
+                    elif abs(pv - round(pv)) > 1e-6:
+                        out["damage"]["pob_multiplier_form"] += 1
+                    else:
+                        out["damage"]["mismatch"] += 1
+                        mismatches.append((eid, lvl, name, pv, gv))
+            rl = (
+                rec_levels[lvl - 1]
+                if isinstance(rec_levels, list) and 0 < lvl <= len(rec_levels)
+                else None
+            )
+            if (
+                isinstance(rl, dict)
+                and rl.get("critChance") is not None
+                and game["crit_chance"] is not None
+            ):
+                ok = abs(float(rl["critChance"]) - game["crit_chance"]) < 1e-6
+                out["crit"]["match" if ok else "mismatch"] += 1
+    return {"summary": {k: dict(v) for k, v in out.items()}, "mismatches": mismatches}
+
+
+def overlay_skill_gems(
+    v1: dict, gems, get, damage: Optional[Dict[str, Dict[int, dict]]] = None
+) -> Dict[str, int]:
+    """Replace per-level level_requirement / cost / spirit / crit with .datc64
+    values, and add per-level base_damage ({stat_id: value}) from the game file."""
     typed = get.typed_costs_by_effect_id()
     spirit = get.spirit_by_effect_id()
     by_effect = {}
@@ -317,6 +374,12 @@ def overlay_skill_gems(v1: dict, gems, get) -> Dict[str, int]:
                 lv["spirit_reservation_flat"] = sp
             else:
                 lv.pop("spirit_reservation_flat", None)
+            game = (damage or {}).get(eid, {}).get(lvl)
+            if game:
+                if game["base_damage"]:
+                    lv["base_damage"] = dict(game["base_damage"])
+                if game["crit_chance"] is not None:
+                    lv["crit_chance"] = game["crit_chance"]
             if json.dumps(lv, sort_keys=True) != before:
                 counts["levels_changed"] += 1
         rec["datc64_values"] = True
@@ -349,6 +412,11 @@ def main() -> int:
 
     # 1. Reconcile BEFORE overlaying (PoB values intact in both files).
     rec = reconcile(gems, get, v2, v1["skill_gems"])
+    damage = sgt.base_damage_by_effect_id()
+    rec_dmg = reconcile_damage(damage, v2)
+    for k, v in rec_dmg["summary"].items():
+        print(f"  oracle {k:<10} {v}")
+    rec["damage"] = rec_dmg
     for k, v in rec["summary"].items():
         print(
             f"  oracle {k:<10} gems {v['gem_match']}/{v['gems']} ({v['gem_pct']}%)  levels {v['level_match']}/{v['levels']} ({v['level_pct']}%)"
@@ -425,7 +493,7 @@ def main() -> int:
 
     # 3. Overlay .datc64 per-level values onto PoB-sourced skill_gems.json.
     if not args.no_overlay:
-        counts = overlay_skill_gems(v1, gems, get)
+        counts = overlay_skill_gems(v1, gems, get, damage)
         n_bytes, sha = write_json(v1_path, v1)
         meta_path = SKILL_GEMS_DIR / "metadata.json"
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -440,7 +508,10 @@ def main() -> int:
                         "granted_effect.levels[*].level_requirement",
                         "granted_effect.levels[*].cost / costs",
                         "granted_effect.levels[*].spirit_reservation_flat",
+                        "granted_effect.levels[*].crit_chance",
+                        "granted_effect.levels[*].base_damage (added; not in PoB's v1 view)",
                     ],
+                    "damage_reconciliation": rec_dmg["summary"],
                     "records_overlaid": counts["overlaid"],
                     "levels_changed_vs_pob": counts["levels_changed"],
                     "oracle_reconciliation": {
