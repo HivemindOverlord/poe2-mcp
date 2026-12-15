@@ -5044,6 +5044,11 @@ Consider:
                 if "result" in example:
                     response += f"**Result:** {example['result']}\n"
 
+            if formula_data.get("sources"):
+                response += "\n## Sources\n"
+                for src_line in formula_data["sources"]:
+                    response += f"- {src_line}\n"
+
             logger.info(f"Returned formula: {formula_type}")
             return [types.TextContent(type="text", text=response)]
 

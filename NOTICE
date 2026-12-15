@@ -57,7 +57,11 @@ THIRD-PARTY NOTICES
 
    Parts of the game data under data/ (for example the PoB-joined skill gem
    view, unique mod text and passive tree orbit radii) were extracted from
-   Path of Building Community, which is distributed under the following
+   Path of Building Community. Some calculation formulas in src/ (for
+   example penetrated_resistance() in src/calculator/spell_dps_calculator.py
+   and the cited entries in src/knowledge/formulas.py) are ported from its
+   calculation modules; each one names the PoB file, function and commit it
+   came from. Path of Building Community is distributed under the following
    license:
 
    Copyright (c) 2016 David Gowor

@@ -119,15 +119,27 @@ def test_increased_and_more_stack_correctly():
     assert r["dps_per_stack"] == 675.0
 
 
-def test_ignite_respects_fire_resistance_exposure_penetration():
-    """75 res - 20 exposure - 10 pen = 45% effective -> 300 x 0.55 = 165."""
+def test_ignite_uses_exposure_but_not_penetration():
+    """Penetration only affects Hits (keywordpopups "Penetration").
+    75 res - 20 exposure = 55% -> 300 x 0.45 = 135; the 10 pen is ignored."""
     r = calc.calculate_ailment_dot(
         AilmentInput(ailment="ignite"),
         hit_damage_by_type={"fire": 1500.0},
         hits_per_second=1.0,
         enemy=EnemyStats(fire_resistance=75, fire_exposure=20, fire_penetration=10),
     )
-    assert r["dps_per_stack"] == 165.0
+    assert r["dps_per_stack"] == 135.0
+
+
+def test_ignite_negative_resistance_from_exposure():
+    """Exposure can take resistance below 0%: 0 - 30 = -30% -> 300 x 1.3 = 390."""
+    r = calc.calculate_ailment_dot(
+        AilmentInput(ailment="ignite"),
+        hit_damage_by_type={"fire": 1500.0},
+        hits_per_second=1.0,
+        enemy=EnemyStats(fire_resistance=0, fire_exposure=30),
+    )
+    assert r["dps_per_stack"] == 390.0
 
 
 def test_poison_respects_chaos_resistance():
@@ -243,12 +255,12 @@ def test_skill_dot_uptime_scales_sustained():
     assert r["sustained_dps"] == 300.0
 
 
-def test_skill_dot_fire_uses_fire_resistance():
+def test_skill_dot_fire_uses_fire_resistance_not_penetration():
     r = calc.calculate_skill_dot(
         SkillDoTInput(base_dps=1000.0, damage_type="fire"),
         enemy=EnemyStats(fire_resistance=75, fire_penetration=25),
     )
-    assert r["dps_at_full_uptime"] == 500.0  # 50% effective res
+    assert r["dps_at_full_uptime"] == 250.0  # 75% res; DoT is not a Hit
 
 
 # ---------------------------------------------------------------------------
