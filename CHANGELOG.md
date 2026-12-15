@@ -20,6 +20,13 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Add `NOTICE` with the copyright, the Grinding Gear Games fan-project disclaimer, the contribution policy and third-party notices (Path of Building Community data, early MIT contributions)
 * Update README badge and license section, CONTRIBUTING, `pyproject.toml` license and classifier, `src/__init__.py`, MCPB manifest, web and PoB addon metadata
 
+--- Knowledge ---
+* Rewrite the Runic Ward entry from the 1.0 game definition (`keywordpopups.datc64`): it only absorbs damage that would take Life to 0, regenerates 5% per second by default, prevents Culling on monsters, and comes from Runeforging at the Verisium Anvil. Replaces the 0.5 placeholder
+* Point `ward` at Runic Ward; the old entry described PoE1 Expedition Ward, which contradicts 1.0
+
+--- Calculators ---
+* Count Runic Ward in the EHP raw pool and the low-pool gap check, and pass it through from character data
+
 --- Bug Fixes ---
 * Fix `import_pob` missing config inputs (quest rewards) stored inside the active `<ConfigSet>` (#230)
 * Fix `import_pob` reporting no ascendancy nodes: split them from the main tree using canonical 1.0 node data, read the active tree spec, and count points like PoB (no start nodes or ascendancy choice options) (#230)

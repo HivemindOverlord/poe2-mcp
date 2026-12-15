@@ -910,49 +910,94 @@ CHANGES from PoE1:
         self.mechanics["runic_ward"] = MechanicExplanation(
             name="Runic Ward",
             category=MechanicCategory.DEFENSE,
-            short_description="New defense pool added in Patch 0.5 via Verisium Runeforging on armours (PRELIMINARY — exact mechanics pending local extraction)",
+            short_description="Last line of protection: absorbs damage that would kill you, after Life reaches 1. Regenerates 5% per second by default",
             detailed_explanation="""
-Runic Ward is a new defensive layer introduced in Path of Exile 2 Patch 0.5
-"Return of the Ancients" (2026-05-29). It is added to armour pieces through
-the new Verisium Runeforging system.
+In-game definition (keywordpopups.datc64, patch 1.0):
 
-PRELIMINARY ENTRY: Exact mechanics — recharge behavior, bypass interactions,
-stacking rules across multiple Runeforged pieces, and the cap — have NOT yet
-been extracted from the patched game files. This entry exists so a query for
-"runic ward" returns a clear "what it is + what we don't yet know" rather
-than an unhelpful "unknown mechanic" response. Update once .datc64
-re-extraction completes.
+  "Runic Ward is a last line of protection, absorbing fatal damage instead of
+  your Life. If you take damage that would cause your Life to reach 0 while
+  you have Runic Ward, you will drop to 1 Life and your Runic Ward will take
+  the remaining damage. You will still die if you do not have enough Runic
+  Ward to absorb the remaining damage. Runic Ward does not protect against
+  Life loss that is not caused by taking damage.
+
+  Runic Ward constantly regenerates at a default rate of 5% per second.
+
+  Monsters can also have Runic Ward. While a monster has Runic Ward, it
+  cannot be Culled."
+
+In 1.0 every "[Ward]" link in item and passive text points to Runic Ward.
+The PoE1 Expedition Ward (absorbs each hit until it breaks, then restores
+after a delay) is a different mechanic; its description only survives as a
+legacy client string.
 """,
             how_it_works="""
-PENDING EXTRACTION. Update this section once Runic Ward mechanics are
-extracted from local .datc64 files. Specifically need to confirm:
-- Where Runic Ward sits in the PoE2 damage layer order
-  (Evasion -> Block -> Armour -> Resistances -> Life/ES)
-- Whether it recharges, and on what trigger/delay/rate
-- Whether any damage types bypass it (analogous to bleed/poison vs ES)
-- Stacking rules across multiple Runeforged armour pieces
-- Maximum / cap behavior
-- Interactions with damage-taken-as-* conversions
+1. Damage is taken from Energy Shield and Life as normal. Runic Ward does
+   nothing while the damage would leave you above 0 Life.
+2. When damage would take Life to 0, Life stops at 1 and Runic Ward takes
+   the rest. If Ward cannot cover the rest, you die.
+3. Life loss that is not damage (costs, sacrifice, "lose X Life") is not
+   protected.
+4. Ward regenerates at 5% of maximum per second by default. Modifiers change
+   the rate ("increased Ward Regeneration Rate", "Regeneration Rate is
+   doubled") or redirect other recovery into it ("Life Regeneration is
+   applied to Ward instead", "Mana Recovery from Regeneration is also
+   applied to Ward", "Life Recovery from Flasks also applies to Ward").
+5. You are on Low Ward at 35% of maximum Ward or less.
+
+Where it comes from:
+- Verisium Anvil (Runeforging): any non-Unique armour can be Runeforged to
+  grant Ward. After level 54 it converts a portion of the item's Armour,
+  Evasion or Energy Shield into Ward; the proportion depends on the base
+  type. Unique weapons and armours can be Runeforged to upgrade their base
+  type (costs a Kalguuran Crest as well as Verisium).
+- Armour quality: 1% more Armour, Evasion, Energy Shield and Ward per
+  quality.
+- Modifiers: "+# to maximum Ward", "#% increased maximum Ward", "Gain #% of
+  maximum Life as Extra maximum Ward", Ward per 5 Armour/Evasion/Energy
+  Shield on body armour, and weapon-based "Gain maximum Ward equal to #% of
+  this Weapon's maximum damage".
+
+Ward as a resource:
+- Some supports make skills spend Ward equal to (a share of) their Life and
+  Mana cost, if possible, to become Runically Boosted. Boosted skills count
+  as Empowered, and a skill can carry several boosts at once.
+- Skills can have a Ward cost, require a minimum share of maximum Ward to
+  use, or convert Ward spent into Glory, Guard or minion revival.
+- "Ward Cost Efficiency" modifiers reduce Ward costs.
+""",
+            calculation_formula="""
+Fatal hit check (from the definition above):
+  damage_after_mitigation > (Life - 1) + Energy Shield + Runic Ward  -> death
+
+So for maximum-hit and EHP purposes Ward adds to the pool a killing hit must
+get through. It does not reduce damage, and it only starts absorbing once
+Life would reach 0. (The EHP calculator layers it this way; that layering is
+an inference from the definition, not a game-shipped formula.)
+
+Default regeneration: 5% of maximum Ward per second, so an empty pool refills
+in 20 seconds before modifiers.
 """,
             examples=[
-                "Add Runic Ward to chest armour via Verisium Runeforging (PoE2 0.5 crafting)",
-                "Currently NOT layered into EHP calculator output - survivability may be UNDERESTIMATED for builds using Runeforged armour",
+                "1,000 Life, 600 Ward, a 1,400 damage hit: Life drops to 1 and Ward absorbs the remaining 401. You survive with 199 Ward",
+                "Same character, a 1,700 damage hit: Life absorbs 999, the remaining 701 is more than the 600 Ward, so you die",
+                "A rare monster with Runic Ward cannot be Culled until its Ward is gone",
             ],
             common_questions={
-                "What is Runic Ward?": "A new defense pool added in PoE2 Patch 0.5 via Verisium Runeforging on armour pieces. Distinct from Energy Shield, Armour, and Evasion.",
-                "How does it interact with EHP?": "PRELIMINARY - the runic_ward field exists on DefensiveStats but is not yet layered into calculate_ehp. EHP for builds using Runeforged armour will be underestimated until mechanics extraction lands.",
-                "Where does it come from?": "Verisium Runeforging - a new crafting system added in Patch 0.5 'Return of the Ancients'.",
-                "Does it stack with Energy Shield?": "PENDING EXTRACTION - relationship to ES and other defense pools not yet confirmed from game files.",
+                "What is Runic Ward?": "A last line of protection. When damage would take your Life to 0, you stay at 1 Life and Runic Ward absorbs the rest. It regenerates 5% of its maximum per second by default.",
+                "Does Runic Ward absorb every hit like Energy Shield?": "No. It only absorbs the part of a hit that would kill you. Non-fatal damage goes to Energy Shield and Life as normal.",
+                "How do I get Runic Ward?": "Runeforge non-Unique armour at the Verisium Anvil, or use modifiers that grant maximum Ward (flat, percentage, or a share of maximum Life).",
+                "Is Ward the same as Runic Ward?": "Yes in PoE2 1.0: every [Ward] link in item and passive text is Runic Ward. The PoE1 Expedition Ward that breaks and restores is a different mechanic.",
+                "Does Runic Ward stop Life costs or sacrifice?": "No. It does not protect against Life loss that is not caused by taking damage.",
             },
-            related_mechanics=["energy_shield", "armor", "life", "block"],
+            related_mechanics=["energy_shield", "life_regeneration", "culling_strike", "armor"],
             important_notes=[
-                "PRELIMINARY entry - exact mechanics pending local .datc64 re-extraction post-0.5",
-                "DefensiveStats.runic_ward stub exists but is not layered into calculate_ehp",
-                "Builds using Runeforged armour will have their EHP UNDERESTIMATED in current calculations",
-                "Added in Patch 0.5 'Return of the Ancients' (2026-05-29)",
-                "Do NOT publish numeric Runic Ward stats until extracted from local game data per project data policy",
+                "Source: keywordpopups.datc64 and clientstrings.datc64 (Verisium Anvil text), patch 1.0",
+                "Default regeneration 5% of maximum per second; Low Ward is 35% of maximum or less",
+                "Monsters with Runic Ward cannot be Culled",
+                "Some modifiers make all damage bypass Ward; Ward never protects against non-damage Life loss",
             ],
-            changed_from_poe1="N/A - entirely new mechanic introduced in PoE2 Patch 0.5",
+            changed_from_poe1="PoE1 Expedition Ward absorbed each hit until it broke, then restored after a delay. PoE2 Runic Ward only absorbs fatal damage, regenerates continuously, and doubles as a skill cost resource",
         )
 
         self.mechanics["block"] = MechanicExplanation(
@@ -1781,91 +1826,10 @@ CHANGES from PoE1:
         # NEW POE2 DEFENSES
         # =====================================================================
 
-        self.mechanics["ward"] = MechanicExplanation(
-            name="Ward",
-            category=MechanicCategory.DEFENSE,
-            short_description="NEW in PoE2 - Absorbs damage completely until broken, then restores after delay",
-            detailed_explanation="""
-Ward is a NEW defensive mechanic in PoE2 that provides a unique form of damage
-absorption. Unlike Energy Shield, Ward completely absorbs incoming damage until
-it's depleted, then enters a restoration period.
-
-KEY CHARACTERISTICS:
-- Absorbs ALL damage types (including chaos)
-- Does not split damage like ES (fully absorbs or breaks)
-- Restores fully after a delay when not taking damage
-- Cannot be leeched or regenerated
-- Does not recharge partially - it's all or nothing
-
-Ward is particularly effective against many small hits but can be overwhelmed
-by large single hits that exceed your Ward amount.
-""",
-            how_it_works="""
-1. Ward absorbs incoming damage completely
-2. If hit damage < Ward: Ward absorbs hit, Ward reduced by hit amount
-3. If hit damage > Ward: Ward breaks, remaining damage goes to ES/Life
-4. When Ward reaches 0, it enters "broken" state
-5. After X seconds of not taking damage, Ward restores to FULL
-6. Restoration is all-or-nothing (no partial restore)
-
-DAMAGE ABSORPTION:
-- Ward absorbs before Energy Shield and Life
-- Works against ALL damage types including chaos
-- Each hit is processed separately
-- Ward cannot go negative
-
-RESTORATION:
-- Default restoration delay: ~5 seconds
-- Must take NO damage during delay
-- Restores to maximum Ward instantly
-- Some sources modify restoration delay
-""",
-            calculation_formula="""
-Damage Flow:
-1. Incoming Hit Damage
-2. Ward absorbs (if Ward > 0)
-3. If Ward >= Damage: Ward -= Damage, you take 0
-4. If Ward < Damage: Ward = 0 (broken), overflow to ES/Life
-
-Example (100 Ward):
-- 50 damage hit: Ward absorbs fully, Ward = 50 remaining
-- 30 damage hit: Ward absorbs fully, Ward = 20 remaining
-- 40 damage hit: Ward breaks (40 > 20), 20 damage to ES/Life
-
-Restoration:
-- After 5 seconds of no damage: Ward = Maximum Ward
-- Damage resets the timer
-- Must avoid ALL damage during restore period
-
-Effective HP:
-- Ward + ES + Life (but Ward must fully absorb each hit)
-- Better modeled as "absorb X damage, then restore"
-""",
-            examples=[
-                "Ward effectively makes you immune to small hits",
-                "Useful against DoT ground effects and small projectiles",
-                "Large boss hits will break Ward and overflow to life",
-                "Pairs well with evasion (fewer hits = more Ward uptime)",
-            ],
-            common_questions={
-                "How is Ward different from Energy Shield?": "Ward absorbs fully or breaks. ES is depleted proportionally. Ward restores fully after delay, ES recharges gradually.",
-                "Does Ward block chaos damage?": "YES! Ward absorbs ALL damage types including chaos.",
-                "Can I leech Ward?": "No. Ward cannot be leeched, regenerated, or recovered - only restored after delay.",
-                "Is Ward good against bosses?": "Mixed. Good against adds and small attacks, but big boss hits break it instantly.",
-                "What affects Ward restoration?": "Some items and passives reduce restoration delay. Taking any damage resets the timer.",
-            },
-            related_mechanics=["energy_shield", "life", "evasion", "damage_absorption"],
-            important_notes=[
-                "NEW to PoE2 - didn't exist in PoE1",
-                "Absorbs ALL damage types including chaos",
-                "All-or-nothing: fully absorbs each hit or breaks",
-                "Cannot be leeched or regenerated",
-                "Restores FULLY after delay with no damage taken",
-                "Best against many small hits, weak against big hits",
-                "Default restoration delay: ~5 seconds",
-            ],
-            changed_from_poe1="Ward is COMPLETELY NEW in PoE2. PoE1 had a different 'Ward' mechanic on specific uniques that worked differently.",
-        )
+        # In 1.0 every "[Ward]" link in game text is Runic Ward. The old entry
+        # here described PoE1 Expedition Ward (break-and-restore), which
+        # contradicted the 1.0 definition, so "ward" now resolves to Runic Ward.
+        self.mechanics["ward"] = self.mechanics["runic_ward"]
 
         # =====================================================================
         # ATTRIBUTES
