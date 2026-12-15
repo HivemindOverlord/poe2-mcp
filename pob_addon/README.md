@@ -14,25 +14,27 @@ This addon enables bidirectional communication between [poe2-mcp](https://github
 
 ### Quick Install
 
-1. Download `MCP_PoB_Addon.zip` from the [releases](https://github.com/HivemindOverlord/poe2-mcp/releases) or from `pob_addon/` folder
-2. Extract the zip file
-3. Run `install.bat`
-4. Follow the prompts
+poe2-mcp installs the addon for you:
+
+1. Ask your MCP client to run `pob_install_addon`. It finds your PoB (PoE2) install automatically; pass `pob_path` if PoB lives somewhere unusual.
+2. Restart Path of Building.
+3. Run `pob_status` to confirm the addon is deployed, `Launch.lua` is patched and the bridge is reachable.
 
 ### What Gets Modified
 
-The installer makes minimal changes to your PoB installation:
+`pob_install_addon` makes minimal changes to your PoB installation. In the packaged Windows release, PoB's files sit directly in the install folder, so read `src/` below as that folder.
 
 1. **Adds** the `Addons/MCPBridge/` folder to `src/`
 2. **Adds ONE line** to `src/Launch.lua` to load the addon
+3. **Saves** the unpatched `src/Launch.lua` as `src/Launch.lua.mcp_backup`, refreshed each time the line is added (first install, or re-patch after a PoB update)
 
-See `WHAT_THIS_DOES.txt` for complete details on what the installer does.
+See `src/WHAT_THIS_DOES.txt` for complete details on what the installer does.
 
 ### Manual Installation
 
-If you prefer not to run the installer:
+If you prefer to install by hand:
 
-1. Copy the `Addons` folder to `<PoB Install>/src/`
+1. Copy the `pob_addon/src/Addons` folder to `<PoB Install>/src/`
 2. Add this line to `src/Launch.lua` after line ~79:
    ```lua
    pcall(dofile, GetScriptPath()..'/Addons/init.lua') -- MCP Bridge Addon Loader
@@ -46,15 +48,17 @@ Once installed, the addon starts automatically when you launch Path of Building.
 
 ```
 # In Claude/poe2-mcp
-> Connect to PoB
-[Uses pob_connect tool]
+> Is Path of Building connected?
+[Uses pob_status]
 
-> Push my character to PoB
-[Uses pob_push_character tool with account/character]
+> Load this build into PoB
+[Uses pob_load_build with a share code or XML]
 
 > What's my DPS according to PoB?
-[Uses pob_pull_calcs tool]
+[Uses pob_get_calcs]
 ```
+
+The MCP tools are `pob_status`, `pob_install_addon`, `pob_get_build`, `pob_get_passive_tree`, `pob_load_build` and `pob_get_calcs`. The commands below are the addon's full JSON-RPC surface, which those tools call.
 
 ### Available Commands
 
@@ -156,11 +160,13 @@ MCPConfig.AUTO_START = true   -- Start server on PoB launch
 
 ## Uninstallation
 
-Run `uninstall.bat` or manually:
+poe2-mcp has no uninstall tool. Remove the addon by hand:
 
-1. Delete `src/Addons/MCPBridge/` folder
+1. Delete `src/Addons/MCPBridge/` folder and `src/Addons/init.lua`
 2. Remove the `pcall(dofile...)` line from `src/Launch.lua`
-3. (Optional) Restore `src/Launch.lua` from `src/Launch.lua.mcp_backup`
+3. Delete `src/Launch.lua.mcp_backup`
+
+Removing only the loader line leaves the rest of `Launch.lua` as it is, so this is safe after a PoB update. `src/Launch.lua.mcp_backup` is for recovery by hand if PoB will not start after installing.
 
 ## Security
 
@@ -170,11 +176,35 @@ Run `uninstall.bat` or manually:
 - **Non-destructive**: Your builds are never modified without explicit commands
 - **Easy removal**: Uninstaller restores original state completely
 
+## Known Limitations
+
+These apply to every install method (pip, source, `.mcpb`, Docker). Both were found in end-to-end testing for #229.
+
+### PoB must be the active window
+
+The bridge answers requests from inside PoB's `OnFrame` hook. When PoB is in the background or minimized it stops running frames, so requests sit unanswered and the MCP tools time out (default 5 s), even though the port accepts the connection.
+
+Bring PoB to the foreground and keep it there while the `pob_*` tools run, then retry.
+
+### A PoB update needs one extra restart
+
+A PoB update replaces `src/Launch.lua`, which removes the addon's loader line. The addon files in `src/Addons/MCPBridge/` stay, but PoB no longer loads them, so the bridge is unreachable after the update.
+
+Run `pob_status`. It detects the missing hook, re-applies it and tells you to restart PoB. After that one restart the bridge is back. The re-patch also refreshes `Launch.lua.mcp_backup` from the updated file, so the backup always matches your current PoB version.
+
 ## Troubleshooting
+
+### Requests time out but the connection succeeds
+
+PoB is probably not the active window. See [PoB must be the active window](#pob-must-be-the-active-window).
+
+### Bridge stopped working after a PoB update
+
+See [A PoB update needs one extra restart](#a-pob-update-needs-one-extra-restart).
 
 ### PoB won't start after installation
 
-1. Run `uninstall.bat` to restore original files
+1. Copy `src/Launch.lua.mcp_backup` over `src/Launch.lua` (the backup is the unpatched file from your current PoB version)
 2. Check that you have the correct PoB version (PoE2 fork)
 3. Report the issue on GitHub with any error messages
 
