@@ -561,21 +561,33 @@ class FreshDataProvider:
             c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
         )
 
-    def get_support_gem_by_name(self, name: str) -> Optional[Dict]:
-        """Get support gem data by display name (case- and accent-insensitive)."""
+    def get_support_gem_by_name(self, name: str, exact_only: bool = False) -> Optional[Dict]:
+        """Get support gem data by display name (case- and accent-insensitive).
+
+        Exact matches are checked across ALL gems before any substring match,
+        so "Splash" can never shadow an exact "Splash" that sits later in the
+        file. ``exact_only=True`` skips the substring pass entirely.
+        """
         name = self._fold_accents(name)
         name_lower = name.lower().replace(" support", "").replace("support ", "").strip()
+        normalized = []
         for gem_id, gem_data in self._support_gems.items():
             # Use 'display_name' field - this is what complete_models/support_gems.json uses
             gem_name = self._fold_accents(
                 gem_data.get("display_name", gem_data.get("name", ""))
             ).lower()
-            # Check exact match
             if gem_name == name_lower or gem_name == name.lower():
                 return gem_data
-            # Check normalized match (remove common suffixes)
             gem_normalized = gem_name.replace(" player", "").replace("player", "").strip()
-            if gem_normalized == name_lower or name_lower in gem_normalized:
+            gem_normalized = gem_normalized.replace(" support", "").strip()
+            normalized.append((gem_normalized, gem_data))
+        for gem_normalized, gem_data in normalized:
+            if gem_normalized == name_lower:
+                return gem_data
+        if exact_only:
+            return None
+        for gem_normalized, gem_data in normalized:
+            if name_lower in gem_normalized:
                 return gem_data
         return None
 

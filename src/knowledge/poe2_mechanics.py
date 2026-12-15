@@ -10,6 +10,7 @@ Sources: poe2wiki.net, poewiki.net, maxroll.gg, official forums
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -5128,10 +5129,38 @@ COMPLETELY NEW in PoE2:
 """,
         )
 
+    # Spellings players use that differ from the entry keys. Only true
+    # synonyms belong here; anything looser should go through search.
+    MECHANIC_ALIASES = {
+        "armour": "armor",
+        "armour_rating": "armor",
+        "armor_rating": "armor",
+        "critical_strike": "crit",
+        "critical_strikes": "crit",
+        "critical_hit": "crit",
+        "critical_hits": "crit",
+        "aoe": "area_of_effect",
+        "es": "energy_shield",
+        "curse": "curses",
+        "aura": "auras",
+        "mark": "marks",
+        "minion": "minions",
+        "projectile": "projectiles",
+        "resistance": "resistances",
+        "bleeding": "bleed",
+        "frozen": "freeze",
+        "ignited": "ignite",
+        "shocked": "shock",
+        "chilled": "chill",
+        "poisoned": "poison",
+        "stunned": "stun",
+    }
+
     def get_mechanic(self, name: str) -> Optional[MechanicExplanation]:
         """Get explanation for a specific mechanic"""
         # Normalize: convert spaces to underscores, lowercase
-        normalized = name.lower().replace(" ", "_").replace("-", "_")
+        normalized = name.lower().strip().replace(" ", "_").replace("-", "_")
+        normalized = self.MECHANIC_ALIASES.get(normalized, normalized)
         result = self.mechanics.get(normalized)
 
         # If not found, try without underscores (spaces)
@@ -5165,6 +5194,42 @@ COMPLETELY NEW in PoE2:
                 body_hits.append(mechanic)
 
         return name_hits + short_hits + body_hits
+
+    def find_mechanic(self, query: str) -> Optional[MechanicExplanation]:
+        """Return the entry a query is ABOUT, or None.
+
+        Unlike search_mechanics, this never answers from body text: a query
+        must hit the entry's name or its one-line summary as a whole word.
+        Body-only hits are how "pin" returned Projectiles ("spinning"),
+        "totem" returned Taunt and "quality" returned Flask.
+        """
+        exact = self.get_mechanic(query)
+        if exact:
+            return exact
+        q = query.lower().strip()
+        if not q:
+            return None
+        word = re.compile(rf"(?<![a-z0-9]){re.escape(q)}(?![a-z0-9])")
+        for mechanic in self.mechanics.values():
+            if word.search(mechanic.name.lower()):
+                return mechanic
+        for mechanic in self.mechanics.values():
+            if word.search(mechanic.short_description.lower()):
+                return mechanic
+        return None
+
+    def mentioned_in(self, query: str, limit: int = 5) -> List[str]:
+        """Names of entries whose body text mentions the query as a whole word."""
+        q = query.lower().strip()
+        if not q:
+            return []
+        word = re.compile(rf"(?<![a-z0-9]){re.escape(q)}(?![a-z0-9])")
+        hits = [
+            m.name
+            for m in self.mechanics.values()
+            if word.search(m.detailed_explanation.lower()) or word.search(m.how_it_works.lower())
+        ]
+        return hits[:limit]
 
     def get_by_category(self, category: MechanicCategory) -> List[MechanicExplanation]:
         """Get all mechanics in a specific category"""
@@ -5239,7 +5304,13 @@ COMPLETELY NEW in PoE2:
 
     def answer_question(self, question: str) -> Optional[str]:
         """Answer a specific question about mechanics"""
-        question_lower = question.lower()
+        question_lower = question.lower().strip()
+        # A short query ("quality", "totem") appearing inside some stored
+        # question is not a question about that entry. Only match a stored
+        # question when the caller asked a real question (3+ words) that
+        # contains it or is contained by it.
+        if len(question_lower.split()) < 3:
+            return None
 
         for mechanic in self.mechanics.values():
             for q, a in mechanic.common_questions.items():

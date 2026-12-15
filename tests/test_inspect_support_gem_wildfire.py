@@ -58,7 +58,7 @@ class _MissingProvider:
     """Fresh-provider stand-in that misses every support lookup, forcing
     inspect_support_gem down its Tier-2 (skill_gems.json) fallback."""
 
-    def get_support_gem_by_name(self, name):
+    def get_support_gem_by_name(self, name, exact_only=False):
         return None
 
     def get_support_gem(self, gem_id):
