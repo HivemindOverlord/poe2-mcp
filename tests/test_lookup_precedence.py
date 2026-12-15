@@ -113,7 +113,7 @@ def test_find_mechanic_resolves_names_and_aliases(kb, query, expected):
 
 
 def test_mentioned_in_lists_body_mentions(kb):
-    assert "Taunt" in kb.mentioned_in("totem")
+    assert "On Kill" in kb.mentioned_in("totem")
 
 
 def test_answer_question_needs_a_real_question(kb):
@@ -171,7 +171,7 @@ async def test_support_near_match_is_labelled(mcp):
 async def test_explain_mechanic_totem_not_taunt(mcp):
     text = (await mcp._handle_explain_mechanic({"mechanic_name": "totem"}))[0].text
     assert "# Taunt" not in text
-    assert "mention it: Taunt" in text
+    assert "mention it: On Kill" in text
 
 
 @pytest.mark.asyncio

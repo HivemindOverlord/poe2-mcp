@@ -206,11 +206,15 @@ Chaos Damage Taken = Chaos Damage x (1 - Chaos Resistance / 100)
         self.mechanics["wither"] = MechanicExplanation(
             name="Wither",
             category=MechanicCategory.INTERACTION,
-            short_description="Stacking debuff that makes enemies take increased chaos damage",
+            short_description="Withered: 5% increased Damage Over Time taken per stack, up to 10 stacks",
             detailed_explanation="""
-Withered is a stacking debuff that increases the chaos damage the affected
-enemy takes. It is the core amplification mechanic for chaos and chaos-DoT
-builds (Essence Drain, Contagion, poison archetypes).
+In-game definition (keywordpopups.datc64, 1.0, "Withered"):
+
+  "Withered applies 5% increased Damage Over Time Taken, and can be inflicted
+  up to 10 times."
+
+So each stack is 5% increased Damage Over Time taken (all DoT, not only chaos),
+for up to 50% at 10 stacks.
 
 Withered is typically inflicted by hits from skills/supports that grant it
 (canonical stat_ids like 'withered_on_hit_for_2_seconds_%_chance' show the
@@ -223,15 +227,14 @@ increased duration ('wither_duration_+%') and area ('wither_radius_+%').
 """,
             how_it_works="""
 1. Hits from wither-granting skills/supports apply Withered stacks
-2. Each stack increases chaos damage taken by the target
+2. Each stack: 5% increased Damage Over Time taken; up to 10 stacks
 3. Base application duration is commonly 2 seconds (see canonical stat text)
 4. Duration and radius are scalable via dedicated modifiers
 5. Stacks expire independently - sustained application maintains the debuff
 """,
             calculation_formula="""
-Chaos Damage Taken multiplier scales per Withered stack - exact per-stack
-percentage and stack cap are balance-sensitive; verify in-game. Query
-'withered' via explain_mechanic for all canonical stat_ids.
+Damage Over Time taken: +5% increased per Withered stack, maximum 10 stacks
+(50% increased at 10 stacks). Source: keywordpopups.datc64 (Withered), 1.0.
 """,
             examples=[
                 "Withering Touch support: hits gain a chance to inflict Withered",
@@ -239,14 +242,13 @@ percentage and stack cap are balance-sensitive; verify in-game. Query
             ],
             common_questions={
                 "What inflicts Withered?": "Skills and supports with wither stats (e.g. Withering Touch), plus certain passives/ascendancy nodes. Use find_stat_sources('wither') to enumerate them from game data.",
-                "Does Withered stack?": "Yes - it is a stacking debuff; each stack further amplifies chaos damage taken (per-stack value and cap are patch-dependent).",
-                "Does Withered affect poison?": "Poison deals chaos damage, so chaos-damage-taken amplification from Withered applies to it.",
+                "Does Withered stack?": "Yes, up to 10 times; each stack is 5% increased Damage Over Time taken.",
+                "Does Withered affect poison?": "Yes. Withered increases all Damage Over Time taken, including Poison, Ignite and Bleeding.",
             },
             related_mechanics=["chaos_damage", "poison", "curses"],
             important_notes=[
-                "Core amplifier for every chaos/DoT archetype",
+                "5% increased Damage Over Time taken per stack, 10 stacks max (keywordpopups.datc64, 1.0)",
                 "Canonical stat_ids: withered_on_hit_for_2_seconds_%_chance, wither_duration_+%, wither_radius_+%",
-                "Per-stack magnitude and stack cap are balance-sensitive - cross-reference the in-game tooltip",
             ],
         )
 
@@ -650,8 +652,10 @@ on dangerous enemies.
 LIGHT STUN:
 1. Chance based on damage dealt vs enemy stun threshold
 2. 100% chance when hit = 100% of enemy max life
-3. Physical damage has 50% MORE light stun chance
-4. Player melee has 50% MORE light stun chance (stacks)
+3. Player Physical damage: 50% more Light Stun chance and Heavy Stun buildup
+4. Player Melee damage: 50% more as well (multiplicative with Physical)
+   Monsters: Physical 100% more, Melee 33% more (multiplicative)
+   Light Stun chances below 15% are treated as 0%
 5. Brief interrupt effect
 
 HEAVY STUN:
@@ -1217,16 +1221,24 @@ CHANGES from PoE1:
         self.mechanics["leech"] = MechanicExplanation(
             name="Life Leech",
             category=MechanicCategory.RESOURCES,
-            short_description="Recover life based on damage dealt - NO CAP in PoE2, balanced by monster resistance",
+            short_description="Recover Life from Hit damage over 1 second; one Leech instance at a time, removed when Life is full",
             detailed_explanation="""
-Life Leech allows you to recover life based on the damage you deal. When you hit
-an enemy with an attack that has leech, a portion of the damage dealt is recovered
-as life over time.
+In-game definition (keywordpopups.datc64, 1.0):
+
+  "When you deal damage with a Hit, Life Leech causes you to recover an amount
+  of Life to a percentage of the damage dealt, over a period of one second.
+  Hits that deal more than 40,000 total damage are treated as though they only
+  dealt 40,000 damage for this calculation. ... Monsters have Leech Resistance
+  that increases with monster level, reducing how much you recover from Leech
+  from Hits against them. You can only recover from a single instance of Life
+  Leech at a time, and all Life Leech is removed when Life is filled."
 
 IMPORTANT CONCEPTS (PoE2 DIFFERS FROM PoE1):
 - Leech RATE: How much damage is converted to leech (e.g., 5% of physical damage)
 - Leech INSTANCE: Each hit creates a leech instance that heals over 1 SECOND (base)
-- NO LEECH CAP: PoE2 has NO maximum leech per second (unlike PoE1's 20% cap)
+- ONE INSTANCE AT A TIME: you only recover from a single Life Leech instance
+  at a time (so faster hitting does not add parallel instances)
+- 40,000 DAMAGE CAP PER HIT for the leech calculation
 - MONSTER LEECH RESISTANCE: Scales with monster level, reduces leech effectiveness
 - OVERLEECH: Ability for leech to continue past full life (requires specific sources)
 
@@ -1239,8 +1251,9 @@ leech instances to continue healing even at full life, creating a buffer.
 2. Base leech = Damage × Leech Rate (e.g., 2000 damage × 5% = 100 life)
 3. Monster Leech Resistance reduces this: Effective = Base × (1 - Monster_Leech_Res%)
 4. A leech instance is created that recovers the full amount over 1 SECOND (base)
-5. NO CAP on total leech - unlimited instances can stack
-6. Leech stops at full life UNLESS you have Overleech
+5. Only a single Life Leech instance recovers at a time
+6. All Life Leech is removed when Life is filled, unless a source (Overleech)
+   says otherwise
 7. With Overleech, instances continue past full life (healing buffer)
 """,
             calculation_formula="""
@@ -1255,8 +1268,9 @@ Example:
 - Effective leech = 100 × (1 - 0.30) = 70 life
 - Recovery = 70 life over 1 second = 70 life/sec per instance
 
-Multiple hits = multiple instances = multiplicative recovery (no cap!)
-- 10 hits/second × 70 life/instance = 700 life/sec total
+Hits above 40,000 damage count as 40,000 for the leech amount.
+Only one Life Leech instance recovers at a time, so hit rate does not stack
+parallel instances.
 
 Modifiers:
 - 'Leech X% faster' = shorter recovery duration (more life/sec)
@@ -1271,17 +1285,19 @@ Modifiers:
                 "Savoured Blood passive: +35% leech amount, 20% slower (good for overleech builds)",
             ],
             common_questions={
-                "What is the leech cap in PoE2?": "There is NO cap! PoE2 removed the 20% max life/sec cap from PoE1. Balance comes from monster leech resistance instead.",
+                "What is the leech cap in PoE2?": "There is no max-Life-per-second cap like PoE1, but you only recover from a single Life Leech instance at a time, each Hit counts at most 40,000 damage, and monsters have Leech Resistance.",
                 "What is monster leech resistance?": "Monsters have innate resistance that reduces leech effectiveness. Scales with monster level. Exact formula is not public.",
                 "What is overleech?": "Normally leech stops at full life. Overleech lets it continue, creating a healing buffer against incoming damage.",
                 "Does elemental damage leech?": "Only physical by default. Need specific sources (Mystic Harvest, items, passives) for elemental leech.",
-                "Is more leech % always better?": "In PoE2, yes! There's no cap, so more leech = more recovery. Monster resistance is the limiting factor.",
-                "Do I need Life Leech support if I have leech on gear?": "Depends on your leech rate and attack speed. More sources = more recovery since there's no cap.",
+                "Is more leech % always better?": "More leech % means a bigger instance, but only one instance recovers at a time and Leech is removed when Life is full.",
+                "Do I need Life Leech support if I have leech on gear?": "Depends on your leech rate. Leech % from different sources adds to the instance size; it does not create extra parallel instances.",
                 "Life Leech III vs Life Leech II?": "Both give 16% leech, but III provides OVERLEECH. Get III for sustain builds.",
             },
             related_mechanics=["life", "energy_shield", "mana_leech", "overleech"],
             important_notes=[
-                "NO LEECH CAP in PoE2 - this is a major change from PoE1",
+                "Source for the core rules: keywordpopups.datc64 (LifeLeech), patch 1.0",
+                "One Life Leech instance at a time; all Life Leech removed when Life is full",
+                "Hits count at most 40,000 damage for leech",
                 "Monster leech resistance scales with level (exact formula unknown)",
                 "Base recovery duration: 1 second per instance",
                 "Physical damage leech is most common",
@@ -1291,8 +1307,8 @@ Modifiers:
             ],
             changed_from_poe1="""
 MAJOR CHANGES from PoE1:
-- NO 20% max life/sec leech cap (PoE1 had hard cap)
-- NO 2% instance rate (PoE2 uses fixed 1 second recovery)
+- No 20% max-Life-per-second cap; instead a single instance recovers at a time
+- No 2% instance rate (PoE2 recovers each instance over 1 second)
 - Monster Leech Resistance added as balancing mechanism (scales with level)
 - Vaal Pact now only disables life flasks (not all life recovery like PoE1)
 - Overleech is now accessible from gems (Life Leech III) and passives (Fast Metabolism)
@@ -1303,125 +1319,95 @@ MAJOR CHANGES from PoE1:
         self.mechanics["endurance_charges"] = MechanicExplanation(
             name="Endurance Charges",
             category=MechanicCategory.RESOURCES,
-            short_description="Defensive charges that grant physical damage reduction and elemental resistances",
+            short_description="A charge with no inherent benefit: consumed to fuel skills and effects; 15 second duration, 3 maximum by default",
             detailed_explanation="""
-Endurance Charges are one of three charge types in Path of Exile 2. They provide
-defensive bonuses and are primarily associated with Strength-based builds.
+In-game definition (keywordpopups.datc64, 1.0, "Charges"):
 
-BONUSES PER CHARGE:
-- +4% Physical Damage Reduction
-- +4% to all Elemental Resistances
+  "Charges can be gained from a number of Skills, passives, and other effects.
+  They do not grant any inherent benefits, but can be consumed to fuel many
+  skills and other effects. Charges last for 15 seconds by default, refreshing
+  whenever you gain another charge of the same type. There are three types of
+  Charges - Endurance, Frenzy and Power. By default players can have up to 3
+  of each type of Charge at once."
 
-Default maximum: 3 charges
-Duration: 10 seconds (refreshed when gaining any endurance charge)
-
-Some skills can CONSUME endurance charges for powerful effects. For example,
-Arctic Howl can consume an Endurance Charge to bypass its cooldown.
+So in 1.0 a Endurance Charge does nothing by itself. Its value comes from what
+consumes it (skills that spend charges for a stronger effect) or from
+modifiers that read your charge count ("per Endurance Charge"). Endurance Charges are
+mostly found on Strength builds.
 """,
             how_it_works="""
-1. Generate charges through skills, passives, or on-kill effects
-2. Each charge grants +4% phys reduction and +4% all elemental res
-3. Charges last 10 seconds by default
-4. Gaining a charge refreshes ALL charge durations
-5. Maximum 3 charges by default (can be increased)
-6. Some skills CONSUME charges for bonus effects
-7. Consumed charges still count as 'losing' charges for conditional effects
+1. Gain a Endurance Charge from a skill, passive or other effect
+2. It lasts 15 seconds by default
+3. Gaining another Endurance Charge refreshes the duration
+4. Default maximum: 3
+5. No inherent bonus; skills and effects consume charges, and some
+   modifiers grant a bonus per charge held
 """,
             calculation_formula="""
-Physical Damage Reduction = Charges × 4%
-Elemental Resistance Bonus = Charges × 4% (to each element)
-
-Example with 3 Endurance Charges:
-- Physical Reduction: 3 × 4% = 12% physical damage reduction
-- Fire Resistance: +12%
-- Cold Resistance: +12%
-- Lightning Resistance: +12%
-
-With +3 max charges (6 total):
-- Physical Reduction: 24%
-- Each Elemental Res: +24%
+Default maximum: 3 Endurance Charges
+Duration: 15 seconds, refreshed on gaining another charge of the same type
+Benefit: none inherent; whatever the consuming skill or "per charge"
+modifier says
 """,
             examples=[
-                "3 charges = 12% physical reduction + 12% to all elemental resistances",
-                "Arctic Howl consumes Endurance Charge to bypass cooldown",
-                "Guts notable: Recover 3% max life per Endurance Charge consumed",
-                "Can stack to 6+ with passives like Endurance (+2) or Grit (+1)",
+                "A skill that consumes Endurance Charges for a stronger effect",
+                "A modifier that grants a bonus per Endurance Charge",
             ],
             common_questions={
-                "How do I generate Endurance Charges?": "Skills (Enduring Cry), on-kill effects, passives, or items.",
-                "What consumes Endurance Charges?": "Some skills like Arctic Howl, or passives that trigger on consumption.",
-                "Is the resistance bonus capped?": "No, but overall resistance caps still apply (75%/90%).",
-                "Do charges refresh when gaining more?": "Yes, gaining ANY charge refreshes ALL charges of that type.",
+                "What does a Endurance Charge do by itself?": "Nothing. In 1.0 charges have no inherent benefit; they are consumed by skills and effects or counted by 'per charge' modifiers.",
+                "How long do Endurance Charges last?": "15 seconds by default, refreshed whenever you gain another charge of the same type.",
+                "How many can I have?": "3 by default.",
             },
             related_mechanics=["frenzy_charges", "power_charges", "armor", "resistance"],
             important_notes=[
-                "+4% Physical Damage Reduction per charge",
-                "+4% to ALL Elemental Resistances per charge",
-                "Default max: 3 charges",
-                "Duration: 10 seconds (refreshes on gain)",
-                "Some skills CONSUME charges for effects",
-                "Arctic Howl can bypass cooldown by consuming Endurance",
+                "Source: keywordpopups.datc64 (Charges), patch 1.0",
+                "No inherent benefit - consumed by skills or counted by modifiers",
+                "15 second duration, 3 maximum by default",
             ],
-            changed_from_poe1="""
-CHANGES from PoE1:
-- Similar system but specific skill interactions differ
-- New skills in PoE2 can consume charges in different ways
-- Integration with PoE2's cooldown and Spirit systems
-""",
+            changed_from_poe1="PoE1 charges granted inherent bonuses (e.g. Endurance: physical reduction and resistances) and lasted 10 seconds. In PoE2 1.0 they grant nothing by themselves and last 15 seconds",
         )
 
         self.mechanics["frenzy_charges"] = MechanicExplanation(
             name="Frenzy Charges",
             category=MechanicCategory.RESOURCES,
-            short_description="Offensive charges that grant attack/cast speed and MORE damage",
+            short_description="A charge with no inherent benefit: consumed to fuel skills and effects; 15 second duration, 3 maximum by default",
             detailed_explanation="""
-Frenzy Charges are offensive charges that provide both speed and damage bonuses.
-They are primarily associated with Dexterity-based builds.
+In-game definition (keywordpopups.datc64, 1.0, "Charges"):
 
-BONUSES PER CHARGE:
-- +4% increased Attack Speed
-- +4% increased Cast Speed
-- +4% MORE Damage (multiplicative!)
+  "Charges can be gained from a number of Skills, passives, and other effects.
+  They do not grant any inherent benefits, but can be consumed to fuel many
+  skills and other effects. Charges last for 15 seconds by default, refreshing
+  whenever you gain another charge of the same type. There are three types of
+  Charges - Endurance, Frenzy and Power. By default players can have up to 3
+  of each type of Charge at once."
 
-Default maximum: 3 charges
-Duration: 10 seconds (refreshed when gaining any frenzy charge)
-
-The MORE damage modifier is extremely valuable as it multiplies your final damage
-rather than being additive with other increases.
+So in 1.0 a Frenzy Charge does nothing by itself. Its value comes from what
+consumes it (skills that spend charges for a stronger effect) or from
+modifiers that read your charge count ("per Frenzy Charge"). Frenzy Charges are
+mostly found on Dexterity builds.
 """,
             how_it_works="""
-1. Generate charges through skills, passives, or on-kill effects
-2. Each charge grants +4% attack speed, +4% cast speed, +4% MORE damage
-3. Charges last 10 seconds by default
-4. Gaining a charge refreshes ALL charge durations
-5. Maximum 3 charges by default (can be increased)
-6. Some skills CONSUME charges for bonus effects
-7. MORE damage is multiplicative (very powerful)
+1. Gain a Frenzy Charge from a skill, passive or other effect
+2. It lasts 15 seconds by default
+3. Gaining another Frenzy Charge refreshes the duration
+4. Default maximum: 3
+5. No inherent bonus; skills and effects consume charges, and some
+   modifiers grant a bonus per charge held
 """,
             calculation_formula="""
-Attack/Cast Speed = Base × (1 + Charges × 0.04)
-Damage Multiplier = (1 + Charges × 0.04) [MORE, not increased!]
-
-Example with 3 Frenzy Charges:
-- Speed: +12% attack and cast speed
-- Damage: 1.12× MORE damage (multiplicative)
-
-Example DPS calculation:
-- Base DPS: 10,000
-- 3 Frenzy Charges: 10,000 × 1.12 = 11,200 DPS
-- Plus 12% attack speed means even more effective DPS
+Default maximum: 3 Frenzy Charges
+Duration: 15 seconds, refreshed on gaining another charge of the same type
+Benefit: none inherent; whatever the consuming skill or "per charge"
+modifier says
 """,
             examples=[
-                "3 charges = +12% speed and 12% MORE damage",
-                "The Frenzied Bear: 30% damage + 10% skill speed when consumed recently",
-                "Thrilling Chase: 50% chance to double consumption benefits",
-                "Valako's Roar charm grants Frenzy Charge when triggered",
+                "A skill that consumes Frenzy Charges for a stronger effect",
+                "A modifier that grants a bonus per Frenzy Charge",
             ],
             common_questions={
-                "Is Frenzy Charge damage 'increased' or 'more'?": "MORE damage - it's multiplicative, making it very powerful.",
-                "How do I generate Frenzy Charges?": "Skills, on-kill effects, charms (like Valako's Roar), or passives.",
-                "What's the difference between having and consuming?": "Having gives passive bonuses. Consuming triggers specific effects but removes the charge.",
-                "Do charges refresh when gaining more?": "Yes, gaining ANY charge refreshes ALL charges of that type.",
+                "What does a Frenzy Charge do by itself?": "Nothing. In 1.0 charges have no inherent benefit; they are consumed by skills and effects or counted by 'per charge' modifiers.",
+                "How long do Frenzy Charges last?": "15 seconds by default, refreshed whenever you gain another charge of the same type.",
+                "How many can I have?": "3 by default.",
             },
             related_mechanics=[
                 "endurance_charges",
@@ -1430,88 +1416,62 @@ Example DPS calculation:
                 "more_vs_increased",
             ],
             important_notes=[
-                "+4% Attack Speed per charge",
-                "+4% Cast Speed per charge",
-                "+4% MORE Damage per charge (multiplicative!)",
-                "Default max: 3 charges",
-                "Duration: 10 seconds (refreshes on gain)",
-                "MORE damage is extremely valuable",
+                "Source: keywordpopups.datc64 (Charges), patch 1.0",
+                "No inherent benefit - consumed by skills or counted by modifiers",
+                "15 second duration, 3 maximum by default",
             ],
-            changed_from_poe1="""
-CHANGES from PoE1:
-- Frenzy charges now grant +4% MORE damage (was +4% increased in early PoE1)
-- Integration with PoE2 charm system for generation
-- New consumption effects on skills and passives
-""",
+            changed_from_poe1="PoE1 charges granted inherent bonuses (e.g. Endurance: physical reduction and resistances) and lasted 10 seconds. In PoE2 1.0 they grant nothing by themselves and last 15 seconds",
         )
 
         self.mechanics["power_charges"] = MechanicExplanation(
             name="Power Charges",
             category=MechanicCategory.RESOURCES,
-            short_description="Critical strike charges that grant increased critical strike chance",
+            short_description="A charge with no inherent benefit: consumed to fuel skills and effects; 15 second duration, 3 maximum by default",
             detailed_explanation="""
-Power Charges are critical-strike focused charges that boost your chance to crit.
-They are primarily associated with Intelligence-based builds.
+In-game definition (keywordpopups.datc64, 1.0, "Charges"):
 
-BONUSES PER CHARGE:
-- +40% increased Critical Strike Chance
+  "Charges can be gained from a number of Skills, passives, and other effects.
+  They do not grant any inherent benefits, but can be consumed to fuel many
+  skills and other effects. Charges last for 15 seconds by default, refreshing
+  whenever you gain another charge of the same type. There are three types of
+  Charges - Endurance, Frenzy and Power. By default players can have up to 3
+  of each type of Charge at once."
 
-Default maximum: 3 charges
-Duration: 10 seconds (refreshed when gaining any power charge)
-
-Power charges are essential for crit builds, providing a significant boost to
-critical strike chance which then benefits from your crit multiplier.
+So in 1.0 a Power Charge does nothing by itself. Its value comes from what
+consumes it (skills that spend charges for a stronger effect) or from
+modifiers that read your charge count ("per Power Charge"). Power Charges are
+mostly found on Intelligence builds.
 """,
             how_it_works="""
-1. Generate charges through skills, passives, or on-crit effects
-2. Each charge grants +40% increased Critical Strike Chance
-3. Charges last 10 seconds by default
-4. Gaining a charge refreshes ALL charge durations
-5. Maximum 3 charges by default (can be increased)
-6. Some skills CONSUME charges for bonus effects
-7. Crit chance is still capped at 100%
+1. Gain a Power Charge from a skill, passive or other effect
+2. It lasts 15 seconds by default
+3. Gaining another Power Charge refreshes the duration
+4. Default maximum: 3
+5. No inherent bonus; skills and effects consume charges, and some
+   modifiers grant a bonus per charge held
 """,
             calculation_formula="""
-Crit Chance Bonus = Charges × 40% increased
-
-Example with 3 Power Charges:
-- Crit Bonus: 3 × 40% = 120% increased critical strike chance
-
-If base crit is 7%:
-- Without charges: 7% × (1 + other_increased)
-- With 3 charges: 7% × (1 + other_increased + 1.2)
-
-Example:
-- 7% base crit, 100% increased from other sources
-- Without Power Charges: 7% × 2.0 = 14% crit
-- With 3 Power Charges: 7% × (2.0 + 1.2) = 7% × 3.2 = 22.4% crit
+Default maximum: 3 Power Charges
+Duration: 15 seconds, refreshed on gaining another charge of the same type
+Benefit: none inherent; whatever the consuming skill or "per charge"
+modifier says
 """,
             examples=[
-                "3 charges = +120% increased critical strike chance",
-                "Essential for crit builds to reliably hit crits",
-                "Elemental Surge: Consume Power Charge to gain 3 Cold Surges",
-                "Can stack to 6+ with passives and gear",
+                "A skill that consumes Power Charges for a stronger effect",
+                "A modifier that grants a bonus per Power Charge",
             ],
             common_questions={
-                "Is Power Charge crit 'increased' or 'more'?": "INCREASED - it adds to your other crit chance increases.",
-                "How do I generate Power Charges?": "On-crit effects, skills (Power Siphon, etc.), or passives.",
-                "Are Power Charges worth it for non-crit builds?": "Generally no - the bonus is specific to critical strikes.",
-                "Do charges refresh when gaining more?": "Yes, gaining ANY charge refreshes ALL charges of that type.",
+                "What does a Power Charge do by itself?": "Nothing. In 1.0 charges have no inherent benefit; they are consumed by skills and effects or counted by 'per charge' modifiers.",
+                "How long do Power Charges last?": "15 seconds by default, refreshed whenever you gain another charge of the same type.",
+                "How many can I have?": "3 by default.",
             },
             related_mechanics=["endurance_charges", "frenzy_charges", "crit", "crit_multiplier"],
             important_notes=[
-                "+40% increased Critical Strike Chance per charge",
-                "Default max: 3 charges",
-                "Duration: 10 seconds (refreshes on gain)",
-                "Increased (not more) crit chance",
-                "Crit chance still capped at 100%",
+                "Source: keywordpopups.datc64 (Charges), patch 1.0",
+                "No inherent benefit - consumed by skills or counted by modifiers",
+                "15 second duration, 3 maximum by default",
             ],
-            changed_from_poe1="""
-CHANGES from PoE1:
-- Bonus increased from +30% to +40% per charge
-- New consumption effects for PoE2 skills
-- Integration with surge system (Elemental Surge)
-""",
+            changed_from_poe1="PoE1 charges granted inherent bonuses (e.g. Endurance: physical reduction and resistances) and lasted 10 seconds. In PoE2 1.0 they grant nothing by themselves and last 15 seconds",
         )
 
         # =====================================================================
@@ -1538,8 +1498,9 @@ enemy's resistance - it just ignores a portion of it for your damage calculation
             how_it_works="""
 1. Enemy has base resistance (e.g., 40% fire resistance)
 2. Your hit calculates damage against: Enemy Resistance - Your Penetration
-3. Effective resistance cannot go below -200% (damage cap)
-4. Penetration only affects HITS, not damage over time
+3. Penetration can only lower resistance to a minimum of 0% by default
+   (keywordpopups.datc64, 1.0)
+4. Penetration only affects HITS; it does not affect damage with Ailments
 5. Penetration only benefits YOUR damage, not allies
 
 CALCULATION ORDER:
@@ -1564,10 +1525,12 @@ Example:
 Without penetration:
 - Damage multiplier = 1 - 0.40 = 0.60 (you deal 60% damage)
 
-Going Negative:
+No Going Negative (1.0 in-game definition):
 - Enemy has 30% resistance, you have 50% penetration
-- Effective resistance = 30% - 50% = -20%
-- Damage multiplier = 1 - (-0.20) = 1.20 (you deal 120% damage!)
+- Effective resistance = max(0%, 30% - 50%) = 0%
+- Damage multiplier = 1.00; excess penetration is wasted by default
+- To push resistance below 0%, lower the enemy's actual resistance
+  (curses, Exposure) instead
 
 Physical Penetration:
 - Works the same but against physical damage reduction
@@ -1580,9 +1543,9 @@ Physical Penetration:
                 "Against 75% resistant boss: 37% pen = 38% res = 62% damage vs 25% without",
             ],
             common_questions={
-                "Does penetration work on DoT?": "NO! Penetration only affects hits. DoT uses the enemy's actual resistance.",
+                "Does penetration work on DoT?": "No. Penetration only affects hits; damage with Ailments uses the enemy's actual resistance.",
                 "Is penetration or reduced resistance better?": "Penetration is personal (only your damage). Reduced resistance benefits party members and DoT too.",
-                "Can I penetrate below 0% resistance?": "Yes! Negative resistance means you deal bonus damage. Cap is -200%.",
+                "Can I penetrate below 0% resistance?": "Not by default. The in-game definition says resistances can only be Penetrated down to a minimum of 0%. Lower the actual resistance (curses, Exposure) to go negative.",
                 "Does penetration stack?": "Yes, all penetration sources add together.",
                 "Does penetration work against physical?": "Yes, physical penetration exists but is rarer than elemental.",
             },
@@ -1590,7 +1553,7 @@ Physical Penetration:
             important_notes=[
                 "Only affects HITS, not damage over time",
                 "Only benefits YOUR damage, not party members",
-                "Can push effective resistance negative for bonus damage",
+                "Cannot push resistance below 0% by default (keywordpopups.datc64, 1.0)",
                 "Stacks additively from all sources",
                 "Calculated after all other resistance modifiers",
                 "Physical penetration is separate from elemental penetration",
@@ -1627,7 +1590,8 @@ CURSE TYPES:
 - Mark Curses: Single-target curses with special mechanics (see 'marks')
 
 CURSE EFFECTIVENESS:
-- Enemies can have reduced curse effectiveness (especially bosses)
+- Higher rarity enemies are less affected (in-game definition, 1.0):
+  15% less Curse effect on Magic, 30% on Rare, 50% on Unique monsters
 - Your curse effectiveness modifiers counteract this
 - Some enemies are Hexproof (immune to hex curses)
 """,
@@ -1637,7 +1601,7 @@ CURSE EFFECTIVENESS:
 3. Duration-based (most hexes) or until enemy dies (marks)
 4. Only X curses can be active (default 1)
 5. New curses beyond limit replace oldest curse
-6. Boss/rare enemies have reduced curse effectiveness
+6. Curse effect is 15% less on Magic, 30% less on Rare, 50% less on Unique monsters
 
 COMMON CURSES:
 - Vulnerability: Enemies take increased physical damage
@@ -1647,13 +1611,15 @@ COMMON CURSES:
 - Conductivity/Flammability/Frostbite: Single-element resistance reduction
 """,
             calculation_formula="""
-Curse Effect = Base Effect × Your Curse Effectiveness × (1 - Enemy Curse Reduction)
+Curse Effect = Base Effect × (1 + increased Curse effect) × rarity multiplier
 
-Example (Elemental Weakness):
+Rarity multiplier (keywordpopups.datc64, 1.0):
+- Normal 1.00, Magic 0.85, Rare 0.70, Unique 0.50
+
+Example (Elemental Weakness on a Unique boss):
 - Base: -30% elemental resistances
 - Your curse effect: +50% increased
-- Enemy curse reduction: 60% (boss)
-- Effect = -30% × 1.5 × 0.4 = -18% resistances
+- Effect = -30% × 1.5 × 0.5 = -22.5% resistances
 
 Curse Limit Example:
 - You have curse limit of 1
@@ -1671,16 +1637,16 @@ With +1 curse limit:
             ],
             common_questions={
                 "How many curses can I apply?": "Default is 1. Passives like Whispers of Doom and items can increase the limit.",
-                "Do curses work on bosses?": "Yes, but bosses have 60%+ reduced curse effectiveness. Invest in curse effect to compensate.",
+                "Do curses work on bosses?": "Yes, at 50% less Curse effect on Unique monsters (30% less on Rare, 15% less on Magic). Increased curse effect compensates.",
                 "What is Hexproof?": "Hexproof enemies are IMMUNE to hex curses. Marks still work on them.",
-                "Is curse effectiveness important?": "Very! Against bosses, without increased curse effect your curses are 60%+ less effective.",
+                "Is curse effectiveness important?": "Against bosses, yes: Unique monsters take 50% less Curse effect by default.",
                 "Do curses affect DoT?": "Yes! Unlike penetration, curses affect all damage including DoT.",
             },
             related_mechanics=["marks", "penetration", "exposure", "debuffs"],
             important_notes=[
                 "Default curse limit: 1 (can be increased)",
                 "Curses affect ALL damage sources (hits, DoT, party)",
-                "Bosses have 60%+ reduced curse effectiveness",
+                "Curse effect: 15% less on Magic, 30% on Rare, 50% on Unique (keywordpopups.datc64, 1.0)",
                 "Hexproof enemies are immune to hex curses",
                 "Marks are a separate category (single target, no limit)",
                 "Curse effectiveness mods are crucial for endgame",
@@ -2292,94 +2258,42 @@ Multiple hits = multiple knockback chances
         self.mechanics["blind"] = MechanicExplanation(
             name="Blind",
             category=MechanicCategory.CROWD_CONTROL,
-            short_description="Reduces enemy accuracy, making them miss attacks more often",
+            short_description="20% less Accuracy Rating and Evasion Rating for 4 seconds by default",
             detailed_explanation="""
-Blind is a debuff that significantly reduces an enemy's ability to hit you. When an
-enemy is blinded, their accuracy is heavily reduced, causing them to miss attacks
-more frequently.
+In-game definition (keywordpopups.datc64, 1.0):
 
-KEY CHARACTERISTICS:
-- Reduces enemy ACCURACY (not your evasion)
-- Duration-based debuff
-- Has diminishing returns on bosses
-- Some enemies are immune to blind
+  "Being Blinded causes 20% less Accuracy Rating and Evasion Rating, and lasts
+  for 4 seconds unless otherwise specified."
 
-BLIND EFFECT:
-- Blinded enemies have greatly reduced accuracy
-- This makes evasion builds even more effective
-- Works against ALL attacks (not just melee)
-- Does not affect spells that don't use accuracy
-
-BLIND SOURCES:
-- Skills (Smoke Mine, etc.)
-- Support gems
-- Item mods ("Blind nearby enemies")
-- Passive tree nodes
-- Ascendancy bonuses
+Blind cuts BOTH Accuracy and Evasion, so it makes a Blinded enemy miss more
+and get hit more.
 """,
             how_it_works="""
-1. Apply blind to enemy through skill/item/passive
-2. Enemy gains "Blinded" debuff for duration
-3. All enemy attacks have reduced accuracy
-4. Reduced accuracy = more misses against you
-5. Effect ends when duration expires
-
-ACCURACY REDUCTION:
-- Blind typically reduces accuracy by 20-50%
-- Exact value depends on source
-- Less effective against high-accuracy enemies
-- Stacks with your evasion for double defense
-
-DURATION:
-- Base duration varies by source (typically 4-5 seconds)
-- Can be extended with duration modifiers
-- Refreshes on reapplication
-
-BOSS INTERACTION:
-- Many bosses have reduced blind effectiveness
-- Some pinnacle bosses are immune
-- Check specific boss mechanics
-- Still useful for adds in boss fights
+1. Apply Blind with a skill or modifier
+2. The Blinded target has 20% less Accuracy Rating
+3. ...and 20% less Evasion Rating
+4. Lasts 4 seconds unless the source says otherwise
 """,
             calculation_formula="""
-Enemy Hit Chance (with Blind):
-Hit Chance = Blinded Accuracy / (Blinded Accuracy + Defender Evasion)
-
-Blinded Accuracy = Base Accuracy × (1 - Blind Effect)
-
-Example:
-- Enemy accuracy: 1000
-- Blind effect: 30% accuracy reduction
-- Blinded accuracy: 1000 × 0.70 = 700
-- Your evasion: 500
-- Hit chance: 700 / (700 + 500) = 58%
-- Without blind: 1000 / (1000 + 500) = 67%
-
-Note: Blind stacks multiplicatively with other accuracy debuffs
+Blinded Accuracy = Accuracy x 0.80
+Blinded Evasion  = Evasion x 0.80
+Duration = 4 seconds unless specified, scaled by duration modifiers
 """,
             examples=[
-                "Smoke Mine: Creates cloud that blinds enemies inside",
-                "Flesh and Stone Sand Stance: Blinds nearby enemies",
-                "Item mod: 'Blind enemies on hit for 4 seconds'",
-                "Trickster ascendancy: Blind synergies",
+                "A Blinded enemy with 1,000 Accuracy attacks with 800",
+                "A Blinded enemy with 2,000 Evasion defends with 1,600",
             ],
             common_questions={
-                "Does blind work against spells?": "Only against spells that use accuracy (rare). Most spells auto-hit.",
-                "Is blind good for evasion builds?": "YES! Blind + evasion is a powerful defensive combination.",
-                "Do bosses get blinded?": "Some bosses have reduced effect or immunity. Check specific boss.",
-                "How long does blind last?": "Depends on source. Typically 4-5 seconds base.",
-                "Does blind stack?": "No, only one blind effect active. Reapplication refreshes duration.",
+                "What does Blind do?": "20% less Accuracy Rating and 20% less Evasion Rating.",
+                "How long does Blind last?": "4 seconds unless the source specifies otherwise.",
             },
-            related_mechanics=["evasion", "accuracy", "debuffs", "crowd_control"],
+            related_mechanics=["accuracy", "evasion"],
             important_notes=[
-                "Reduces enemy ACCURACY",
-                "Does NOT affect most spells",
-                "Duration-based (typically 4-5 seconds)",
-                "Bosses may have reduced effect or immunity",
-                "Excellent synergy with evasion builds",
-                "Cannot stack - reapplication refreshes duration",
+                "Source: keywordpopups.datc64 (Blind), patch 1.0",
+                "Affects Accuracy AND Evasion (20% less each)",
+                "4 second default duration",
             ],
-            changed_from_poe1="Core mechanics similar. Some blind sources and values adjusted for PoE2.",
+            changed_from_poe1="PoE1 Blind reduced accuracy and evasion by an increased-style amount; PoE2 1.0 uses 20% less of each",
         )
 
         # =====================================================================
@@ -2389,97 +2303,37 @@ Note: Blind stacks multiplicatively with other accuracy debuffs
         self.mechanics["taunt"] = MechanicExplanation(
             name="Taunt",
             category=MechanicCategory.CROWD_CONTROL,
-            short_description="Forces enemies to target you, reduces their damage to others",
+            short_description="Taunted enemies can only target you and deal 10% less damage with hits to anyone else; 3 seconds by default",
             detailed_explanation="""
-Taunt is a debuff that forces enemies to prioritize attacking you over other targets.
-Taunted enemies also deal reduced damage to targets that aren't you. This is primarily
-a party/minion utility mechanic but has solo applications.
+In-game definition (keywordpopups.datc64, 1.0):
 
-KEY CHARACTERISTICS:
-- Forces enemies to target the taunter
-- Reduces enemy damage to non-taunters
-- Duration-based effect
-- Bosses have special taunt interactions
-
-TAUNT EFFECTS:
-1. Target Prioritization: Taunted enemy prefers attacking you
-2. Damage Reduction: Taunted enemy deals less damage to others
-3. Aggro Reset: Can pull enemies off allies/minions
-
-TAUNT SOURCES:
-- Enduring Cry and other warcries
-- Decoy Totem
-- Minion skills (Taunt on Hit support)
-- Some unique items
+  "Enemies you Taunt can only target you, and deal 10% less damage with hits
+  to anyone else. If not otherwise specified, Taunt lasts for 3 seconds."
 """,
             how_it_works="""
-1. Apply taunt through skill/item
-2. Enemy is "Taunted" and prioritizes attacking you
-3. Taunted enemy deals reduced damage to non-taunters
-4. Effect lasts for duration or until enemy dies
-5. Multiple taunts: Most recent taunter takes priority
-
-DAMAGE REDUCTION:
-- Taunted enemies deal 10-20% less damage to others
-- You take normal damage from taunted enemies
-- Great for protecting minions/totems/allies
-
-TARGET PRIORITY:
-- Taunted enemies will attempt to attack taunter
-- Not mind control - enemy AI still functions
-- Some enemies may continue current action before switching
-- Works on most regular enemies
-
-BOSS INTERACTION:
-- Many bosses are taunt-immune (cannot be forced to target)
-- Damage reduction to others MAY still apply
-- Check specific boss mechanics
-- Useful for controlling boss adds
-
-MULTIPLE TAUNTS:
-- If multiple players/minions taunt same enemy
-- Most recent taunt takes priority
-- Enemy attacks most recent taunter
+1. Apply Taunt with a skill or modifier
+2. The enemy can only target you
+3. It deals 10% less damage with hits to anyone else
+4. Lasts 3 seconds unless the source says otherwise
 """,
             calculation_formula="""
-Damage to Non-Taunter = Base Damage × (1 - Taunt Damage Reduction)
-
-Example:
-- Enemy deals 1000 damage
-- Taunt reduces damage to others by 15%
-- Damage to taunter: 1000 (full)
-- Damage to others: 1000 × 0.85 = 850
-
-Taunt Duration = Base Duration × (1 + % increased duration)
-
-Example (Enduring Cry):
-- Base taunt duration: 2 seconds
-- Taunt forces enemy attention for 2 seconds
-- Refreshes on reapplication
+Damage from a Taunted enemy's hits to others = normal x 0.90
+Duration = 3 seconds unless specified, scaled by duration modifiers
 """,
             examples=[
-                "Enduring Cry: Taunt nearby enemies + generates endurance charges",
-                "Decoy Totem: Creates taunt target that isn't you",
-                "Taunt Support on Minions: Makes minions taunt on hit",
-                "Party play: Tank taunts boss adds to protect damage dealers",
+                "Taunt a rare so it can only target you while allies fight it",
             ],
             common_questions={
-                "Do bosses get taunted?": "Most bosses are taunt-immune for targeting. Damage reduction may still apply.",
-                "Does taunt make enemies deal less damage to me?": "No! Taunt reduces damage to OTHERS. You take full damage.",
-                "Can minions taunt?": "Yes, with Taunt Support or certain minion skills.",
-                "What if multiple allies taunt?": "Most recent taunt wins. Enemy attacks that taunter.",
-                "Is taunt useful for solo play?": "Mainly for protecting minions/totems. Limited value without allies to protect.",
+                "How long does Taunt last?": "3 seconds unless the source specifies otherwise.",
+                "How much less damage do Taunted enemies deal?": "10% less damage with hits to anyone other than you.",
             },
-            related_mechanics=["warcries", "minions", "totems", "aggro"],
+            related_mechanics=["minions"],
             important_notes=[
-                "Forces enemies to target taunter",
-                "Reduces enemy damage to non-taunters",
-                "Taunter takes NORMAL damage",
-                "Most bosses are taunt-immune for targeting",
-                "Most recent taunt takes priority",
-                "Duration-based (2-4 seconds typical)",
+                "Source: keywordpopups.datc64 (Taunt), patch 1.0",
+                "Taunted enemies can only target you",
+                "10% less hit damage to anyone else; 3 second default duration",
             ],
-            changed_from_poe1="Core mechanics similar. Specific taunt values and sources adjusted for PoE2.",
+            changed_from_poe1="PoE1 Taunt also reduced the enemy's damage to others; PoE2 1.0 makes them unable to target anyone else",
         )
 
         # =====================================================================
@@ -2489,100 +2343,67 @@ Example (Enduring Cry):
         self.mechanics["culling_strike"] = MechanicExplanation(
             name="Culling Strike",
             category=MechanicCategory.DAMAGE,
-            short_description="Instantly kills enemies below 10% life",
+            short_description="Kills an enemy hit at or below a rarity-based Life threshold: 35% Normal, 20% Magic, 10% Rare, 5% Unique",
             detailed_explanation="""
-Culling Strike is a powerful mechanic that instantly kills enemies when they fall
-below a certain life threshold (usually 10%). This effectively means you need to
-deal 90% of an enemy's HP instead of 100%.
+In-game definition (keywordpopups.datc64, 1.0):
 
-KEY CHARACTERISTICS:
-- Instant kill at threshold (default 10% life)
-- Works on ALL enemies including bosses
-- Triggers on HIT only
-- Does not work with damage over time
+  "Culling Strikes kill Normal enemies if their life is at 35% or below.
+  Magic enemies are instead killed at 20%, Rare at 10% and Unique at 5%.
+  These thresholds are checked before the damage of the Hit is applied."
 
-HOW IT'S CALCULATED:
-- Enemy life checked AFTER your hit damage
-- If enemy life <= threshold after damage: instant death
-- Does NOT require the hit to bring them below threshold
-- Any hit that connects can trigger culling
+So the threshold depends on the enemy's rarity, and the check happens BEFORE
+the hit's damage: the enemy must already be at or below the threshold when
+the Culling hit lands.
 
-CULLING STRIKE SOURCES:
-- Culling Strike Support gem
-- Item mods ("Culling Strike" or "Enemies killed at X% life")
-- Passive tree nodes
-- Some unique items
+A monster that has Runic Ward cannot be Culled while the Ward lasts
+(Runic Ward keyword text).
 """,
             how_it_works="""
-1. You hit an enemy with a skill that has Culling Strike
-2. Your hit deals damage normally
-3. After damage, check enemy life percentage
-4. If enemy life <= culling threshold: INSTANT KILL
-5. No damage dealt beyond killing blow - enemy just dies
+1. You hit an enemy with a source of Culling Strike
+2. Before the hit's damage is applied, the enemy's Life % is checked
+3. At or below the threshold for its rarity, the enemy dies:
+   - Normal: 35%
+   - Magic: 20%
+   - Rare: 10%
+   - Unique (bosses): 5%
+4. Above the threshold, the hit deals its damage normally; it does not cull
+   even if that damage takes the enemy below the threshold. The next hit can.
 
-THRESHOLD VALUES:
-- Standard Culling Strike: 10% life
-- Enhanced versions: May have higher thresholds (15%, 20%)
-- Some sources: "Culling Strike against enemies at X% threshold"
-
-BOSS INTERACTION:
-- Culling Strike WORKS on bosses
-- This is effectively 10% MORE damage against all enemies
-- Huge for boss fights with massive HP pools
-- Some pinnacle bosses may have culling immunity (rare)
-
-DOT INTERACTION:
-- DoT damage CANNOT trigger culling strike
-- Only HITS can cull enemies
-- If enemy is at 5% life with your DoT, they don't die to cull
-- You must hit them for cull to trigger
-
-OVERKILL:
-- Culling provides no "overkill" damage
-- Enemy simply dies at threshold
-- No extra damage calculated
+Only hits cull. Damage over time never triggers the check.
+Monsters protected by Runic Ward cannot be Culled.
 """,
             calculation_formula="""
-Effective Enemy HP = Enemy Max HP × (1 - Culling Threshold)
+Damage needed = Max Life x (1 - threshold), then one more hit to cull.
 
-Example (10% Culling Strike):
-- Boss has 10,000,000 HP
-- With Culling: You only need to deal 9,000,000 damage
-- This is effectively 11.1% MORE damage (10M / 9M = 1.111)
+Threshold by rarity: Normal 35%, Magic 20%, Rare 10%, Unique 5%.
 
-Higher Threshold Example (20% Culling):
-- Boss has 10,000,000 HP
-- With 20% Culling: You only need 8,000,000 damage
-- This is effectively 25% MORE damage (10M / 8M = 1.25)
+Unique boss with 10,000,000 Life:
+- Culled once at or below 500,000 Life (5%)
+- You must deal 9,500,000 damage, then land a Culling hit
+- Worth about 5.3% more damage against it (10M / 9.5M)
 
-Damage Efficiency:
-- 10% threshold = ~11% more effective damage
-- 15% threshold = ~17.6% more effective damage
-- 20% threshold = 25% more effective damage
+Rare with 100,000 Life: culled at or below 10,000 (10%), about 11% more.
 """,
             examples=[
-                "Culling Strike Support: All linked skills cull at 10%",
-                "Unique weapon: 'Enemies are culled at 15% life'",
-                "Party play: One player runs culling for boss kill credit",
-                "Boss at 1M HP remaining (10% of 10M) - single hit kills",
+                "Unique boss: cull at 5% Life, about 5% more effective damage",
+                "Rare: cull at 10%; Magic: 20%; Normal: 35%",
+                "A hit that takes a Rare from 12% to 8% does not cull it; the next hit does",
             ],
             common_questions={
-                "Does culling work on bosses?": "YES! Culling Strike works on all enemies, including bosses.",
-                "Can DoT cull enemies?": "NO! Only hits can trigger culling strike. DoT cannot cull.",
-                "Is culling worth it?": "Very much so. Effective 11%+ more damage against everything.",
-                "Does culling provide overkill damage?": "No. Enemy simply dies at threshold, no extra damage calculated.",
-                "What if enemy has 5% life and I DoT them?": "DoT won't cull. You must HIT them for culling to trigger.",
+                "Does culling work on bosses?": "Yes, but Unique enemies are only culled at 5% Life or below.",
+                "Is the threshold always 10%?": "No. It depends on rarity: Normal 35%, Magic 20%, Rare 10%, Unique 5%.",
+                "Can a single hit both bring an enemy low and cull it?": "No. The threshold is checked before the hit's damage is applied.",
+                "Can DoT cull enemies?": "No. Only hits trigger Culling Strike.",
+                "Why didn't my Culling Strike kill a monster at low Life?": "Monsters with Runic Ward cannot be Culled.",
             },
-            related_mechanics=["hits", "damage_over_time", "boss_mechanics"],
+            related_mechanics=["runic_ward"],
             important_notes=[
-                "Instant kill at 10% life (standard)",
-                "Works on ALL enemies including bosses",
-                "Only HITS can trigger culling (not DoT)",
-                "Effectively ~11% more damage",
-                "No overkill damage from culling",
-                "Some enhanced sources have higher thresholds",
+                "Source: keywordpopups.datc64 (CullingStrike, Ward), patch 1.0",
+                "Thresholds: Normal 35%, Magic 20%, Rare 10%, Unique 5%",
+                "Checked before the hit's damage is applied",
+                "Hits only; monsters with Runic Ward cannot be Culled",
             ],
-            changed_from_poe1="Core mechanics identical. Culling Strike works the same way in PoE2.",
+            changed_from_poe1="PoE1 used a flat 10% threshold checked after the hit. PoE2 1.0 uses rarity-based thresholds checked before the hit's damage",
         )
 
         # =====================================================================
@@ -2694,97 +2515,46 @@ Multiple Conversions (Physical → Fire + Cold):
         self.mechanics["recoup"] = MechanicExplanation(
             name="Recoup",
             category=MechanicCategory.DEFENSE,
-            short_description="Recover a portion of damage taken over 4 seconds",
+            short_description="Recover a percentage of damage taken from Hits over 8 seconds",
             detailed_explanation="""
-Recoup is a defensive recovery mechanic that heals you for a portion of damage taken
-over a period of time (base 4 seconds). Unlike leech which is based on damage DEALT,
-recoup is based on damage TAKEN - making it effective regardless of your damage output.
+In-game definition (keywordpopups.datc64, 1.0):
 
-KEY CHARACTERISTICS:
-- Recovery based on damage TAKEN (not dealt)
-- Heals over 4 seconds by default
-- Works for Life, Mana, and Energy Shield
-- Stacks additively from multiple sources
+  "When you take damage from a Hit, Recoup causes you to recover an amount of
+  the stated resource equal to a percentage of the damage you took over 8
+  seconds."
 
-RECOUP TYPES:
-- Life Recoup: Recover X% of damage taken as life over 4 seconds
-- Mana Recoup: Recover X% of damage taken as mana over 4 seconds
-- ES Recoup: Recover X% of damage taken as energy shield over 4 seconds
-
-WHY RECOUP IS POWERFUL:
-- Works regardless of your damage dealt
-- Effective for low-DPS builds
-- Excellent for ES builds without leech
-- Stacks from multiple sources
+Recoup is based on damage you TAKE (Leech is based on damage you deal).
+Modifiers name the resource: Life Recoup, Mana Recoup and so on.
 """,
             how_it_works="""
-1. You take damage from any source
-2. Recoup calculates: Damage × Recoup%
-3. That amount is recovered over 4 seconds (0.25 sec ticks)
-4. Multiple damage instances create separate recoup instances
-5. All recoup instances stack and heal simultaneously
-
-RECOVERY CALCULATION:
-- Total recovery = Damage Taken × Recoup%
-- Recovery per second = Total / 4
-- Recovery per tick = Total / 16 (every 0.25 sec)
-
-STACKING:
-- Multiple recoup sources stack additively
-- 10% + 15% + 20% = 45% total recoup
-- Each damage instance creates separate recoup
-
-INTERACTION WITH ES:
-- ES recoup recovers ES based on damage to ES
-- Does NOT bypass recharge delay
-- Recoup continues even while taking hits
-- Great sustain for ES builds in combat
+1. You take damage from a Hit
+2. Recoup amount = damage taken x Recoup %
+3. That amount is recovered over 8 seconds
+4. The definition covers Hits only; damage over time is not mentioned as a
+   trigger
 """,
             calculation_formula="""
-Recoup Amount = Damage Taken × Recoup%
-Recovery Per Second = Recoup Amount / 4
-Recovery Per Tick (0.25s) = Recoup Amount / 16
+Recoup amount = Damage taken from the Hit x Recoup %
+Recovery rate  = Recoup amount / 8 per second
 
-Example (40% Life Recoup):
-- You take 1000 damage
-- Recoup: 1000 × 0.40 = 400 life to recover
-- Recovery: 100 life per second for 4 seconds
-- Or: 25 life every 0.25 seconds
-
-Multiple Hits Example:
-- Hit 1: 500 damage → 200 recoup over 4 seconds
-- Hit 2 (1 sec later): 300 damage → 120 recoup over 4 seconds
-- At second 1-4: Both instances healing simultaneously
-- Peak healing at second 1-4 = (200/4) + (120/4) = 80/sec
-
-ES Recoup with 50% ES Recoup:
-- 800 damage to ES
-- 400 ES recovered over 4 seconds
-- Works even while taking more damage (no recharge delay interaction)
+Example: 40% Life Recoup, a 1,000 damage Hit
+- 400 Life recovered over 8 seconds = 50 Life per second
 """,
             examples=[
-                "40% life recoup: Take 1000 damage, recover 400 life over 4 seconds",
-                "ES recoup on gear: Sustain ES without needing to stop taking damage",
-                "Stacking 60%+ recoup: Nearly recover all damage taken",
-                "Hybrid life/ES build with both recoup types",
+                "40% Life Recoup: take a 1,000 damage Hit, recover 400 Life over 8 seconds",
             ],
             common_questions={
-                "How is recoup different from leech?": "Leech is based on damage DEALT. Recoup is based on damage TAKEN. Recoup works for low-DPS builds.",
-                "Does recoup bypass ES recharge delay?": "No, but recoup CONTINUES while taking damage, which ES recharge doesn't.",
-                "Can recoup exceed damage taken?": "With enough recoup% yes. 100%+ recoup = recover more than you took.",
-                "Does recoup work with DoT?": "Yes! DoT damage taken triggers recoup recovery.",
-                "Is there a recoup cap?": "No cap on recoup%. Stack as much as you can.",
+                "How long does Recoup take?": "8 seconds (in-game definition, 1.0).",
+                "What triggers Recoup?": "Damage you take from a Hit.",
+                "How is Recoup different from Leech?": "Recoup uses damage you take; Leech uses damage you deal with Hits.",
             },
-            related_mechanics=["leech", "life", "energy_shield", "mana", "regeneration"],
+            related_mechanics=["leech", "life_regeneration", "energy_shield", "mana"],
             important_notes=[
-                "Based on damage TAKEN (not dealt)",
-                "Recovery over 4 seconds base",
-                "Stacks additively from all sources",
-                "No cap on recoup percentage",
-                "Works for Life, Mana, and ES",
-                "Multiple instances stack simultaneously",
+                "Source: keywordpopups.datc64 (Recoup), patch 1.0",
+                "Recovery over 8 seconds",
+                "Triggered by damage taken from Hits",
             ],
-            changed_from_poe1="Recoup mechanics are similar to PoE1. Values and sources may differ in PoE2.",
+            changed_from_poe1="PoE1 Recoup recovered over 4 seconds; PoE2 1.0 recovers over 8 seconds",
         )
 
         # =====================================================================
@@ -3301,7 +3071,7 @@ specifically used for presence-based effects.
 KEY CHARACTERISTICS:
 - Area centered on YOUR character
 - Affects allies or enemies "in your presence"
-- Similar range to "nearby" (~40 units)
+- Default radius 4 metres (keywordpopups.datc64, 1.0)
 - Used for passive aura-like effects without Spirit cost
 - Some effects specifically use "presence" terminology
 
@@ -3314,7 +3084,7 @@ This is conceptually similar to auras but:
 - Does NOT reserve Spirit
 - Cannot be scaled with aura effect (usually)
 - Is always active (no skill needed)
-- Range is typically fixed
+- Radius scales with Presence Area modifiers, not Skill Area modifiers
 """,
             how_it_works="""
 1. Your character has a "presence" area around them
@@ -3331,7 +3101,7 @@ PRESENCE VS NEARBY:
 - Very similar in function and range
 - "Presence" is more commonly used for ally buffs
 - "Nearby" is more commonly used for enemy debuffs
-- Exact range may be identical (~40 units)
+- "Presence" has a defined 4 metre default radius; "nearby" has no keyword definition
 
 IMPORTANT NOTES:
 - Presence effects are typically from passives or items
@@ -3340,7 +3110,8 @@ IMPORTANT NOTES:
 - May stack with different presence effects
 """,
             calculation_formula="""
-Presence Range: ~40 units (similar to "nearby")
+Presence radius: 4 metres by default, modified by Presence Area modifiers
+(not Skill Area modifiers)
 
 Effect Application:
 - Continuously checks for valid targets in range
@@ -3349,12 +3120,12 @@ Effect Application:
 
 Example Effects:
 - "Allies in your presence have +10% attack speed"
-  -> All party members within 40 units get +10% attack speed
+  -> All party members within your Presence get +10% attack speed
   -> Does NOT cost Spirit
   -> Cannot be modified by aura effect
 
 - "Enemies in your presence deal 10% less damage"
-  -> All enemies within 40 units deal 10% less damage
+  -> All enemies within your Presence deal 10% less damage
   -> Like a debuff aura without reservation
 
 Stacking Rules:
@@ -3364,21 +3135,21 @@ Stacking Rules:
 """,
             examples=[
                 "Similar to an aura but doesn't cost Spirit",
-                "Allies in your presence = party members within ~40 units",
+                "Allies in your presence = allies within 4 metres by default",
                 "Always active - no skill or toggle needed",
                 "Common on ascendancy passives and unique items",
             ],
             common_questions={
-                "Is 'presence' the same as 'nearby'?": "Very similar! Both are ~40 units. 'Presence' is often used for ally effects, 'nearby' for enemy effects.",
+                "Is 'presence' the same as 'nearby'?": "No. Presence is a defined area with a 4 metre default radius that Presence Area modifiers change. 'Nearby' has no in-game keyword definition.",
                 "Does presence reserve Spirit?": "NO! Presence effects are free - they don't reserve Spirit like auras do.",
-                "Can I scale presence range?": "Usually no. Presence range is typically fixed, unlike aura radius which can scale.",
+                "Can I scale presence range?": "Yes, with Presence Area modifiers. Skill Area modifiers do not affect it.",
                 "Do multiple presence effects stack?": "Different presence effects stack. Same effect from same source does not stack.",
                 "Is presence always active?": "Yes, presence effects are passive and cannot be toggled off.",
             },
             related_mechanics=["nearby", "auras", "party_play", "area_of_effect"],
             important_notes=[
                 "NEW to PoE2 - specific 'presence' terminology",
-                "Similar range to 'nearby' (~40 units)",
+                "Default radius 4 metres; scaled by Presence Area, not Skill Area (keywordpopups.datc64, 1.0)",
                 "Does NOT reserve Spirit (unlike auras)",
                 "Always active - cannot be toggled",
                 "Cannot usually be scaled with AoE or aura effect",
@@ -4015,103 +3786,52 @@ CHANGES from PoE1:
         self.mechanics["fortify"] = MechanicExplanation(
             name="Fortify",
             category=MechanicCategory.DEFENSE,
-            short_description="Physical damage reduction buff, generation methods, stacks, duration, and cap",
+            short_description="Fortified: +50% to maximum Block Chance, +50% to Block Chance, double Stun Threshold; blocked Hits build Heavy Stun on you",
             detailed_explanation="""
-Fortify is a defensive buff that reduces incoming damage. In PoE2, Fortify uses a
-STACK system where you build up stacks through specific actions, and each stack
-provides damage reduction.
+In-game definition (keywordpopups.datc64, 1.0, "Fortified"):
 
-KEY CHARACTERISTICS:
-- Stacking buff (not binary on/off)
-- Each stack provides % damage reduction
-- Stacks have duration and decay over time
-- Generated through melee hits and specific skills
-- Capped at maximum stacks (usually 20)
+  "Fortified is a Buff that grants +50% to maximum Block Chance, +50% to Block
+  Chance, doubles your Stun Threshold, and makes all Hits you Block inflict
+  Heavy Stun Buildup on you. Fortified is lost when you become Heavy Stunned,
+  or 4 seconds after the first Hit you take after gaining it. You cannot gain
+  Fortified if you have lost it Recently"
 
-Fortify is primarily associated with melee builds due to its generation methods,
-providing a significant defensive layer for characters in close combat.
+Fortified is a single buff, not a stack of damage reduction.
 """,
             how_it_works="""
-STACK GENERATION:
-1. Melee hits grant Fortify stacks (based on damage dealt)
-2. Some skills grant stacks directly
-3. Passives can provide easier generation
-4. Each stack has its own duration
-
-STACK DECAY:
-1. Stacks decay over time (oldest first)
-2. Base duration: 5 seconds per stack
-3. Can refresh stacks by continuing to generate
-4. Duration modifiers affect how long stacks last
-
-DAMAGE REDUCTION:
-1. Each stack provides 1% damage reduction
-2. Maximum stacks cap the total reduction
-3. Typical cap: 20 stacks = 20% damage reduction
-4. Applies to ALL incoming damage types
-
-GENERATION THRESHOLDS:
-1. Melee hits must deal significant damage
-2. Low damage hits may not grant stacks
-3. This prevents easy generation with fast, weak hits
-4. Encourages hard-hitting melee playstyles
+1. Gain Fortified from a skill or effect that grants it
+2. While Fortified:
+   - +50% to maximum Block Chance
+   - +50% to Block Chance
+   - Stun Threshold doubled
+   - Every Hit you Block adds Heavy Stun buildup to you
+3. You lose it when you become Heavy Stunned, or 4 seconds after the
+   first Hit you take after gaining it
+4. You cannot gain it again if you lost it Recently (past 4 seconds)
 """,
             calculation_formula="""
-Damage Reduction = Current_Stacks x 1%
-Capped at: Max_Stacks x 1% (typically 20%)
-
-Example:
-- 15 Fortify stacks active
-- Damage reduction = 15 x 1% = 15% reduced damage taken
-- Incoming 1000 damage: 1000 x 0.85 = 850 damage taken
-
-Stack Duration:
-Duration = 5 seconds base x (1 + Duration_Modifiers)
-With 50% increased duration: 5 x 1.5 = 7.5 seconds per stack
-
-Generation from Melee:
-Stacks Gained = Function of (Damage Dealt / Enemy Life)
-- Big hits on weak enemies: More stacks
-- Small hits: May grant no stacks
-- Exact formula varies by skill/source
-
-Effective HP with Fortify:
-EHP = Life / (1 - Fortify_Reduction)
-Example: 5000 life with 20% Fortify = 5000 / 0.80 = 6250 effective HP
+Block Chance while Fortified = Block Chance + 50% (up to maximum + 50%)
+Stun Threshold while Fortified = Stun Threshold x 2
+Duration: until Heavy Stunned, or 4 s after the first Hit taken
+Re-gain lockout: not if lost Recently (4 s)
 """,
             examples=[
-                "20 stacks = 20% damage reduction from all sources",
-                "Melee slam builds: Big hits generate stacks quickly",
-                "Fortify Support: Links to melee skills for automatic generation",
-                "Shield Charge + Fortify: Movement skill that generates stacks",
-                "Boss fights: Maintain stacks through consistent melee damage",
+                "Raise a shield while Fortified: +50% Block Chance, but every block builds Heavy Stun on you",
             ],
             common_questions={
-                "Do ranged builds get Fortify?": "Difficult. Fortify is primarily generated through melee hits. Ranged builds need specific sources or won't have reliable access.",
-                "Does Fortify reduce all damage?": "Yes! Fortify reduces ALL incoming damage, not just physical.",
-                "How many stacks can I have?": "Typically capped at 20 stacks (20% reduction). Some sources may modify the cap.",
-                "Do stacks refresh or add?": "New generation adds stacks (up to cap). Existing stacks decay independently.",
-                "Is Fortify worth it for melee?": "Absolutely. 20% damage reduction is a massive defensive layer for builds that can maintain it.",
+                "What does Fortify do in PoE2?": "+50% to maximum Block Chance, +50% to Block Chance and double Stun Threshold, but blocked Hits build Heavy Stun on you.",
+                "How long does Fortified last?": "Until you are Heavy Stunned, or 4 seconds after the first Hit you take after gaining it.",
+                "Is Fortify damage reduction?": "No. In 1.0 it is a Block and Stun Threshold buff.",
+                "Can I chain Fortify?": "Not immediately: you cannot gain Fortified if you lost it Recently.",
             },
-            related_mechanics=["armor", "endurance_charges", "damage_reduction", "melee"],
+            related_mechanics=["block", "stun"],
             important_notes=[
-                "Stack-based system: 1% reduction per stack",
-                "Typically capped at 20 stacks (20% max reduction)",
-                "Generated primarily through melee hits",
-                "Stacks decay over time (5 second base duration)",
-                "Requires dealing significant damage to generate",
-                "Reduces ALL damage types, not just physical",
-                "Melee builds benefit most from Fortify",
+                "Source: keywordpopups.datc64 (Fortified), patch 1.0",
+                "+50% max Block, +50% Block, x2 Stun Threshold",
+                "Blocked Hits inflict Heavy Stun buildup on you",
+                "Lost on Heavy Stun or 4 s after the first Hit taken; no re-gain if lost Recently",
             ],
-            changed_from_poe1="""
-CHANGES from PoE1:
-- Stack system refined (was more binary in early PoE1)
-- Generation thresholds prevent easy abuse
-- Duration and decay mechanics adjusted
-- Maximum stacks may differ from PoE1
-- Integration with PoE2 skill system
-- Some Fortify sources removed or changed
-""",
+            changed_from_poe1="PoE1 Fortify was stacking hit damage reduction from melee hits. PoE2 1.0 Fortified is a single Block and Stun Threshold buff",
         )
 
         # =====================================================================
@@ -4121,114 +3841,53 @@ CHANGES from PoE1:
         self.mechanics["rage"] = MechanicExplanation(
             name="Rage",
             category=MechanicCategory.RESOURCES,
-            short_description="Generated on hit, decays over time, scales attack damage/speed, Berserk interaction",
+            short_description="1% more Attack damage per Rage; 30 maximum by default; lose 1 Rage every 0.2 seconds after a 4 second pause",
             detailed_explanation="""
-Rage is a resource/buff that builds up during combat and provides offensive bonuses.
-It's primarily associated with Marauder/Berserker builds but accessible to any build
-that invests in it.
+In-game definition (keywordpopups.datc64, 1.0):
 
-KEY CHARACTERISTICS:
-- Generated by hitting enemies (attacks)
-- Each point of Rage provides damage and speed bonuses
-- Decays over time when not generating
-- Maximum Rage is typically 50 (can be increased)
-- Berserk skill consumes Rage for powerful buff
-
-Rage encourages aggressive playstyles - keep attacking to maintain your buff,
-stop attacking and your power fades.
+  "Rage grants 1% more Attack damage per 1 Rage. By default, you have 30
+  maximum Rage and lose 1 Rage every 0.2 seconds. Rage loss is paused for 4
+  seconds upon gaining Rage, or after taking damage. Only one Hit every 0.5
+  seconds can cause you to gain Rage. Rage and Darkness fight for control of
+  your emotions. Gaining Rage while you have Darkness will cause you to lose
+  Darkness if there isn't space for both, and vice versa."
 """,
             how_it_works="""
-RAGE GENERATION:
-1. Hit enemies with attacks to generate Rage
-2. Base generation: Variable depending on source
-3. Some skills/passives improve generation rate
-4. Cannot generate while at maximum Rage
-5. Generation requires HITTING, not just attacking
-
-RAGE DECAY:
-1. Rage decays when you stop generating
-2. Decay starts after brief grace period (~4 seconds)
-3. Lose ~1-2 Rage per second during decay
-4. Continuous attacking prevents decay
-5. Some sources slow decay rate
-
-RAGE BONUSES (per point):
-- Increased Attack Damage
-- Increased Attack Speed
-- Increased Movement Speed
-- Exact values depend on source/build
-
-BERSERK SKILL:
-1. Activated ability that consumes Rage
-2. Provides powerful MORE damage and speed
-3. Effect scales with Rage consumed
-4. Duration depends on Rage consumed
-5. Popular for boss burst damage phases
-
-MAXIMUM RAGE:
-- Base maximum: 50 Rage
-- Can be increased through passives/items
-- Higher max = higher sustained bonuses
-- Higher max = longer Berserk duration
+1. Gain Rage from sources that grant it (on hit, on being hit, skills)
+2. At most one Hit every 0.5 seconds can grant Rage
+3. Each Rage grants 1% MORE Attack damage
+4. Default maximum: 30 Rage
+5. Rage loss pauses for 4 seconds after gaining Rage or taking damage
+6. Then you lose 1 Rage every 0.2 seconds (5 per second)
+7. Rage and Darkness compete: gaining one can make you lose the other if
+   there isn't space for both
 """,
             calculation_formula="""
-Rage Bonuses (typical values per point):
-- 1% increased Attack Damage per Rage
-- 1% increased Attack Speed per Rage (from some sources)
-- 1% increased Movement Speed per Rage (from some sources)
+Attack damage multiplier = 1 + Rage / 100 (as MORE damage)
 
-Example at 50 Rage:
-- Attack Damage: 50% increased
-- Attack Speed: Variable (depends on sources)
-- Movement Speed: Variable (depends on sources)
+At the default 30 maximum: 30% more Attack damage.
 
-Berserk Calculation:
-- Consumes all Rage when activated
-- Duration = Base Duration + (Rage x 0.1 seconds) approximately
-- Effect scales: More Rage consumed = stronger effect
-
-Rage Decay:
-- Grace period: ~4 seconds of no generation
-- Decay rate: ~1-2 Rage per second
-- 50 Rage to 0: ~25-50 seconds without generation
-
-Total DPS with Rage:
-DPS_with_Rage = Base_DPS x (1 + Rage x Damage_Per_Rage/100)
-Example: 10000 DPS x (1 + 50 x 0.01) = 10000 x 1.5 = 15000 DPS
+Decay: after the 4 second pause, 5 Rage per second, so a full 30 Rage
+empties 4 + 6 = 10 seconds after your last Rage gain or damage taken.
 """,
             examples=[
-                "50 Rage = 50% increased attack damage (typical)",
-                "Berserker ascendancy: Enhanced Rage generation and effects",
-                "Berserk for boss burst: Save 50 Rage, pop Berserk, huge damage",
-                "Chain boss: Rage decays during invulnerability phases",
-                "Rage Support: Adds generation to linked skills",
+                "30 Rage (default maximum) = 30% more Attack damage",
+                "Full Rage lasts about 10 seconds after you stop gaining it and stop taking damage",
             ],
             common_questions={
-                "How do I generate Rage?": "Hit enemies with attacks. Some skills, passives, and the Rage Support gem improve generation.",
-                "Does Rage work for spells?": "Rage is attack-focused. Some sources may provide spell-related bonuses, but generation is typically attack-based.",
-                "When should I use Berserk?": "For boss burst damage phases. Build up Rage, then Berserk for massive damage boost.",
-                "How do I prevent Rage decay?": "Keep attacking. Continuous hits maintain Rage. Some sources slow decay rate.",
-                "Is Rage worth building around?": "For attack builds, absolutely. 50% increased damage + speed is significant.",
+                "What does Rage do?": "Each Rage grants 1% more Attack damage.",
+                "What is the default maximum Rage?": "30.",
+                "How fast does Rage decay?": "Loss pauses 4 seconds after gaining Rage or taking damage, then 1 Rage every 0.2 seconds.",
+                "Why am I not gaining Rage on every hit?": "Only one Hit every 0.5 seconds can cause you to gain Rage.",
             },
-            related_mechanics=["attack_speed", "increased_vs_more", "berserk", "frenzy_charges"],
+            related_mechanics=["attack_speed", "increased_vs_more"],
             important_notes=[
-                "Generated by hitting with attacks",
-                "Decays over time when not generating (~4 sec grace)",
-                "Typical max: 50 Rage",
-                "Each Rage point = ~1% increased attack damage",
-                "Berserk consumes Rage for powerful burst buff",
-                "Attack-focused resource - less useful for spell builds",
-                "Encourages aggressive, continuous attacking",
+                "Source: keywordpopups.datc64 (Rage), patch 1.0",
+                "1% MORE Attack damage per Rage (not increased)",
+                "Default maximum 30; decay 1 per 0.2s after a 4s pause",
+                "One Rage-granting Hit per 0.5 seconds",
             ],
-            changed_from_poe1="""
-CHANGES from PoE1:
-- Core mechanics similar
-- Some Rage sources adjusted
-- Berserk skill interaction may differ
-- Specific value per Rage point rebalanced
-- Integration with PoE2 support gems
-- Decay rates and grace period may vary
-""",
+            changed_from_poe1="PoE1 Rage gave increased attack damage/speed with a 50 maximum. PoE2 1.0 Rage gives 1% more Attack damage per Rage with a 30 maximum",
         )
 
         # =====================================================================
@@ -4358,21 +4017,26 @@ CHANGES from PoE1:
         self.mechanics["accuracy"] = MechanicExplanation(
             name="Accuracy",
             category=MechanicCategory.DAMAGE,
-            short_description="Determines hit chance - Accuracy vs Evasion with 5%-100% cap",
+            short_description="Attack hit chance from Accuracy vs Evasion; player Attacks lose Accuracy beyond 2 metres (up to 90% less past 9 metres)",
             detailed_explanation="""
 Accuracy is the stat that determines whether your attacks hit enemies. In PoE2,
 accuracy is checked against the target's evasion rating to determine hit chance.
 
 The formula is: Hit Chance = Accuracy / (Accuracy + Evasion/4)
 
-This means you need roughly 4x the enemy's evasion in accuracy to achieve ~80% hit chance.
-Hit chance is capped between 5% (minimum) and 100% (maximum).
+NOT VERIFIED against 1.0 data: the formula above and the 5%-100% clamp are
+hand-authored. The in-game definition only says Accuracy "is checked against the
+target's Evasion to determine that chance".
+
+DISTANCE PENALTY (keywordpopups.datc64, 1.0): player Attacks incur an Accuracy
+penalty based on distance to the target: none within 2 metres, up to 90% less
+Accuracy for targets further than 9 metres away.
 
 IMPORTANT: Spells do NOT use accuracy - they always hit (unless the enemy has
 specific spell avoidance). Only attacks use accuracy.
 
-Resolute Technique is a keystone that makes your hits always hit but you can
-never deal critical strikes.
+Resolute Technique (1.0 passive tree): "Accuracy Rating is Doubled" and
+"Never deal Critical Hits". It no longer makes hits impossible to evade.
 """,
             how_it_works="""
 1. When you attack, the game calculates your hit chance
@@ -4381,7 +4045,9 @@ never deal critical strikes.
 4. If the roll succeeds, your attack hits
 5. If the roll fails, the attack misses completely (no damage, no effects)
 6. Spells ALWAYS hit - accuracy only affects attacks
-7. Resolute Technique: Hits can't be evaded, but can't crit either
+7. Resolute Technique: Accuracy Rating is Doubled, Never deal Critical Hits
+8. Player Attacks lose Accuracy with distance: none within 2 metres,
+   up to 90% less beyond 9 metres
 
 ACCURACY SOURCES:
 - Base accuracy from level (increases per level)
@@ -4404,7 +4070,7 @@ To achieve specific hit chances vs enemy evasion E:
 - 80% hit: Need Accuracy = E (4:1 ratio to evasion/4)
 - 90% hit: Need Accuracy = 2.25 x E
 - 95% hit: Need Accuracy = 4.75 x E
-- 100% hit: Need Accuracy = infinity (or use Resolute Technique)
+- 100% hit: Need Accuracy = infinity under this formula
 
 Dexterity bonus:
 - Every 1 Dexterity = +2 Accuracy
@@ -4412,7 +4078,7 @@ Dexterity bonus:
 """,
             examples=[
                 "1000 accuracy vs 1000 evasion = 80% hit chance",
-                "Resolute Technique makes all attacks hit but disables crits",
+                "Resolute Technique doubles Accuracy Rating but you never deal Critical Hits",
                 "Dexterity gives +2 accuracy per point",
                 "Precision aura grants flat accuracy to you and allies",
                 "Spells ignore accuracy entirely - they always hit",
@@ -4420,24 +4086,26 @@ Dexterity bonus:
             common_questions={
                 "Do spells need accuracy?": "NO! Spells always hit. Only attacks use accuracy.",
                 "What is the hit chance cap?": "Minimum 5%, maximum 100%. You can never have less than 5% hit chance.",
-                "Is Resolute Technique good?": "Yes for non-crit builds. You always hit but lose crit entirely.",
+                "Is Resolute Technique good?": "For non-crit attack builds: it doubles Accuracy Rating, but you never deal Critical Hits.",
                 "How much accuracy do I need?": "Depends on content. For endgame, aim for 90%+ hit chance against evasion-based enemies.",
                 "Does accuracy affect ailments?": "Indirectly - you must hit to apply ailments. Misses apply nothing.",
+                "Does distance matter?": "Yes, for player Attacks: no penalty within 2 metres, up to 90% less Accuracy against targets further than 9 metres away.",
             },
             related_mechanics=["evasion", "crit", "resolute_technique", "dexterity"],
             important_notes=[
-                "Formula: Accuracy / (Accuracy + Evasion/4)",
-                "Capped between 5% and 100%",
+                "Formula and 5%-100% clamp are hand-authored, not verified against 1.0 data",
+                "Distance penalty: none within 2m, up to 90% less Accuracy beyond 9m (keywordpopups.datc64, 1.0)",
                 "Only affects ATTACKS, not spells",
                 "Dexterity grants +2 accuracy per point",
-                "Resolute Technique = always hit, never crit",
+                "Resolute Technique = doubled Accuracy Rating, never crit (1.0 tree)",
                 "Missing an attack = no damage, no ailments, no effects",
             ],
             changed_from_poe1="""
 CHANGES from PoE1:
 - Core formula similar but values may differ
 - PoE2 enemies may have different evasion scaling
-- Resolute Technique still exists with same tradeoff
+- Resolute Technique now doubles Accuracy Rating instead of making hits unevadable
+- Player Attacks have a distance-based Accuracy penalty
 - Accuracy remains attack-only (spells still always hit)
 """,
         )
