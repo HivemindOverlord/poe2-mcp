@@ -28,6 +28,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Fix `inspect_spell_gem` showing one gem's header over another gem's stats ("Sunder" gave Elemental Sundering's header with Sunder's stats); exact names now win over earlier substring hits, and v2 enrichment is looked up by the resolved gem's effect id (#233)
 * Fix `inspect_spell_gem` and `inspect_support_gem` returning a different gem for an exact name ("Parry" gave Arcane Parry, "Cyclone" gave Arctic Cyclone); gems sharing a name list their variant ids, and near matches are labelled with the other candidates (#233)
 * Fix `explain_mechanic` answering from unrelated entries that only mention the term ("pin" gave Projectiles, "totem" gave Taunt, "quality" gave Flask, "armour" gave Runic Ward); it now matches entry names and summaries as whole words, accepts common spellings (armour, critical strike, aoe), and lists body-text mentions as pointers (#233)
+* Add the in-game keyword definitions (910 terms from `keywordpopups.datc64`) to `explain_mechanic` as Tier 0: GGG's own definition is shown before the hand-authored summary, and game terms with no summary (totem, quality, pinned) get their definition instead of a stat_id list. New extractor `scripts/extract_keyword_popups_v1.py` writes `data/game/keywords/keywords.json`
 
 ## Unreleased - poe.ninja character and builds lookups removed
 
