@@ -4124,6 +4124,22 @@ Consider:
             # Defensive: mechanics_kb may not be initialized (lazy / failed
             # init / smoke-test path) — treat as "no Tier 2 available" and
             # fall through to Tier 1b substring search.
+            # ---- Tier 0: the in-game keyword definition (keywordpopups.datc64).
+            #      GGG's own text for a term ("Runic Ward", "Dual Wielding").
+            #      Shown first; the hand-authored entry, if any, follows it. ----
+            keyword_block = ""
+            try:
+                try:
+                    from .data.keyword_definitions import get_keyword_definitions
+                except ImportError:
+                    from src.data.keyword_definitions import get_keyword_definitions
+                keywords = get_keyword_definitions()
+                keyword = keywords.find(raw_query)
+                if keyword:
+                    keyword_block = keywords.format(keyword) + "\n"
+            except Exception as e:  # never let Tier 0 break the lookup
+                logger.debug(f"Keyword definition lookup failed: {e}")
+
             mechanic = None
             qa_answer = None
             mentioned_in: List[str] = []
@@ -4139,7 +4155,7 @@ Consider:
                     mentioned_in = self.mechanics_kb.mentioned_in(mechanic_name)
             if qa_answer:
                 # Wrap with provenance disclaimer
-                response = (
+                response = keyword_block + (
                     "> **Source**: hand-authored summary in "
                     "`src/knowledge/poe2_mechanics.py` — community "
                     "interpretation of wiki sources, not extracted game text. "
@@ -4150,7 +4166,10 @@ Consider:
                 return [types.TextContent(type="text", text=response)]
 
             if mechanic:
-                response = (
+                response = keyword_block
+                if keyword_block:
+                    response += "## Hand-authored summary\n\n"
+                response += (
                     "> **Source**: hand-authored summary in "
                     "`src/knowledge/poe2_mechanics.py` — community "
                     "interpretation of wiki sources, not extracted game text. "
@@ -4184,6 +4203,23 @@ Consider:
                     )
 
                 logger.info(f"Explained via Tier 2: {mechanic_name}")
+                return [types.TextContent(type="text", text=response)]
+
+            # ---- Tier 0 alone: a game term with no hand-authored entry ("totem",
+            #      "quality", "pinned"). The definition beats a stat_id dump. ----
+            if keyword_block:
+                response = keyword_block
+                t1_hits = search_stat_descriptions(raw_query, limit=5)
+                if t1_hits:
+                    response += "## Related canonical stat descriptions\n"
+                    for h in t1_hits:
+                        response += f"- `{h['primary_stat_id']}` ({h['source_csd']})\n"
+                    response += (
+                        "\nQuery any of these stat_ids directly for the exact "
+                        "game-shipped text.\n"
+                    )
+                response += self._mentioned_in_note(raw_query, mentioned_in)
+                logger.info(f"Explained via Tier 0 keyword definition: {raw_query}")
                 return [types.TextContent(type="text", text=response)]
 
             # ---- Tier 1b: substring search across the canonical dataset ----
