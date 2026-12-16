@@ -38,9 +38,13 @@ logger = logging.getLogger(__name__)
 # data) live in a lightweight sibling module so they can be unit-tested
 # without SQLAlchemy import cost.
 try:
-    from .support_validation import fold_name, validate_support_rules
+    from .support_validation import fold_name, load_rule_data, validate_support_rules
 except ImportError:
-    from src.optimizer.support_validation import fold_name, validate_support_rules
+    from src.optimizer.support_validation import (
+        fold_name,
+        load_rule_data,
+        validate_support_rules,
+    )
 
 
 def _normalize_gem_name(name: str) -> str:
@@ -817,23 +821,50 @@ class GemSynergyCalculator:
 
         return compatible
 
-    def _is_valid_combination(self, support_combo: List[Tuple[str, SupportGemEffect]]) -> bool:
-        """Check if a combination of supports is valid (no shared gem family).
+    @staticmethod
+    def _gem_families(support_id: str, support: SupportGemEffect) -> set:
+        """Gem families of a support, from the record or support_gems.json.
+
+        Supports loaded from the SQLite database (the server's default path)
+        or the legacy JSON carry no gem_family, so fall back to the canonical
+        support_gems.json record by display name, then by id.
+        """
+        if support.gem_family:
+            return set(support.gem_family)
+        rules = load_rule_data()
+        record = rules.find_support(support.name) or rules.find_support(support_id)
+        return set((record or {}).get("gem_family") or [])
+
+    def _family_conflict(self, support_combo: List[Tuple[str, SupportGemEffect]]) -> Optional[str]:
+        """Describe the first gem-family conflict in a combination, or None.
 
         Two supports conflict only when they share a gem family
         (support_gems.json ``gem_family``); the game will not socket both.
+        The same support twice also conflicts.
         """
         for i, (id_a, sup_a) in enumerate(support_combo):
-            fam_a = set(sup_a.gem_family)
+            fam_a = self._gem_families(id_a, sup_a)
             for id_b, sup_b in support_combo[i + 1 :]:
-                if id_a == id_b:
-                    return False
-                shared = fam_a & set(sup_b.gem_family)
+                if (
+                    id_a == id_b
+                    or sup_a is sup_b
+                    or _normalize_gem_name(sup_a.name) == _normalize_gem_name(sup_b.name)
+                ):
+                    return f"{sup_a.name} is listed twice"
+                shared = fam_a & self._gem_families(id_b, sup_b)
                 if shared:
-                    logger.debug(
-                        f"Rejecting {sup_a.name} + {sup_b.name} (shared gem family {sorted(shared)})"
+                    return (
+                        f"{sup_a.name} + {sup_b.name} conflict: same gem family "
+                        f"{sorted(shared)} (support_gems.json gem_family)"
                     )
-                    return False
+        return None
+
+    def _is_valid_combination(self, support_combo: List[Tuple[str, SupportGemEffect]]) -> bool:
+        """Check if a combination of supports is valid (no shared gem family)."""
+        conflict = self._family_conflict(support_combo)
+        if conflict:
+            logger.debug(f"Rejecting combination: {conflict}")
+            return False
         return True
 
     def validate_combination(
@@ -956,11 +987,13 @@ class GemSynergyCalculator:
             trace["valid"] = False
             return trace
 
-        # Validate combination
-        validation = self.validate_combination(support_names)
-        if not validation["valid"]:
+        # Gem-family conflicts only: the supports were already resolved above
+        # (base names, legacy DB names), so validate_combination's stricter
+        # unknown-name check would reject inputs this trace accepts.
+        conflict = self._family_conflict(support_objs)
+        if conflict:
             trace["valid"] = False
-            trace["errors"].append(validation["reason"])
+            trace["errors"].append(conflict)
             return trace
 
         # Calculate spirit

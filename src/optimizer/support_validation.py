@@ -206,7 +206,14 @@ class SupportRuleData:
         if not found and key.startswith("companion: "):
             # Tamed-beast companions share one effect named "Companion: {0}".
             found = self.actives_by_key.get("companion: {0}")
-        return list(found or [])
+        found = list(found or [])
+        # skill_gems_v2.json also holds monster and minion skills that share a
+        # player skill's display name (Arc -> ArcSkeletonMageMinion,
+        # JellyfishNettlerArc). A support valid on one of those must not make
+        # it valid on the player's Arc, so when any player effect
+        # (granted-effect id containing "Player") exists, keep only those.
+        player = [eff for eff in found if "player" in eff.effect_id.lower()]
+        return player or found
 
     def suggest_supports(self, name: str, limit: int = 5) -> List[str]:
         """Close support names for an unknown input (prefix, then substring)."""

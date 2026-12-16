@@ -92,6 +92,8 @@ def synthetic():
             "skillTypes": ["Spell", "Hit", "Triggered", "Area"],
         },
         "TestPetPlayer": {"name": "Summon Test Pet", "skillTypes": ["Minion", "CreatesMinion"]},
+        # Monster skill sharing a player skill's display name.
+        "TestBoltMonsterArea": {"name": "Test Bolt", "skillTypes": ["Spell", "Hit", "Area"]},
     }
     return SupportRuleData.from_records(supports, skill_gems, skills_v2)
 
@@ -198,6 +200,15 @@ def test_minion_skill_requirement_is_unverified_not_invalid(synthetic):
     assert "minions" in result["warnings"][0]["message"]
 
 
+def test_monster_variant_of_player_skill_is_ignored(synthetic):
+    # "Test Bolt" also names a monster effect with Area; only the player
+    # effect (id containing "Player") counts.
+    assert [e.effect_id for e in synthetic.find_active("Test Bolt")] == ["TestBoltPlayer"]
+    result = validate_support_rules(["Focus Area"], ["Test Bolt"], data=synthetic)
+    assert result["valid"] is False
+    assert FIELD_REQUIRE in result["incompatible"][0]["fields"]
+
+
 def test_unknown_active_skill_is_an_error(synthetic):
     result = validate_support_rules(["Focus Area"], ["Nope Skill"], data=synthetic)
     assert result["valid"] is False
@@ -245,6 +256,9 @@ needs_canonical = pytest.mark.skipif(
         (["Magnified Area I", "Magnified Area II"], None, "IncreasedAreaOfEffect"),
         (["Projectile Acceleration", "Heavy Projectiles II"], None, "ProjectileSpeed"),
         (["Spell Echo"], ["Not A Real Skill"], "Unknown active skill"),
+        # Player Arc has no Area type; the skeleton-mage minion's Arc in
+        # skill_gems_v2.json does, and must not make Concentrated Area valid.
+        (["Concentrated Area"], ["Arc"], "require_skill_types ['Area', 'MinionsCanExplode']"),
     ],
 )
 def test_known_bad_cases_fail_with_reason(supports, skills, fragment):
@@ -258,7 +272,7 @@ def test_known_bad_cases_fail_with_reason(supports, skills, fragment):
     "supports,skills",
     [
         (["Concentrated Area", "Magnified Area II"], None),
-        (["Concentrated Area", "Magnified Area II"], ["Arc"]),
+        (["Concentrated Area", "Magnified Area II"], ["Flameblast"]),
         (["Swift Affliction I"], ["Flameblast"]),
         (["Brutality I"], ["Dagger Stab"]),
         (["Oisin's Oath"], ["Arc"]),
@@ -336,11 +350,14 @@ async def test_handler_rejects_spell_cascade_on_guillotine(mcp_server):
 @pytest.mark.asyncio
 async def test_handler_accepts_group_and_lists_skill_types(mcp_server):
     result = await mcp_server._handle_validate_support_combination(
-        {"support_gems": ["Concentrated Area", "Magnified Area II"], "active_skills": ["Arc"]}
+        {
+            "support_gems": ["Concentrated Area", "Magnified Area II"],
+            "active_skills": ["Flameblast"],
+        }
     )
     text = result[0].text
     assert text.startswith("Valid combination")
-    assert "ArcPlayer" in text
+    assert "FlameblastPlayer" in text
     assert "gem_family" in text
 
 
@@ -367,3 +384,19 @@ async def test_list_all_supports_sorts_by_damage_multiplier(mcp_server):
         {"sort_by": "name", "limit": 25, "format": "compact"}
     )
     assert json.loads(by_name[0].text)["results"] != payload["results"]
+
+
+def test_optimizer_family_check_without_gem_family_on_record():
+    """Supports loaded from SQLite carry no gem_family; the optimizer must
+    still reject a shared family by looking the gem up in support_gems.json."""
+    if not CANONICAL_SUPPORTS.exists():
+        pytest.skip("canonical support_gems.json not present")
+    from src.optimizer.gem_synergy_calculator import GemSynergyCalculator, SupportGemEffect
+
+    calc = object.__new__(GemSynergyCalculator)
+    mag_one = SupportGemEffect(name="Magnified Area I")
+    mag_two = SupportGemEffect(name="Magnified Area II")
+    conc = SupportGemEffect(name="Concentrated Area")
+    assert calc._is_valid_combination([("a", mag_one), ("b", mag_two)]) is False
+    assert calc._is_valid_combination([("a", conc), ("b", mag_two)]) is True
+    assert calc._is_valid_combination([("a", mag_one), ("a_alias", mag_one)]) is False
