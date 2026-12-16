@@ -179,11 +179,11 @@ def test_range_rendering_uses_game_rolls(provider):
 
 def test_game_only_unique_present_with_flavour(provider):
     # New 1.0 unique: in the game roster, flavour text from flavourtext.datc64,
-    # no membership list yet -> honest empty mods.
-    u = provider.get_unique_by_name("Kaom's Roots")
+    # no membership list and no game row pinned on it -> honest empty mods.
+    u = provider.get_unique_by_name("The Leviathan")
     assert u is not None and u["confirmed_in_game_data"]
     assert u["internal_id"].startswith("FourUnique")
-    assert "Kaom" in (u["flavour_text"] or "")
+    assert "scales" in (u["flavour_text"] or "")
     assert u["mods"] == [] and u["mod_membership_source"] is None
 
 
@@ -214,8 +214,12 @@ def test_fmt_range_formats():
 @pytest.mark.asyncio
 async def test_inspect_unique_provenance_is_canonical(handlers):
     M, shim = handlers
-    text = (await M._handle_inspect_unique(shim, {"name": "Kaom's Roots"}))[0].text
+    text = (await M._handle_inspect_unique(shim, {"name": "The Leviathan"}))[0].text
     assert "canonical" in text.lower()
     assert "PoB2 oracle" not in text
     assert "Hand-authored" not in text
     assert "server-side" in text  # honest no-mod-text explanation
+    # game-row membership is labelled partial, with the unpinned live lines listed
+    text = (await M._handle_inspect_unique(shim, {"name": "Kaom's Roots"}))[0].text
+    assert "mod membership: game_unique_mod_rows" in text
+    assert "Partial list" in text and "mod row not pinned: Cannot be Light Stunned" in text

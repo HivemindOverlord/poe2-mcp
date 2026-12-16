@@ -3,7 +3,7 @@
     "patch_version": "1.0",
     "patch_name": "1.0 Full Release",
     "patch_released": "2026-12-11",
-    "source": "game files: roster/stash/art/flavour/origin from .datc64; every mod line rendered from 1.0 mods.datc64 values via stat_descriptions.csd. Membership (which mod ids + base a unique has) from PoB2 Export mod-id lists -- the client does not ship it (see unique_mod_link_investigation).",
+    "source": "game files: roster/stash/art/flavour/origin from .datc64; every mod line rendered from 1.0 mods.datc64 values via stat_descriptions.csd. Membership (which mod ids + base a unique has) from PoB2 Export mod-id lists -- the client does not ship it (see unique_mod_link_investigation); uniques with no list get a partial one from Unique* rows the game data pins on them (game_unique_mod_rows).",
     "mod_text_source": "game_files",
     "membership_source": "pob2-oracle-1.0/src/Export/Uniques",
     "unique_mod_link_investigation": {
@@ -26,13 +26,197 @@
     },
     "total": 509,
     "confirmed_in_game_data": 509,
-    "with_mod_text": 430,
+    "with_mod_text": 441,
+    "membership_sources": {
+      "pob2_export_mod_ids": 433,
+      "none": 65,
+      "game_unique_mod_rows": 11
+    },
+    "game_unique_mod_rows": {
+      "method": "a Unique* mod row joins a unique only when (a) it is the ONLY row in the 1.0 mods table whose rendered text and roll range explain a line seen on live items of that unique, or (b) its id spells the unique's full name (and is not listed on another unique; granted-skill rows also need (a)). Pool families UniqueDomhan, UniqueMutatedVaal, UniqueLoreweave, UniqueHeartPrefix, UniqueHeartSuffix, UniqueMap, PassageUnique, TokenOfPassage are candidates but never assigned.",
+      "filled": [
+        "Agnar",
+        "Cradle of Blood",
+        "Greentusk",
+        "Kaom's Roots",
+        "Prism of Belief",
+        "Riptide",
+        "Solerai's Radiance",
+        "The Flame of Hope",
+        "The Hallowed Monarch",
+        "The Sands of Time",
+        "Winter's Bite"
+      ],
+      "filled_with_unresolved_lines": [
+        "Agnar",
+        "Cradle of Blood",
+        "Greentusk",
+        "Kaom's Roots",
+        "Riptide",
+        "Solerai's Radiance",
+        "The Flame of Hope",
+        "The Hallowed Monarch"
+      ],
+      "rows_held_back": {
+        "Greentusk": [
+          "UniqueAdditionalParryDebuffDurationSeconds1"
+        ],
+        "The Leviathan": [
+          "UniqueGainLeviathanPlates1",
+          "UniqueLeviathanPlateStacks1"
+        ]
+      },
+      "unresolved_lines": {
+        "Against the Darkness": [
+          "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance",
+          "Notable Passive Skills in Radius also grant +8 to Spirit",
+          "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage"
+        ],
+        "Agnar": [
+          "+5.04% to Critical Hit Chance",
+          "Life Leech recovers based on your Cold damage as well as Physical damage"
+        ],
+        "Cradle of Blood": [
+          "No Mana Recovery",
+          "Requires no charge to use"
+        ],
+        "Flesh Crucible": [
+          "10% less Spirit",
+          "10% less maximum Life",
+          "Chaos Inoculation",
+          "Mind Over Matter"
+        ],
+        "From Nothing": [
+          "Passives in Radius of Blackflame Covenant can be Allocated",
+          "Passives in Radius of Heartstopper can be Allocated",
+          "without being connected to your tree"
+        ],
+        "Greentusk": [
+          "Parried lasts for an additional +1 second",
+          "Parried lasts for an additional +2 seconds",
+          "+12 to Dexterity",
+          "10% increased Attack Speed",
+          "Adds 10 to 15 Physical Damage"
+        ],
+        "Grip of Kulemak": [
+          "+1 to Maximum Frenzy Charges",
+          "+1 to Maximum Power Charges",
+          "22% reduced Light Radius",
+          "22% reduced Presence Area of Effect",
+          "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently",
+          "30% increased Critical Hit Chance",
+          "7% increased Intelligence",
+          "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments",
+          "Gain 13% of Damage as Extra Cold Damage",
+          "Spell Skills have 17% increased Area of Effect"
+        ],
+        "Heart of the Well": [
+          "+1% to Maximum Cold Resistance",
+          "+1% to Maximum Fire Resistance",
+          "+1% to Maximum Lightning Resistance",
+          "+1% to all Maximum Elemental Resistances",
+          "+47% Surpassing chance to Pierce a target",
+          "1% increased Movement Speed",
+          "10% increased Critical Damage Bonus",
+          "12% increased Stun Buildup",
+          "12% increased speed of Recoup Effects",
+          "14% increased Skill Effect Duration",
+          "17% increased Culling Strike Threshold",
+          "18% chance for Lightning Damage with Hits to be Lucky",
+          "2% increased Attack Speed",
+          "2% of Damage taken Recouped as Life",
+          "2% of Skill Mana Costs Converted to Life Costs",
+          "3% increased Cast Speed",
+          "3% of Damage is taken from Mana before Life",
+          "49% increased Evasion Rating from Equipped Body Armour",
+          "5% increased Critical Hit Chance for Spells",
+          "5% increased chance to inflict Ailments",
+          "52% increased Energy Shield from Equipped Body Armour",
+          "56% increased Armour from Equipped Body Armour",
+          "6% chance to Aggravate Bleeding on targets you Hit with Attacks",
+          "6% increased Attack Speed while a Rare or Unique Enemy is in your Presence",
+          "6% increased Flask Effect Duration",
+          "7% increased Elemental Ailment Threshold",
+          "7% increased Skill Speed",
+          "8% increased Flask Charges gained",
+          "8% increased Life Regeneration rate",
+          "Add 5% of maximum Energy Shield to your Stun Threshold",
+          "Charms applied to you have 21% increased Effect",
+          "Damaging Ailments deal damage 4% faster",
+          "Debuffs on you expire 7% faster",
+          "Gain 1 Rage on Melee Hit",
+          "Gain 1 Rage when Hit by an Enemy",
+          "Gain 10% of Damage as Extra Chaos Damage",
+          "Gain 10% of Damage as Extra Cold Damage",
+          "Gain 10% of Damage as Extra Fire Damage",
+          "Gain 10% of Damage as Extra Lightning Damage",
+          "Minions Revive 5% faster",
+          "Recover 1% of maximum Life on Kill",
+          "Recover 1% of maximum Mana on Kill",
+          "Regenerate 1.2% of maximum Life per Second if you've used a Life Flask in the past 10 seconds"
+        ],
+        "Kaom's Roots": [
+          "Cannot be Light Stunned",
+          "Your speed is unaffected by Slows"
+        ],
+        "Pale Sovereign's Demand": [
+          "Grants Greater Anima Affinity",
+          "Grants Greater Arcana Affinity",
+          "Grants Greater Assault Affinity",
+          "Grants Greater Bewitchment Affinity",
+          "Grants Greater Entropy Affinity",
+          "Grants Greater Impact Affinity",
+          "Grants Greater Influence Affinity",
+          "Grants Greater Vitae Affinity",
+          "Grants Lesser Anima Affinity",
+          "Grants Lesser Bewitchment Affinity",
+          "Grants Lesser Defiance Affinity",
+          "Grants Lesser Fulmination Affinity",
+          "Grants Lesser Glacial Affinity",
+          "Grants Lesser Impact Affinity",
+          "Grants Lesser Molten Affinity",
+          "Grants Lesser Vitae Affinity",
+          "Grants Moderate Bewitchment Affinity",
+          "Grants Moderate Crushing Affinity",
+          "Grants Moderate Enhancement Affinity",
+          "Grants Moderate Entropy Affinity",
+          "Grants Moderate Fulmination Affinity",
+          "Grants Moderate Insulation Affinity",
+          "Grants Moderate Leadership Affinity",
+          "Grants Moderate Liturgy Affinity",
+          "Grants Moderate Sanguimancy Affinity"
+        ],
+        "Riptide": [
+          "+28 to Dexterity",
+          "+6.02% to Critical Hit Chance",
+          "Adds 142 to 276 Cold Damage",
+          "Gain 28% of Damage as Extra Cold Damage against Frozen targets"
+        ],
+        "Seven-League Step": [
+          "40% increased Movement Speed"
+        ],
+        "Solerai's Radiance": [
+          "+36% to Fire Resistance",
+          "15% increased Light Radius"
+        ],
+        "The Flame of Hope": [
+          "15% increased Attack Speed",
+          "Avatar of Fire",
+          "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads"
+        ],
+        "The Hallowed Monarch": [
+          "+11 to all Attributes",
+          "+11% to all Elemental Resistances",
+          "176% increased Armour and Energy Shield"
+        ]
+      },
+      "note": "membership from game rows is partial: lines no single row explains (generic stats, pool mods) stay listed per record, never guessed"
+    },
     "with_flavour_text": 419,
     "no_mod_text": [
       "Abyssus",
       "Aegis Aurora",
       "Against the Darkness",
-      "Agnar",
       "Ako's Answer",
       "Ancestral Arbalest",
       "Ashcaller",
@@ -41,7 +225,6 @@
       "Benevolence",
       "Bluetongue",
       "Bonemeld",
-      "Cradle of Blood",
       "Daresso's Defiance",
       "Death's Hand",
       "Dreadroar",
@@ -58,14 +241,12 @@
       "Gatecrasher",
       "Grasp of Undeath",
       "Graveturn Bell",
-      "Greentusk",
       "Grip of Kulemak",
       "Hand of Weeping Black",
       "Heart of the Well",
       "Heroic Tragedy",
       "Hiltless",
       "Hinekora's Will",
-      "Kaom's Roots",
       "Loreweave",
       "Makoto",
       "Megalomaniac",
@@ -74,11 +255,9 @@
       "Oro's Sacrifice",
       "Pale Sovereign's Demand",
       "Penance",
-      "Prism of Belief",
       "Redbeak",
       "Reins of the Lord",
       "Requiem",
-      "Riptide",
       "Sable Edge",
       "Screamcatcher",
       "Seske's Spoon",
@@ -87,17 +266,13 @@
       "Shiversting",
       "Siegebreaker",
       "Silver Wolves Heirloom",
-      "Solerai's Radiance",
       "Sorrowshroud",
       "Spinehail",
       "Stalwart Ode",
       "Tabula Rasa",
       "The Celestial Brace",
-      "The Flame of Hope",
-      "The Hallowed Monarch",
       "The Honoured Dead",
       "The Leviathan",
-      "The Sands of Time",
       "The Thaumic Draw",
       "The Wanderer",
       "The Watcher in the Dark",
@@ -106,7 +281,6 @@
       "Vile Communion",
       "Viper's Pledge",
       "Windripper",
-      "Winter's Bite",
       "Zalatl's Ire"
     ],
     "live_check": {
@@ -226,23 +400,14 @@
       ],
       "no_membership_observed": [
         "Against the Darkness",
-        "Agnar",
-        "Cradle of Blood",
         "Flesh Crucible",
         "From Nothing",
-        "Greentusk",
         "Grip of Kulemak",
         "Heart of the Well",
-        "Kaom's Roots",
         "Megalomaniac",
         "Pale Sovereign's Demand",
-        "Prism of Belief",
-        "Riptide",
         "Seven-League Step",
-        "Solerai's Radiance",
-        "Tabula Rasa",
-        "The Flame of Hope",
-        "The Hallowed Monarch"
+        "Tabula Rasa"
       ],
       "note": "live items are a check on the PoB-export membership layer; observed text is never merged into mods"
     },
@@ -253,7 +418,7 @@
     ],
     "pob_literal_lines_dropped": 48,
     "render_issues": {
-      "undescribed_stat": 108,
+      "undescribed_stat": 116,
       "mod_id_not_in_1.0_mods": 7
     },
     "pob_reconciliation": {
@@ -1124,52 +1289,91 @@
       "slot": "sword",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 2,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Fangs of Agnar",
+      "mods": [
+        "Grants Skill: Fangs of Agnar",
+        "Leeches (8-12)% of Physical Damage as Life",
+        "Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level",
+        "+(10-20)% to Critical Damage Bonus",
+        "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+        "(50-100)% increased Immobilisation Buildup"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Fangs of Agnar",
+        "Leeches (8-12)% of Physical Damage as Life"
+      ],
+      "explicit_mods": [
+        "Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level",
+        "+(10-20)% to Critical Damage Bonus",
+        "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+        "(50-100)% increased Immobilisation Buildup"
+      ],
+      "mod_ids": [
+        "UniqueColdDamagePerPlayerLevel1",
+        "UniqueLocalCriticalMultiplier4",
+        "UniqueColdPenetrationVsFrozen1",
+        "UniqueImmobilisationBuildup1",
+        "UniqueFangsOfAgnarSkill1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Sword",
       "internal_id": "FourUniqueTwoHandSword3_",
       "art": "Art/2DItems/Weapons/TwoHandWeapons/TwoHandSwords/Unique/Agnar.dds",
       "flavour_text": null,
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
+      "base_source": "live_item_observation",
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueColdDamagePerPlayerLevel1": [
+          "live_text"
+        ],
+        "UniqueColdPenetrationVsFrozen1": [
+          "live_text"
+        ],
+        "UniqueFangsOfAgnarSkill1": [
+          "live_text"
+        ],
+        "UniqueImmobilisationBuildup1": [
+          "live_text"
+        ],
+        "UniqueLocalCriticalMultiplier4": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
+        {
+          "text": "+5.04% to Critical Hit Chance",
+          "seen": 4,
+          "candidates": [
+            "UniqueDomhanAberration3",
+            "UniqueDomhanOlroth2",
+            "UniqueLocalCriticalStrikeChance10",
+            "UniqueLocalCriticalStrikeChance11",
+            "UniqueLocalCriticalStrikeChance12",
+            "UniqueLocalCriticalStrikeChance14"
+          ]
+        },
+        {
+          "text": "Life Leech recovers based on your Cold damage as well as Physical damage",
+          "seen": 4,
+          "candidates": [
+            "UniqueDomhanGeonorEndgame7",
+            "UniqueLifeLeechAlsoBasedOnColdDamage1"
+          ]
+        }
+      ],
       "observed_base_prefixes": [
         "Runemastered"
       ],
-      "base_source": "live_item_observation",
       "observed_mod_pool": [
-        {
-          "text": "(50-100)% increased Immobilisation Buildup",
-          "mod_ids": [
-            "UniqueImmobilisationBuildup1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "54% increased Immobilisation Buildup"
-          ],
-          "seen": 4
-        },
-        {
-          "text": "+(10-20)% to Critical Damage Bonus",
-          "mod_ids": [
-            "UniqueLocalCriticalMultiplier4",
-            "UniqueLocalCriticalMultiplier1",
-            "UniqueLocalCriticalMultiplier2",
-            "UniqueLocalCriticalMultiplier3"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "+11% to Critical Damage Bonus"
-          ],
-          "seen": 4
-        },
         {
           "text": "+(5-7)% to Critical Hit Chance",
           "mod_ids": [
@@ -1187,28 +1391,6 @@
           "seen": 4
         },
         {
-          "text": "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
-          "mod_ids": [
-            "UniqueColdPenetrationVsFrozen1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies"
-          ],
-          "seen": 4
-        },
-        {
-          "text": "Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level",
-          "mod_ids": [
-            "UniqueColdDamagePerPlayerLevel1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Hits with this Weapon have 4 to 5 Added Cold Damage per Player Level"
-          ],
-          "seen": 4
-        },
-        {
           "text": "Life Leech recovers based on your Cold damage as well as Physical damage",
           "mod_ids": [
             "UniqueDomhanGeonorEndgame7",
@@ -1219,70 +1401,11 @@
             "Life Leech recovers based on your Cold damage as well as Physical damage"
           ],
           "seen": 4
-        },
-        {
-          "text": "Grants Skill: Level 14 Fangs of Agnar",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Grants Skill: Level 14 Fangs of Agnar"
-          ],
-          "seen": 3
-        },
-        {
-          "text": "Leeches (10-20)% of Physical Damage as Life",
-          "mod_ids": [
-            "UniqueLifeLeechLocal3",
-            "UniqueDomhanPrisoner2",
-            "UniqueDomhanPrisonerEndgame2",
-            "UniqueLifeLeechLocal1",
-            "UniqueLifeLeechLocal2",
-            "UniqueLifeLeechLocal4"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Leeches 10.15% of Physical Damage as Life"
-          ],
-          "seen": 3
         }
       ],
       "live_check": {
         "observations": 4,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "Grants Skill: Level 14 Fangs of Agnar",
-            "seen": 3
-          },
-          {
-            "text": "Leeches 10.15% of Physical Damage as Life",
-            "seen": 3
-          },
-          {
-            "text": "+11% to Critical Damage Bonus",
-            "seen": 4
-          },
-          {
-            "text": "+5.04% to Critical Hit Chance",
-            "seen": 4
-          },
-          {
-            "text": "54% increased Immobilisation Buildup",
-            "seen": 4
-          },
-          {
-            "text": "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
-            "seen": 4
-          },
-          {
-            "text": "Hits with this Weapon have 4 to 5 Added Cold Damage per Player Level",
-            "seen": 4
-          },
-          {
-            "text": "Life Leech recovers based on your Cold damage as well as Physical damage",
-            "seen": 4
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -5674,57 +5797,65 @@
       "sockets": null,
       "variants": [],
       "grants_skill": null,
-      "mods": [],
+      "mods": [
+        "Gains (2-5) Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+        "(200-400)% increased maximum Charges",
+        "Consumes all charges when used to grant Bloodwell for (8-12) seconds"
+      ],
       "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "explicit_mods": [
+        "Gains (2-5) Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+        "(200-400)% increased maximum Charges",
+        "Consumes all charges when used to grant Bloodwell for (8-12) seconds"
+      ],
+      "mod_ids": [
+        "UniqueFlaskChargeGainFromLifeCosts1",
+        "UniqueFlaskExtraCharges3",
+        "UniqueFlaskConsumesChargesToGrantBloodwell1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Flask",
       "internal_id": "FourUniqueManaFlask3",
       "art": "Art/2DItems/Flasks/Uniques/CradleOfBlood.dds",
       "flavour_text": "Her skin crawled at the sound of its cries. Something stirred\nwithin the basin. She opened a vein, blood streaming\ninto the hungry vial. In time, she too would be fed.",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
-      "observed_mod_pool": [
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueFlaskChargeGainFromLifeCosts1": [
+          "live_text"
+        ],
+        "UniqueFlaskConsumesChargesToGrantBloodwell1": [
+          "live_text"
+        ],
+        "UniqueFlaskExtraCharges3": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
         {
-          "text": "(200-400)% increased maximum Charges",
-          "mod_ids": [
-            "UniqueFlaskExtraCharges3",
-            "UniqueFlaskExtraCharges1",
-            "UniqueFlaskExtraCharges2"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "334% increased maximum Charges"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Consumes all charges when used to grant Bloodwell for (8-12) seconds",
-          "mod_ids": [
-            "UniqueFlaskConsumesChargesToGrantBloodwell1",
-            "UniqueBloodwellFlask"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Consumes all charges when used to grant Bloodwell for 12 seconds"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
-          "mod_ids": [
+          "text": "No Mana Recovery",
+          "seen": 1,
+          "candidates": [
             "UniqueBloodwellFlask",
-            "UniqueFlaskChargeGainFromLifeCosts1"
-          ],
-          "range_matches": false,
-          "observed_examples": [
-            "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost"
-          ],
-          "seen": 1
+            "UniqueNoManaRecovery1"
+          ]
         },
+        {
+          "text": "Requires no charge to use",
+          "seen": 1,
+          "candidates": [
+            "UniqueBloodwellFlask",
+            "UniqueFlaskUsesNoCharges1"
+          ]
+        }
+      ],
+      "observed_mod_pool": [
         {
           "text": "No Mana Recovery",
           "mod_ids": [
@@ -5752,29 +5883,7 @@
       ],
       "live_check": {
         "observations": 1,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "334% increased maximum Charges",
-            "seen": 1
-          },
-          {
-            "text": "Consumes all charges when used to grant Bloodwell for 12 seconds",
-            "seen": 1
-          },
-          {
-            "text": "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
-            "seen": 1
-          },
-          {
-            "text": "No Mana Recovery",
-            "seen": 1
-          },
-          {
-            "text": "Requires no charge to use",
-            "seen": 1
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -10251,23 +10360,95 @@
       "slot": "sword",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 2,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Parry",
+      "mods": [
+        "Grants Skill: Parry",
+        "Parried Debuff lasts for an additional +1 second",
+        "Engage applies Parried on Hit while in Off-hand",
+        "Hits do not remove the Parried Debuff while in your Main Hand",
+        "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Parry",
+        "Parried Debuff lasts for an additional +1 second"
+      ],
+      "explicit_mods": [
+        "Engage applies Parried on Hit while in Off-hand",
+        "Hits do not remove the Parried Debuff while in your Main Hand",
+        "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+      ],
+      "mod_ids": [
+        "GreentuskUnique"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Sword",
       "internal_id": "FourUniqueOneHandSword1c",
       "art": "Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Greentusk.dds",
       "flavour_text": "\"By the green tusks of Gorthir were the Eternal dogs repelled,\nsent scurrying back to Sarn with their tails between their legs...\nor else left to feed the soil they dared sully with their conquest.\"\n- Thane Rigwald",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "GreentuskUnique": [
+          "live_text",
+          "name_anchored"
+        ]
+      },
+      "mod_membership_unresolved": [
+        {
+          "text": "Parried lasts for an additional +1 second",
+          "seen": 5,
+          "candidates": [
+            "UniqueAdditionalParryDebuffDurationSeconds1"
+          ]
+        },
+        {
+          "text": "Parried lasts for an additional +2 seconds",
+          "seen": 6,
+          "candidates": []
+        },
+        {
+          "text": "+12 to Dexterity",
+          "seen": 15,
+          "candidates": [
+            "UniqueDexterity10",
+            "UniqueDexterity12",
+            "UniqueDexterity13",
+            "UniqueDexterity16",
+            "UniqueDexterity19",
+            "UniqueDexterity2"
+          ]
+        },
+        {
+          "text": "10% increased Attack Speed",
+          "seen": 15,
+          "candidates": [
+            "HandWrapsUniqueIncreasedCastSpeed7",
+            "UniqueDomhanGeonorEndgame4",
+            "UniqueIncreasedAttackSpeed10",
+            "UniqueIncreasedAttackSpeed11",
+            "UniqueIncreasedAttackSpeed12",
+            "UniqueIncreasedAttackSpeed13"
+          ]
+        },
+        {
+          "text": "Adds 10 to 15 Physical Damage",
+          "seen": 15,
+          "candidates": [
+            "GlobalAddedPhysicalDamageUnique__2",
+            "UniqueDomhanLocalAddedPhysicalDamage1",
+            "UniqueLocalAddedPhysicalDamage35"
+          ]
+        }
+      ],
       "observed_mod_pool": [
         {
           "text": "(10-14)% increased Attack Speed",
@@ -10318,33 +10499,6 @@
           "seen": 15
         },
         {
-          "text": "All Hits count as Consuming the Parried Debuff while in your Main Hand",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "All Hits count as Consuming the Parried Debuff while in your Main Hand"
-          ],
-          "seen": 15
-        },
-        {
-          "text": "Engage applies Parried on Hit while in Off-hand",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Engage applies Parried on Hit while in Off-hand"
-          ],
-          "seen": 15
-        },
-        {
-          "text": "Hits do not remove the Parried Debuff while in your Main Hand",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Hits do not remove the Parried Debuff while in your Main Hand"
-          ],
-          "seen": 15
-        },
-        {
           "text": "Parried lasts for an additional +2 seconds",
           "mod_ids": [],
           "range_matches": false,
@@ -10367,41 +10521,7 @@
       ],
       "live_check": {
         "observations": 15,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "Parried lasts for an additional +1 second",
-            "seen": 5
-          },
-          {
-            "text": "Parried lasts for an additional +2 seconds",
-            "seen": 6
-          },
-          {
-            "text": "+12 to Dexterity",
-            "seen": 15
-          },
-          {
-            "text": "10% increased Attack Speed",
-            "seen": 15
-          },
-          {
-            "text": "Adds 10 to 15 Physical Damage",
-            "seen": 15
-          },
-          {
-            "text": "All Hits count as Consuming the Parried Debuff while in your Main Hand",
-            "seen": 15
-          },
-          {
-            "text": "Engage applies Parried on Hit while in Off-hand",
-            "seen": 15
-          },
-          {
-            "text": "Hits do not remove the Parried Debuff while in your Main Hand",
-            "seen": 15
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -13337,51 +13457,75 @@
       "slot": "boots",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 1,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Mountain's Wake",
+      "mods": [
+        "Grants Skill: Mountain's Wake",
+        "+(200-350) to maximum Life",
+        "Cannot be Knocked Back",
+        "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+        "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.2 seconds while moving"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Mountain's Wake"
+      ],
+      "explicit_mods": [
+        "+(200-350) to maximum Life",
+        "Cannot be Knocked Back",
+        "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+        "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.2 seconds while moving"
+      ],
+      "mod_ids": [
+        "UniqueIncreasedLife60",
+        "UniqueCannotBeKnockedBack1",
+        "UniqueMountainsWake1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Boots",
       "internal_id": "FourUniqueBootsStr7",
       "art": "Art/2DItems/Armours/Boots/Uniques/KaomsRoots.dds",
       "flavour_text": "\"The sky breaks. The wind bends. Water bows before us.\nWe are of earth and fire. When we move, all else stands still.\"\n- Kaom, the Conqueror",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueCannotBeKnockedBack1": [
+          "live_text"
+        ],
+        "UniqueIncreasedLife60": [
+          "live_text"
+        ],
+        "UniqueMountainsWake1": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
+        {
+          "text": "Cannot be Light Stunned",
+          "seen": 1,
+          "candidates": [
+            "UniqueCannotBeLightStunned1",
+            "UniqueCannotBeLightStunned2",
+            "UniqueCannotBeLightStunned3"
+          ]
+        },
+        {
+          "text": "Your speed is unaffected by Slows",
+          "seen": 1,
+          "candidates": [
+            "UniqueNoSlowPotency1",
+            "UniqueNoSlowPotency2"
+          ]
+        }
+      ],
       "observed_mod_pool": [
-        {
-          "text": "+(200-350) to maximum Life",
-          "mod_ids": [
-            "UniqueIncreasedLife60",
-            "UniqueDomhanPaleAngel2",
-            "UniqueDomhanQueenOfFilth3",
-            "UniqueDomhanQueenOfFilthEndgame3",
-            "UniqueIncreasedLife1",
-            "UniqueIncreasedLife10"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "+282 to maximum Life"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Cannot be Knocked Back",
-          "mod_ids": [
-            "UniqueCannotBeKnockedBack1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Cannot be Knocked Back"
-          ],
-          "seen": 1
-        },
         {
           "text": "Cannot be Light Stunned",
           "mod_ids": [
@@ -13392,37 +13536,6 @@
           "range_matches": true,
           "observed_examples": [
             "Cannot be Light Stunned"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.2 seconds while moving",
-          "mod_ids": [
-            "UniqueMountainsWake1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
-          "mod_ids": [
-            "UniqueMountainsWake1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Grants Skill: Level 14 Mountain's Wake",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Grants Skill: Level 14 Mountain's Wake"
           ],
           "seen": 1
         },
@@ -13441,37 +13554,7 @@
       ],
       "live_check": {
         "observations": 1,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "Grants Skill: Level 14 Mountain's Wake",
-            "seen": 1
-          },
-          {
-            "text": "+282 to maximum Life",
-            "seen": 1
-          },
-          {
-            "text": "Cannot be Knocked Back",
-            "seen": 1
-          },
-          {
-            "text": "Cannot be Light Stunned",
-            "seen": 1
-          },
-          {
-            "text": "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving",
-            "seen": 1
-          },
-          {
-            "text": "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
-            "seen": 1
-          },
-          {
-            "text": "Your speed is unaffected by Slows",
-            "seen": 1
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -17435,132 +17518,38 @@
       "sockets": null,
       "variants": [],
       "grants_skill": null,
-      "mods": [],
+      "mods": [
+        "+(1-3) to Level of all <name> Skills"
+      ],
       "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "explicit_mods": [
+        "+(1-3) to Level of all <name> Skills"
+      ],
+      "mod_ids": [
+        "UniqueJewelSpecificSkillLevelBonus1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Jewel",
       "internal_id": "FourUniqueJewel8",
       "art": "Art/2DItems/Jewels/Uniques/PrismOfBelief.dds",
       "flavour_text": "Entropy can be reversed.",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
-      "observed_mod_pool": [
-        {
-          "text": "+(1-3) to Level of all <name> Skills",
-          "mod_ids": [
-            "UniqueJewelSpecificSkillLevelBonus1",
-            "UniqueJewelSpecificSkillLevelBonus2"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "+2 to Level of all Arc Skills",
-            "+2 to Level of all Bonestorm Skills",
-            "+2 to Level of all Comet Skills"
-          ],
-          "seen": 42
-        }
-      ],
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueJewelSpecificSkillLevelBonus1": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [],
       "live_check": {
         "observations": 42,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "+2 to Level of all Arc Skills",
-            "seen": 2
-          },
-          {
-            "text": "+2 to Level of all Bonestorm Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Comet Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Cross Slash Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Despair Skills",
-            "seen": 2
-          },
-          {
-            "text": "+2 to Level of all Elemental Weakness Skills",
-            "seen": 4
-          },
-          {
-            "text": "+2 to Level of all Essence Drain Skills",
-            "seen": 4
-          },
-          {
-            "text": "+2 to Level of all Falling Thunder Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Firestorm Skills",
-            "seen": 2
-          },
-          {
-            "text": "+2 to Level of all Flame Breath Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Flameblast Skills",
-            "seen": 3
-          },
-          {
-            "text": "+2 to Level of all Flicker Strike Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Frost Wall Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Frostbolt Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Lightning Spear Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Oil Barrage Skills",
-            "seen": 2
-          },
-          {
-            "text": "+2 to Level of all Poisonburst Arrow Skills",
-            "seen": 1
-          },
-          {
-            "text": "+2 to Level of all Spiral Volley Skills",
-            "seen": 5
-          },
-          {
-            "text": "+2 to Level of all Stormblast Bolts Skills",
-            "seen": 3
-          },
-          {
-            "text": "+2 to Level of all Sunder Skills",
-            "seen": 2
-          },
-          {
-            "text": "+2 to Level of all Tamed Companion Skills",
-            "seen": 1
-          },
-          {
-            "text": "+3 to Level of all Entangle Skills",
-            "seen": 1
-          },
-          {
-            "text": "+3 to Level of all Ice Shot Skills",
-            "seen": 1
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -18401,35 +18390,80 @@
       "slot": "spear",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 2,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Spear Throw",
+      "mods": [
+        "Grants Skill: Spear Throw",
+        "Strikes are Ancestrally Boosted, no more than once every 6 seconds",
+        "(200-300)% increased Freeze Buildup inflicted on Parried targets"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Spear Throw",
+        "Strikes are Ancestrally Boosted, no more than once every 6 seconds"
+      ],
+      "explicit_mods": [
+        "(200-300)% increased Freeze Buildup inflicted on Parried targets"
+      ],
+      "mod_ids": [
+        "UniqueFreezeBuildupAgainstParriedEnemies1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Spear",
       "internal_id": "FourUniqueSpear10",
       "art": "Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/Uniques/Depthcharge.dds",
       "flavour_text": "Pierce the surface. Charge into the depths.\nLet the waters crest and break over you.\nEmerge anew, one with the unstoppable Flow.",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
-      "observed_mod_pool": [
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueFreezeBuildupAgainstParriedEnemies1": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
         {
-          "text": "(200-300)% increased Freeze Buildup inflicted on Parried targets",
-          "mod_ids": [
-            "UniqueFreezeBuildupAgainstParriedEnemies1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "282% increased Freeze Buildup inflicted on Parried targets"
-          ],
-          "seen": 1
+          "text": "+28 to Dexterity",
+          "seen": 1,
+          "candidates": [
+            "UniqueDexterity11",
+            "UniqueDexterity15",
+            "UniqueDexterity18",
+            "UniqueDexterity23",
+            "UniqueDexterity24",
+            "UniqueDexterity26"
+          ]
         },
+        {
+          "text": "+6.02% to Critical Hit Chance",
+          "seen": 1,
+          "candidates": [
+            "UniqueDomhanAberration3",
+            "UniqueDomhanOlroth2",
+            "UniqueLocalCriticalStrikeChance10",
+            "UniqueLocalCriticalStrikeChance11",
+            "UniqueLocalCriticalStrikeChance14",
+            "UniqueLocalCriticalStrikeChance17"
+          ]
+        },
+        {
+          "text": "Adds 142 to 276 Cold Damage",
+          "seen": 1,
+          "candidates": []
+        },
+        {
+          "text": "Gain 28% of Damage as Extra Cold Damage against Frozen targets",
+          "seen": 1,
+          "candidates": []
+        }
+      ],
+      "observed_mod_pool": [
         {
           "text": "+(20-30) to Dexterity",
           "mod_ids": [
@@ -18492,29 +18526,7 @@
       ],
       "live_check": {
         "observations": 1,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "+28 to Dexterity",
-            "seen": 1
-          },
-          {
-            "text": "+6.02% to Critical Hit Chance",
-            "seen": 1
-          },
-          {
-            "text": "282% increased Freeze Buildup inflicted on Parried targets",
-            "seen": 1
-          },
-          {
-            "text": "Adds 142 to 276 Cold Damage",
-            "seen": 1
-          },
-          {
-            "text": "Gain 28% of Damage as Extra Cold Damage against Frozen targets",
-            "seen": 1
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -20763,23 +20775,79 @@
       "slot": "belt",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 2,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Blazing Glare",
+      "mods": [
+        "Grants Skill: Blazing Glare",
+        "+(140-180) to Armour",
+        "Ignites you inflict on Blinded targets deal Damage (80-100)% faster",
+        "Targets Blinded by you cannot inflict Damaging Ailments"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Blazing Glare",
+        "+(140-180) to Armour"
+      ],
+      "explicit_mods": [
+        "Ignites you inflict on Blinded targets deal Damage (80-100)% faster",
+        "Targets Blinded by you cannot inflict Damaging Ailments"
+      ],
+      "mod_ids": [
+        "IgnitesOnBlindedTargetsDealDamageFasterUnique_1",
+        "UniqueBlindedEnemiesCannotInflictDamagingAilments1",
+        "UniqueGrantsBlazingGlareSkill1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Belt",
       "internal_id": "FourUniqueBelt25__",
       "art": "Art/2DItems/Belts/Uniques/SoleraisRadiance.dds",
       "flavour_text": null,
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "IgnitesOnBlindedTargetsDealDamageFasterUnique_1": [
+          "live_text"
+        ],
+        "UniqueBlindedEnemiesCannotInflictDamagingAilments1": [
+          "live_text"
+        ],
+        "UniqueGrantsBlazingGlareSkill1": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
+        {
+          "text": "+36% to Fire Resistance",
+          "seen": 1,
+          "candidates": [
+            "UniqueFireResist1",
+            "UniqueFireResist2",
+            "UniqueFireResist3",
+            "UniqueFireResist31",
+            "UniqueFireResist36",
+            "UniqueFireResist37"
+          ]
+        },
+        {
+          "text": "15% increased Light Radius",
+          "seen": 1,
+          "candidates": [
+            "LightRadiusUniqueAmulet17",
+            "LightRadiusUniqueRing11",
+            "LightRadiusUnique__2",
+            "LightRadiusUnique__5",
+            "LightRadiusUnique__7_",
+            "UniqueLightRadius17"
+          ]
+        }
+      ],
       "observed_mod_pool": [
         {
           "text": "(15-25)% increased Light Radius",
@@ -20798,22 +20866,6 @@
           "seen": 1
         },
         {
-          "text": "+(150-200) to Armour",
-          "mod_ids": [
-            "UniqueIncreasedPhysicalDamageReductionRating4",
-            "UniqueMutatedVaalAtziriSplendourArmour1",
-            "UniqueGlobalFlatPhysicalDamageReductionRating1",
-            "UniqueIncreasedPhysicalDamageReductionRating1",
-            "UniqueIncreasedPhysicalDamageReductionRating2",
-            "UniqueIncreasedPhysicalDamageReductionRating3"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "+170 to Armour"
-          ],
-          "seen": 1
-        },
-        {
           "text": "+(30-50)% to Fire Resistance",
           "mod_ids": [
             "UniqueFireResist1",
@@ -20828,66 +20880,11 @@
             "+36% to Fire Resistance"
           ],
           "seen": 1
-        },
-        {
-          "text": "Grants Skill: Level 13 Blazing Glare",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Grants Skill: Level 13 Blazing Glare"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Ignites you inflict on Blinded targets deal Damage 98% faster",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Ignites you inflict on Blinded targets deal Damage 98% faster"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Targets Blinded by you cannot inflict Damaging Ailments",
-          "mod_ids": [
-            "UniqueBlindedEnemiesCannotInflictDamagingAilments1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Targets Blinded by you cannot inflict Damaging Ailments"
-          ],
-          "seen": 1
         }
       ],
       "live_check": {
         "observations": 1,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "+170 to Armour",
-            "seen": 1
-          },
-          {
-            "text": "Grants Skill: Level 13 Blazing Glare",
-            "seen": 1
-          },
-          {
-            "text": "+36% to Fire Resistance",
-            "seen": 1
-          },
-          {
-            "text": "15% increased Light Radius",
-            "seen": 1
-          },
-          {
-            "text": "Ignites you inflict on Blinded targets deal Damage 98% faster",
-            "seen": 1
-          },
-          {
-            "text": "Targets Blinded by you cannot inflict Damaging Ailments",
-            "seen": 1
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -23371,23 +23368,89 @@
       "slot": "bow",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 2,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Blazing Vortex",
+      "mods": [
+        "Grants Skill: Blazing Vortex",
+        "Targets can be affected by +1 of your Poisons at the same time",
+        "Adds (152-195) to (449-517) Fire Damage",
+        "Ignites inflicted with this Weapon Spread to other",
+        "Enemies that stay within 2 metres for 0.5 seconds",
+        "Ignites you inflict deal Damage (50-100)% faster"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Blazing Vortex",
+        "Targets can be affected by +1 of your Poisons at the same time"
+      ],
+      "explicit_mods": [
+        "Adds (152-195) to (449-517) Fire Damage",
+        "Ignites inflicted with this Weapon Spread to other",
+        "Enemies that stay within 2 metres for 0.5 seconds",
+        "Ignites you inflict deal Damage (50-100)% faster"
+      ],
+      "mod_ids": [
+        "UniqueLocalAddedFireDamage12",
+        "UniqueBowAttackIgniteProliferation1",
+        "UniqueFasterIgnite1",
+        "UniqueBlazingVortexSkill1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Bow",
       "internal_id": "FourUniqueBow15",
       "art": "Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/TheFlameOfHope.dds",
       "flavour_text": "\"So long as a single flame flickers, our akhara lives.\nAnd when there is nothing left to give to the fire,\nwe shall burn the enemy for warmth!\"\n- Varashta, the Winter Sekhema",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueBlazingVortexSkill1": [
+          "live_text"
+        ],
+        "UniqueBowAttackIgniteProliferation1": [
+          "live_text"
+        ],
+        "UniqueFasterIgnite1": [
+          "live_text"
+        ],
+        "UniqueLocalAddedFireDamage12": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
+        {
+          "text": "15% increased Attack Speed",
+          "seen": 1,
+          "candidates": [
+            "HandWrapsUniqueIncreasedCastSpeed23",
+            "HandWrapsUniqueIncreasedCastSpeed7",
+            "HandWrapsUniqueIncreasedSkillSpeed1",
+            "UniqueDomhanArbiterOfAsh3",
+            "UniqueDomhanArbiterOfDivinity2",
+            "UniqueDomhanDuelist2"
+          ]
+        },
+        {
+          "text": "Avatar of Fire",
+          "seen": 1,
+          "candidates": [
+            "UniqueAvatarOfFire1",
+            "UniqueAvatarOfFire2",
+            "UniqueDomhanHartlinEndgame7"
+          ]
+        },
+        {
+          "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
+          "seen": 1,
+          "candidates": []
+        }
+      ],
       "observed_mod_pool": [
         {
           "text": "(12-20)% increased Attack Speed",
@@ -23406,22 +23469,6 @@
           "seen": 1
         },
         {
-          "text": "Adds (152-195) to (449-517) Fire Damage",
-          "mod_ids": [
-            "UniqueLocalAddedFireDamage12",
-            "UniqueDomhanArbiterOfAsh1",
-            "UniqueDomhanHartlin1",
-            "UniqueDomhanHartlinEndgame1",
-            "UniqueDomhanXyclucian1",
-            "UniqueDomhanXyclucianEndgame1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Adds 176 to 501 Fire Damage"
-          ],
-          "seen": 1
-        },
-        {
           "text": "Avatar of Fire",
           "mod_ids": [
             "UniqueAvatarOfFire1",
@@ -23435,48 +23482,6 @@
           "seen": 1
         },
         {
-          "text": "Enemies that stay within 2 metres for 0.5 seconds",
-          "mod_ids": [
-            "UniqueBowAttackIgniteProliferation1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Enemies that stay within 2 metres for 0.5 seconds"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Grants Skill: Level 18 Blazing Vortex",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Grants Skill: Level 18 Blazing Vortex"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Ignites inflicted with this Weapon Spread to other",
-          "mod_ids": [
-            "UniqueBowAttackIgniteProliferation1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Ignites inflicted with this Weapon Spread to other"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "Ignites you inflict deal Damage (50-100)% faster",
-          "mod_ids": [
-            "UniqueFasterIgnite1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Ignites you inflict deal Damage 85% faster"
-          ],
-          "seen": 1
-        },
-        {
           "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
           "mod_ids": [],
           "range_matches": false,
@@ -23484,64 +23489,11 @@
             "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads"
           ],
           "seen": 1
-        },
-        {
-          "text": "Targets can be affected by +1 of your Poisons at the same time",
-          "mod_ids": [
-            "UniqueDomhanViper5",
-            "UniqueMutatedVaalPoisonStackCount",
-            "UniquePoisonStackCount1",
-            "UniqueDomhanShadow5",
-            "UniqueDomhanViperEndgame6"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "Targets can be affected by +1 of your Poisons at the same time"
-          ],
-          "seen": 1
         }
       ],
       "live_check": {
         "observations": 1,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "Grants Skill: Level 18 Blazing Vortex",
-            "seen": 1
-          },
-          {
-            "text": "Targets can be affected by +1 of your Poisons at the same time",
-            "seen": 1
-          },
-          {
-            "text": "15% increased Attack Speed",
-            "seen": 1
-          },
-          {
-            "text": "Adds 176 to 501 Fire Damage",
-            "seen": 1
-          },
-          {
-            "text": "Avatar of Fire",
-            "seen": 1
-          },
-          {
-            "text": "Enemies that stay within 2 metres for 0.5 seconds",
-            "seen": 1
-          },
-          {
-            "text": "Ignites inflicted with this Weapon Spread to other",
-            "seen": 1
-          },
-          {
-            "text": "Ignites you inflict deal Damage 85% faster",
-            "seen": 1
-          },
-          {
-            "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
-            "seen": 1
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -23655,23 +23607,89 @@
       "slot": "helmet",
       "league": null,
       "source": null,
-      "implicits": 0,
+      "implicits": 1,
       "sockets": null,
       "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "grants_skill": "Holyflame Link",
+      "mods": [
+        "Grants Skill: Holyflame Link",
+        "(30-50)% increased Light Radius",
+        "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
+      ],
+      "implicit_mods": [
+        "Grants Skill: Holyflame Link"
+      ],
+      "explicit_mods": [
+        "(30-50)% increased Light Radius",
+        "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
+      ],
+      "mod_ids": [
+        "UniqueLightRadius21",
+        "UniqueLinkedMinionsGainRareMonsterModsOnKill1",
+        "UniqueHolyflameLink1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Helmet",
       "internal_id": "FourUniqueHelmetStrInt10",
       "art": "Art/2DItems/Armours/Helmets/Uniques/TheHallowedMonarch.dds",
       "flavour_text": "\"A true emperor leads from the front. He does not cower\nbehind his walls, or sit idle by the hearth. He is himself\nthe bellows... the wind that fans the flames of fealty.\"\n- High Templar Voll",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
       "base_source": "live_item_observation",
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueHolyflameLink1": [
+          "live_text"
+        ],
+        "UniqueLightRadius21": [
+          "live_text"
+        ],
+        "UniqueLinkedMinionsGainRareMonsterModsOnKill1": [
+          "live_text"
+        ]
+      },
+      "mod_membership_unresolved": [
+        {
+          "text": "+11 to all Attributes",
+          "seen": 2,
+          "candidates": [
+            "UniqueAllAttributes1",
+            "UniqueAllAttributes10",
+            "UniqueAllAttributes11",
+            "UniqueAllAttributes12",
+            "UniqueAllAttributes13",
+            "UniqueAllAttributes14"
+          ]
+        },
+        {
+          "text": "+11% to all Elemental Resistances",
+          "seen": 2,
+          "candidates": [
+            "UniqueAllResistances10",
+            "UniqueAllResistances12",
+            "UniqueAllResistances13",
+            "UniqueAllResistances14",
+            "UniqueAllResistances15",
+            "UniqueAllResistances16"
+          ]
+        },
+        {
+          "text": "176% increased Armour and Energy Shield",
+          "seen": 2,
+          "candidates": [
+            "UniqueAtziriSplendourArmourAndEnergyShield1",
+            "UniqueLocalIncreasedArmourAndEnergyShield22",
+            "UniqueLocalIncreasedArmourAndEnergyShield24",
+            "UniqueLocalIncreasedArmourAndEnergyShield26",
+            "UniqueLocalIncreasedArmourAndEnergyShield27",
+            "UniqueLocalIncreasedArmourAndEnergyShield28"
+          ]
+        }
+      ],
       "observed_mod_pool": [
         {
           "text": "(120-180)% increased Armour and Energy Shield",
@@ -23686,22 +23704,6 @@
           "range_matches": true,
           "observed_examples": [
             "176% increased Armour and Energy Shield"
-          ],
-          "seen": 2
-        },
-        {
-          "text": "(30-50)% increased Light Radius",
-          "mod_ids": [
-            "UniqueLightRadius21",
-            "UniqueLightRadius1",
-            "UniqueLightRadius10",
-            "UniqueLightRadius11",
-            "UniqueLightRadius12",
-            "UniqueLightRadius13"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "41% increased Light Radius"
           ],
           "seen": 2
         },
@@ -23736,57 +23738,11 @@
             "+11% to all Elemental Resistances"
           ],
           "seen": 2
-        },
-        {
-          "text": "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds",
-          "mod_ids": [
-            "UniqueLinkedMinionsGainRareMonsterModsOnKill1"
-          ],
-          "range_matches": true,
-          "observed_examples": [
-            "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
-          ],
-          "seen": 2
-        },
-        {
-          "text": "Grants Skill: Level 18 Holyflame Link",
-          "mod_ids": [],
-          "range_matches": false,
-          "observed_examples": [
-            "Grants Skill: Level 18 Holyflame Link"
-          ],
-          "seen": 1
         }
       ],
       "live_check": {
         "observations": 2,
-        "status": "no_membership",
-        "observed_lines": [
-          {
-            "text": "Grants Skill: Level 18 Holyflame Link",
-            "seen": 1
-          },
-          {
-            "text": "+11 to all Attributes",
-            "seen": 2
-          },
-          {
-            "text": "+11% to all Elemental Resistances",
-            "seen": 2
-          },
-          {
-            "text": "176% increased Armour and Energy Shield",
-            "seen": 2
-          },
-          {
-            "text": "41% increased Light Radius",
-            "seen": 2
-          },
-          {
-            "text": "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds",
-            "seen": 2
-          }
-        ]
+        "status": "partial_membership"
       },
       "possibly_stale": false,
       "rarity": {
@@ -24528,18 +24484,46 @@
       "sockets": null,
       "variants": [],
       "grants_skill": null,
-      "mods": [],
+      "mods": [
+        "(4-6)% increased Cast Speed for each different Non-Instant Spell you've Cast Recently",
+        "(3-4)% increased Mana Regeneration Rate per 10 Reserved Spirit",
+        "10% increased Spell Damage per 10 Unreserved Spirit"
+      ],
       "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "explicit_mods": [
+        "(4-6)% increased Cast Speed for each different Non-Instant Spell you've Cast Recently",
+        "(3-4)% increased Mana Regeneration Rate per 10 Reserved Spirit",
+        "10% increased Spell Damage per 10 Unreserved Spirit"
+      ],
+      "mod_ids": [
+        "UniqueSandsOfTimeCastSpeedPerUniqueSpell1",
+        "UniqueSandsOfTimeManaRegenPerReservedSpirit1",
+        "UniqueSandsOfTimeSpellDamagePerUnreservedSpirit1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Sceptre",
       "internal_id": "FourUniqueSceptre15",
       "art": "Art/2DItems/Weapons/OneHandWeapons/Scepters/Uniques/TheSandsOfTime.dds",
       "flavour_text": "A future of untold power and doom opened\nbefore Zarokh in that moment. He realised\nthere was not one Time, but many...",
       "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": false,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueSandsOfTimeCastSpeedPerUniqueSpell1": [
+          "name_anchored"
+        ],
+        "UniqueSandsOfTimeManaRegenPerReservedSpirit1": [
+          "name_anchored"
+        ],
+        "UniqueSandsOfTimeSpellDamagePerUnreservedSpirit1": [
+          "name_anchored"
+        ]
+      },
+      "mod_membership_unresolved": [],
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -27652,18 +27636,34 @@
       "sockets": null,
       "variants": [],
       "grants_skill": null,
-      "mods": [],
+      "mods": [
+        "(40-50)% less Freeze Duration on Enemies"
+      ],
       "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
+      "explicit_mods": [
+        "(40-50)% less Freeze Duration on Enemies"
+      ],
+      "mod_ids": [
+        "UniqueWintersBiteFreezeDuration1"
+      ],
       "confirmed_in_game_data": true,
       "stash_category": "Dagger",
       "internal_id": "FourUniqueDagger1",
       "art": "Art/2DItems/Weapons/OneHandWeapons/Daggers/Uniques/Nevermelt.dds",
       "flavour_text": "His blade found the space between her ribs, and with a final thrust,\nhe pierced her heart... yet no deathrattle followed. Instead, Beira only\ncackled. The dagger turned an icy white, and its wielder watched\nin horror as a paralytic frost crept its way up his arm.\n",
       "origin": "Ezomyte",
-      "mod_text_source": null,
-      "mod_membership_source": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "game_unique_mod_rows",
+      "base_in_game_data": false,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
+      "mod_membership_complete": false,
+      "mod_membership_evidence": {
+        "UniqueWintersBiteFreezeDuration1": [
+          "name_anchored"
+        ]
+      },
+      "mod_membership_unresolved": [],
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0

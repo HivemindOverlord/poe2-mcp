@@ -8074,6 +8074,13 @@ Could not extract account and character from URL.
             if mods:
                 for m in mods:
                     lines.append(f"- {m}")
+                if found.get("mod_membership_complete") is False:
+                    # game_unique_mod_rows: only rows the game data pins on this unique
+                    lines.append(
+                        "_Partial list: only mods a single game mod row explains are shown._"
+                    )
+                    for p in found.get("mod_membership_unresolved") or []:
+                        lines.append(f"- Also on live items, mod row not pinned: {p['text']}")
             elif not variant_mods:
                 lines.append(
                     "_No mod text: the game client does not ship which mods this unique "

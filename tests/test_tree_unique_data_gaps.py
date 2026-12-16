@@ -422,8 +422,8 @@ def test_canonical_uniques_regenerated():
     assert uniques["Doedre's Tenure"]["possibly_stale"] is True
     for name, base in (("Prism of Belief", "Diamond"), ("Agnar", "Vampiric Longsword")):
         assert uniques[name]["base"] == base
-    pool = uniques["Prism of Belief"]["observed_mod_pool"]
-    assert pool[0]["mod_ids"][0] == "UniqueJewelSpecificSkillLevelBonus1"
+    # every live roll fits one row, so it is now membership (game_unique_mod_rows)
+    assert uniques["Prism of Belief"]["mod_ids"] == ["UniqueJewelSpecificSkillLevelBonus1"]
 
 
 def test_mod_pool_prefers_candidates_whose_range_covers_the_roll():
