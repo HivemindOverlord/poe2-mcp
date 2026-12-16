@@ -34,96 +34,23 @@ from sqlalchemy import select
 logger = logging.getLogger(__name__)
 
 
-# Semantic-conflict detection (damage-type / skill-tag) lives in a lightweight
-# sibling module so it can be unit-tested without SQLAlchemy import cost.
+# Support validation rules (gem family + skill types, all read from game
+# data) live in a lightweight sibling module so they can be unit-tested
+# without SQLAlchemy import cost.
 try:
-    from .support_validation import (
-        SUPPORT_DAMAGE_REQUIREMENTS,
-        check_semantic_conflicts,
-        lookup_spell_tags,
-        support_required_tags,
-    )
+    from .support_validation import fold_name, validate_support_rules
 except ImportError:
-    from src.optimizer.support_validation import (
-        SUPPORT_DAMAGE_REQUIREMENTS,
-        check_semantic_conflicts,
-        lookup_spell_tags,
-        support_required_tags,
-    )
-
-
-# Hardcoded support gem incompatibilities (until database is complete)
-# Based on PoE2 game mechanics - supports that modify the same stat in opposite directions
-# or have mutually exclusive effects cannot be used together
-HARDCODED_INCOMPATIBILITIES = {
-    # PoE2 1.0 (datc64, 2026-12-12): the projectile-speed pair is
-    # Projectile Acceleration (SupportProjectileAccelerationPlayer) vs
-    # Heavy Projectiles I/II (SupportProjectileDecelerationPlayer[Two]) —
-    # the "Projectile Deceleration" display name no longer exists. Both
-    # share supportgemfamily "ProjectileSpeed".
-    "Projectile Acceleration Support": [
-        "Heavy Projectiles I Support",
-        "Heavy Projectiles II Support",
-        "Projectile Deceleration Support",
-    ],
-    "Heavy Projectiles I Support": ["Projectile Acceleration Support"],
-    "Heavy Projectiles II Support": ["Projectile Acceleration Support"],
-    "Projectile Deceleration Support": ["Projectile Acceleration Support"],  # pre-1.0 name
-    "SupportProjectileAccelerationPlayer": [
-        "SupportProjectileDecelerationPlayer",
-        "SupportProjectileDecelerationPlayerTwo",
-    ],
-    "SupportProjectileDecelerationPlayer": ["SupportProjectileAccelerationPlayer"],
-    "SupportProjectileDecelerationPlayerTwo": ["SupportProjectileAccelerationPlayer"],
-    # AoE incompatibilities. 1.0 names: Concentrated Area
-    # (SupportConcentratedAreaPlayer, family ConcentratedEffect) vs
-    # Magnified Area I/II (SupportMagnifiedAreaPlayer[Two]).
-    "Concentrated Area Support": ["Magnified Area I Support", "Magnified Area II Support"],
-    "Magnified Area I Support": ["Concentrated Area Support"],
-    "Magnified Area II Support": ["Concentrated Area Support"],
-    "SupportConcentratedAreaPlayer": [
-        "SupportMagnifiedAreaPlayer",
-        "SupportMagnifiedAreaPlayerTwo",
-    ],
-    "SupportMagnifiedAreaPlayer": ["SupportConcentratedAreaPlayer"],
-    "SupportMagnifiedAreaPlayerTwo": ["SupportConcentratedAreaPlayer"],
-    # Pre-1.0 / PoE1 AoE names (backward compatibility)
-    "Concentrated Effect Support": ["Increased Area of Effect Support"],
-    "Increased Area of Effect Support": ["Concentrated Effect Support"],
-    # Legacy PoE1 names (for backward compatibility)
-    "Faster Projectiles": ["Slower Projectiles"],
-    "Slower Projectiles": ["Faster Projectiles"],
-    "Faster Projectiles Support": ["Slower Projectiles Support"],
-    "Slower Projectiles Support": ["Faster Projectiles Support"],
-    # Lowercase variations
-    "faster_projectiles": ["slower_projectiles"],
-    "slower_projectiles": ["faster_projectiles"],
-    "projectile_acceleration": ["projectile_deceleration"],
-    "projectile_deceleration": ["projectile_acceleration"],
-}
+    from src.optimizer.support_validation import fold_name, validate_support_rules
 
 
 def _normalize_gem_name(name: str) -> str:
     """
-    Canonical form for gem-name comparison: lowercase, underscores as
-    spaces, trailing " support" suffix dropped. Makes "Concentrated
-    Effect", "Concentrated Effect Support" and "concentrated_effect"
-    all compare equal — the 0.5 canonical extraction carries the
-    suffix, callers usually don't.
+    Canonical form for gem-name comparison: diacritics folded (Oisín ->
+    oisin), lowercase, underscores as spaces, trailing " support" suffix
+    dropped. Makes "Spell Echo", "Spell Echo Support" and "spell_echo"
+    all compare equal.
     """
-    normalized = name.lower().replace("_", " ").strip()
-    if normalized.endswith(" support"):
-        normalized = normalized[: -len(" support")].strip()
-    return normalized
-
-
-# HARDCODED_INCOMPATIBILITIES folded to normalized names so conflict checks
-# are insensitive to suffix/case/underscore variants of the same gem.
-_NORMALIZED_INCOMPATIBILITIES: Dict[str, set] = {}
-for _key, _conflicts in HARDCODED_INCOMPATIBILITIES.items():
-    _NORMALIZED_INCOMPATIBILITIES.setdefault(_normalize_gem_name(_key), set()).update(
-        _normalize_gem_name(_c) for _c in _conflicts
-    )
+    return fold_name(name)
 
 
 @dataclass
@@ -182,6 +109,7 @@ class SupportGemEffect:
         default_factory=list
     )  # Support must have matching tags with spell
     incompatible_with: List[str] = field(default_factory=list)  # Cannot be used with these supports
+    gem_family: List[str] = field(default_factory=list)  # support_gems.json gem_family
 
 
 @dataclass
@@ -360,6 +288,7 @@ class GemSynergyCalculator:
                 utility_effects=[],
                 required_tags=support_data.get("compatible_with", ["spell", "attack"]),
                 incompatible_with=support_data.get("incompatible_with", []),
+                gem_family=list(support_data.get("gem_family") or []),
             )
 
         logger.info(
@@ -889,134 +818,58 @@ class GemSynergyCalculator:
         return compatible
 
     def _is_valid_combination(self, support_combo: List[Tuple[str, SupportGemEffect]]) -> bool:
-        """Check if a combination of supports is valid (no conflicts)"""
-        support_names = [s[0] for s in support_combo]
+        """Check if a combination of supports is valid (no shared gem family).
 
-        for support_id, support in support_combo:
-            # Check database incompatibilities (currently empty but checked for future)
-            if support.incompatible_with:
-                for incompatible in support.incompatible_with:
-                    if incompatible in support_names:
-                        logger.warning(
-                            f"Rejecting {support_id} + {incompatible} (database incompatibility)"
-                        )
-                        return False
-
-        # Hardcoded incompatibilities — match on normalized id AND display
-        # name so internal-id keys ("supportprojectileaccelerationplayer")
-        # and display names ("Projectile Acceleration Support") both trip
-        # the same rule.
+        Two supports conflict only when they share a gem family
+        (support_gems.json ``gem_family``); the game will not socket both.
+        """
         for i, (id_a, sup_a) in enumerate(support_combo):
-            conflict_set = _NORMALIZED_INCOMPATIBILITIES.get(
-                _normalize_gem_name(id_a), set()
-            ) | _NORMALIZED_INCOMPATIBILITIES.get(_normalize_gem_name(sup_a.name), set())
-            if not conflict_set:
-                continue
+            fam_a = set(sup_a.gem_family)
             for id_b, sup_b in support_combo[i + 1 :]:
-                if {_normalize_gem_name(id_b), _normalize_gem_name(sup_b.name)} & conflict_set:
-                    logger.warning(
-                        f"Rejecting {sup_a.name} + {sup_b.name} (hardcoded incompatibility)"
+                if id_a == id_b:
+                    return False
+                shared = fam_a & set(sup_b.gem_family)
+                if shared:
+                    logger.debug(
+                        f"Rejecting {sup_a.name} + {sup_b.name} (shared gem family {sorted(shared)})"
                     )
                     return False
-
         return True
 
     def validate_combination(
         self,
         support_names: List[str],
         spell_name: Optional[str] = None,
+        active_skills: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
-        Validate if a combination of support gems is valid.
+        Validate a support gem group against game data.
 
-        Hard conflicts (returned as `valid=False`):
-            * Two supports that modify the same stat in opposite directions
-              (Projectile Acceleration + Deceleration, Concentrated Effect +
-              Increased AoE) — see HARDCODED_INCOMPATIBILITIES.
-
-        Soft conflicts (returned as `warnings`, `valid` stays True):
-            * Damage-type / skill-tag mismatch detected when `spell_name` is
-              supplied. Example: "Added Fire Damage Support" recommended on
-              "Ice Nova" (cold spell, no fire/attack tag). Surfaced via
-              SUPPORT_DAMAGE_REQUIREMENTS, name-pattern-inferred (the canonical
-              support_gems extraction lacks per-gem damage-type metadata —
-              see the dict's docstring above).
+        Every rule is backed by a data field (see support_validation.py):
+            * Unknown support or skill names are errors.
+            * Two supports sharing a gem family conflict
+              (support_gems.json ``gem_family``).
+            * With an active skill, each support must apply to it: its
+              ``exclude_skill_types`` must not match and its
+              ``require_skill_types`` must match the skill's types
+              (skill_gems.json / skill_gems_v2.json) plus types added by
+              the other supports (``add_skill_types``).
 
         Args:
-            support_names: List of support gem names (display names).
-            spell_name: Optional target spell. When supplied, the spell's tags
-                are read from data/game/skill_gems/skill_gems.json and used
-                to detect semantic conflicts.
+            support_names: Support gem names (display names or internal ids).
+            spell_name: Legacy alias for a single active skill.
+            active_skills: Active skill name(s) in the group. A support is
+                valid when it applies to at least one of them.
 
         Returns:
-            {
-                "valid": bool,         # False only on hard conflicts
-                "reason": str,
-                "conflicts": List[Tuple[str, str]],
-                "warnings": List[Dict[str, Any]],  # one entry per semantic conflict
-                "spell_tags": List[str] | None,    # tags resolved from spell_name
-            }
+            The dict from ``validate_support_rules``: ``valid``, ``reason``,
+            ``errors``, ``conflicts``, ``incompatible``, ``unverified``,
+            ``warnings``, ``active_skills``, ``spell_tags`` and more.
         """
-        conflicts = []
-        warnings: List[Dict[str, Any]] = []
-        spell_tags: Optional[List[str]] = None
-
-        # --- Hard conflict check. Names normalized (case, underscores,
-        #     " Support" suffix) before matching so callers can pass either
-        #     "Concentrated Effect" or "Concentrated Effect Support".
-        for i, support_a in enumerate(support_names):
-            conflict_set = _NORMALIZED_INCOMPATIBILITIES.get(_normalize_gem_name(support_a), set())
-            if not conflict_set:
-                continue
-            for support_b in support_names[i + 1 :]:
-                if _normalize_gem_name(support_b) in conflict_set:
-                    conflicts.append((support_a, support_b))
-
-        # --- Semantic-conflict check (new — #117). Delegated to the light
-        #     sibling module so unit tests don't drag SQLAlchemy.
-        sem = check_semantic_conflicts(support_names, spell_name=spell_name)
-        warnings.extend(sem["warnings"])
-        spell_tags = sem["spell_tags"]
-
-        if conflicts:
-            conflict_pairs = [f"{a} + {b}" for a, b in conflicts]
-            return {
-                "valid": False,
-                "reason": f"Incompatible support combinations detected: {', '.join(conflict_pairs)}",
-                "conflicts": conflicts,
-                "warnings": warnings,
-                "spell_tags": spell_tags,
-            }
-
-        if warnings:
-            return {
-                "valid": True,
-                "reason": (
-                    f"All supports pass hard compatibility checks. "
-                    f"{len(warnings)} semantic warning(s) — see `warnings`."
-                ),
-                "conflicts": [],
-                "warnings": warnings,
-                "spell_tags": spell_tags,
-            }
-
-        return {
-            "valid": True,
-            "reason": "All supports are compatible",
-            "conflicts": [],
-            "warnings": [],
-            "spell_tags": spell_tags,
-        }
-
-    # Backward-compat thin wrappers — implementation now lives in
-    # src/optimizer/support_validation.py so it can be unit-tested without
-    # SQLAlchemy import cost.
-    def _lookup_spell_tags(self, spell_name: str) -> Optional[List[str]]:
-        return lookup_spell_tags(spell_name)
-
-    @staticmethod
-    def _support_required_tags(support_name: str) -> List[str]:
-        return support_required_tags(support_name)
+        skills = list(active_skills or [])
+        if spell_name and spell_name not in skills:
+            skills.insert(0, spell_name)
+        return validate_support_rules(list(support_names), skills or None)
 
     def trace_dps_calculation(
         self,
