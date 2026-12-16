@@ -24,6 +24,11 @@ except ImportError:
     BASE_DIR = Path(__file__).parent.parent.parent
     DATA_DIR = BASE_DIR / "data"
 
+try:
+    from ..affix_limits import DEFAULT_RARITY, check_affix_counts, get_affix_limits
+except ImportError:
+    from src.affix_limits import DEFAULT_RARITY, check_affix_counts, get_affix_limits
+
 
 @dataclass
 class ModFilter:
@@ -329,17 +334,20 @@ class ModDataProvider:
         else:
             return list(self._mods_by_id.values())
 
-    def validate_mod_combination(self, mod_ids: List[str]) -> Dict[str, Any]:
+    def validate_mod_combination(
+        self, mod_ids: List[str], rarity: str = DEFAULT_RARITY
+    ) -> Dict[str, Any]:
         """
         Validate if a combination of mods can exist together on an item.
 
         Checks:
         - Mod family conflicts (can't have multiple tiers of same mod)
-        - Generation type limits (max prefixes/suffixes)
+        - Generation type limits (max prefixes/suffixes per rarity, from rarity.datc64)
         - Mod group exclusivity (placeholder for future implementation)
 
         Args:
             mod_ids: List of mod IDs to validate
+            rarity: Item rarity ("normal", "magic" or "rare"; default "rare")
 
         Returns:
             {
@@ -350,6 +358,13 @@ class ModDataProvider:
             }
         """
         result = {"valid": True, "errors": [], "warnings": [], "conflicts": []}
+
+        try:
+            limits = get_affix_limits(rarity)
+        except ValueError as e:
+            result["errors"].append(str(e))
+            result["valid"] = False
+            return result
 
         if not mod_ids:
             result["errors"].append("No mods provided")
@@ -388,17 +403,12 @@ class ModDataProvider:
         suffix_count = sum(1 for m in mods if m.get("generation_type_name") == "SUFFIX")
         implicit_count = sum(1 for m in mods if m.get("generation_type_name") == "IMPLICIT")
 
-        # PoE2 typical limits (can vary by item type)
-        MAX_PREFIXES = 3
-        MAX_SUFFIXES = 3
+        # Prefix/suffix budget depends on rarity (rarity.datc64: Magic 1/1, Rare 3/3)
         MAX_IMPLICITS = 2  # Can vary
 
-        if prefix_count > MAX_PREFIXES:
-            result["errors"].append(f"Too many prefixes: {prefix_count} > {MAX_PREFIXES}")
-            result["valid"] = False
-
-        if suffix_count > MAX_SUFFIXES:
-            result["errors"].append(f"Too many suffixes: {suffix_count} > {MAX_SUFFIXES}")
+        affix_errors = check_affix_counts(prefix_count, suffix_count, limits)
+        if affix_errors:
+            result["errors"].extend(affix_errors)
             result["valid"] = False
 
         if implicit_count > MAX_IMPLICITS:

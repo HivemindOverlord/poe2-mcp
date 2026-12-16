@@ -184,6 +184,9 @@ except ImportError:
 
 # Mod-data helpers (#118). Inline-stat_id-aware extraction from mods.json.
 try:
+    from .affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
+    from .affix_limits import check_affix_counts as _check_affix_counts
+    from .affix_limits import get_affix_limits as _get_affix_limits
     from .mod_data import available_spawn_tags as _available_spawn_tags
     from .mod_data import canonical_mods_path as _canonical_mods_path
     from .mod_data import iter_resolved_stats as _iter_resolved_stats
@@ -193,6 +196,9 @@ try:
     from .mod_data import mod_value_range as _mod_value_range
     from .mod_data import normalize_item_class as _normalize_item_class
 except ImportError:
+    from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
+    from src.affix_limits import check_affix_counts as _check_affix_counts
+    from src.affix_limits import get_affix_limits as _get_affix_limits
     from src.mod_data import available_spawn_tags as _available_spawn_tags
     from src.mod_data import canonical_mods_path as _canonical_mods_path
     from src.mod_data import iter_resolved_stats as _iter_resolved_stats
@@ -1708,7 +1714,7 @@ class PoE2BuildOptimizerMCP:
                 # TIER 2 MOD VALIDATION TOOLS
                 types.Tool(
                     name="validate_item_mods",
-                    description="Validate if a set of mods can legally exist on an item. Checks for mod family conflicts (can't have 2 tiers of same mod), prefix/suffix limits, and generation type rules.",
+                    description="Validate if a set of mods can legally exist on an item. Checks for mod family conflicts (can't have 2 tiers of same mod), prefix/suffix limits for the item's rarity (magic 1/1, rare 3/3, normal none; from rarity.datc64), and generation type rules.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1721,6 +1727,16 @@ class PoE2BuildOptimizerMCP:
                                 "type": "integer",
                                 "description": "Item level to check mod requirements against",
                                 "default": 83,
+                            },
+                            "rarity": {
+                                "type": "string",
+                                "description": (
+                                    "Item rarity, which sets the prefix/suffix budget: "
+                                    "magic 1 prefix + 1 suffix, rare 3 + 3, normal none. "
+                                    "Uniques have fixed mods and are not validated here."
+                                ),
+                                "enum": ["normal", "magic", "rare"],
+                                "default": "rare",
                             },
                         },
                         "required": ["mod_ids"],
@@ -1756,6 +1772,16 @@ class PoE2BuildOptimizerMCP:
                                 "type": "integer",
                                 "description": "Maximum number of mods to return",
                                 "default": 100,
+                            },
+                            "rarity": {
+                                "type": "string",
+                                "description": (
+                                    "Optional item rarity; the response states how many "
+                                    "mods of this generation type the rarity allows "
+                                    "(magic 1, rare 3, normal 0). Default rare."
+                                ),
+                                "enum": ["normal", "magic", "rare"],
+                                "default": "rare",
                             },
                         },
                         "required": ["generation_type"],
@@ -8707,6 +8733,12 @@ Could not extract account and character from URL.
             if not mod_ids:
                 return [types.TextContent(type="text", text="Error: mod_ids list is required")]
 
+            # Prefix/suffix budget depends on rarity (rarity.datc64); default rare.
+            try:
+                limits = _get_affix_limits(args.get("rarity"))
+            except ValueError as e:
+                return [types.TextContent(type="text", text=f"Error: {e}")]
+
             # Load mods from JSON file
             mods_file = DATA_DIR / "poe2_mods_extracted.json"
             if not mods_file.exists():
@@ -8769,15 +8801,9 @@ Could not extract account and character from URL.
                 1 for m in found_mods if m.get("generation_type_name") == "CORRUPTED"
             )
 
-            MAX_PREFIXES = 3
-            MAX_SUFFIXES = 3
             MAX_IMPLICITS = 2
 
-            if prefix_count > MAX_PREFIXES:
-                errors.append(f"Too many prefixes: {prefix_count} (max {MAX_PREFIXES})")
-
-            if suffix_count > MAX_SUFFIXES:
-                errors.append(f"Too many suffixes: {suffix_count} (max {MAX_SUFFIXES})")
+            errors.extend(_check_affix_counts(prefix_count, suffix_count, limits))
 
             if implicit_count > MAX_IMPLICITS:
                 warnings.append(
@@ -8798,15 +8824,17 @@ Could not extract account and character from URL.
             # Format response
             response = "# Mod Validation Result\n\n"
             response += f"**Valid:** {'YES' if is_valid else 'NO'}\n"
-            response += f"**Item Level:** {item_level}\n\n"
+            response += f"**Item Level:** {item_level}\n"
+            response += f"**Rarity:** {limits.rarity.capitalize()}\n\n"
 
             response += "## Mod Counts\n"
-            response += f"- Prefixes: {prefix_count}/{MAX_PREFIXES}\n"
-            response += f"- Suffixes: {suffix_count}/{MAX_SUFFIXES}\n"
+            response += f"- Prefixes: {prefix_count}/{limits.max_prefixes}\n"
+            response += f"- Suffixes: {suffix_count}/{limits.max_suffixes}\n"
             if implicit_count > 0:
                 response += f"- Implicits: {implicit_count}\n"
             if corrupted_count > 0:
                 response += f"- Corrupted: {corrupted_count}\n"
+            response += f"- Limits source: {_AFFIX_LIMITS_SOURCE}\n"
             response += "\n"
 
             if errors:
@@ -8857,6 +8885,14 @@ Could not extract account and character from URL.
                         type="text", text="Error: generation_type must be 'PREFIX' or 'SUFFIX'"
                     )
                 ]
+
+            # Optional rarity: report how many of this affix type it allows.
+            rarity_limits = None
+            if args.get("rarity"):
+                try:
+                    rarity_limits = _get_affix_limits(args.get("rarity"))
+                except ValueError as e:
+                    return [types.TextContent(type="text", text=f"Error: {e}")]
 
             # Resolve the optional item-class filter against the SpawnTags map.
             spawn_tags = {}
@@ -8970,7 +9006,23 @@ Could not extract account and character from URL.
                 response += f"**Item class filter:** `{item_class}` (SpawnTags membership)\n"
             response += f"**Total families:** {len(families)}\n"
             response += f"**Total mods:** {len(available_mods)}\n"
-            response += f"**Max level filter:** {max_level}\n\n"
+            response += f"**Max level filter:** {max_level}\n"
+            if rarity_limits is not None:
+                slots = (
+                    rarity_limits.max_prefixes
+                    if generation_type == "PREFIX"
+                    else rarity_limits.max_suffixes
+                )
+                response += (
+                    f"**{rarity_limits.rarity.capitalize()} items allow:** "
+                    f"{slots} {generation_type.lower()}es\n"
+                )
+                if slots == 0:
+                    response += (
+                        f"*{rarity_limits.rarity.capitalize()} items take no explicit "
+                        f"{generation_type.lower()} mods.*\n"
+                    )
+            response += "\n"
             if item_class and not available_mods:
                 response += (
                     f"*No {generation_type} mods roll on `{item_class}`. "
