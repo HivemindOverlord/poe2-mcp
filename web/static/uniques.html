@@ -288,7 +288,10 @@ function cardHtml(u) {
   if (tier === "general" && comp) meta.push(`<div class="meta"><b>${comp}</b> uniques share this base</div>`);
   if (u.sockets) meta.push(`<div class="meta">Sockets: <b>${escapeHtml(u.sockets)}</b></div>`);
 
-  const mods = (u.mods || []);
+  if (u.possibly_stale) badges.push(`<span class="badge unconfirmed">possibly stale vs live items</span>`);
+  // Variant lines live outside u.mods (one variant per item); shown labelled.
+  const variantLines = (u.variant_mods || []).flatMap(v => (v.mods || []).map(m => `[${v.label}] ${m}`));
+  const mods = (u.mods || []).concat(variantLines);
   const modsHtml = mods.length ? `
     <details>
       <summary>${mods.length} mod line${mods.length === 1 ? "" : "s"}</summary>
