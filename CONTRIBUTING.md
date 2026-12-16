@@ -43,6 +43,7 @@ If you do submit a PR, we're more likely to consider it if:
 3. **Follow Guidelines**: Review CLAUDE.md for code patterns and architecture
 4. **Test Thoroughly**: All tests must pass (`pytest`)
 5. **Update Docs**: Update README, CLAUDE.md, or other docs as needed
+6. **Changelog**: Add `changelog.d/<PR number>.md` instead of editing `CHANGELOG.md` (see `changelog.d/README.md`), so open PRs don't conflict with each other
 
 ### Commit Signing (Required to Merge)
 

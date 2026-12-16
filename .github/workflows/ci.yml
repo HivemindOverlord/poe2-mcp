@@ -35,7 +35,8 @@ jobs:
           python -m pytest tests/ -q -p no:cacheprovider
           -k "pob or bridge or installer or report_error or spirit or stun or resource or calculator
           or knowledge or formula or mechanic or synergy or validation_tools or scor or
-          archetype or optimizer or readiness or comparator or schema or removed_stub"
+          archetype or optimizer or readiness or comparator or schema or removed_stub
+          or changelog"
 
   # ---- Blocking: addon Lua syntax ----------------------------------------
   # The MCP bridge is Lua; a syntax error breaks the addon *silently* (it just
@@ -85,6 +86,8 @@ jobs:
         run: black --check src/ tests/ scripts/
       - name: isort --check
         run: isort --check-only --profile black src/ tests/ scripts/
+      - name: changelog fragments
+        run: python scripts/build_changelog_v1.py --check
 
   # ---- Advisory: types (non-blocking) ------------------------------------
   # mypy isn't clean yet; run it as a signal. Promote to blocking once
