@@ -58,7 +58,7 @@ Once installed, the addon starts automatically when you launch Path of Building.
 [Uses pob_get_calcs]
 ```
 
-The MCP tools are `pob_status`, `pob_install_addon`, `pob_get_build`, `pob_get_passive_tree`, `pob_load_build`, `pob_get_calcs` and `pob_attribute_damage` (per-part DPS/EHP value, measured by removing each part and reloading). The commands below are the addon's full JSON-RPC surface, which those tools call.
+The MCP tools are `pob_status`, `pob_install_addon`, `pob_get_build`, `pob_get_passive_tree`, `pob_load_build`, `pob_get_calcs`, `pob_attribute_damage` (per-part DPS/EHP value, measured by removing each part and reloading) and `pob_find_gear_upgrade` (best item for one gear slot: every fitting unique, a best-case rare on the slot's base, or a re-roll of the slot's rare that keeps its fractured/desecrated/crafted lines; each candidate is swapped in, reloaded and must keep EHP >= 90%, attributes and skill-cost sustain; item data is read from your PoB install's `Data/` folder). The commands below are the addon's full JSON-RPC surface, which those tools call.
 
 ### Available Commands
 

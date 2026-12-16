@@ -64,6 +64,8 @@ try:
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .optimizer.gear_optimizer import GearOptimizer
+    from .optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
+    from .optimizer.gear_upgrade import MODES as GEAR_UPGRADE_MODES
 
     # New enhancement features
     from .optimizer.gem_synergy_calculator import GemSynergyCalculator
@@ -123,6 +125,8 @@ except ImportError:
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.optimizer.gear_optimizer import GearOptimizer
+    from src.optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
+    from src.optimizer.gear_upgrade import MODES as GEAR_UPGRADE_MODES
 
     # New enhancement features
     from src.optimizer.gem_synergy_calculator import GemSynergyCalculator
@@ -539,6 +543,8 @@ class PoE2BuildOptimizerMCP:
                 return await self._handle_pob_get_calcs(arguments)
             elif name == "pob_attribute_damage":
                 return await self._handle_pob_attribute_damage(arguments)
+            elif name == "pob_find_gear_upgrade":
+                return await self._handle_pob_find_gear_upgrade(arguments)
             elif name == "health_check":
                 return await self._handle_health_check(arguments)
             elif name == "clear_cache":
@@ -1001,6 +1007,49 @@ class PoE2BuildOptimizerMCP:
                             },
                         },
                         "required": [],
+                    },
+                ),
+                types.Tool(
+                    name="pob_find_gear_upgrade",
+                    description=(
+                        "Find the best item upgrade for ONE gear slot of the build open in a "
+                        "running Path of Building: swaps candidate items into the slot, reloads, "
+                        "and ranks them by PoB's own DPS for the main skill. Modes: 'unique' (every "
+                        "unique PoB knows for the slot's item class, rolls at max, the slot's runes "
+                        "kept), 'rare_ceiling' (best-case rare on the slot's base: greedy 3 prefixes "
+                        "+ 3 suffixes, best tier <= ilvl 86, max rolls), 'reroll_keep_specials' "
+                        "(re-roll only the plain affixes of the slot's rare, keep fractured/"
+                        "desecrated/crafted lines). A candidate is valid only if EHP stays >= 90% "
+                        "of the current build, no new attribute shortfall appears, and skill costs "
+                        "stay sustained. Slow: about 1 s per PoB load; 'unique' tries 20-80 "
+                        "items, the rare modes 100-300 loads (2-5 minutes). Reloads the "
+                        "original build at the end."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "slot": {
+                                "type": "string",
+                                "enum": list(GEAR_UPGRADE_SLOTS),
+                                "description": "PoB gear slot to upgrade",
+                            },
+                            "mode": {
+                                "type": "string",
+                                "enum": list(GEAR_UPGRADE_MODES),
+                                "default": "unique",
+                                "description": "What kind of item to search for",
+                            },
+                            "top_n": {
+                                "type": "integer",
+                                "default": 10,
+                                "description": "Candidates listed (unique mode) or best single affixes listed (rare modes)",
+                            },
+                            "port": {
+                                "type": "integer",
+                                "description": "Bridge port (default: auto-detect the GUI bridge on 49085-49088; pass a headless PoB's port to use that)",
+                            },
+                        },
+                        "required": ["slot"],
                     },
                 ),
                 # System Tools
@@ -2765,6 +2814,54 @@ class PoE2BuildOptimizerMCP:
                 types.TextContent(
                     type="text",
                     text=f"Error measuring the build (is PoB running? Try pob_status): {str(e)}",
+                )
+            ]
+
+    async def _handle_pob_find_gear_upgrade(self, args: dict) -> List[types.TextContent]:
+        """Best item for one gear slot, measured on the live PoB bridge.
+
+        Data flow: build open in PoB -> src/optimizer/gear_upgrade (candidate items
+        from the PoB install's Data/ files, swapped into the slot, each reloaded and
+        measured, checked against the validity rules) -> markdown report.
+        """
+        try:
+            try:
+                from .optimizer import gear_upgrade
+                from .pob.client import PoBClient
+            except ImportError:
+                from src.optimizer import gear_upgrade
+                from src.pob.client import PoBClient
+
+            slot = args.get("slot") or ""
+            mode = args.get("mode") or "unique"
+            top_n = max(1, min(int(args.get("top_n", 10)), 100))
+            if args.get("port") is not None:
+                found = PoBClient(port=int(args["port"]), timeout=2.0)
+            else:
+                found = self._get_pob_client()
+            if not found.is_connected():
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
+                        "addon (see pob_status) and try again.",
+                    )
+                ]
+            # Loads and big get_build replies need a longer timeout than discovery.
+            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+            report = await asyncio.to_thread(
+                gear_upgrade.find_gear_upgrade, client, slot, mode, top_n
+            )
+            return [types.TextContent(type="text", text=gear_upgrade.format_gear_report(report))]
+        except (ValueError, RuntimeError) as e:
+            # GearSearchError (bad slot/mode, empty slot, no PoB data) is a RuntimeError.
+            return [types.TextContent(type="text", text=f"Gear upgrade search failed: {e}")]
+        except Exception as e:
+            logger.error(f"pob_find_gear_upgrade error: {e}", exc_info=True)
+            return [
+                types.TextContent(
+                    type="text",
+                    text=f"Error searching gear upgrades (is PoB running? Try pob_status): {e}",
                 )
             ]
 
