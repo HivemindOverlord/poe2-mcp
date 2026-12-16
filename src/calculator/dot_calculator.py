@@ -6,12 +6,11 @@ Models the DoT layer that hit-DPS math cannot see:
   - Skill DoT with a caller-supplied base (e.g. Essence Drain)
   - Combined sustained DPS (hit + ailments + skill DoT)
 
-Ailment constants come from the local knowledge base
-(src/knowledge/poe2_mechanics.py — PoE2 values, NOT PoE1), verified for
-1.0 against the local gameconstants.datc64 (BaseIgniteDuration=5,
-BasePoisonDuration=4, BaseBleedingDuration=8,
+Ailment magnitudes, durations and the shock multiplier are read at import
+from the gameconstants dataset (src/data/game_constants.py:
+BaseIgniteDuration=5, BasePoisonDuration=4, BaseBleedingDuration=8,
 Ignite/PoisonHitDamagePercentPerMinute=1200,
-BleedingHitDamagePercentPerMinute=1800):
+BleedingHitDamagePercentPerMinute=1800, BaseShockMagnitude=20):
   - Ignite: 20% of the hit's FIRE damage per second for 5s. No stacking.
   - Poison: 20% of the hit's PHYSICAL+CHAOS damage per second for 4s.
     Default stack limit 1 (Escalating Poison etc. raise it).
@@ -38,11 +37,21 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 try:
-    from .spell_dps_calculator import EnemyStats
+    from .spell_dps_calculator import SHOCK_DAMAGE_TAKEN_MULT, EnemyStats
 except ImportError:
-    from src.calculator.spell_dps_calculator import EnemyStats
+    from src.calculator.spell_dps_calculator import SHOCK_DAMAGE_TAKEN_MULT, EnemyStats
+
+try:
+    from ..data.game_constants import get_game_constant
+except ImportError:
+    from src.data.game_constants import get_game_constant
 
 logger = logging.getLogger(__name__)
+
+
+def _per_second_fraction(constant_id: str, fallback_per_minute: float) -> float:
+    """gameconstants ``*HitDamagePercentPerMinute`` -> fraction of the hit per second."""
+    return get_game_constant(constant_id, fallback_per_minute) / 60.0 / 100.0
 
 
 @dataclass(frozen=True)
@@ -60,24 +69,28 @@ class AilmentRule:
 AILMENT_RULES: Dict[str, AilmentRule] = {
     "ignite": AilmentRule(
         name="Ignite",
-        hit_fraction=0.20,
-        base_duration=5.0,
+        hit_fraction=_per_second_fraction("IgniteHitDamagePercentPerMinute", 1200),
+        base_duration=get_game_constant("BaseIgniteDuration", 5),
         basis_types=("fire",),
         damage_type="fire",
     ),
     "poison": AilmentRule(
         name="Poison",
-        hit_fraction=0.20,
-        base_duration=4.0,
+        hit_fraction=_per_second_fraction("PoisonHitDamagePercentPerMinute", 1200),
+        base_duration=get_game_constant("BasePoisonDuration", 4),
         basis_types=("physical", "chaos"),
         damage_type="chaos",
     ),
     "bleed": AilmentRule(
         name="Bleed",
-        hit_fraction=0.30,
-        base_duration=8.0,
+        hit_fraction=_per_second_fraction("BleedingHitDamagePercentPerMinute", 1800),
+        base_duration=get_game_constant("BaseBleedingDuration", 8),
         basis_types=("physical",),
         damage_type="physical",
+        # Not read from gameconstants: the closest row,
+        # BloodstainedMultiplierWhenMovingOrBleedingAggravated = 2, names the
+        # Bloodstained debuff, so it is not clearly this rule. Value from the
+        # knowledge base bleed entry (100% more while the target moves).
         moving_multiplier=2.0,
     ),
 }
@@ -177,7 +190,7 @@ class DoTCalculator:
         dps_per_stack_final = dps_per_stack * resistance_mult
 
         if enemy.is_shocked:
-            dps_per_stack_final *= 1.2
+            dps_per_stack_final *= SHOCK_DAMAGE_TAKEN_MULT
 
         # Duration and expected active stacks. Non-stacking ailments
         # (limit 1) cap at full uptime once applications x duration >= 1.
@@ -207,7 +220,7 @@ class DoTCalculator:
                 "more": round(more_mult, 3),
                 "moving": rule.moving_multiplier if moving else 1.0,
                 "resistance": round(resistance_mult, 3),
-                "shock": 1.2 if enemy.is_shocked else 1.0,
+                "shock": SHOCK_DAMAGE_TAKEN_MULT if enemy.is_shocked else 1.0,
             },
         }
 
@@ -243,7 +256,7 @@ class DoTCalculator:
         dps *= resistance_mult
 
         if enemy.is_shocked:
-            dps *= 1.2
+            dps *= SHOCK_DAMAGE_TAKEN_MULT
 
         uptime = max(min(skill_dot.uptime, 1.0), 0.0)
         sustained_dps = dps * uptime
@@ -259,7 +272,7 @@ class DoTCalculator:
                 "increased": round(increased_mult, 3),
                 "more": round(more_mult, 3),
                 "resistance": round(resistance_mult, 3),
-                "shock": 1.2 if enemy.is_shocked else 1.0,
+                "shock": SHOCK_DAMAGE_TAKEN_MULT if enemy.is_shocked else 1.0,
             },
         }
 

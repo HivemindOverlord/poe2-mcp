@@ -16,7 +16,71 @@ from enum import Enum
 from pathlib import Path
 from typing import Dict, List, Optional
 
+try:
+    from ..data.game_constants import get_game_constant
+except ImportError:
+    from src.data.game_constants import get_game_constant
+
 logger = logging.getLogger(__name__)
+
+# Entry text cites engine numbers as ``{gc.<Id>}`` or ``{gc.<Id>/<divisor>}``
+# tokens (Id = a gameconstants.datc64 row). _render_game_constants() fills
+# them in from src/data/game_constants.py when the knowledge base is built, so
+# a patch that rebalances a number only needs a re-extraction. The fallbacks
+# are the 1.0 values, used only if the tracked dataset is missing.
+GAME_CONSTANT_FALLBACKS: Dict[str, float] = {
+    "BaseBleedingDuration": 8,
+    "BaseBleedingDurationPlayer": 5,
+    "BaseChillDuration": 8,
+    "BaseChillDurationPlayer": 2,
+    "BaseIgniteDuration": 5,
+    "BaseMaximumRage": 30,
+    "BasePoisonDuration": 4,
+    "BaseRageLossDelayMs": 4000,
+    "BaseRageLossPerMinute": 300,
+    "BaseShieldRegenCooldownTimeMs": 4000,
+    "BaseShockDuration": 8,
+    "BaseShockDurationPlayer": 4,
+    "BaseShockMagnitude": 20,
+    "BaseWardRegenerationPercentPerMinute": 300,
+    "BleedingHitDamagePercentPerMinute": 1800,
+    "ChillMaxEffect": 50,
+    "CullingStrikeMagicThreshold": 20,
+    "CullingStrikeNormalThreshold": 35,
+    "CullingStrikeRareThreshold": 10,
+    "CullingStrikeUniqueThreshold": 5,
+    "DefaultLowStatusThresholdPercent": 35,
+    "ElectrocuteDuration": 5000,
+    "FortifiedDurationAfterBeingHitMs": 4000,
+    "FortifiedLostRecentlyDurationMs": 4000,
+    "FreezeDuration": 4,
+    "IgniteChanceMultiplier": 20,
+    "IgniteHitDamagePercentPerMinute": 1200,
+    "LightStunMinimumChance": 15,
+    "PoisonHitDamagePercentPerMinute": 1200,
+    "ShockChanceMultiplier": 25,
+}
+
+_GC_TOKEN = re.compile(r"\{gc\.([A-Za-z]+)(?:/(\d+))?\}")
+
+
+def _format_number(value: float) -> str:
+    return str(int(value)) if float(value).is_integer() else f"{value:g}"
+
+
+def render_game_constants(text: str) -> str:
+    """Replace ``{gc.<Id>}`` / ``{gc.<Id>/<N>}`` tokens with gameconstants values."""
+
+    def _sub(match: "re.Match[str]") -> str:
+        constant_id, divisor = match.group(1), match.group(2)
+        if constant_id not in GAME_CONSTANT_FALLBACKS:
+            raise KeyError(f"gameconstants token {constant_id!r} has no fallback entry")
+        value = get_game_constant(constant_id, GAME_CONSTANT_FALLBACKS[constant_id])
+        if divisor:
+            value /= int(divisor)
+        return _format_number(value)
+
+    return _GC_TOKEN.sub(_sub, text)
 
 
 class MechanicCategory(Enum):
@@ -56,6 +120,26 @@ class MechanicExplanation:
             self.related_mechanics = []
         if self.important_notes is None:
             self.important_notes = []
+        self._render_game_constants()
+
+    def _render_game_constants(self) -> None:
+        """Fill ``{gc.*}`` tokens in every text field (see GAME_CONSTANT_FALLBACKS)."""
+        for name in (
+            "short_description",
+            "detailed_explanation",
+            "how_it_works",
+            "calculation_formula",
+            "changed_from_poe1",
+        ):
+            value = getattr(self, name)
+            if isinstance(value, str):
+                setattr(self, name, render_game_constants(value))
+        self.examples = [render_game_constants(s) for s in self.examples]
+        self.important_notes = [render_game_constants(s) for s in self.important_notes]
+        self.common_questions = {
+            render_game_constants(q): render_game_constants(a)
+            for q, a in self.common_questions.items()
+        }
 
 
 class PoE2MechanicsKnowledgeBase:
@@ -101,16 +185,16 @@ limit, such as the Escalating Poison Support gem.
 """,
             how_it_works="""
 1. You deal physical and/or chaos damage with a hit that has poison chance
-2. If poison is applied, it deals 20% of the hit's combined physical + chaos damage per second
-3. Base poison duration is 4 seconds (1.0; was 2s in 0.5)
+2. If poison is applied, it deals {gc.PoisonHitDamagePercentPerMinute/60}% of the hit's combined physical + chaos damage per second
+3. Base poison duration is {gc.BasePoisonDuration} seconds (1.0; was 2s in 0.5)
 4. DEFAULT STACK LIMIT: 1 - only the strongest poison deals damage
 5. Multiple poisons can exist but only up to your stack limit actually deal damage
 6. Poison damage BYPASSES Energy Shield (damages life directly)
 7. Escalating Poison Support adds +1 to your poison stack limit
 """,
             calculation_formula="""
-Poison DPS per stack = 20% of (Physical + Chaos damage of the hit)
-Total Poison Duration = 4 seconds base x (1 + increased duration modifiers)
+Poison DPS per stack = {gc.PoisonHitDamagePercentPerMinute/60}% of (Physical + Chaos damage of the hit)
+Total Poison Duration = {gc.BasePoisonDuration} seconds base x (1 + increased duration modifiers)
 Active Stacks = min(Total Poisons Applied, Your Stack Limit)
 
 Example (with default stack limit of 1):
@@ -140,16 +224,16 @@ Example (with Escalating Poison - stack limit 2):
             important_notes=[
                 "DEFAULT STACK LIMIT OF 1 - This is NOT like PoE1!",
                 "Escalating Poison Support is almost mandatory for poison builds",
-                "Poison damage = 20% of phys+chaos per second (not 30% like PoE1)",
-                "Duration is 4 seconds base (1.0; was 2 seconds in 0.5)",
+                "Poison damage = {gc.PoisonHitDamagePercentPerMinute/60}% of phys+chaos per second (not 30% like PoE1)",
+                "Duration is {gc.BasePoisonDuration} seconds base (1.0; was 2 seconds in 0.5)",
                 "Bypasses Energy Shield completely",
                 "Multiple instances can exist but only strongest up to limit deals damage",
             ],
             changed_from_poe1="""
 MAJOR CHANGES from PoE1:
 - Default stack limit is now 1 (was infinite in PoE1)
-- Base damage is 20% per second (was 30% in PoE1)
-- Duration is 4 seconds base as of PoE2 1.0 (PoE1 base: 2 seconds)
+- Base damage is {gc.PoisonHitDamagePercentPerMinute/60}% per second (was 30% in PoE1)
+- Duration is {gc.BasePoisonDuration} seconds base as of PoE2 1.0 (PoE1 base: 2 seconds)
 - Need Escalating Poison or other sources to stack effectively
 - Poison builds require different gear/passive choices than PoE1
 """,
@@ -269,16 +353,16 @@ Energy Shield cannot cause bleed.
             how_it_works="""
 1. You deal physical damage with a hit that has bleed chance
 2. Bleed only applies if the hit damages LIFE (not just ES)
-3. Bleed deals 30% of hit's physical damage per second for 8 seconds (1.0; was 15%/5s in 0.5)
-4. While target is MOVING: bleed deals 100% MORE damage (60%/sec)
+3. Bleed deals {gc.BleedingHitDamagePercentPerMinute/60}% of hit's physical damage per second for {gc.BaseBleedingDuration} seconds (1.0; was 15%/5s in 0.5)
+4. While target is MOVING: bleed deals 100% MORE damage ({gc.BleedingHitDamagePercentPerMinute/30}%/sec)
 5. Does NOT stack - only highest damage bleed deals damage
 6. Bleed damage BYPASSES Energy Shield
 7. Aggravated Bleed: Always deals the 'moving' damage regardless of movement
 """,
             calculation_formula="""
-Bleed DPS (stationary) = 30% of Physical Hit Damage per second
-Bleed DPS (moving) = 60% of Physical Hit Damage per second (100% more)
-Total Duration = 8 seconds base (bleeds YOU inflict; bleeds on the player last 5s)
+Bleed DPS (stationary) = {gc.BleedingHitDamagePercentPerMinute/60}% of Physical Hit Damage per second
+Bleed DPS (moving) = {gc.BleedingHitDamagePercentPerMinute/30}% of Physical Hit Damage per second (100% more)
+Total Duration = {gc.BaseBleedingDuration} seconds base (bleeds YOU inflict; bleeds on the player last {gc.BaseBleedingDurationPlayer}s)
 Total Damage = 240% (stationary) or 480% (moving) of hit over 8 seconds
 
 Example:
@@ -315,8 +399,8 @@ NOTE: PoE2 does NOT have the Crimson Dance keystone. Bleed does not stack.
 MAJOR CHANGES from PoE1:
 - Crimson Dance keystone DOES NOT EXIST in PoE2
 - Bleed CANNOT stack in PoE2 (no 8-stack builds possible)
-- Base damage is 30% per second (240% total over 8 seconds) as of 1.0
-- Moving bonus is 100% more (doubles to 60%/s)
+- Base damage is {gc.BleedingHitDamagePercentPerMinute/60}% per second (240% total over 8 seconds) as of 1.0
+- Moving bonus is 100% more (doubles to {gc.BleedingHitDamagePercentPerMinute/30}%/s)
 - Still requires hitting Life to apply
 - Focus on big single hits, not attack speed
 """,
@@ -335,18 +419,18 @@ big single hits are generally better for ignite builds than many small hits.
 """,
             how_it_works="""
 1. You deal fire damage with a hit
-2. Chance to ignite based on: (Fire Damage / Enemy Ailment Threshold) x 20%
-3. Base ignite chance is 20% per 100% of ailment threshold dealt
+2. Chance to ignite based on: (Fire Damage / Enemy Ailment Threshold) x {gc.IgniteChanceMultiplier}%
+3. Base ignite chance is {gc.IgniteChanceMultiplier}% per 100% of ailment threshold dealt
    (gameconstants IgniteChanceMultiplier=20; Shock and other ailments use 25)
-4. Ignite deals 20% of the fire damage per second (100% total over 5 seconds)
-5. Base duration is 5 seconds (1.0; was 4s in 0.5)
+4. Ignite deals {gc.IgniteHitDamagePercentPerMinute/60}% of the fire damage per second (100% total over {gc.BaseIgniteDuration} seconds)
+5. Base duration is {gc.BaseIgniteDuration} seconds (1.0; was 4s in 0.5)
 6. Does NOT stack - only strongest ignite deals damage
 7. New ignites replace old ones if they would deal more total damage
 """,
             calculation_formula="""
-Ignite Chance = 20% x (Fire Damage Dealt / Enemy Ailment Threshold)
-Ignite DPS = 20% of Fire Hit Damage per second
-Total Duration = 5 seconds base
+Ignite Chance = {gc.IgniteChanceMultiplier}% x (Fire Damage Dealt / Enemy Ailment Threshold)
+Ignite DPS = {gc.IgniteHitDamagePercentPerMinute/60}% of Fire Hit Damage per second
+Total Duration = {gc.BaseIgniteDuration} seconds base
 Total Ignite Damage = Fire Hit x 0.20 x 5 = 100% of hit over 5 seconds
 
 Example:
@@ -376,7 +460,7 @@ Critical strikes increase the fire damage dealt, indirectly increasing ignite da
                 "Does NOT stack - only strongest ignite deals damage",
                 "Crits do NOT guarantee ignite in PoE2",
                 "Chance based on damage vs ailment threshold (usually enemy max life)",
-                "20% of fire damage per second for 5 seconds = 100% of hit as DoT",
+                "{gc.IgniteHitDamagePercentPerMinute/60}% of fire damage per second for {gc.BaseIgniteDuration} seconds = 100% of hit as DoT",
                 "Big single hits are better than many small hits for ignite",
             ],
             changed_from_poe1="""
@@ -396,7 +480,7 @@ MAJOR CHANGES from PoE1:
         self.mechanics["freeze"] = MechanicExplanation(
             name="Freeze",
             category=MechanicCategory.AILMENTS,
-            short_description="Completely stops target actions for up to 4 seconds",
+            short_description="Completely stops target actions for up to {gc.FreezeDuration} seconds",
             detailed_explanation="""
 Freeze is a cold-based ailment that completely stops enemies from acting. In PoE2,
 freeze uses a BUILDUP system - you build up freeze with cold damage until it triggers.
@@ -409,7 +493,7 @@ Freeze is independent from Chill - they are separate ailments with different eff
             how_it_works="""
 1. Deal cold damage to build up Freeze on the target
 2. When Freeze buildup reaches 100%, target is Frozen
-3. Frozen targets cannot move or act for up to 4 seconds
+3. Frozen targets cannot move or act for up to {gc.FreezeDuration} seconds
 4. Freeze PAUSES actions - enemy resumes when freeze ends
 5. Does NOT interrupt current actions (unlike Electrocute)
 6. Boss freeze thresholds INCREASE after each freeze application
@@ -418,7 +502,7 @@ Freeze is independent from Chill - they are separate ailments with different eff
             calculation_formula="""
 Freeze Buildup = Based on Cold Damage vs Enemy Ailment Threshold
 When Buildup reaches 100% = Freeze triggers
-Base Freeze Duration = Up to 4 seconds (based on buildup amount)
+Base Freeze Duration = Up to {gc.FreezeDuration} seconds (based on buildup amount)
 
 Boss Mechanic:
 - Each freeze on a boss increases the threshold for the next freeze
@@ -451,7 +535,7 @@ Example:
                 "PAUSES actions (doesn't interrupt) - enemies resume after",
                 "Boss thresholds INCREASE after each freeze",
                 "Independent from Chill",
-                "Base duration up to 4 seconds",
+                "Base duration up to {gc.FreezeDuration} seconds",
                 "Crits do NOT guarantee freeze in PoE2",
             ],
             changed_from_poe1="""
@@ -467,50 +551,50 @@ MAJOR CHANGES from PoE1:
         self.mechanics["chill"] = MechanicExplanation(
             name="Chill",
             category=MechanicCategory.AILMENTS,
-            short_description="Slows target action speed by up to 50%",
+            short_description="Slows target action speed by up to {gc.ChillMaxEffect}%",
             detailed_explanation="""
 Chill is a cold-based ailment that slows enemy action speed. Unlike freeze,
 chill is applied by ANY cold damage and is independent from freeze buildup.
 
 Chill magnitude (slow amount) scales with cold damage dealt relative to
-enemy ailment threshold, up to a maximum of 50% slow.
+enemy ailment threshold, up to a maximum of {gc.ChillMaxEffect}% slow.
 """,
             how_it_works="""
 1. Any cold damage hit applies Chill
 2. Chill magnitude = Based on cold damage vs enemy threshold
-3. Maximum chill effect is 50% reduced action speed
-4. Base chill duration is 8 seconds on enemies, 2 seconds on players
+3. Maximum chill effect is {gc.ChillMaxEffect}% reduced action speed
+4. Base chill duration is {gc.BaseChillDuration} seconds on enemies, {gc.BaseChillDurationPlayer} seconds on players
    (gameconstants BaseChillDuration=8, BaseChillDurationPlayer=2)
 5. Stronger chills replace weaker ones
 6. Independent from Freeze - can have both active
 """,
             calculation_formula="""
 Chill Magnitude = (Cold Damage / Ailment Threshold) x scaling factor
-Maximum Chill = 50% reduced action speed
-Base Duration = 8 seconds on enemies, 2 seconds on players
+Maximum Chill = {gc.ChillMaxEffect}% reduced action speed
+Base Duration = {gc.BaseChillDuration} seconds on enemies, {gc.BaseChillDurationPlayer} seconds on players
 
 Example:
 - Deal 5,000 cold damage to enemy with 10,000 threshold
 - Chill magnitude roughly = 25-30% slow
-- Bigger cold hits = stronger chill (up to 50%)
+- Bigger cold hits = stronger chill (up to {gc.ChillMaxEffect}%)
 """,
             examples=[
                 "Any cold damage applies chill automatically",
-                "Big cold hits = stronger slow (up to 50%)",
+                "Big cold hits = stronger slow (up to {gc.ChillMaxEffect}%)",
                 "Chill is separate from freeze - can have both",
-                "2 second duration, refreshes on new cold hits",
+                "{gc.BaseChillDuration} second duration on enemies ({gc.BaseChillDurationPlayer}s on players), refreshes on new cold hits",
             ],
             common_questions={
                 "How do I apply chill?": "Any cold damage automatically applies chill. No special chance needed.",
-                "What's the max chill effect?": "50% reduced action speed.",
+                "What's the max chill effect?": "{gc.ChillMaxEffect}% reduced action speed.",
                 "Is chill the same as freeze?": "No! Chill slows, freeze stops completely. They're independent ailments.",
                 "Does chill work on bosses?": "Yes, but effect may be reduced on some bosses.",
             },
             related_mechanics=["freeze", "cold_damage", "action_speed"],
             important_notes=[
                 "Applied by ANY cold damage automatically",
-                "Max slow is 50%",
-                "2 second base duration",
+                "Max slow is {gc.ChillMaxEffect}%",
+                "{gc.BaseChillDuration} second base duration on enemies ({gc.BaseChillDurationPlayer}s on players)",
                 "Independent from Freeze",
                 "Scales with damage dealt",
             ],
@@ -520,10 +604,10 @@ Example:
         self.mechanics["shock"] = MechanicExplanation(
             name="Shock",
             category=MechanicCategory.AILMENTS,
-            short_description="Target takes 20% increased damage from all sources",
+            short_description="Target takes {gc.BaseShockMagnitude}% increased damage from all sources",
             detailed_explanation="""
 Shock is a lightning-based ailment that causes enemies to take increased damage.
-In PoE2, shock is a FLAT 20% increased damage taken - it does NOT scale with
+In PoE2, shock is a FLAT {gc.BaseShockMagnitude}% increased damage taken - it does NOT scale with
 damage dealt like in PoE1.
 
 Shock affects ALL damage the enemy takes, making it excellent for party play
@@ -531,51 +615,51 @@ and builds that deal multiple damage types.
 """,
             how_it_works="""
 1. Deal lightning damage with shock chance
-2. Shock chance = 25% per 100% of ailment threshold dealt
-3. Shocked enemies take 20% INCREASED damage from ALL sources
-4. This is a FLAT 20% - does not scale with damage dealt
-5. Base shock duration is 8 seconds on enemies, 4 seconds on players
+2. Shock chance = {gc.ShockChanceMultiplier}% per 100% of ailment threshold dealt
+3. Shocked enemies take {gc.BaseShockMagnitude}% INCREASED damage from ALL sources
+4. This is a FLAT {gc.BaseShockMagnitude}% - does not scale with damage dealt
+5. Base shock duration is {gc.BaseShockDuration} seconds on enemies, {gc.BaseShockDurationPlayer} seconds on players
    (gameconstants BaseShockDuration=8, BaseShockDurationPlayer=4)
 6. Shock does not stack - only one shock can be active
 """,
             calculation_formula="""
-Shock Chance = 25% x (Lightning Damage / Ailment Threshold)
-Shock Effect = FLAT 20% increased damage taken
-Duration = 8 seconds base on enemies, 4 seconds on players
+Shock Chance = {gc.ShockChanceMultiplier}% x (Lightning Damage / Ailment Threshold)
+Shock Effect = FLAT {gc.BaseShockMagnitude}% increased damage taken
+Duration = {gc.BaseShockDuration} seconds base on enemies, {gc.BaseShockDurationPlayer} seconds on players
 
 THIS IS NOT LIKE POE1:
 - PoE1: Shock magnitude scaled with damage (up to 50%)
-- PoE2: Shock is always 20% (flat, doesn't scale)
+- PoE2: Shock is always {gc.BaseShockMagnitude}% (flat, doesn't scale)
 
 Example:
 - Enemy has 10,000 threshold
 - You deal 4,000 lightning = 10% chance to shock
-- If shocked: enemy takes 20% increased damage from everything
+- If shocked: enemy takes {gc.BaseShockMagnitude}% increased damage from everything
 """,
             examples=[
-                "Flat 20% damage increase - doesn't scale with damage",
+                "Flat {gc.BaseShockMagnitude}% damage increase - doesn't scale with damage",
                 "Affects ALL damage types (physical, elemental, DoT)",
                 "Great for party play - everyone benefits",
-                "4 second duration, can be refreshed",
+                "{gc.BaseShockDuration} second duration on enemies ({gc.BaseShockDurationPlayer}s on players), can be refreshed",
             ],
             common_questions={
-                "Does shock scale with damage in PoE2?": "NO! Shock is a flat 20% in PoE2. This is different from PoE1.",
-                "Does shock affect DoT damage?": "Yes! All damage the enemy takes is increased by 20%.",
+                "Does shock scale with damage in PoE2?": "NO! Shock is a flat {gc.BaseShockMagnitude}% in PoE2. This is different from PoE1.",
+                "Does shock affect DoT damage?": "Yes! All damage the enemy takes is increased by {gc.BaseShockMagnitude}%.",
                 "Can I stack multiple shocks?": "No. Only one shock can be active at a time.",
-                "Is shock worth investing in?": "20% more damage is significant, especially for party play.",
+                "Is shock worth investing in?": "{gc.BaseShockMagnitude}% more damage is significant, especially for party play.",
             },
             related_mechanics=["electrocute", "lightning_damage", "ailment_threshold"],
             important_notes=[
-                "FLAT 20% increased damage taken - does NOT scale",
+                "FLAT {gc.BaseShockMagnitude}% increased damage taken - does NOT scale",
                 "This is different from PoE1 where shock scaled up to 50%",
                 "Affects ALL damage types",
-                "4 second duration",
+                "{gc.BaseShockDuration} second duration on enemies ({gc.BaseShockDurationPlayer}s on players)",
                 "Does not stack",
             ],
             changed_from_poe1="""
 MAJOR CHANGE from PoE1:
 - PoE1: Shock scaled from 5% to 50% based on damage dealt
-- PoE2: Shock is a FLAT 20% (does not scale)
+- PoE2: Shock is a FLAT {gc.BaseShockMagnitude}% (does not scale)
 - This is a significant nerf to big-hit shock builds
 - But makes shock more consistent and accessible
 """,
@@ -584,7 +668,7 @@ MAJOR CHANGE from PoE1:
         self.mechanics["electrocute"] = MechanicExplanation(
             name="Electrocute",
             category=MechanicCategory.AILMENTS,
-            short_description="NEW in PoE2 - Hard CC that stops target actions for 5 seconds",
+            short_description="NEW in PoE2 - Hard CC that stops target actions for {gc.ElectrocuteDuration/1000} seconds",
             detailed_explanation="""
 Electrocute is a NEW ailment in PoE2 that provides hard crowd control for
 lightning builds. Unlike Shock (which is a damage multiplier), Electrocute
@@ -597,13 +681,13 @@ and effects have electrocute capability. Regular lightning damage only shocks.
 1. Use a skill or effect that has Electrocute capability
 2. Build up Electrocute similar to Freeze buildup
 3. When buildup reaches 100%, target is Electrocuted
-4. Electrocuted targets cannot act for up to 5 seconds
+4. Electrocuted targets cannot act for up to {gc.ElectrocuteDuration/1000} seconds
 5. Unlike Freeze, Electrocute INTERRUPTS current actions
 6. Boss thresholds increase after each electrocute
 """,
             calculation_formula="""
 Electrocute Buildup = Lightning Damage vs Threshold (from specific skills only)
-Base Duration = Up to 5 seconds
+Base Duration = Up to {gc.ElectrocuteDuration/1000} seconds
 Effect = Target cannot perform any actions
 
 NOT ALL LIGHTNING CAN ELECTROCUTE:
@@ -614,12 +698,12 @@ NOT ALL LIGHTNING CAN ELECTROCUTE:
             examples=[
                 "Lightning equivalent of Freeze for crowd control",
                 "Only specific skills can electrocute (not all lightning)",
-                "5 second base duration (longer than freeze's 4 seconds)",
+                "{gc.ElectrocuteDuration/1000} second base duration (longer than freeze's {gc.FreezeDuration} seconds)",
                 "INTERRUPTS actions (unlike freeze which pauses)",
             ],
             common_questions={
                 "Can any lightning damage electrocute?": "NO! Only specific skills and effects. Regular lightning only shocks.",
-                "How is electrocute different from shock?": "Shock = 20% damage taken debuff. Electrocute = hard CC that stops actions.",
+                "How is electrocute different from shock?": "Shock = {gc.BaseShockMagnitude}% damage taken debuff. Electrocute = hard CC that stops actions.",
                 "How is electrocute different from freeze?": "Both stop actions, but electrocute INTERRUPTS while freeze PAUSES.",
                 "What skills can electrocute?": "Check skill descriptions - only skills mentioning 'Electrocute' can apply it.",
             },
@@ -628,7 +712,7 @@ NOT ALL LIGHTNING CAN ELECTROCUTE:
                 "NEW to PoE2 - didn't exist in PoE1",
                 "Only specific skills can Electrocute",
                 "Regular lightning damage only Shocks",
-                "5 second duration (longer than freeze)",
+                "{gc.ElectrocuteDuration/1000} second duration (longer than freeze)",
                 "INTERRUPTS actions (doesn't pause like freeze)",
                 "Boss thresholds increase after each electrocute",
             ],
@@ -658,7 +742,7 @@ LIGHT STUN:
 3. Player Physical damage: 50% more Light Stun chance and Heavy Stun buildup
 4. Player Melee damage: 50% more as well (multiplicative with Physical)
    Monsters: Physical 100% more, Melee 33% more (multiplicative)
-   Light Stun chances below 15% are treated as 0%
+   Light Stun chances below {gc.LightStunMinimumChance}% are treated as 0%
 5. Brief interrupt effect
 
 HEAVY STUN:
@@ -676,7 +760,7 @@ BOSS MECHANIC:
 Light Stun Chance = (Hit Damage / Stun Threshold) x 100%
 - Physical hits: 50% more chance
 - Player melee: 50% more chance (multiplicative)
-- Min 15% chance or treated as 0%
+- Min {gc.LightStunMinimumChance}% chance or treated as 0%
 
 Heavy Stun Buildup = Accumulates from hits
 - Triggers at 100% buildup
@@ -862,7 +946,7 @@ This makes CI much more viable for ES builds than in PoE1.
 1. ES is an extra HP pool above your life
 2. Damage is taken from ES before life
 3. EXCEPTION: Poison and Bleed bypass ES, damage life directly
-4. ES starts recharging 2 seconds after last damage taken
+4. ES starts recharging {gc.BaseShieldRegenCooldownTimeMs/1000} seconds after last damage taken
 5. Recharge rate is 33.3% of maximum ES per second (base)
 6. Any damage interrupts the recharge
 """,
@@ -870,7 +954,7 @@ This makes CI much more viable for ES builds than in PoE1.
 Effective HP = Life + Energy Shield (against non-bypass damage)
 
 Recharge:
-- Delay: 2 seconds after last damage
+- Delay: {gc.BaseShieldRegenCooldownTimeMs/1000} seconds after last damage
 - Rate: 33.3% of max ES per second (base)
 - Interrupted by any damage taken
 
@@ -888,20 +972,20 @@ PoE2 CHAOS INOCULATION:
             examples=[
                 "Bleed/poison bypass ES - use CI for immunity in PoE2",
                 "Recharges for free - don't need flasks",
-                "2 second delay after damage before recharge starts",
+                "{gc.BaseShieldRegenCooldownTimeMs/1000} second delay after damage before recharge starts",
                 "CI in PoE2 = chaos + bleed + poison immunity (life = 1)",
             ],
             common_questions={
                 "Does bleed hurt through ES?": "Yes! Bleed bypasses ES. Use Chaos Inoculation for immunity in PoE2.",
                 "Does poison hurt through ES?": "Yes! Poison bypasses ES. Use Chaos Inoculation for immunity in PoE2.",
-                "How fast does ES recharge?": "33.3% per second base, after 2 second delay.",
+                "How fast does ES recharge?": "33.3% per second base, after {gc.BaseShieldRegenCooldownTimeMs/1000} second delay.",
                 "Is ES better than life?": "Different tradeoffs. ES recharges but is bypassed by bleed/poison without CI.",
                 "What does CI do in PoE2?": "Chaos Inoculation in PoE2 grants immunity to chaos, bleed, AND poison. Life = 1.",
             },
             related_mechanics=["life", "chaos_inoculation", "recharge", "leech"],
             important_notes=[
                 "Poison and Bleed BYPASS ES (unless you have CI)",
-                "Recharges after 2 seconds of no damage",
+                "Recharges after {gc.BaseShieldRegenCooldownTimeMs/1000} seconds of no damage",
                 "Base recharge rate: 33.3% per second",
                 "Damage is taken from ES before life",
                 "PoE2 CI = chaos + bleed + poison immunity (life = 1)",
@@ -918,7 +1002,7 @@ CHANGES from PoE1:
         self.mechanics["runic_ward"] = MechanicExplanation(
             name="Runic Ward",
             category=MechanicCategory.DEFENSE,
-            short_description="Last line of protection: absorbs damage that would kill you, after Life reaches 1. Regenerates 5% per second by default",
+            short_description="Last line of protection: absorbs damage that would kill you, after Life reaches 1. Regenerates {gc.BaseWardRegenerationPercentPerMinute/60}% per second by default",
             detailed_explanation="""
 In-game definition (keywordpopups.datc64, patch 1.0):
 
@@ -946,12 +1030,12 @@ legacy client string.
    the rest. If Ward cannot cover the rest, you die.
 3. Life loss that is not damage (costs, sacrifice, "lose X Life") is not
    protected.
-4. Ward regenerates at 5% of maximum per second by default. Modifiers change
+4. Ward regenerates at {gc.BaseWardRegenerationPercentPerMinute/60}% of maximum per second by default. Modifiers change
    the rate ("increased Ward Regeneration Rate", "Regeneration Rate is
    doubled") or redirect other recovery into it ("Life Regeneration is
    applied to Ward instead", "Mana Recovery from Regeneration is also
    applied to Ward", "Life Recovery from Flasks also applies to Ward").
-5. You are on Low Ward at 35% of maximum Ward or less.
+5. You are on Low Ward at {gc.DefaultLowStatusThresholdPercent}% of maximum Ward or less.
 
 Where it comes from:
 - Verisium Anvil (Runeforging): any non-Unique armour can be Runeforged to
@@ -983,7 +1067,7 @@ get through. It does not reduce damage, and it only starts absorbing once
 Life would reach 0. (The EHP calculator layers it this way; that layering is
 an inference from the definition, not a game-shipped formula.)
 
-Default regeneration: 5% of maximum Ward per second, so an empty pool refills
+Default regeneration: {gc.BaseWardRegenerationPercentPerMinute/60}% of maximum Ward per second, so an empty pool refills
 in 20 seconds before modifiers.
 """,
             examples=[
@@ -992,7 +1076,7 @@ in 20 seconds before modifiers.
                 "A rare monster with Runic Ward cannot be Culled until its Ward is gone",
             ],
             common_questions={
-                "What is Runic Ward?": "A last line of protection. When damage would take your Life to 0, you stay at 1 Life and Runic Ward absorbs the rest. It regenerates 5% of its maximum per second by default.",
+                "What is Runic Ward?": "A last line of protection. When damage would take your Life to 0, you stay at 1 Life and Runic Ward absorbs the rest. It regenerates {gc.BaseWardRegenerationPercentPerMinute/60}% of its maximum per second by default.",
                 "Does Runic Ward absorb every hit like Energy Shield?": "No. It only absorbs the part of a hit that would kill you. Non-fatal damage goes to Energy Shield and Life as normal.",
                 "How do I get Runic Ward?": "Runeforge non-Unique armour at the Verisium Anvil, or use modifiers that grant maximum Ward (flat, percentage, or a share of maximum Life).",
                 "Is Ward the same as Runic Ward?": "Yes in PoE2 1.0: every [Ward] link in item and passive text is Runic Ward. The PoE1 Expedition Ward that breaks and restores is a different mechanic.",
@@ -1001,7 +1085,7 @@ in 20 seconds before modifiers.
             related_mechanics=["energy_shield", "life_regeneration", "culling_strike", "armor"],
             important_notes=[
                 "Source: keywordpopups.datc64 and clientstrings.datc64 (Verisium Anvil text), patch 1.0",
-                "Default regeneration 5% of maximum per second; Low Ward is 35% of maximum or less",
+                "Default regeneration {gc.BaseWardRegenerationPercentPerMinute/60}% of maximum per second; Low Ward is {gc.DefaultLowStatusThresholdPercent}% of maximum or less",
                 "Monsters with Runic Ward cannot be Culled",
                 "Some modifiers make all damage bypass Ward; Ward never protects against non-damage Life loss",
             ],
@@ -2320,7 +2404,7 @@ Duration = 3 seconds unless specified, scaled by duration modifiers
         self.mechanics["culling_strike"] = MechanicExplanation(
             name="Culling Strike",
             category=MechanicCategory.DAMAGE,
-            short_description="Kills an enemy hit at or below a rarity-based Life threshold: 35% Normal, 20% Magic, 10% Rare, 5% Unique",
+            short_description="Kills an enemy hit at or below a rarity-based Life threshold: {gc.CullingStrikeNormalThreshold}% Normal, {gc.CullingStrikeMagicThreshold}% Magic, {gc.CullingStrikeRareThreshold}% Rare, {gc.CullingStrikeUniqueThreshold}% Unique",
             detailed_explanation="""
 In-game definition (keywordpopups.datc64, 1.0):
 
@@ -2339,10 +2423,10 @@ A monster that has Runic Ward cannot be Culled while the Ward lasts
 1. You hit an enemy with a source of Culling Strike
 2. Before the hit's damage is applied, the enemy's Life % is checked
 3. At or below the threshold for its rarity, the enemy dies:
-   - Normal: 35%
-   - Magic: 20%
-   - Rare: 10%
-   - Unique (bosses): 5%
+   - Normal: {gc.CullingStrikeNormalThreshold}%
+   - Magic: {gc.CullingStrikeMagicThreshold}%
+   - Rare: {gc.CullingStrikeRareThreshold}%
+   - Unique (bosses): {gc.CullingStrikeUniqueThreshold}%
 4. Above the threshold, the hit deals its damage normally; it does not cull
    even if that damage takes the enemy below the threshold. The next hit can.
 
@@ -2352,7 +2436,7 @@ Monsters protected by Runic Ward cannot be Culled.
             calculation_formula="""
 Damage needed = Max Life x (1 - threshold), then one more hit to cull.
 
-Threshold by rarity: Normal 35%, Magic 20%, Rare 10%, Unique 5%.
+Threshold by rarity: Normal {gc.CullingStrikeNormalThreshold}%, Magic {gc.CullingStrikeMagicThreshold}%, Rare {gc.CullingStrikeRareThreshold}%, Unique {gc.CullingStrikeUniqueThreshold}%.
 
 Unique boss with 10,000,000 Life:
 - Culled once at or below 500,000 Life (5%)
@@ -2363,12 +2447,12 @@ Rare with 100,000 Life: culled at or below 10,000 (10%), about 11% more.
 """,
             examples=[
                 "Unique boss: cull at 5% Life, about 5% more effective damage",
-                "Rare: cull at 10%; Magic: 20%; Normal: 35%",
+                "Rare: cull at {gc.CullingStrikeRareThreshold}%; Magic: {gc.CullingStrikeMagicThreshold}%; Normal: {gc.CullingStrikeNormalThreshold}%",
                 "A hit that takes a Rare from 12% to 8% does not cull it; the next hit does",
             ],
             common_questions={
-                "Does culling work on bosses?": "Yes, but Unique enemies are only culled at 5% Life or below.",
-                "Is the threshold always 10%?": "No. It depends on rarity: Normal 35%, Magic 20%, Rare 10%, Unique 5%.",
+                "Does culling work on bosses?": "Yes, but Unique enemies are only culled at {gc.CullingStrikeUniqueThreshold}% Life or below.",
+                "Is the threshold always 10%?": "No. It depends on rarity: Normal {gc.CullingStrikeNormalThreshold}%, Magic {gc.CullingStrikeMagicThreshold}%, Rare {gc.CullingStrikeRareThreshold}%, Unique {gc.CullingStrikeUniqueThreshold}%.",
                 "Can a single hit both bring an enemy low and cull it?": "No. The threshold is checked before the hit's damage is applied.",
                 "Can DoT cull enemies?": "No. Only hits trigger Culling Strike.",
                 "Why didn't my Culling Strike kill a monster at low Life?": "Monsters with Runic Ward cannot be Culled.",
@@ -2376,7 +2460,7 @@ Rare with 100,000 Life: culled at or below 10,000 (10%), about 11% more.
             related_mechanics=["runic_ward"],
             important_notes=[
                 "Source: keywordpopups.datc64 (CullingStrike, Ward), patch 1.0",
-                "Thresholds: Normal 35%, Magic 20%, Rare 10%, Unique 5%",
+                "Thresholds: Normal {gc.CullingStrikeNormalThreshold}%, Magic {gc.CullingStrikeMagicThreshold}%, Rare {gc.CullingStrikeRareThreshold}%, Unique {gc.CullingStrikeUniqueThreshold}%",
                 "Checked before the hit's damage is applied",
                 "Hits only; monsters with Runic Ward cannot be Culled",
             ],
@@ -3783,22 +3867,22 @@ Fortified is a single buff, not a stack of damage reduction.
    - +50% to Block Chance
    - Stun Threshold doubled
    - Every Hit you Block adds Heavy Stun buildup to you
-3. You lose it when you become Heavy Stunned, or 4 seconds after the
+3. You lose it when you become Heavy Stunned, or {gc.FortifiedDurationAfterBeingHitMs/1000} seconds after the
    first Hit you take after gaining it
-4. You cannot gain it again if you lost it Recently (past 4 seconds)
+4. You cannot gain it again if you lost it Recently (past {gc.FortifiedLostRecentlyDurationMs/1000} seconds)
 """,
             calculation_formula="""
 Block Chance while Fortified = Block Chance + 50% (up to maximum + 50%)
 Stun Threshold while Fortified = Stun Threshold x 2
-Duration: until Heavy Stunned, or 4 s after the first Hit taken
-Re-gain lockout: not if lost Recently (4 s)
+Duration: until Heavy Stunned, or {gc.FortifiedDurationAfterBeingHitMs/1000} s after the first Hit taken
+Re-gain lockout: not if lost Recently ({gc.FortifiedLostRecentlyDurationMs/1000} s)
 """,
             examples=[
                 "Raise a shield while Fortified: +50% Block Chance, but every block builds Heavy Stun on you",
             ],
             common_questions={
                 "What does Fortify do in PoE2?": "+50% to maximum Block Chance, +50% to Block Chance and double Stun Threshold, but blocked Hits build Heavy Stun on you.",
-                "How long does Fortified last?": "Until you are Heavy Stunned, or 4 seconds after the first Hit you take after gaining it.",
+                "How long does Fortified last?": "Until you are Heavy Stunned, or {gc.FortifiedDurationAfterBeingHitMs/1000} seconds after the first Hit you take after gaining it.",
                 "Is Fortify damage reduction?": "No. In 1.0 it is a Block and Stun Threshold buff.",
                 "Can I chain Fortify?": "Not immediately: you cannot gain Fortified if you lost it Recently.",
             },
@@ -3819,7 +3903,7 @@ Re-gain lockout: not if lost Recently (4 s)
         self.mechanics["rage"] = MechanicExplanation(
             name="Rage",
             category=MechanicCategory.RESOURCES,
-            short_description="1% more Attack damage per Rage; 30 maximum by default; lose 1 Rage every 0.2 seconds after a 4 second pause",
+            short_description="1% more Attack damage per Rage; {gc.BaseMaximumRage} maximum by default; lose 1 Rage every 0.2 seconds after a {gc.BaseRageLossDelayMs/1000} second pause",
             detailed_explanation="""
 In-game definition (keywordpopups.datc64, 1.0):
 
@@ -3834,9 +3918,9 @@ In-game definition (keywordpopups.datc64, 1.0):
 1. Gain Rage from sources that grant it (on hit, on being hit, skills)
 2. At most one Hit every 0.5 seconds can grant Rage
 3. Each Rage grants 1% MORE Attack damage
-4. Default maximum: 30 Rage
-5. Rage loss pauses for 4 seconds after gaining Rage or taking damage
-6. Then you lose 1 Rage every 0.2 seconds (5 per second)
+4. Default maximum: {gc.BaseMaximumRage} Rage
+5. Rage loss pauses for {gc.BaseRageLossDelayMs/1000} seconds after gaining Rage or taking damage
+6. Then you lose 1 Rage every 0.2 seconds ({gc.BaseRageLossPerMinute/60} per second)
 7. Rage and Darkness compete: gaining one can make you lose the other if
    there isn't space for both
 """,
@@ -3854,7 +3938,7 @@ empties 4 + 6 = 10 seconds after your last Rage gain or damage taken.
             ],
             common_questions={
                 "What does Rage do?": "Each Rage grants 1% more Attack damage.",
-                "What is the default maximum Rage?": "30.",
+                "What is the default maximum Rage?": "{gc.BaseMaximumRage}.",
                 "How fast does Rage decay?": "Loss pauses 4 seconds after gaining Rage or taking damage, then 1 Rage every 0.2 seconds.",
                 "Why am I not gaining Rage on every hit?": "Only one Hit every 0.5 seconds can cause you to gain Rage.",
             },

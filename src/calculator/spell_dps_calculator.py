@@ -13,7 +13,15 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+try:
+    from ..data.game_constants import get_game_constant
+except ImportError:
+    from src.data.game_constants import get_game_constant
+
 logger = logging.getLogger(__name__)
+
+# Shock: enemies take this much increased damage (gameconstants BaseShockMagnitude)
+SHOCK_DAMAGE_TAKEN_MULT: float = 1.0 + get_game_constant("BaseShockMagnitude", 20) / 100.0
 
 
 def penetrated_resistance(resistance: float, penetration: float, minimum: float = 0.0) -> float:
@@ -204,7 +212,7 @@ class SpellDPSCalculator:
 
             # Step 8: Apply Shock if applicable
             if enemy.is_shocked:
-                damage_after_resistance *= 1.2  # 20% more damage
+                damage_after_resistance *= SHOCK_DAMAGE_TAKEN_MULT
 
             # Step 9: Calculate DPS (damage × casts per second)
             cast_speed = self._calculate_cast_speed(

@@ -16,6 +16,11 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Dict
 
+try:
+    from ..data.game_constants import get_game_constant
+except ImportError:
+    from src.data.game_constants import get_game_constant
+
 logger = logging.getLogger(__name__)
 
 
@@ -28,15 +33,18 @@ class DefenseConstants:
     ARMOR_MULTIPLIER = 10  # Armor formula multiplier
 
     # Evasion
-    EVASION_MIN_HIT_CHANCE = 5.0  # Minimum hit chance (%)
+    # Minimum hit chance (%) = 100 - gameconstants DefaultMaxEvadeChancePercent (95)
+    EVASION_MIN_HIT_CHANCE = 100.0 - get_game_constant("DefaultMaxEvadeChancePercent", 95)
     EVASION_MAX_HIT_CHANCE = 100.0  # Maximum hit chance (%)
     EVASION_ACCURACY_MULTIPLIER = 1.25  # Accuracy multiplier in formula
     EVASION_DIVISOR = 0.3  # Evasion divisor in formula
 
     # Energy Shield
     ES_BASE_RECHARGE_RATE = 12.5  # Base recharge rate (%/second) - PoE2 specific
-    ES_BASE_DELAY = 4.0  # Base delay before recharge starts (seconds) - PoE2 specific
-    ES_DELAY_BASE_VALUE = 400  # Base value for delay calculation
+    # Base delay before recharge starts (seconds): gameconstants
+    # BaseShieldRegenCooldownTimeMs (4000 ms)
+    ES_BASE_DELAY = get_game_constant("BaseShieldRegenCooldownTimeMs", 4000) / 1000.0
+    ES_DELAY_BASE_VALUE = ES_BASE_DELAY * 100  # delay = this / (100 + faster start %)
     ES_DELAY_DIVISOR_BASE = 100  # Base divisor for delay calculation
 
     # Resistances
@@ -52,8 +60,8 @@ class DefenseConstants:
     # Game text (keywordpopups.datc64, "Deflect"): "Deflection Rating provides a
     # chance to Deflect damage from Hits, preventing 40% of the damage from those
     # Hits. Exact chance to Deflect also depends on the attacker's Accuracy."
-    # 40% corroborated by gameconstants.datc64 BasePercentDamageDeflected = 40.
-    DEFLECT_BASE_DAMAGE_PREVENTED = 40.0  # % of a deflected hit's damage prevented
+    # Read from gameconstants.datc64 BasePercentDamageDeflected (40).
+    DEFLECT_BASE_DAMAGE_PREVENTED = get_game_constant("BasePercentDamageDeflected", 40)
     # The game files do not ship the chance formula or a cap. Both are per PoB:
     # src/Modules/CalcDefence.lua calcs.deflectChance (commit 76a451c47) and
     # src/Modules/Data.lua data.misc.DeflectionChanceCap = 95 (PoB marks the cap

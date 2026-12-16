@@ -16,6 +16,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
+try:
+    from ..data.game_constants import get_game_constant
+except ImportError:
+    from src.data.game_constants import get_game_constant
+
 # Configure module logger
 logger = logging.getLogger(__name__)
 
@@ -233,12 +238,16 @@ class StunCalculator:
     """
 
     # Constants
-    LIGHT_STUN_MINIMUM_THRESHOLD: float = 15.0  # Minimum 15% chance required
+    # Light Stun chances below this are 0: gameconstants LightStunMinimumChance (15)
+    LIGHT_STUN_MINIMUM_THRESHOLD: float = get_game_constant("LightStunMinimumChance", 15)
     PHYSICAL_DAMAGE_BONUS: float = 1.5  # 50% more stun for physical damage
     MELEE_ATTACK_BONUS: float = 1.5  # 50% more stun for melee attacks
     PRIMED_STATE_THRESHOLD: float = 50.0  # Primed at 50% meter
     HEAVY_STUN_THRESHOLD: float = 100.0  # Heavy Stun at 100% meter
-    HEAVY_STUN_DURATION: float = 3.0  # 3 seconds Heavy Stun duration
+    # Not in gameconstants (game data has no row for this); value from the
+    # original stun calculator (initial commit 89fcf60, pre-1.0 community
+    # figure). HeavyStunModifierDuration (16.5 s) is a different timer.
+    HEAVY_STUN_DURATION: float = 3.0
 
     def __init__(self) -> None:
         """Initialize the Stun Calculator."""

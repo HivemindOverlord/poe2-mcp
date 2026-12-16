@@ -15,6 +15,7 @@ scripts/extract_gameconstants_v1.py. Loaded lazily and cached.
     get_scaled_constant("BasePoisonDuration")        # 4 (seconds)
     get_scaled_constant("MonsterAccuracyImprovement")  # 2.6 (260 / 100)
     get_constant("MonsterAccuracyImprovement")       # {"value": 260, "divisor": 100, "scaled": 2.6}
+    get_game_constant("BasePoisonDuration", 4)       # 4.0, or the fallback if the Id is missing
 """
 
 from __future__ import annotations
@@ -118,3 +119,27 @@ def get_constant(constant_id: str, default: Any = None) -> Any:
 def get_scaled_constant(constant_id: str, default: Optional[Number] = None) -> Optional[Number]:
     """Value / Divisor for ``constant_id`` from the shipped dataset, else ``default``."""
     return get_game_constants().scaled(constant_id, default)
+
+
+_FALLBACK_WARNED: set = set()
+
+
+def get_game_constant(constant_id: str, fallback: Number) -> float:
+    """Scaled value of ``constant_id`` as a float, for calculators and knowledge text.
+
+    Calculators resolve their constants at import time, and the MCP server
+    imports them on startup, so a broken install (gameconstants.json missing
+    or the Id dropped by a patch) must not take the server down. In that case
+    this returns ``fallback`` (the last extracted game value, kept next to the
+    call) and logs one warning per Id. The dataset is read once and cached by
+    :class:`GameConstants`; calls do no I/O after the first.
+    """
+    value = get_game_constants().scaled(constant_id)
+    if value is None:
+        if constant_id not in _FALLBACK_WARNED:
+            _FALLBACK_WARNED.add(constant_id)
+            logger.warning(
+                f"gameconstants Id {constant_id!r} not available; using fallback {fallback}"
+            )
+        return float(fallback)
+    return float(value)
