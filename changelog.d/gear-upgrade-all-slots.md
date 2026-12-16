@@ -1,2 +1,0 @@
---- MCP Tools ---
-* Add slot `all` to `pob_find_gear_upgrade` modes `runes` and `corruption`: searches every gear slot that holds an item (empty, already-corrupted or socketless items are skipped with the reason), then measures every subset of the improving slots together (top 6 by single-slot gain), respecting rune "Limited to" counts across items, and reloads the best valid combination to confirm it
