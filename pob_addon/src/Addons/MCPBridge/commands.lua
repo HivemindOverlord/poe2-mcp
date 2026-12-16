@@ -1279,7 +1279,11 @@ function MCPCommands.set_group_supports(params)
     local previous = previousByName(group)
     local newGems = {}
     for _, gem in ipairs(group.gemList or {}) do
-        if not gemIsSupport(gem) then table.insert(newGems, gem) end
+        -- Keep real actives (gem data or an item-granted effect). A gem PoB
+        -- could not resolve has neither; it is dropped, or every unknown
+        -- support name a caller tries would pile up in the group.
+        local resolved = gem.gemData ~= nil or gem.grantedEffect ~= nil
+        if resolved and not gemIsSupport(gem) then table.insert(newGems, gem) end
     end
     for _, g in ipairs(params.supports) do
         table.insert(newGems, newGemFrom(g, previous, params.keep_state))

@@ -138,3 +138,19 @@ def test_client_set_group_supports_sends_command(monkeypatch):
     client.set_group_supports(3, [{"name": "Chain III", "level": 1, "quality": 0}])
     assert sent["m"] == "set_group_supports"
     assert sent["p"] == {"index": 3, "supports": [{"name": "Chain III", "level": 1, "quality": 0}]}
+
+
+def test_set_group_supports_drops_unresolved_gems(lua):
+    # An unknown support name resolves to nothing (no gem data, no granted effect).
+    # It must not survive into the next swap as if it were an active gem.
+    for name in ("Not A Real Support", "Another Unknown"):
+        result = lua.eval(
+            f'MCPCommands.set_group_supports({{ index = 1, supports = {{ {{ name = "{name}" }} }} }})'
+        )
+        assert [g["valid"] for g in result["gems"].values()] == [True, False]
+    lua.execute(
+        'MCPCommands.set_group_supports({ index = 1, supports = { { name = "Acrimony" } } })'
+    )
+    names = [_gem(lua, 1, n)["nameSpec"] for n in (1, 2)]
+    assert names == ["Essence Drain", "Acrimony"]
+    assert lua.eval("#build.skillsTab.socketGroupList[1].gemList") == 2
