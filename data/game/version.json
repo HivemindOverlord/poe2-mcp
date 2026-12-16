@@ -60,12 +60,15 @@
       "path": "data/game/skill_gems/",
       "files": [
         "skill_gems.json",
+        "granted_skills.json",
         "metadata.json"
       ],
       "record_count": 1244,
       "matched_effect_count": 872,
       "source": "PoB2 origin/dev @ 76a451c47 (2026-12-12) Gems.lua + Skills/*.lua joined view; level req / cost / spirit overlaid from datc64 (100% oracle-reconciled)",
-      "note": "Spell count 99 -> 135."
+      "note": "Spell count 99 -> 135.",
+      "granted_skills_record_count": 258,
+      "granted_skills_note": "granted_skills.json: 258 gemless granted skills (support-, gem-, passive- and item-granted, e.g. Dark Consequences, Doom Blast), pure .datc64. skill_gems.json records gain granted_by, game-file stat_sets and per-level attack base multiplier / attack speed / later-stat-set damage."
     },
     "skill_gems_v2": {
       "path": "data/game/skill_gems/",

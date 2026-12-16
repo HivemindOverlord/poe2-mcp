@@ -28,6 +28,12 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Remove the `validate_build_constraints` "300 + 50 x level" Life+ES rule (no game source; it flagged 32/37 measured endgame builds); Life/ES, PoB max hits and TotalEHP are now reported without a threshold
 * Update `reconcile_defensive_stats` to take `import_pob` output (`pob_build`) and compare max hit per damage type like-for-like with PoB: no evasion or block, unreserved life, ES (half against chaos), Ward, and mana under Mind Over Matter; PoB's composite TotalEHP is shown, not compared. Fix its stale poe.ninja/analyze_character description
 * Fix `export_pob` crashing on `import_pob` output ("cannot serialize None") and dropping every tree node, ascendancy node and item; import -> export -> import now keeps the tree, jewel sockets, weapon-set nodes, attribute choices, items and slots, skill groups and gems, the main skill, typed config inputs and notes
+* Add gemless granted skills to `inspect_spell_gem`: skills granted by supports (Dark Consequences from Doedre's Undoing, Doom Blast from Impending Doom, Plague Burst), secondary skills of active gems, and their sources. Each skill shows a Granted By section naming the support, gem, ascendancy node or unique item
+* Fix `inspect_spell_gem` returning `Error: 0` for Doom Blast and Plague Burst (dict-shaped stat-set levels were indexed with integers)
+* Add a `level` argument to `inspect_spell_gem`
+* Show base damage for every stat set in `inspect_spell_gem`, with damage over time per second (Essence Drain's 455/s DoT at level 20 was hidden), and show attack damage effectiveness and attack speed per level for attacks
+* Add `include_granted` and `gem_types` to `list_all_spells`: list granted skills labelled with their source, and list attacks or other skill kinds. Attacks show their level-20 base multiplier and attack speed. An unknown `gem_types` value returns an error listing the known kinds, and filters that match nothing no longer fall back to the legacy skill file
+* Show the skill a support grants in `inspect_support_gem` (`grants_skills`)
 
 --- Docker ---
 * Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
@@ -46,6 +52,10 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 
 --- Database ---
 * Add per-level `base_damage` and game-sourced `crit_chance` to `skill_gems.json`, read from `grantedeffectstatsetsperlevel.datc64` (newly decoded columns: crit @20, resolved values @28, float stats @92). Reconciled against the PoB oracle: 9,960 values match, 277 are PoB's monster-level multiplier form, 2 differ (a monster Fireball), and no player skill differs. Crit chance matches 4,281/4,281
+* Add `data/game/skill_gems/granted_skills.json`: 258 gemless granted skills from the game files (`grantedeffects`, `activeskills`, `gemeffects.AdditionalGrantedEffects`, `passiveskills.GrantedSkill`, `modgrantedskills`, `iteminherentskills`), with per-level base damage, crit, cost and cooldown. Damage matches the PoB oracle 3,560/3,560 and crit 1,327/1,327
+* Add `granted_by` to 301 `skill_gems.json` records (item-, ascendancy- and base-item-granted skills) and `grants_skills` to every `support_gems.json` record
+* Add per-level `base_multiplier`, `attack_speed_multiplier`, `attack_time_ms`, `stat_set_damage` and `stat_set_base_multiplier` to `skill_gems.json` from `grantedeffectstatsetsperlevel` @176 and `grantedeffectsperlevel` @56/@80. Reconciled against the PoB oracle: base multiplier 12,764/12,764, later-stat-set base multiplier 6,184/6,184, attack speed 4,777/4,777, cooldown 7,646/7,646, later-stat-set damage 4,960 match, 11 PoB multiplier form, 2 differ (one Djinn minion skill). Later stat sets are paired with PoB's by label, since PoB drops the game's Hidden sets
+* Replace `skill_gems.json` `stat_sets` with game-file stat sets (labels, effectiveness, constant stats). The PoB-Lua extractor had emitted `{index: N}` placeholders that hid every stat set after the first
 
 --- Knowledge ---
 * Rewrite the Runic Ward entry from the 1.0 game definition (`keywordpopups.datc64`): it only absorbs damage that would take Life to 0, regenerates 5% per second by default, prevents Culling on monsters, and comes from Runeforging at the Verisium Anvil. Replaces the 0.5 placeholder

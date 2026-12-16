@@ -46,6 +46,7 @@ from src.parsers.specifications.skill_gems_spec import load_skill_gem_tables  # 
 EXTRACTED = PROJECT_ROOT / "data" / "extracted"
 SKILL_GEMS_DIR = PROJECT_ROOT / "data" / "game" / "skill_gems"
 SUPPORT_GEMS_DIR = PROJECT_ROOT / "data" / "game" / "support_gems"
+UNIQUES_JSON = PROJECT_ROOT / "data" / "game" / "uniques" / "uniques.json"
 
 PATCH = {
     "patch_version": "1.0",
@@ -77,7 +78,7 @@ def level_req_at(reqs: Dict[int, int], level: int) -> int:
 # ----------------------------------------------------------------------------
 
 
-def build_support_gems(gems, sgt, get) -> Dict[str, Dict[str, Any]]:
+def build_support_gems(gems, sgt, get, skill_effects=None) -> Dict[str, Dict[str, Any]]:
     """Support gems keyed by granted-effect id (the pre-1.0 key scheme)."""
     ge_rows = sgt._rows("grantedeffects")
     ge_index = {r["id"]: i for i, r in enumerate(ge_rows)}
@@ -169,6 +170,13 @@ def build_support_gems(gems, sgt, get) -> Dict[str, Dict[str, Any]]:
                 t for t in types(ge["support_types"]) if t not in ("AND", "OR", "NOT")
             ],
             "effects": effects,
+            # Skills this support grants (GemEffects.AdditionalGrantedEffects),
+            # e.g. Doedre's Undoing -> Dark Consequences.
+            "grants_skills": [
+                {"effect_id": a, "name": (skill_effects or {}).get(a, {}).get("name") or a}
+                for a in eff["additional_granted_effect_ids"]
+                if not (skill_effects or {}).get(a, {}).get("is_support")
+            ],
         }
     return out
 
@@ -386,6 +394,294 @@ def overlay_skill_gems(
     return counts
 
 
+GRANTED_KINDS = ("Attack", "Spell", "Minion", "Buff", "Warcry", "Trap", "Totem")
+
+
+def granted_kind(skill_types: List[str]) -> str:
+    """Coarse kind for a gemless granted skill, from its activeskills types."""
+    for kind in GRANTED_KINDS:
+        if kind in skill_types:
+            return kind
+    return "Skill"
+
+
+def load_unique_names_by_mod(path: Path) -> Dict[str, List[str]]:
+    """mod id -> unique item names, from the canonical uniques.json.
+
+    Read-only. Which mods a unique has comes from PoB Export (the client does
+    not ship that link; see uniques.json mod_membership_source), so item
+    sources resolved through it are labelled per record.
+    """
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out: Dict[str, List[str]] = {}
+    for u in data.get("uniques", []):
+        for mid in u.get("mod_ids") or []:
+            if u.get("name") and u["name"] not in out.setdefault(mid, []):
+                out[mid].append(u["name"])
+    return out
+
+
+def resolve_sources(srcs: List[dict], unique_by_mod: Dict[str, List[str]]) -> List[dict]:
+    """Attach unique item names to item_mod sources (labelled as PoB-sourced)."""
+    out = []
+    for src in srcs:
+        src = dict(src)
+        if src["type"] == "item_mod":
+            names = unique_by_mod.get(src["mod_id"]) or []
+            if names:
+                src["uniques"] = names
+                src["uniques_source"] = "pob2_export_mod_ids"
+        out.append(src)
+    return out
+
+
+def level_entry(effect: dict, lvl: int) -> Dict[str, Any]:
+    """Per-level game-file values of one effect, in skill_gems.json level form.
+
+    Set 1 (the primary stat set) supplies base_damage / crit_chance /
+    base_multiplier; later stat sets are kept separately under
+    stat_set_damage / stat_set_base_multiplier keyed by set index.
+    """
+    src = effect["levels"].get(lvl) or {}
+    out: Dict[str, Any] = {}
+    for k in ("cooldown", "attack_speed_multiplier", "attack_time_ms"):
+        if k in src:
+            out[k] = src[k]
+    sets = src.get("sets") or {}
+    primary = sets.get(1) or {}
+    for k in ("base_damage", "crit_chance", "base_multiplier"):
+        if k in primary:
+            out[k] = primary[k]
+    extra_dmg = {str(n): v["base_damage"] for n, v in sets.items() if n > 1 and "base_damage" in v}
+    if extra_dmg:
+        out["stat_set_damage"] = extra_dmg
+    extra_mult = {
+        str(n): v["base_multiplier"] for n, v in sets.items() if n > 1 and "base_multiplier" in v
+    }
+    if extra_mult:
+        out["stat_set_base_multiplier"] = extra_mult
+    return out
+
+
+def game_stat_sets(effect: dict) -> List[dict]:
+    return [dict(ss) for ss in effect["stat_sets"]]
+
+
+SUPPORT_CONTEXT_RE = re.compile(r"<<support_context_(\w+)>>")
+
+
+def display_name(name: str, srcs: List[dict]) -> str:
+    """Fill the runtime placeholders some granted-skill names carry.
+
+    "Living Bolt (<<support_context_spell>>)" -> "Living Bolt (Spell)";
+    "Command: {0}" (filled in-game with the minion's name) -> "Command: <gem>"
+    when a single gem grants it.
+    """
+    name = SUPPORT_CONTEXT_RE.sub(lambda m: m.group(1).replace("_", " ").title(), name)
+    if "{0}" in name:
+        gems = [s["name"] for s in srcs if s["type"] in ("gem", "support") and s.get("name")]
+        name = name.replace("{0}", gems[0] if len(gems) == 1 else "<minion>")
+    return " ".join(name.split())
+
+
+def build_granted_skills(
+    v1: dict,
+    effects: Dict[str, dict],
+    sources: Dict[str, List[dict]],
+    unique_by_mod: Dict[str, List[str]],
+    typed_costs: Dict[str, Dict[int, Dict[str, int]]],
+) -> List[Dict[str, Any]]:
+    """Gemless granted skills: effects some gem/support/passive/item grants
+    that have no record of their own in skill_gems.json (support-granted
+    Dark Consequences, Doom Blast, Plague Burst; secondary skills of active
+    gems such as minion commands). Pure .datc64.
+    """
+    have = {(r.get("granted_effect") or {}).get("effect_id") for r in v1["skill_gems"]}
+    out = []
+    for eid in sorted(sources):
+        e = effects.get(eid)
+        if eid in have or e is None or e["is_support"]:
+            continue
+        name = e["name"]
+        if not name or UNRELEASED_RE.match(name) or name.startswith("["):
+            continue
+        levels: Dict[str, Any] = {}
+        for lvl in sorted(set(e["levels"]) | set(typed_costs.get(eid, {}))):
+            entry = level_entry(e, lvl)
+            costs = typed_costs.get(eid, {}).get(lvl)
+            if costs:
+                first = next(iter(costs.items()))
+                entry["cost"] = {"type": first[0], "value": first[1]}
+                entry["costs"] = dict(costs)
+            levels[str(lvl)] = entry
+        srcs = resolve_sources(sources[eid], unique_by_mod)
+        out.append(
+            {
+                "effect_id": eid,
+                "name": display_name(name, srcs),
+                "gem_type": "Granted",
+                "granted_skill_kind": granted_kind(e["skill_types"]),
+                "description": e["description"] or None,
+                "tags": [t.lower() for t in e["skill_types"]],
+                "granted_by": srcs,
+                "max_level": max((int(k) for k in levels), default=0),
+                "granted_effect": {
+                    "effect_id": eid,
+                    "active_skill_id": e["active_skill_id"],
+                    "skill_types": e["skill_types"],
+                    "cast_time": e["cast_time"],
+                    "levels": levels,
+                    "stat_sets": game_stat_sets(e),
+                },
+            }
+        )
+    return out
+
+
+def overlay_effect_details(
+    v1: dict,
+    effects: Dict[str, dict],
+    sources: Dict[str, List[dict]],
+    unique_by_mod: Dict[str, List[str]],
+) -> Dict[str, int]:
+    """Game-file stat sets, attack multipliers, per-set damage and granted_by
+    onto every skill_gems.json record.
+
+    stat_sets is replaced wholesale: the PoB-Lua extractor emitted stray
+    {index: N} placeholders (it matched the nested levels table), which hid
+    every set after the first (Essence Drain's DoT set).
+    """
+    counts = {"stat_sets": 0, "levels": 0, "granted_by": 0}
+    for rec in v1["skill_gems"]:
+        ge = rec.get("granted_effect") or {}
+        e = effects.get(ge.get("effect_id"))
+        if e is None:
+            continue
+        ge["stat_sets"] = game_stat_sets(e)
+        counts["stat_sets"] += 1
+        for lvl_s, lv in (ge.get("levels") or {}).items():
+            for k in (
+                "attack_speed_multiplier",
+                "attack_time_ms",
+                "base_multiplier",
+                "stat_set_damage",
+                "stat_set_base_multiplier",
+            ):
+                lv.pop(k, None)
+            game = level_entry(e, int(lvl_s))
+            for k in (
+                "attack_speed_multiplier",
+                "attack_time_ms",
+                "base_multiplier",
+                "stat_set_damage",
+                "stat_set_base_multiplier",
+            ):
+                if k in game:
+                    lv[k] = game[k]
+            counts["levels"] += 1
+        rec.pop("granted_by", None)
+        if sources.get(ge["effect_id"]):
+            rec["granted_by"] = resolve_sources(sources[ge["effect_id"]], unique_by_mod)
+            counts["granted_by"] += 1
+    return counts
+
+
+def align_later_sets(game_sets: List[dict], pob_sets: List[dict]) -> Dict[int, int]:
+    """PoB stat-set index (2..) -> game stat-set index, matched by label.
+
+    PoB drops the game's "Hidden" sets and can reorder the rest (Perforate:
+    game Strikes/Hidden/Hidden/Drill/..., PoB Strikes/Drill/...), so a
+    positional comparison pairs the wrong sets. Each game set is used once;
+    a PoB set whose label has no game counterpart is left out.
+    """
+    free = [(ss["index"], ss.get("label")) for ss in game_sets if ss.get("index", 0) > 1]
+    out: Dict[int, int] = {}
+    for pob_idx, ss in enumerate(pob_sets[1:], start=2):
+        label = ss.get("label")
+        for j, (gidx, glabel) in enumerate(free):
+            if label and glabel == label:
+                out[pob_idx] = gidx
+                del free[j]
+                break
+    return out
+
+
+def reconcile_details(effects: Dict[str, dict], v2_skills: dict) -> Dict[str, Any]:
+    """Compare attack base multiplier, attack speed multiplier, cooldown and
+    later-stat-set damage / base multiplier against the PoB oracle
+    (skill_gems_v2.json). Later sets are paired by label (align_later_sets)."""
+    out = {
+        k: collections.Counter()
+        for k in (
+            "base_multiplier",
+            "attack_speed",
+            "cooldown",
+            "set_damage",
+            "set_base_multiplier",
+        )
+    }
+    mismatches: List[tuple] = []
+    for eid, e in effects.items():
+        rec = v2_skills.get(eid)
+        if not isinstance(rec, dict) or not isinstance(rec.get("levels"), list):
+            continue
+        for n, pl in enumerate(rec["levels"], start=1):
+            if not isinstance(pl, dict):
+                continue
+            game = level_entry(e, n)
+            for key, pkey, gkey in (
+                ("base_multiplier", "baseMultiplier", "base_multiplier"),
+                ("attack_speed", "attackSpeedMultiplier", "attack_speed_multiplier"),
+                ("cooldown", "cooldown", "cooldown"),
+            ):
+                pv, gv = pl.get(pkey), game.get(gkey)
+                if pv is None and gv is None:
+                    continue
+                ok = pv is not None and gv is not None and abs(float(pv) - float(gv)) < 1e-6
+                out[key]["match" if ok else "mismatch"] += 1
+                if not ok:
+                    mismatches.append((key, eid, n, pv, gv))
+        sets = rec.get("statSets") or []
+        aligned = align_later_sets(e["stat_sets"], sets)
+        for pob_idx, ss in enumerate(sets[1:], start=2):
+            idx = aligned.get(pob_idx)
+            if idx is None:
+                continue
+            names = ss.get("stats") or []
+            plevels = ss.get("levels")
+            if not isinstance(plevels, list):
+                continue
+            for n, pl in enumerate(plevels, start=1):
+                gset = ((e["levels"].get(n) or {}).get("sets") or {}).get(idx) or {}
+                if isinstance(pl, dict):
+                    pv, gv = pl.get("baseMultiplier"), gset.get("base_multiplier")
+                    if pv is not None or gv is not None:
+                        ok = pv is not None and gv is not None and abs(pv - gv) < 1e-6
+                        out["set_base_multiplier"]["match" if ok else "mismatch"] += 1
+                        if not ok:
+                            mismatches.append(("set_base_multiplier", eid, n, pv, gv))
+                for stat, gv in (gset.get("base_damage") or {}).items():
+                    if stat not in names or not isinstance(pl, dict):
+                        continue
+                    # PoB concatenates the base set's stats in front of a
+                    # later set's own (zeroing the inherited copies), so a
+                    # set's own value is the LAST occurrence of the stat.
+                    pos = len(names) - names[::-1].index(stat)
+                    pv = pl.get(str(pos))
+                    if not isinstance(pv, (int, float)):
+                        continue
+                    if abs(pv - gv) < 1e-6:
+                        out["set_damage"]["match"] += 1
+                    elif abs(pv - round(pv)) > 1e-6:
+                        out["set_damage"]["pob_multiplier_form"] += 1
+                    else:
+                        out["set_damage"]["mismatch"] += 1
+                        mismatches.append(("set_damage", eid, n, pv, gv))
+    return {"summary": {k: dict(v) for k, v in out.items()}, "mismatches": mismatches}
+
+
 def write_json(path: Path, payload: Any) -> tuple:
     text = json.dumps(payload, indent=2, ensure_ascii=False)
     path.write_text(text, encoding="utf-8")
@@ -417,6 +713,13 @@ def main() -> int:
     for k, v in rec_dmg["summary"].items():
         print(f"  oracle {k:<10} {v}")
     rec["damage"] = rec_dmg
+    effects = sgt.skill_effects()
+    sources = sgt.granted_skill_sources()
+    unique_by_mod = load_unique_names_by_mod(UNIQUES_JSON)
+    rec_det = reconcile_details(effects, v2)
+    for k, v in rec_det["summary"].items():
+        print(f"  oracle {k:<16} {v}")
+    rec["details"] = rec_det
     for k, v in rec["summary"].items():
         print(
             f"  oracle {k:<10} gems {v['gem_match']}/{v['gems']} ({v['gem_pct']}%)  levels {v['level_match']}/{v['levels']} ({v['level_pct']}%)"
@@ -430,7 +733,7 @@ def main() -> int:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # 2. Support gems (pure .datc64).
-    supports = build_support_gems(gems, sgt, get)
+    supports = build_support_gems(gems, sgt, get, effects)
     SUPPORT_GEMS_DIR.mkdir(parents=True, exist_ok=True)
     n_bytes, sha = write_json(
         SUPPORT_GEMS_DIR / "support_gems.json",
@@ -481,6 +784,7 @@ def main() -> int:
                 "Top-level keys: metadata, support_gems (keyed by granted-effect id, e.g. SupportWildfirePlayer).",
                 "name = '<gem display name> Support' (back-compat); gem_name = the in-game base item name.",
                 "effects = {stat_id: value} from grantedeffectstatsets ConstantStats + level-1 AdditionalStats (+ boolean stats as true). Raw stat ids, not rendered text.",
+                "grants_skills = [{effect_id, name}] from gemeffects.AdditionalGrantedEffects (non-support effects only); full records in data/game/skill_gems/granted_skills.json.",
                 "cost_multiplier = GEPL CostMultiplier (null when 100). spirit_cost = GEPL SpiritReservation @84.",
                 "require/add/exclude_skill_types from grantedeffects SupportTypes/AddTypes/ExcludeTypes (activeskilltype ids; AND/OR/NOT are RPN operators). compatible_with = require list minus operators.",
                 "gem_family from supportgems.Family -> supportgemfamily (one support per family per skill).",
@@ -494,6 +798,60 @@ def main() -> int:
     # 3. Overlay .datc64 per-level values onto PoB-sourced skill_gems.json.
     if not args.no_overlay:
         counts = overlay_skill_gems(v1, gems, get, damage)
+        det_counts = overlay_effect_details(v1, effects, sources, unique_by_mod)
+        print(f"  skill_gems.json detail overlay: {det_counts}")
+        granted = build_granted_skills(
+            v1, effects, sources, unique_by_mod, get.typed_costs_by_effect_id()
+        )
+        rec_granted = reconcile_damage(
+            {g["effect_id"]: damage[g["effect_id"]] for g in granted if g["effect_id"] in damage},
+            v2,
+        )
+        g_bytes, g_sha = write_json(
+            SKILL_GEMS_DIR / "granted_skills.json",
+            {
+                "metadata": {
+                    "dataset": "granted_skills",
+                    **PATCH,
+                    "extracted_at": now,
+                    "extractor": "scripts/extract_gems_datc64_v3.py",
+                    "record_count": len(granted),
+                    "by_source_type": dict(
+                        collections.Counter(s["type"] for g in granted for s in g["granted_by"])
+                    ),
+                    "damage_reconciliation": rec_granted["summary"],
+                    "source_files": [
+                        f"Bundles2/data/balance/{t}.datc64"
+                        for t in (
+                            "grantedeffects",
+                            "grantedeffectsperlevel",
+                            "grantedeffectstatsets",
+                            "grantedeffectstatsetsperlevel",
+                            "grantedeffectlabels",
+                            "activeskills",
+                            "activeskilltype",
+                            "gemeffects",
+                            "skillgems",
+                            "passiveskills",
+                            "modgrantedskills",
+                            "iteminherentskills",
+                            "stats",
+                        )
+                    ],
+                    "schema_notes": [
+                        "One record per gemless granted skill: an effect granted by a support (gemeffects.AdditionalGrantedEffects), a secondary effect of an active gem, a passive, or an item, that has no record of its own in skill_gems.json.",
+                        "gem_type is always 'Granted'; granted_skill_kind is the first of Attack/Spell/Minion/Buff/Warcry/Trap/Totem in the activeskills types, else 'Skill'.",
+                        "granted_by = [{type: support|gem|passive|item_mod|base_item, ...}]. item_mod sources name uniques via uniques.json mod_ids, which come from PoB Export (uniques_source: pob2_export_mod_ids).",
+                        "granted_effect.levels uses the skill_gems.json level form (base_damage / crit_chance / base_multiplier from stat set 1; stat_set_damage / stat_set_base_multiplier for later sets keyed by set index; cost/costs; cooldown seconds; attack_speed_multiplier %). Granted skills have no level requirement of their own.",
+                    ],
+                    "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline.",
+                },
+                "granted_skills": granted,
+            },
+        )
+        print(
+            f"  granted_skills.json: {len(granted)} records, damage oracle {rec_granted['summary']}"
+        )
         n_bytes, sha = write_json(v1_path, v1)
         meta_path = SKILL_GEMS_DIR / "metadata.json"
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -510,7 +868,12 @@ def main() -> int:
                         "granted_effect.levels[*].spirit_reservation_flat",
                         "granted_effect.levels[*].crit_chance",
                         "granted_effect.levels[*].base_damage (added; not in PoB's v1 view)",
+                        "granted_effect.levels[*].base_multiplier / attack_speed_multiplier / attack_time_ms",
+                        "granted_effect.levels[*].stat_set_damage / stat_set_base_multiplier (stat sets after the first)",
+                        "granted_effect.stat_sets (replaced: game-file labels, effectiveness, constant stats)",
+                        "granted_by (support / gem / passive / item sources)",
                     ],
+                    "detail_reconciliation": rec_det["summary"],
                     "damage_reconciliation": rec_dmg["summary"],
                     "records_overlaid": counts["overlaid"],
                     "levels_changed_vs_pob": counts["levels_changed"],

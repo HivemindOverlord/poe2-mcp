@@ -8,7 +8,13 @@ Data flow: grantedeffectstatsetsperlevel.datc64
 
 base_damage is {stat_id: value}: spell_/secondary_ minimum/maximum_base_<type>_damage
 (hit damage) and base_<type>_damage_to_deal_per_minute (damage over time).
-Values come from the skill's primary stat set only.
+Hits come from the skill's primary stat set. Damage over time also counts the
+skill's later stat sets (levels[N].stat_set_damage), where skills such as
+Essence Drain keep their DoT.
+
+Gemless granted skills (data/game/skill_gems/granted_skills.json: support-,
+item- and ascendancy-granted effects such as Dark Consequences) resolve here
+too, by effect id.
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ SKILL_GEMS_PATH = (
     / "skill_gems"
     / "skill_gems.json"
 )
+GRANTED_SKILLS_PATH = SKILL_GEMS_PATH.with_name("granted_skills.json")
 
 _HIT = re.compile(r"^(?:spell|secondary)_(minimum|maximum)_base_(\w+?)_damage$")
 _DOT = re.compile(r"^base_(\w+?)_damage_to_deal_per_minute$")
@@ -74,17 +81,36 @@ def parse_base_damage(effect_id: str, level: int, base_damage: dict) -> SkillBas
 
 
 @lru_cache(maxsize=1)
+def load_granted_skills() -> list:
+    """Records of data/game/skill_gems/granted_skills.json ([] if absent)."""
+    if not GRANTED_SKILLS_PATH.exists():
+        return []
+    with open(GRANTED_SKILLS_PATH, "r", encoding="utf-8") as f:
+        return json.load(f).get("granted_skills", [])
+
+
+@lru_cache(maxsize=1)
 def _levels_by_effect() -> Dict[str, dict]:
-    if not SKILL_GEMS_PATH.exists():
-        return {}
-    with open(SKILL_GEMS_PATH, "r", encoding="utf-8") as f:
-        gems = json.load(f).get("skill_gems", [])
+    gems: list = []
+    if SKILL_GEMS_PATH.exists():
+        with open(SKILL_GEMS_PATH, "r", encoding="utf-8") as f:
+            gems = json.load(f).get("skill_gems", [])
     out: Dict[str, dict] = {}
-    for gem in gems:
+    for gem in list(gems) + load_granted_skills():
         ge = gem.get("granted_effect") or {}
         if ge.get("effect_id") and ge.get("levels"):
             out.setdefault(ge["effect_id"], ge["levels"])
     return out
+
+
+def level_key(levels: dict, level: int) -> Optional[str]:
+    """The key of ``levels`` to use for gem ``level``: exact, else the highest
+    level at or below it. None when every level is above it."""
+    key = str(level)
+    if key in levels:
+        return key
+    below = [n for n in (int(k) for k in levels if str(k).isdigit()) if n <= level]
+    return str(max(below)) if below else None
 
 
 def get_base_damage(effect_id: str, level: int = 20) -> Optional[SkillBaseDamage]:
@@ -96,14 +122,20 @@ def get_base_damage(effect_id: str, level: int = 20) -> Optional[SkillBaseDamage
     levels = _levels_by_effect().get(effect_id)
     if not levels:
         return None
-    key = str(level)
-    if key not in levels:
-        numeric = sorted(int(k) for k in levels if str(k).isdigit())
-        below = [n for n in numeric if n <= level]
-        if not below:
-            return None
-        key = str(below[-1])
-    entry = levels.get(key) or {}
-    if not entry.get("base_damage"):
+    key = level_key(levels, level)
+    if key is None:
         return None
-    return parse_base_damage(effect_id, int(key), entry["base_damage"])
+    entry = levels.get(key) or {}
+    extra = entry.get("stat_set_damage") or {}
+    if not entry.get("base_damage") and not extra:
+        return None
+    out = parse_base_damage(effect_id, int(key), entry.get("base_damage") or {})
+    # Later stat sets: add their DoT only. Their hits are alternative or
+    # secondary hits (shards, explosions) and would double-count.
+    for set_damage in extra.values():
+        dot = parse_base_damage(effect_id, int(key), set_damage).dot_per_second
+        for dtype, dps in dot.items():
+            out.dot_per_second[dtype] = out.dot_per_second.get(dtype, 0) + dps
+    if not out.hit and not out.dot_per_second:
+        return None
+    return out
