@@ -54,6 +54,7 @@ try:
     from .data.fresh_data_provider import get_fresh_data_provider
     from .data.item_search import format_search_results
     from .data.item_search import search_items as search_canonical_items
+    from .data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from .data.skill_damage import (
         get_base_damage,
         level_key,
@@ -112,6 +113,7 @@ except ImportError:
     from src.data.fresh_data_provider import get_fresh_data_provider
     from src.data.item_search import format_search_results
     from src.data.item_search import search_items as search_canonical_items
+    from src.data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from src.data.skill_damage import (
         get_base_damage,
         level_key,
@@ -7113,6 +7115,19 @@ Consider:
                         }
                     )
 
+            if any(
+                self._resolve_resistance(data, e) is not None for e in ("fire", "cold", "lightning")
+            ):
+                try:
+                    notes.append(
+                        "Elemental resistances are checked as given, i.e. already including "
+                        f"the area-level penalty ({get_resistance_penalty()}% from area level "
+                        f"{endgame_area_level()}, maps; resistancepenaltyperarealevel.datc64). "
+                        "PoB applies it by default"
+                    )
+                except (OSError, ValueError, KeyError) as e:
+                    logger.warning(f"Resistance penalty table unavailable: {e}")
+
             # Chaos res: floor check only — PoE2 builds commonly run low/negative
             # chaos res by choice; only the -60% floor is a hard violation.
             chaos_res = self._resolve_resistance(data, "chaos")
@@ -9040,6 +9055,15 @@ Could not extract account and character from URL.
                     f"(monster level {state.get('area_level')}, seed {state.get('area_seed')})\n"
                 )
                 response += "  *(area code is the game's internal id, not the display name)*\n"
+                if state.get("area_level") is not None:
+                    try:
+                        penalty = get_resistance_penalty(state["area_level"])
+                        response += (
+                            f"- **Elemental resistance penalty at area level "
+                            f"{state['area_level']}:** {penalty}%\n"
+                        )
+                    except (OSError, ValueError, KeyError, TypeError) as e:
+                        logger.warning(f"Resistance penalty lookup failed: {e}")
             else:
                 response += "- **Current area:** (unknown)\n"
 

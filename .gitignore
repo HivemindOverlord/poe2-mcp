@@ -339,6 +339,7 @@ scripts/extract_*.py
 !scripts/extract_uniques_data.py
 !scripts/extract_base_items_v1.py
 !scripts/extract_keyword_popups_v1.py
+!scripts/extract_resistance_penalty_v1.py
 # 1.0 extraction pipeline (reproducibility: these regenerate data/game/*)
 !scripts/extract_ascendancies_v2.py
 !scripts/extract_fresh_gamedata.py

@@ -4450,7 +4450,8 @@ NEGATIVE RESISTANCE:
 - Resistances CAN go negative
 - Negative resistance means you take MORE damage
 - -50% fire res = you take 150% fire damage!
-- Campaign penalty: -30% to all elemental res after Act 5 equivalent
+- Area-level penalty: elemental res is lowered as area level rises, reaching
+  -60% from area level 65 (maps)
 """,
             how_it_works="""
 1. Incoming damage of a type is checked against your resistance
@@ -4458,10 +4459,13 @@ NEGATIVE RESISTANCE:
 3. Resistance is capped at your maximum (default 75%)
 4. Can go negative (acts as damage amplification)
 
-RESISTANCE PENALTY:
-- After certain story progression, you get -30% to elemental resistances
-- This is permanent and must be overcome with gear/passives
-- Chaos resistance has no penalty (but also fewer sources)
+RESISTANCE PENALTY (resistancepenaltyperarealevel.datc64, 1.0):
+- Your Fire, Cold and Lightning resistances are lowered by area level:
+  0% at area level 1-15, -10% at 16-32, -20% at 33-44, -30% at 45-53,
+  -40% at 54-59, -50% at 60-64, -60% from area level 65 (maps)
+- Endgame builds must overcome the full -60% with gear/passives to reach 75%
+- Chaos resistance is not an elemental resistance and is not lowered
+  (but has fewer sources)
 
 OVERCAPPING:
 - Getting resistance ABOVE your cap (e.g., 120% fire res with 75% cap)
@@ -4486,7 +4490,7 @@ Example - Normal resistance:
 
 Example - Negative resistance:
 - 1000 fire damage incoming
-- -30% fire resistance (uncapped campaign)
+- -30% fire resistance (e.g. no fire res gear at area level 65+: 30% - 60%)
 - Damage taken = 1000 x (1 - (-0.30)) = 1000 x 1.30 = 1300 damage!
 
 Example - Overcapping:
@@ -4513,7 +4517,8 @@ Maximum Resistance Value:
                 "Can resistance go negative?": "YES! Negative resistance means you take MORE damage. Very dangerous!",
                 "What is overcapping?": "Having resistance above your cap. Protects against resistance reduction effects.",
                 "How much overcap do I need?": "10-20% recommended for endgame. More for curse-heavy content.",
-                "Is chaos resistance important?": "Yes, but often neglected. No campaign penalty but also fewer sources. 0%+ recommended for endgame.",
+                "What is the resistance penalty?": "Elemental resistances are lowered by area level (resistancepenaltyperarealevel.datc64): 0% up to area level 15, then -10% at 16, -20% at 33, -30% at 45, -40% at 54, -50% at 60 and -60% from area level 65 (maps). Chaos resistance is not lowered.",
+                "Is chaos resistance important?": "Yes, but often neglected. Not lowered by the area-level penalty, but has fewer sources. 0%+ recommended for endgame.",
             },
             related_mechanics=[
                 "penetration",
@@ -4524,7 +4529,7 @@ Maximum Resistance Value:
             ],
             important_notes=[
                 "Default cap: 75%, hard cap: 90%",
-                "Campaign penalty: -30% to elemental resistances",
+                "Area-level penalty to elemental resistances: up to -60% from area level 65 (maps)",
                 "Negative resistance = take MORE damage",
                 "Overcapping protects against resistance reduction",
                 "Each 1% max res above 75% is extremely valuable",
@@ -4535,7 +4540,7 @@ CHANGES from PoE1:
 - Core mechanics identical
 - Same 75% default cap, 90% hard cap
 - Same overcapping benefits
-- Campaign penalty timing may differ
+- Penalty grows in -10% steps with area level, -60% from area level 65
 - Resistance sources adjusted for PoE2 gear
 """,
         )
