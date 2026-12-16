@@ -321,6 +321,9 @@ data/*_extracted*.json
 data/*_binary*.json
 data/*_positions*.json
 data/pob_*.json
+# 0.3-era gem databases (scraped); runtime reads data/game/ since 1.0
+data/poe2_spell_gems_database.json
+data/poe2_support_gems_database.json
 data/reverse_*.json
 data/spirit_costs.*
 data/base_items_validation.json
