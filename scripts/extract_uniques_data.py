@@ -58,6 +58,8 @@ STATDESC_DIR = BASE_DIR / "data" / "extracted" / "data" / "statdescriptions"
 MODS_JSON = BASE_DIR / "data" / "game" / "mods" / "mods.json"
 BASES_JSON = BASE_DIR / "data" / "game" / "base_items" / "base_items.json"
 OUT_PATH = BASE_DIR / "data" / "game" / "uniques" / "uniques.json"
+# Tooltip text seen on live 1.0 items (scripts/collect_unique_live_text_v1.py).
+LIVE_OBS_PATH = BASE_DIR / "data" / "game" / "uniques" / "live_item_observations.json"
 # Second copy consumed by the static GitHub Pages unique-browser
 # (web/static/uniques.html). Written from the same payload on every run.
 WEB_OUT_PATH = BASE_DIR / "web" / "static" / "data" / "uniques.json"
@@ -158,7 +160,8 @@ def game_file_unique_stash() -> Dict[str, Dict]:
     Offsets (PoB spec.lua used as layout oracle only; widths verified on 1.0):
       uniquestashlayout (83 B): Words@0, ItemVisualIdentity@16,
                                 UniqueStashTypes@32, IsAlternateArt@82
-      words (64 B): Text@4      uniquestashtypes (53 B): Name@28
+      words (64 B): Text@4, Text2@48 (second spelling; the live item name for
+                    e.g. Byrnabas / Reverie)   uniquestashtypes (53 B): Name@28
       itemvisualidentity: Id@0, DDSFile@8     flavourtext (18 B): Id@0, Text@10
     """
     try:
@@ -185,7 +188,9 @@ def game_file_unique_stash() -> Dict[str, Dict]:
             continue  # keep the primary-art row
         vis_id = ivi.string(vk, 0) if vk is not None and vk < ivi.rows else None
         text = flavour.get(vis_id) if vis_id else None
+        text2 = words.string(wk, 48)
         out[name] = {
+            "alt_name": text2 if text2 and text2 != name and text2.isprintable() else None,
             "category": type_names[tk] if tk is not None and tk < len(type_names) else None,
             "internal_id": vis_id,
             "art": ivi.string(vk, 8) if vis_id else None,
@@ -232,6 +237,39 @@ def _fmt_range(lo: Dict, hi: Dict, sign: str) -> str:
     return (
         f"{'+' if sign == '+' else ''}({csdm._fmt(x['v'], x['fmt'])}-{csdm._fmt(y['v'], y['fmt'])})"
     )
+
+
+def _fill_variant(variant, lo_raw: List[int], hi_raw: List[int]) -> str:
+    """Substitute one csd variant's placeholders with roll ranges (lo..hi)."""
+    lv = [{"v": x, "fmt": "d"} for x in lo_raw]
+    hv = [{"v": x, "fmt": "d"} for x in hi_raw]
+    for key, idx in variant.handlers:
+        csdm._apply_handler(lv, key, idx)
+        csdm._apply_handler(hv, key, idx)
+
+    def sub_indexed(m: re.Match) -> str:
+        i = int(m.group(1))
+        if i >= len(lv):
+            return m.group(0)
+        return _fmt_range(lv[i], hv[i], m.group(2) or "")
+
+    text = re.sub(r"\{(\d)(?::([+\-]?)d)?\}", sub_indexed, variant.text)
+    text = re.sub(
+        r"\{(?::([+\-]?)d)?\}", lambda m: _fmt_range(lv[0], hv[0], m.group(1) or ""), text
+    )
+    return text.replace("%%", "%")
+
+
+def _merge_span(low_line: str, high_line: str) -> str:
+    """'20% reduced Charm Charges gained' + '20% increased Charm Charges gained'
+    -> '20% reduced to 20% increased Charm Charges gained' (shared tail once)."""
+    a, b = low_line.split(), high_line.split()
+    tail = 0
+    while tail < min(len(a), len(b)) - 1 and a[-1 - tail] == b[-1 - tail]:
+        tail += 1
+    if not tail:
+        return f"{low_line} to {high_line}"
+    return f"{' '.join(a[:-tail])} to {' '.join(b[:-tail])} {' '.join(a[-tail:])}"
 
 
 class ModRenderer:
@@ -349,30 +387,45 @@ class ModRenderer:
         for (_d, _b), block in sorted(picked.items(), key=lambda kv: (-kv[0][0], kv[0][1])):
             lo_raw = [int(lo.get(s, 0)) for s in block.stats]
             hi_raw = [int(hi.get(s, 0)) for s in block.stats]
-            variant = next((v for v in block.variants if csdm._matches(v, lo_raw)), None) or next(
-                (v for v in block.variants if csdm._matches(v, hi_raw)), None
-            )
+            v_lo = next((v for v in block.variants if csdm._matches(v, lo_raw)), None)
+            v_hi = next((v for v in block.variants if csdm._matches(v, hi_raw)), None)
+            variant = v_lo or v_hi
             if variant is None:
                 continue
-            lv = [{"v": x, "fmt": "d"} for x in lo_raw]
-            hv = [{"v": x, "fmt": "d"} for x in hi_raw]
-            for key, idx in variant.handlers:
-                csdm._apply_handler(lv, key, idx)
-                csdm._apply_handler(hv, key, idx)
-
-            def sub_indexed(m: re.Match) -> str:
-                i = int(m.group(1))
-                if i >= len(lv):
-                    return m.group(0)
-                return _fmt_range(lv[i], hv[i], m.group(2) or "")
-
-            text = re.sub(r"\{(\d)(?::([+\-]?)d)?\}", sub_indexed, variant.text)
-            text = re.sub(
-                r"\{(?::([+\-]?)d)?\}", lambda m: _fmt_range(lv[0], hv[0], m.group(1) or ""), text
-            )
-            text = text.replace("%%", "%")
+            crosses_zero = any(a < 0 < b or a < 0 == b for a, b in zip(lo_raw, hi_raw))
+            if crosses_zero and v_lo is not None and v_hi is not None and v_lo is not v_hi:
+                # The roll crosses a wording boundary ("reduced" below 0, "increased"
+                # above): one "(-20-20)% reduced" range reads backwards, so name both ends.
+                lo_parts = _fill_variant(v_lo, lo_raw, lo_raw).split("\\n")
+                hi_parts = _fill_variant(v_hi, hi_raw, hi_raw).split("\\n")
+                if len(lo_parts) == len(hi_parts):
+                    lines.extend(_merge_span(a, b) for a, b in zip(lo_parts, hi_parts) if a or b)
+                    continue
+            text = _fill_variant(variant, lo_raw, hi_raw)
             lines.extend(part for part in text.split("\\n") if part)
         return lines, undescribed
+
+    def match_keys(self, mod_id: str) -> set:
+        """line_key()s a live item rolling this mod could show: the low and the high
+        end rendered as single values (so a range crossing 0 matches both wordings)."""
+        mod = self.mods.get(mod_id)
+        if mod is None:
+            return set()
+        keys = set()
+        skill = self.granted.get(mod["row_index"])
+        if skill:
+            keys.add(line_key(f"Grants Skill: {skill}"))
+        lo: Dict[str, int] = {}
+        hi: Dict[str, int] = {}
+        for st in mod["stats"]:
+            if st.get("is_empty") or not st.get("stat_id"):
+                continue
+            lo[st["stat_id"]] = lo.get(st["stat_id"], 0) + st["min_value"]
+            hi[st["stat_id"]] = hi.get(st["stat_id"], 0) + st["max_value"]
+        for end in (lo, hi):
+            body, _ = self.render_range(end, end)
+            keys.update(line_key(clean_markup(x)) for x in body if x.strip())
+        return keys
 
     def render(self, mod_id: str) -> List[str]:
         """Lines for one mod id ([] if unknown / display-nothing)."""
@@ -396,6 +449,25 @@ class ModRenderer:
             self.issues["undescribed_stat"] += len(undesc)
         lines += [clean_markup(x).strip() for x in body if x.strip()]
         return lines
+
+
+_NUM = re.compile(r"[+-]?\(?[+-]?\d+(?:\.\d+)?(?:\s*-\s*[+-]?\d+(?:\.\d+)?)?\)?")
+
+
+def line_key(line: str) -> str:
+    """Roll- and wording-insensitive key for comparing a mod line across sources.
+
+    '(15-25)% reduced Cast Speed' and '18% increased Cast Speed' share a key, as do
+    'Grants Skill: Level 20 Radiance' and 'Grants Skill: Radiance'.
+    """
+    s = re.sub(r"^\[[^\]]*\]\s*", "", line.strip())
+    s = re.sub(r"\{[^}]*\}", "", s).lower()
+    s = re.sub(r"^grants skill: level \S+ ", "grants skill: ", s)
+    s = _NUM.sub("#", s)
+    s = re.sub(r"\b(increased|reduced)\b", "inc/red", s)
+    s = re.sub(r"\b(more|less)\b", "more/less", s)
+    s = re.sub(r"\ban additional\b", "# additional", s)
+    return re.sub(r"\s+", " ", s).strip()
 
 
 # --------------------------------------------------------------------------- #
@@ -461,6 +533,7 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
         "literal_lines": [],
         "alt_labels": {},
         "base_implicits": True,
+        "variant_picks": 1,
     }
     tagged: List[Tuple[str, bool]] = []
     implicit_left = 0
@@ -478,6 +551,9 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
                 rec["sockets"] = val
             elif key == "base implicits":
                 rec["base_implicits"] = val.lower() != "false"
+            elif key == "has alt variant":
+                # PoB "alt variant": the item carries two variants at once.
+                rec["variant_picks"] = 2 if val.lower() == "true" else 1
             elif key == "implicits":
                 implicit_left = int(val) if val.isdigit() else 0
             continue
@@ -562,10 +638,11 @@ def reconcile(uniques: List[Dict], pob_text: Dict[str, List[str]]) -> Dict:
     mismatches = []
     for u in uniques:
         theirs = pob_text.get(_norm(u.get("pob_name") or u["name"]))
-        if theirs is None or not u["mods"]:
+        ours_lines = list(u["mods"]) + [ln for v in u.get("variant_mods") or [] for ln in v["mods"]]
+        if theirs is None or not ours_lines:
             continue
         compared += 1
-        ours_c = Counter(_cmp_norm(x) for x in u["mods"])
+        ours_c = Counter(_cmp_norm(x) for x in ours_lines)
         theirs_c = Counter(_cmp_norm(x) for x in theirs)
         lines_total += sum(theirs_c.values())
         lines_ok += sum((ours_c & theirs_c).values())
@@ -603,9 +680,9 @@ def _norm(s: str) -> str:
 # Unique-stash category -> slot vocabulary the MCP tools filter on.
 STASH_TO_SLOT = {"body armour": "body", "charm": "flask", "quarterstaff": "staff"}
 
-# PoB-side misspellings of game-shipped unique names. Game spelling wins.
+# PoB-side spellings of game-shipped unique names. Game spelling wins. (Byrnabas
+# is the live name: words.Text2, picked up via live observations below.)
 POB_NAME_ALIASES = {
-    "byrnabas": "Brynabas",
     "splinteroflorrata": "Splinter of Loratta",
 }
 
@@ -686,10 +763,16 @@ def build_mod_lines(rec: Dict, export: Dict, renderer: ModRenderer, bases: Dict)
     rec["base_in_game_data"] = base is not None
     alt = export["alt_labels"]
     listed = set(export["implicit_ids"]) | set(export["explicit_ids"])
+    # Variant lines (The Vertex [Equipment], Sunsplinter [Level: ...]) are kept out
+    # of `mods` and grouped per label, so labels never leak into mod text.
+    variant_lines: Dict[str, List[str]] = {}
 
     def lines_for(mid: str) -> List[str]:
         out = renderer.render(mid)
-        return [f"[{alt[mid]}] {ln}" for ln in out] if mid in alt else out
+        if mid in alt:
+            variant_lines.setdefault(alt[mid], []).extend(out)
+            return []
+        return out
 
     impl: List[str] = []
     if base and export["base_implicits"]:
@@ -717,6 +800,8 @@ def build_mod_lines(rec: Dict, export: Dict, renderer: ModRenderer, bases: Dict)
     rec["mods"], rec["implicits"] = impl + expl, len(impl)
     if alt:
         rec["variants"] = sorted(set(alt.values()))
+        rec["variant_mods"] = _variant_groups(variant_lines, export)
+        rec["variant_rule"] = _variant_rule(rec["variant_mods"], export)
     if export.get("alternate_bases"):
         rec["alternate_bases"] = export["alternate_bases"]
     ids = export["implicit_ids"] + expl_ids
@@ -729,13 +814,204 @@ def build_mod_lines(rec: Dict, export: Dict, renderer: ModRenderer, bases: Dict)
     rec["grants_skill"] = next(
         (ln.split(":", 1)[1].strip() for ln in impl if ln.startswith("Grants Skill:")), None
     )
+    # Keys a live item of this unique may show (all ids, variants included).
+    keys = set()
+    if base and export["base_implicits"]:
+        for skill in renderer.inherent.get(base["row_index"], []):
+            keys.add(line_key(f"Grants Skill: {skill}"))
+        for mid in base.get("implicit_mods") or []:
+            keys |= renderer.match_keys(mid)
+    for mid in export["implicit_ids"] + export["explicit_ids"]:
+        keys |= renderer.match_keys(mid)
+    rec["_match_keys"] = keys
+    # Per fixed explicit mod: (display lines, keys) -- a live item must show one key.
+    base_impl = set(base.get("implicit_mods") or []) if base else set()
+    rec["_explicit_keysets"] = [
+        (renderer.render(mid), renderer.match_keys(mid))
+        for mid in expl_ids
+        if mid not in alt and mid not in base_impl and renderer.match_keys(mid)
+    ]
     rec["league"], rec["source"], rec["sockets"] = (
         export["league"],
         export["source"],
         export["sockets"],
     )
-    rec["mod_text_source"] = "game_files" if rec["mods"] else None
+    rec["mod_text_source"] = "game_files" if rec["mods"] or rec.get("variant_mods") else None
     rec["mod_membership_source"] = "pob2_export_mod_ids"
+
+
+def _variant_group(label: str, export: Dict) -> str:
+    """'Max Res: 1 Fire, 2 Cold, 3 Lightning' -> 'Max Res' for two-pick uniques."""
+    if export.get("alternate_bases"):
+        return "Base"
+    if export.get("variant_picks", 1) > 1 and ":" in label:
+        return label.split(":", 1)[0].strip()
+    return ""
+
+
+def _variant_groups(variant_lines: Dict[str, List[str]], export: Dict) -> List[Dict]:
+    order = {lab: i for i, lab in enumerate(export.get("variants") or [])}
+    out = []
+    for label in sorted(variant_lines, key=lambda lab: (order.get(lab, 10**6), lab)):
+        entry = {"label": label, "mods": variant_lines[label]}
+        group = _variant_group(label, export)
+        if group:
+            entry["group"] = group
+        out.append(entry)
+    return out
+
+
+def _variant_rule(groups: List[Dict], export: Dict) -> str:
+    if export.get("alternate_bases"):
+        return "drops on one of the bases " + ", ".join(export["alternate_bases"])
+    named = sorted({g["group"] for g in groups if g.get("group")})
+    if export.get("variant_picks", 1) > 1 and named:
+        return "rolls one variant from each group: " + ", ".join(named)
+    return "rolls one of these variants"
+
+
+# Live tooltip lines that are item properties, not unique mods.
+_LIVE_IGNORE = re.compile(r"^has # charm slots?$")
+
+
+def load_live_observations(path: Path = LIVE_OBS_PATH) -> Dict[str, Dict]:
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("uniques", {})
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"[warn] live observations unreadable ({e}); staleness check skipped")
+        return {}
+
+
+def _observed_lines(obs: Dict) -> List[Dict]:
+    """Distinct observed lines by key: [{text, key, seen}] (first text kept as example)."""
+    out: Dict[str, Dict] = {}
+    for entry in obs.get("implicit_lines", []) + obs.get("explicit_lines", []):
+        key = line_key(entry["text"])
+        if _LIVE_IGNORE.match(key):
+            continue
+        if key in out:
+            out[key]["seen"] += entry["seen"]
+        else:
+            out[key] = {"text": entry["text"], "key": key, "seen": entry["seen"]}
+    return list(out.values())
+
+
+_POOL_NUM = re.compile(r"[+-]?\(?[+-]?\d+(?:\.\d+)?(?:-[+-]?\d+(?:\.\d+)?)?\)?")
+
+
+class UniqueModIndex:
+    """Reverse index: rendered unique-mod text -> mod ids, for describing the mod
+    pool of uniques that have no membership list (Prism of Belief, Heart of the Well).
+
+    Each 1.0 ``Unique*`` mod line becomes a regex: numbers/ranges match any number,
+    and a bare 0 also matches a name (indexable placeholders such as the skill in
+    "+(1-3) to Level of all 0 Skills" render as 0).
+    """
+
+    def __init__(self, renderer: "ModRenderer") -> None:
+        self.entries: List[Tuple[re.Pattern, str, str]] = []
+        issues_before = Counter(renderer.issues)  # index-only renders are not record issues
+        for mid, mod in renderer.mods.items():
+            if not mid.startswith("Unique") or mod.get("generation_type_name") != "IMPLICIT":
+                continue
+            for line in renderer.render(mid):
+                if line.startswith("Grants Skill:"):
+                    continue
+                self.entries.append((self._pattern(line), mid, line))
+        renderer.issues = issues_before
+
+    @staticmethod
+    def _pattern(line: str) -> re.Pattern:
+        parts, pos = [], 0
+        for m in _POOL_NUM.finditer(line):
+            parts.append(re.escape(line[pos : m.start()]))
+            tok = m.group(0)
+            parts.append(r"(?:[+-]?[\d.]+|[A-Z][\w' -]*?)" if tok == "0" else r"[+-]?[\d.]+")
+            pos = m.end()
+        parts.append(re.escape(line[pos:]))
+        body = "".join(parts)
+        body = re.sub(r"(increased|reduced)", "(?:increased|reduced)", body)
+        return re.compile("^" + body + "$", re.I)
+
+    def match(self, text: str) -> List[Tuple[str, str]]:
+        return [(mid, line) for pat, mid, line in self.entries if pat.match(text)]
+
+
+def describe_mod_pool(observed: List[Dict], index: Optional[UniqueModIndex]) -> List[Dict]:
+    """Group live lines of a membership-less unique by the game mod they match.
+
+    -> [{text (game render), mod_ids, observed_examples, seen}] plus unmatched
+    lines as {text: observed, mod_ids: [], ...}. Families of equal text collapse.
+    """
+    if index is None:
+        return []
+    groups: Dict[str, Dict] = {}
+    for o in observed:
+        hits = index.match(o["text"])
+        key = hits[0][1] if hits else o["text"]
+        g = groups.setdefault(
+            key,
+            {
+                "text": key,
+                "mod_ids": sorted({mid for mid, _ in hits})[:6],
+                "observed_examples": [],
+                "seen": 0,
+            },
+        )
+        g["seen"] += o["seen"]
+        if len(g["observed_examples"]) < 3:
+            g["observed_examples"].append(o["text"])
+    return sorted(groups.values(), key=lambda g: (-g["seen"], g["text"]))
+
+
+def apply_live_check(
+    rec: Dict, obs: Optional[Dict], pool_index: Optional[UniqueModIndex] = None
+) -> None:
+    """Compare a record with tooltip text seen on live 1.0 items.
+
+    Sets rec["live_check"] = {observations, status, ...} and rec["possibly_stale"].
+    status: consistent | possibly_stale | no_membership (no mod list to compare).
+    Bases: a record without a base takes the observed one (base_source records it);
+    Runemastered/Runeforged prefixes seen live are listed, not used as the base.
+    """
+    keysets = rec.pop("_explicit_keysets", [])
+    ours = rec.pop("_match_keys", set())
+    if not obs:
+        return
+    observed = _observed_lines(obs)
+    check: Dict = {"observations": obs.get("observations", 0)}
+    if obs.get("base_prefixes"):
+        rec["observed_base_prefixes"] = sorted(obs["base_prefixes"])
+    if not rec.get("base") and obs.get("base"):
+        rec["base"] = obs["base"]
+        rec["base_source"] = "live_item_observation"
+    if not rec["mods"] and not rec.get("variant_mods"):
+        check["status"] = "no_membership"
+        check["observed_lines"] = [{"text": o["text"], "seen": o["seen"]} for o in observed]
+        pool = describe_mod_pool(observed, pool_index)
+        if pool:
+            # Lines seen live, matched to 1.0 game mods where possible. Not membership:
+            # the client does not say which of these a unique rolls, or how many.
+            rec["observed_mod_pool"] = pool
+        rec["live_check"] = check
+        rec["possibly_stale"] = False
+        return
+    seen_keys = {o["key"] for o in observed}
+    live_only = [o for o in observed if o["key"] not in ours]
+    not_seen = [ln for lines, keys in keysets if not keys & seen_keys for ln in lines]
+    base_differs = bool(obs.get("base") and rec.get("base") and obs["base"] != rec["base"])
+    stale = bool(live_only or not_seen or base_differs)
+    check["status"] = "possibly_stale" if stale else "consistent"
+    if live_only:
+        check["live_only_lines"] = [{"text": o["text"], "seen": o["seen"]} for o in live_only]
+    if not_seen:
+        check["not_seen_on_live_items"] = not_seen
+    if base_differs:
+        check["observed_base"] = obs["base"]
+    rec["live_check"] = check
+    rec["possibly_stale"] = stale
 
 
 def _merge_alternate_base(first: Dict, other: Dict) -> None:
@@ -761,7 +1037,26 @@ def main() -> int:
         action="store_true",
         help="skip the PoB mod-id membership layer (records keep game-file fields only)",
     )
+    ap.add_argument(
+        "--extracted",
+        type=Path,
+        default=None,
+        help="extraction root holding Data/balance and Data/statdescriptions "
+        "(default: data/extracted)",
+    )
+    ap.add_argument(
+        "--live-observations",
+        type=Path,
+        default=LIVE_OBS_PATH,
+        help="live item text (scripts/collect_unique_live_text_v1.py) for staleness flags",
+    )
     args = ap.parse_args()
+    if args.extracted:
+        global GAME_BALANCE, STATDESC_DIR
+        GAME_BALANCE = args.extracted / "Data" / "balance"
+        STATDESC_DIR = args.extracted / "Data" / "statdescriptions"
+    live = load_live_observations(args.live_observations)
+    print(f"Live unique observations: {len(live)} uniques")
 
     game = game_file_unique_stash()
     print(f"Game-file unique names (stash layout): {len(game)}")
@@ -785,8 +1080,24 @@ def main() -> int:
 
     uniques = []
     for name, g in game.items():
+        alt_name = g.get("alt_name")
+        if (
+            alt_name
+            and name not in live
+            and (
+                alt_name in live
+                or (_norm(alt_name) in exp_by_norm and _norm(name) not in exp_by_norm)
+            )
+        ):
+            # words.Text2 is the name live items carry (Byrnabas, Reverie, Eshtera's
+            # Path); where no live item was seen, follow the membership layer's spelling.
+            name, alt_name = alt_name, name
         rec = _game_record(name, g)
-        e = exp_by_norm.pop(_norm(name), None)
+        if alt_name:
+            rec["alternate_names"] = [alt_name]
+        e = exp_by_norm.pop(_norm(name), None) or (
+            exp_by_norm.pop(_norm(alt_name), None) if alt_name else None
+        )
         if e:
             if e["name"] != name:
                 rec["pob_name"] = e["name"]
@@ -800,6 +1111,9 @@ def main() -> int:
         build_mod_lines(rec, e, renderer, bases)
         uniques.append(rec)
 
+    pool_index = UniqueModIndex(renderer) if live else None
+    for u in uniques:
+        apply_live_check(u, live.get(u["name"]), pool_index)
     base_counts = Counter(u["base"] for u in uniques if u["base"])
     for u in uniques:
         u["rarity"] = classify_rarity(u, base_counts)
@@ -807,7 +1121,8 @@ def main() -> int:
 
     pob_text = {} if args.game_only else parse_pob_text()
     recon = reconcile(uniques, pob_text)
-    with_mods = [u for u in uniques if u["mods"]]
+    with_mods = [u for u in uniques if u["mods"] or u.get("variant_mods")]
+    live_checked = [u for u in uniques if u.get("live_check")]
     payload = {
         "_meta": {
             "patch_version": "1.0",
@@ -824,7 +1139,23 @@ def main() -> int:
             "confirmed_in_game_data": sum(1 for u in uniques if u["confirmed_in_game_data"]),
             "with_mod_text": len(with_mods),
             "with_flavour_text": sum(1 for u in uniques if u.get("flavour_text")),
-            "no_mod_text": sorted(u["name"] for u in uniques if not u["mods"]),
+            "no_mod_text": sorted(
+                u["name"] for u in uniques if not u["mods"] and not u.get("variant_mods")
+            ),
+            "live_check": {
+                "source": "data/game/uniques/live_item_observations.json "
+                "(scripts/collect_unique_live_text_v1.py)",
+                "uniques_checked": len(live_checked),
+                "consistent": sorted(
+                    u["name"] for u in live_checked if u["live_check"]["status"] == "consistent"
+                ),
+                "possibly_stale": sorted(u["name"] for u in uniques if u.get("possibly_stale")),
+                "no_membership_observed": sorted(
+                    u["name"] for u in live_checked if u["live_check"]["status"] == "no_membership"
+                ),
+                "note": "live items are a check on the PoB-export membership layer; observed "
+                "text is never merged into mods",
+            },
             "unconfirmed_in_game_data": sorted(
                 u["name"] for u in uniques if not u["confirmed_in_game_data"]
             ),

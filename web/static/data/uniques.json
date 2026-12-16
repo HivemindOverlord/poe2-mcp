@@ -24,7 +24,7 @@
         "iteminherentskills (base-type granted skills, e.g. wand/sceptre spells)"
       ]
     },
-    "total": 514,
+    "total": 509,
     "confirmed_in_game_data": 509,
     "with_mod_text": 430,
     "with_flavour_text": 419,
@@ -65,7 +65,6 @@
       "Heroic Tragedy",
       "Hiltless",
       "Hinekora's Will",
-      "Husk of Dreams",
       "Kaom's Roots",
       "Loreweave",
       "Makoto",
@@ -82,9 +81,6 @@
       "Riptide",
       "Sable Edge",
       "Screamcatcher",
-      "Sekhema's Resolve Cold",
-      "Sekhema's Resolve Fire",
-      "Sekhema's Resolve Lightning",
       "Seske's Spoon",
       "Seven-League Step",
       "Shattered Moon",
@@ -100,7 +96,6 @@
       "The Flame of Hope",
       "The Hallowed Monarch",
       "The Honoured Dead",
-      "The Immortan",
       "The Leviathan",
       "The Sands of Time",
       "The Thaumic Draw",
@@ -114,30 +109,161 @@
       "Winter's Bite",
       "Zalatl's Ire"
     ],
-    "unconfirmed_in_game_data": [
-      "Eshtera's Path",
-      "Reverie",
-      "Safrin's Resolve",
-      "The Road Warrior",
-      "Zaida's Longevity"
-    ],
+    "live_check": {
+      "source": "data/game/uniques/live_item_observations.json (scripts/collect_unique_live_text_v1.py)",
+      "uniques_checked": 126,
+      "consistent": [
+        "Amor Mandragora",
+        "Arakaali's Gift",
+        "Arvil's Wheel",
+        "Asphyxia's Wrath",
+        "Atziri's Disdain",
+        "Atziri's Step",
+        "Beira's Anguish",
+        "Blackflame",
+        "Breath of the Mountains",
+        "Cadiro's Gambit",
+        "Chernobog's Pillar",
+        "Cloak of Defiance",
+        "Cloak of Flame",
+        "Constricting Command",
+        "Cospri's Will",
+        "Crown of Eyes",
+        "Crown of the Victor",
+        "Darkness Enthroned",
+        "Decree of Acuity",
+        "Decree of Flight",
+        "Defiance of Destiny",
+        "Doedre's Damning",
+        "Doomfletch",
+        "Doomgate",
+        "Dream Fragments",
+        "Enfolding Dawn",
+        "Eshtera's Path",
+        "Fireflower",
+        "For Utopia",
+        "Forsaken Bangle",
+        "Headhunter",
+        "Heatshiver",
+        "Hyrri's Ire",
+        "Hysseg's Claw",
+        "Ingenuity",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Leopold's Applause",
+        "Marohi Erqi",
+        "Ming's Heart",
+        "Murkshaft",
+        "Nascent Hope",
+        "Ngamahu's Chosen",
+        "Olrovasara",
+        "Opportunity",
+        "Painter's Servant",
+        "Queen of the Forest",
+        "Reverie",
+        "Rite of Passage",
+        "Ryslatha's Coil",
+        "Sanguis Heroum",
+        "Scold's Bridle",
+        "Sierran Inheritance",
+        "Spiteful Floret",
+        "Split Personality",
+        "Sunsplinter",
+        "Temporalis",
+        "The Brass Dome",
+        "The Bringer of Rain",
+        "The Burden of Shadows",
+        "The Fall of the Axe",
+        "The Hammer of Faith",
+        "The Hollow Mask",
+        "The Lethal Draw",
+        "The Whispering Ice",
+        "Threaded Light",
+        "Thrillsteel",
+        "Uhtred's Chalice",
+        "Valako's Roar",
+        "Voltaxic Rift",
+        "Waistgate",
+        "Wanderlust",
+        "Yoke of Suffering",
+        "Zerphi's Genesis"
+      ],
+      "possibly_stale": [
+        "Apron of Emiran",
+        "Atziri's Splendour",
+        "Blueflame Bracers",
+        "Byrnabas",
+        "Coward's Legacy",
+        "Cursecarver",
+        "Doedre's Tenure",
+        "Hinekora's Sight",
+        "Irongrasp",
+        "Keeper of the Arc",
+        "Lightning Coil",
+        "Mageblood",
+        "Meginord's Girdle",
+        "Midnight Braid",
+        "Morior Invictus",
+        "Nightscale",
+        "Original Sin",
+        "Plaguefinger",
+        "Powertread",
+        "Pragmatism",
+        "Radiant Grief",
+        "Redblade Banner",
+        "Runeseeker's Call",
+        "Sacred Flame",
+        "Saitha's Spear",
+        "Sands of Silk",
+        "Snakepit",
+        "The Coming Calamity",
+        "The Covenant",
+        "The Unborn Lich",
+        "The Vertex",
+        "Treefingers",
+        "Venopuncture",
+        "Windscream"
+      ],
+      "no_membership_observed": [
+        "Against the Darkness",
+        "Agnar",
+        "Cradle of Blood",
+        "Flesh Crucible",
+        "From Nothing",
+        "Greentusk",
+        "Grip of Kulemak",
+        "Heart of the Well",
+        "Kaom's Roots",
+        "Megalomaniac",
+        "Pale Sovereign's Demand",
+        "Prism of Belief",
+        "Riptide",
+        "Seven-League Step",
+        "Solerai's Radiance",
+        "Tabula Rasa",
+        "The Flame of Hope",
+        "The Hallowed Monarch"
+      ],
+      "note": "live items are a check on the PoB-export membership layer; observed text is never merged into mods"
+    },
+    "unconfirmed_in_game_data": [],
     "unresolved_mod_ids": [
       "UniqueMaximumValour1",
       "UniqueValourAlwaysMaximum1"
     ],
     "pob_literal_lines_dropped": 48,
     "render_issues": {
-      "undescribed_stat": 59,
+      "undescribed_stat": 108,
       "mod_id_not_in_1.0_mods": 7
     },
     "pob_reconciliation": {
       "pob_text_dir": "pob2-oracle-1.0/src/Data/Uniques",
       "uniques_compared": 430,
-      "uniques_exact_match": 359,
-      "unique_match_pct": 83.5,
+      "uniques_exact_match": 356,
+      "unique_match_pct": 82.8,
       "pob_lines_total": 2354,
-      "pob_lines_matched": 2282,
-      "line_match_pct": 96.9,
+      "pob_lines_matched": 2275,
+      "line_match_pct": 96.6,
       "note": "PoB text is a reconciliation key only; it is never merged into records",
       "mismatches": [
         {
@@ -176,7 +302,7 @@
           "only_pob": []
         },
         {
-          "name": "Brynabas",
+          "name": "Byrnabas",
           "only_game": [],
           "only_pob": [
             "has (1-3) charm slot"
@@ -267,6 +393,15 @@
           "only_pob": []
         },
         {
+          "name": "Eventide Petals",
+          "only_game": [
+            "ice crystals have 3% reduced to ice crystals have 3% increased maximum life per 5% cold resistance you have"
+          ],
+          "only_pob": [
+            "ice crystals have (-3-3)% reduced maximum life per 5% cold resistance you have"
+          ]
+        },
+        {
           "name": "Eyes of the Runefather",
           "only_game": [
             "grants skill: parry"
@@ -347,8 +482,13 @@
         },
         {
           "name": "Ingenuity",
-          "only_game": [],
+          "only_game": [
+            "10% reduced to 10% increased charm charges used",
+            "20% reduced to 20% increased charm charges gained"
+          ],
           "only_pob": [
+            "(-10-10)% reduced charm charges used",
+            "(-20-20)% reduced charm charges gained",
             "has (1-3) charm slot"
           ]
         },
@@ -453,8 +593,11 @@
         },
         {
           "name": "Palm of the Dreamer",
-          "only_game": [],
+          "only_game": [
+            "13% reduced to 13% increased skill effect duration"
+          ],
           "only_pob": [
+            "(-13-13)% reduced skill effect duration",
             "grants skill: impurity"
           ]
         },
@@ -637,6 +780,15 @@
           ]
         },
         {
+          "name": "Ventor's Gamble",
+          "only_game": [
+            "25% reduced to 25% increased rarity of items found"
+          ],
+          "only_pob": [
+            "(-25-25)% reduced rarity of items found"
+          ]
+        },
+        {
           "name": "Voices",
           "only_game": [],
           "only_pob": [
@@ -669,6 +821,17 @@
           "only_game": [],
           "only_pob": [
             "has (1-3) charm slot"
+          ]
+        },
+        {
+          "name": "Zerphi's Serape",
+          "only_game": [
+            "30% reduced to 30% increased life regeneration rate",
+            "30% reduced to 30% increased mana regeneration rate"
+          ],
+          "only_pob": [
+            "(-30-30)% reduced life regeneration rate",
+            "(-30-30)% reduced mana regeneration rate"
           ]
         }
       ]
@@ -868,6 +1031,9 @@
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Pledge of Absolution"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -878,7 +1044,7 @@
     },
     {
       "name": "Against the Darkness",
-      "base": null,
+      "base": "Time-Lost Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -898,6 +1064,52 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage",
+          "mod_ids": [],
+          "observed_examples": [
+            "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance",
+          "mod_ids": [],
+          "observed_examples": [
+            "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Notable Passive Skills in Radius also grant +8 to Spirit",
+          "mod_ids": [],
+          "observed_examples": [
+            "Notable Passive Skills in Radius also grant +8 to Spirit"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance",
+            "seen": 1
+          },
+          {
+            "text": "Notable Passive Skills in Radius also grant +8 to Spirit",
+            "seen": 1
+          },
+          {
+            "text": "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage",
+            "seen": 2
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -905,7 +1117,7 @@
     },
     {
       "name": "Agnar",
-      "base": null,
+      "base": "Vampiric Longsword",
       "slot": "sword",
       "league": null,
       "source": null,
@@ -925,6 +1137,143 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(50-100)% increased Immobilisation Buildup",
+          "mod_ids": [
+            "UniqueImmobilisationBuildup1"
+          ],
+          "observed_examples": [
+            "54% increased Immobilisation Buildup"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "+(20-25)% to Critical Damage Bonus",
+          "mod_ids": [
+            "UniqueLocalCriticalMultiplier1",
+            "UniqueLocalCriticalMultiplier2",
+            "UniqueLocalCriticalMultiplier3",
+            "UniqueLocalCriticalMultiplier4"
+          ],
+          "observed_examples": [
+            "+11% to Critical Damage Bonus"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "+15% to Critical Hit Chance",
+          "mod_ids": [
+            "UniqueDomhanAberration3",
+            "UniqueDomhanExecutioner2",
+            "UniqueDomhanExecutionerEndgame2",
+            "UniqueDomhanGeonor3",
+            "UniqueDomhanGeonorEndgame3",
+            "UniqueDomhanLocalCriticalStrikeChance1"
+          ],
+          "observed_examples": [
+            "+5.04% to Critical Hit Chance"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+          "mod_ids": [
+            "UniqueColdPenetrationVsFrozen1"
+          ],
+          "observed_examples": [
+            "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level",
+          "mod_ids": [
+            "UniqueColdDamagePerPlayerLevel1"
+          ],
+          "observed_examples": [
+            "Hits with this Weapon have 4 to 5 Added Cold Damage per Player Level"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "Life Leech recovers based on your Cold damage as well as Physical damage",
+          "mod_ids": [
+            "UniqueDomhanGeonorEndgame7",
+            "UniqueLifeLeechAlsoBasedOnColdDamage1"
+          ],
+          "observed_examples": [
+            "Life Leech recovers based on your Cold damage as well as Physical damage"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "Grants Skill: Level 14 Fangs of Agnar",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Skill: Level 14 Fangs of Agnar"
+          ],
+          "seen": 3
+        },
+        {
+          "text": "Leeches (15-20)% of Physical Damage as Life",
+          "mod_ids": [
+            "UniqueDomhanPrisoner2",
+            "UniqueDomhanPrisonerEndgame2",
+            "UniqueLifeLeechLocal1",
+            "UniqueLifeLeechLocal2",
+            "UniqueLifeLeechLocal3",
+            "UniqueLifeLeechLocal4"
+          ],
+          "observed_examples": [
+            "Leeches 10.15% of Physical Damage as Life"
+          ],
+          "seen": 3
+        }
+      ],
+      "live_check": {
+        "observations": 4,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Grants Skill: Level 14 Fangs of Agnar",
+            "seen": 3
+          },
+          {
+            "text": "Leeches 10.15% of Physical Damage as Life",
+            "seen": 3
+          },
+          {
+            "text": "+11% to Critical Damage Bonus",
+            "seen": 4
+          },
+          {
+            "text": "+5.04% to Critical Hit Chance",
+            "seen": 4
+          },
+          {
+            "text": "54% increased Immobilisation Buildup",
+            "seen": 4
+          },
+          {
+            "text": "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+            "seen": 4
+          },
+          {
+            "text": "Hits with this Weapon have 4 to 5 Added Cold Damage per Player Level",
+            "seen": 4
+          },
+          {
+            "text": "Life Leech recovers based on your Cold damage as well as Physical damage",
+            "seen": 4
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -1093,6 +1442,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -1258,6 +1612,23 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "+50 to maximum Life",
+            "seen": 2
+          }
+        ],
+        "not_seen_on_live_items": [
+          "(40-60)% reduced Duration of Bleeding on You"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -1300,6 +1671,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 5,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -1354,6 +1730,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -1480,6 +1861,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -1771,6 +2157,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -1852,18 +2243,7 @@
       "mods": [
         "+1 to Level of all Corrupted Skill Gems",
         "Only Soul Cores can be Socketed in this item",
-        "[Boots] This item gains bonuses from Socketed Soul Cores as though it was also Boots",
-        "[Gloves] This item gains bonuses from Socketed Soul Cores as though it was also Gloves",
-        "[Helmet] This item gains bonuses from Socketed Soul Cores as though it was also a Helmet",
-        "[Shield] This item gains bonuses from Socketed Soul Cores as though it was also a Shield",
         "Has no Attribute Requirements",
-        "[Armour] (200-300)% increased Armour",
-        "[Evasion] (200-300)% increased Evasion Rating",
-        "[Energy Shield] (200-300)% increased Energy Shield",
-        "[Armour/Evasion] (120-180)% increased Armour and Evasion",
-        "[Armour/Energy Shield] (120-180)% increased Armour and Energy Shield",
-        "[Evasion/Energy Shield] (120-180)% increased Evasion and Energy Shield",
-        "[Armour/Evasion/Energy Shield] (80-120)% increased Armour, Evasion and Energy Shield",
         "+(10-20)% to all Elemental Resistances",
         "Skills from Corrupted Gems have 50% of Mana Costs Converted to Life Costs"
       ],
@@ -1872,18 +2252,7 @@
       ],
       "explicit_mods": [
         "Only Soul Cores can be Socketed in this item",
-        "[Boots] This item gains bonuses from Socketed Soul Cores as though it was also Boots",
-        "[Gloves] This item gains bonuses from Socketed Soul Cores as though it was also Gloves",
-        "[Helmet] This item gains bonuses from Socketed Soul Cores as though it was also a Helmet",
-        "[Shield] This item gains bonuses from Socketed Soul Cores as though it was also a Shield",
         "Has no Attribute Requirements",
-        "[Armour] (200-300)% increased Armour",
-        "[Evasion] (200-300)% increased Evasion Rating",
-        "[Energy Shield] (200-300)% increased Energy Shield",
-        "[Armour/Evasion] (120-180)% increased Armour and Evasion",
-        "[Armour/Energy Shield] (120-180)% increased Armour and Energy Shield",
-        "[Evasion/Energy Shield] (120-180)% increased Evasion and Energy Shield",
-        "[Armour/Evasion/Energy Shield] (80-120)% increased Armour, Evasion and Energy Shield",
         "+(10-20)% to all Elemental Resistances",
         "Skills from Corrupted Gems have 50% of Mana Costs Converted to Life Costs"
       ],
@@ -1913,8 +2282,100 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Helmet",
+          "mods": [
+            "This item gains bonuses from Socketed Soul Cores as though it was also a Helmet"
+          ]
+        },
+        {
+          "label": "Gloves",
+          "mods": [
+            "This item gains bonuses from Socketed Soul Cores as though it was also Gloves"
+          ]
+        },
+        {
+          "label": "Boots",
+          "mods": [
+            "This item gains bonuses from Socketed Soul Cores as though it was also Boots"
+          ]
+        },
+        {
+          "label": "Shield",
+          "mods": [
+            "This item gains bonuses from Socketed Soul Cores as though it was also a Shield"
+          ]
+        },
+        {
+          "label": "Armour/Evasion/Energy Shield",
+          "mods": [
+            "(80-120)% increased Armour, Evasion and Energy Shield"
+          ]
+        },
+        {
+          "label": "Armour",
+          "mods": [
+            "(200-300)% increased Armour"
+          ]
+        },
+        {
+          "label": "Evasion",
+          "mods": [
+            "(200-300)% increased Evasion Rating"
+          ]
+        },
+        {
+          "label": "Energy Shield",
+          "mods": [
+            "(200-300)% increased Energy Shield"
+          ]
+        },
+        {
+          "label": "Armour/Evasion",
+          "mods": [
+            "(120-180)% increased Armour and Evasion"
+          ]
+        },
+        {
+          "label": "Armour/Energy Shield",
+          "mods": [
+            "(120-180)% increased Armour and Energy Shield"
+          ]
+        },
+        {
+          "label": "Evasion/Energy Shield",
+          "mods": [
+            "(120-180)% increased Evasion and Energy Shield"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 7,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "+188 to Armour",
+            "seen": 2
+          },
+          {
+            "text": "+69 to maximum Energy Shield",
+            "seen": 3
+          },
+          {
+            "text": "13% increased Cost Efficiency",
+            "seen": 2
+          },
+          {
+            "text": "19% increased effect of Socketed Soul Cores",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 1
@@ -1966,6 +2427,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 1
@@ -2143,6 +2612,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 12,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -2821,6 +3295,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 4
@@ -3217,6 +3696,32 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Grants Skill: Level 17 Frostflame",
+            "seen": 1
+          },
+          {
+            "text": "121% increased Armour and Energy Shield",
+            "seen": 2
+          },
+          {
+            "text": "Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes",
+            "seen": 2
+          }
+        ],
+        "not_seen_on_live_items": [
+          "+20 to maximum Energy Shield",
+          "+(10-20) to Intelligence"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -3448,6 +3953,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -3705,55 +4215,6 @@
       }
     },
     {
-      "name": "Brynabas",
-      "base": "Wide Belt",
-      "slot": "belt",
-      "league": null,
-      "source": null,
-      "implicits": 1,
-      "sockets": null,
-      "variants": [],
-      "grants_skill": null,
-      "mods": [
-        "(20-30)% increased Flask Charges gained",
-        "+(40-60) to maximum Mana",
-        "+(30-40)% to Lightning Resistance",
-        "(7-12) Life Regeneration per second",
-        "Cannot be Shocked"
-      ],
-      "implicit_mods": [
-        "(20-30)% increased Flask Charges gained"
-      ],
-      "explicit_mods": [
-        "+(40-60) to maximum Mana",
-        "+(30-40)% to Lightning Resistance",
-        "(7-12) Life Regeneration per second",
-        "Cannot be Shocked"
-      ],
-      "mod_ids": [
-        "UniqueIncreasedMana9",
-        "UniqueLightningResist7",
-        "UniqueLifeRegeneration2",
-        "UniqueCannotBeShocked1"
-      ],
-      "confirmed_in_game_data": true,
-      "stash_category": "Belt",
-      "internal_id": "FourUniqueBelt6",
-      "art": "Art/2DItems/Belts/Uniques/Byrnabas.dds",
-      "flavour_text": "The Brinerot sail without fear of storms.",
-      "origin": null,
-      "mod_text_source": "game_files",
-      "mod_membership_source": "pob2_export_mod_ids",
-      "pob_name": "Byrnabas",
-      "base_in_game_data": true,
-      "unresolved_mod_ids": [],
-      "pob_literal_lines_dropped": [],
-      "rarity": {
-        "drop_tier": "general",
-        "base_competition": 3
-      }
-    },
-    {
       "name": "Brynhand's Mark",
       "base": "Wooden Club",
       "slot": "mace",
@@ -3895,6 +4356,84 @@
       }
     },
     {
+      "name": "Byrnabas",
+      "base": "Wide Belt",
+      "slot": "belt",
+      "league": null,
+      "source": null,
+      "implicits": 1,
+      "sockets": null,
+      "variants": [],
+      "grants_skill": null,
+      "mods": [
+        "(20-30)% increased Flask Charges gained",
+        "+(40-60) to maximum Mana",
+        "+(30-40)% to Lightning Resistance",
+        "(7-12) Life Regeneration per second",
+        "Cannot be Shocked"
+      ],
+      "implicit_mods": [
+        "(20-30)% increased Flask Charges gained"
+      ],
+      "explicit_mods": [
+        "+(40-60) to maximum Mana",
+        "+(30-40)% to Lightning Resistance",
+        "(7-12) Life Regeneration per second",
+        "Cannot be Shocked"
+      ],
+      "mod_ids": [
+        "UniqueIncreasedMana9",
+        "UniqueLightningResist7",
+        "UniqueLifeRegeneration2",
+        "UniqueCannotBeShocked1"
+      ],
+      "confirmed_in_game_data": true,
+      "stash_category": "Belt",
+      "internal_id": "FourUniqueBelt6",
+      "art": "Art/2DItems/Belts/Uniques/Byrnabas.dds",
+      "flavour_text": "The Brinerot sail without fear of storms.",
+      "origin": null,
+      "mod_text_source": "game_files",
+      "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Brynabas"
+      ],
+      "base_in_game_data": true,
+      "unresolved_mod_ids": [],
+      "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Grants Skill: Level 18 Storm Caster",
+            "seen": 1
+          },
+          {
+            "text": "+39% to Cold Resistance",
+            "seen": 1
+          },
+          {
+            "text": "Cannot be Chilled",
+            "seen": 1
+          },
+          {
+            "text": "Storm Skills have +1 to Limit",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "+(30-40)% to Lightning Resistance",
+          "Cannot be Shocked"
+        ]
+      },
+      "possibly_stale": true,
+      "rarity": {
+        "drop_tier": "general",
+        "base_competition": 3
+      }
+    },
+    {
       "name": "Cadiro's Gambit",
       "base": "Primed Quiver",
       "slot": "quiver",
@@ -3928,6 +4467,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -4332,6 +4876,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 5,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -4478,6 +5027,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -4526,6 +5080,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 2
@@ -4664,6 +5223,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 11,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -4714,7 +5281,7 @@
       ],
       "rarity": {
         "drop_tier": "boss",
-        "base_competition": 2
+        "base_competition": 8
       }
     },
     {
@@ -4907,6 +5474,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -5000,6 +5572,32 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 8,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "5% increased Movement Speed",
+            "seen": 8
+          },
+          {
+            "text": "Regenerate 2.2% of maximum Life per second while on Low Life",
+            "seen": 1
+          },
+          {
+            "text": "You are Cursed with Despair",
+            "seen": 8
+          },
+          {
+            "text": "You count as on Low Life",
+            "seen": 8
+          }
+        ],
+        "not_seen_on_live_items": [
+          "You are considered on Low Life while at 75% of maximum Life or below instead"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -5057,7 +5655,7 @@
     },
     {
       "name": "Cradle of Blood",
-      "base": null,
+      "base": "Anemic Flask",
       "slot": "flask",
       "league": null,
       "source": null,
@@ -5077,6 +5675,92 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(30-40)% increased maximum Charges",
+          "mod_ids": [
+            "UniqueFlaskExtraCharges1",
+            "UniqueFlaskExtraCharges2",
+            "UniqueFlaskExtraCharges3"
+          ],
+          "observed_examples": [
+            "334% increased maximum Charges"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Consumes all charges when used to grant Bloodwell for (8-12) seconds",
+          "mod_ids": [
+            "UniqueBloodwellFlask",
+            "UniqueFlaskConsumesChargesToGrantBloodwell1"
+          ],
+          "observed_examples": [
+            "Consumes all charges when used to grant Bloodwell for 12 seconds"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Gains (2-5) Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+          "mod_ids": [
+            "UniqueBloodwellFlask",
+            "UniqueFlaskChargeGainFromLifeCosts1"
+          ],
+          "observed_examples": [
+            "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "No Mana Recovery",
+          "mod_ids": [
+            "UniqueBloodwellFlask",
+            "UniqueNoManaRecovery1"
+          ],
+          "observed_examples": [
+            "No Mana Recovery"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Requires no charge to use",
+          "mod_ids": [
+            "UniqueBloodwellFlask",
+            "UniqueFlaskUsesNoCharges1"
+          ],
+          "observed_examples": [
+            "Requires no charge to use"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "334% increased maximum Charges",
+            "seen": 1
+          },
+          {
+            "text": "Consumes all charges when used to grant Bloodwell for 12 seconds",
+            "seen": 1
+          },
+          {
+            "text": "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+            "seen": 1
+          },
+          {
+            "text": "No Mana Recovery",
+            "seen": 1
+          },
+          {
+            "text": "Requires no charge to use",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -5173,6 +5857,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -5266,6 +5955,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -5337,12 +6031,7 @@
         "(80-100)% increased Spell Damage",
         "(10-20)% increased Cast Speed",
         "Lose 10 Life per enemy killed",
-        "(30-50)% increased Mana Regeneration Rate",
-        "[Despair] +4 to Level of Despair Skills",
-        "[Elemental Weakness] +4 to Level of Elemental Weakness Skills",
-        "[Enfeeble] +4 to Level of Enfeeble Skills",
-        "[Temporal Chains] +4 to Level of Temporal Chains Skills",
-        "[Vulnerability] +4 to Level of Vulnerability Skills"
+        "(30-50)% increased Mana Regeneration Rate"
       ],
       "implicit_mods": [
         "Grants Skill: Decompose"
@@ -5351,12 +6040,7 @@
         "(80-100)% increased Spell Damage",
         "(10-20)% increased Cast Speed",
         "Lose 10 Life per enemy killed",
-        "(30-50)% increased Mana Regeneration Rate",
-        "[Despair] +4 to Level of Despair Skills",
-        "[Elemental Weakness] +4 to Level of Elemental Weakness Skills",
-        "[Enfeeble] +4 to Level of Enfeeble Skills",
-        "[Temporal Chains] +4 to Level of Temporal Chains Skills",
-        "[Vulnerability] +4 to Level of Vulnerability Skills"
+        "(30-50)% increased Mana Regeneration Rate"
       ],
       "mod_ids": [
         "UniqueSpellDamageOnWeapon8",
@@ -5378,8 +6062,55 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Elemental Weakness",
+          "mods": [
+            "+4 to Level of Elemental Weakness Skills"
+          ]
+        },
+        {
+          "label": "Vulnerability",
+          "mods": [
+            "+4 to Level of Vulnerability Skills"
+          ]
+        },
+        {
+          "label": "Despair",
+          "mods": [
+            "+4 to Level of Despair Skills"
+          ]
+        },
+        {
+          "label": "Enfeeble",
+          "mods": [
+            "+4 to Level of Enfeeble Skills"
+          ]
+        },
+        {
+          "label": "Temporal Chains",
+          "mods": [
+            "+4 to Level of Temporal Chains Skills"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "44% more Spell Damage",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "(80-100)% increased Spell Damage"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -5483,23 +6214,13 @@
       "grants_skill": null,
       "mods": [
         "Flasks gain (0.25-0.33) charges per Second",
-        "(50-100)% increased effect of Socketed Augment Items",
-        "[Body Armour] This item gains bonuses from Socketed Items as though it was a Body Armour",
-        "[Boots] This item gains bonuses from Socketed Items as though it was Boots",
-        "[Gloves] This item gains bonuses from Socketed Items as though it was Gloves",
-        "[Helmet] This item gains bonuses from Socketed Items as though it was a Helmet",
-        "[Shield] This item gains bonuses from Socketed Items as though it was a Shield"
+        "(50-100)% increased effect of Socketed Augment Items"
       ],
       "implicit_mods": [
         "Flasks gain (0.25-0.33) charges per Second"
       ],
       "explicit_mods": [
-        "(50-100)% increased effect of Socketed Augment Items",
-        "[Body Armour] This item gains bonuses from Socketed Items as though it was a Body Armour",
-        "[Boots] This item gains bonuses from Socketed Items as though it was Boots",
-        "[Gloves] This item gains bonuses from Socketed Items as though it was Gloves",
-        "[Helmet] This item gains bonuses from Socketed Items as though it was a Helmet",
-        "[Shield] This item gains bonuses from Socketed Items as though it was a Shield"
+        "(50-100)% increased effect of Socketed Augment Items"
       ],
       "mod_ids": [
         "LocalSocketItemsEffectUnique__1",
@@ -5518,8 +6239,46 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Helmet",
+          "mods": [
+            "This item gains bonuses from Socketed Items as though it was a Helmet"
+          ]
+        },
+        {
+          "label": "Body Armour",
+          "mods": [
+            "This item gains bonuses from Socketed Items as though it was a Body Armour"
+          ]
+        },
+        {
+          "label": "Gloves",
+          "mods": [
+            "This item gains bonuses from Socketed Items as though it was Gloves"
+          ]
+        },
+        {
+          "label": "Boots",
+          "mods": [
+            "This item gains bonuses from Socketed Items as though it was Boots"
+          ]
+        },
+        {
+          "label": "Shield",
+          "mods": [
+            "This item gains bonuses from Socketed Items as though it was a Shield"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 6,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 2
@@ -5883,6 +6642,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -5934,6 +6701,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 7,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -6033,6 +6805,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 3
@@ -6222,6 +6999,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 3
@@ -6267,6 +7049,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 7,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Spells have +0.1 seconds to Total Cast Time",
+            "seen": 7
+          }
+        ],
+        "not_seen_on_live_items": [
+          "(15-25)% reduced Cast Speed"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -6312,6 +7108,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runeforged"
+      ],
+      "live_check": {
+        "observations": 9,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -6363,6 +7167,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -6582,6 +7391,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 3
@@ -7299,6 +8113,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -7438,17 +8260,25 @@
         "UniqueAllAttributes9",
         "UniqueFireAndColdResPerLightningResItem1"
       ],
-      "confirmed_in_game_data": false,
-      "stash_category": null,
-      "internal_id": null,
-      "art": null,
-      "flavour_text": null,
+      "confirmed_in_game_data": true,
+      "stash_category": "Ring",
+      "internal_id": "FourUniqueSanctum4b",
+      "art": "Art/2DItems/Rings/Uniques/RimeveilSeal.dds",
+      "flavour_text": "During the Winter of the World, her akhara began\nshepherding jingakh across the harsh Vastiri. Sekhema\nEshtera planted the seeds of Maraketh diplomacy.",
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Sekhema's Resolve Cold"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 4
@@ -7518,7 +8348,7 @@
         "(30-50)% increased Critical Hit Chance",
         "+(25-35) to Intelligence",
         "(30-50)% increased Light Radius",
-        "Ice Crystals have (-3-3)% reduced maximum Life per 5% Cold Resistance you have"
+        "Ice Crystals have 3% reduced to Ice Crystals have 3% increased maximum Life per 5% Cold Resistance you have"
       ],
       "implicit_mods": [
         "Grants Skill: Midnight Zenith",
@@ -7528,7 +8358,7 @@
         "(30-50)% increased Critical Hit Chance",
         "+(25-35) to Intelligence",
         "(30-50)% increased Light Radius",
-        "Ice Crystals have (-3-3)% reduced maximum Life per 5% Cold Resistance you have"
+        "Ice Crystals have 3% reduced to Ice Crystals have 3% increased maximum Life per 5% Cold Resistance you have"
       ],
       "mod_ids": [
         "UniqueCriticalStrikeChance16",
@@ -7999,6 +8829,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 7,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 3
@@ -8060,7 +8895,7 @@
     },
     {
       "name": "Flesh Crucible",
-      "base": null,
+      "base": "Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -8080,6 +8915,70 @@
       "origin": "Vaal",
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(10-20)% less Spirit",
+          "mod_ids": [
+            "UniqueMutatedVaalVivisectionPriceSpirit",
+            "UniqueVivisectionPriceSpirit1"
+          ],
+          "observed_examples": [
+            "10% less Spirit"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(10-20)% less maximum Life",
+          "mod_ids": [
+            "UniqueMutatedVaalVivisectionPriceLife",
+            "UniqueVivisectionPriceLife1"
+          ],
+          "observed_examples": [
+            "10% less maximum Life"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Chaos Inoculation",
+          "mod_ids": [],
+          "observed_examples": [
+            "Chaos Inoculation"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Mind Over Matter",
+          "mod_ids": [],
+          "observed_examples": [
+            "Mind Over Matter"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "10% less Spirit",
+            "seen": 1
+          },
+          {
+            "text": "10% less maximum Life",
+            "seen": 1
+          },
+          {
+            "text": "Chaos Inoculation",
+            "seen": 1
+          },
+          {
+            "text": "Mind Over Matter",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -8169,6 +9068,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 4,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -8308,6 +9212,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -8360,7 +9269,7 @@
     },
     {
       "name": "From Nothing",
-      "base": null,
+      "base": "Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -8380,6 +9289,52 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "without being connected to your tree",
+          "mod_ids": [],
+          "observed_examples": [
+            "without being connected to your tree"
+          ],
+          "seen": 3
+        },
+        {
+          "text": "Passives in Radius of Heartstopper can be Allocated",
+          "mod_ids": [],
+          "observed_examples": [
+            "Passives in Radius of Heartstopper can be Allocated"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Passives in Radius of Blackflame Covenant can be Allocated",
+          "mod_ids": [],
+          "observed_examples": [
+            "Passives in Radius of Blackflame Covenant can be Allocated"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 3,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Passives in Radius of Blackflame Covenant can be Allocated",
+            "seen": 1
+          },
+          {
+            "text": "Passives in Radius of Heartstopper can be Allocated",
+            "seen": 2
+          },
+          {
+            "text": "without being connected to your tree",
+            "seen": 3
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -9043,7 +9998,7 @@
       "pob_literal_lines_dropped": [],
       "rarity": {
         "drop_tier": "league",
-        "base_competition": 2
+        "base_competition": 3
       }
     },
     {
@@ -9060,17 +10015,9 @@
         "Sapphire"
       ],
       "grants_skill": null,
-      "mods": [
-        "[Sapphire] +6% to all Elemental Resistances per socketed Grand Spectrum",
-        "[Ruby] 2% increased Maximum Life per socketed Grand Spectrum",
-        "[Emerald] 2% increased Spirit per socketed Grand Spectrum"
-      ],
+      "mods": [],
       "implicit_mods": [],
-      "explicit_mods": [
-        "[Sapphire] +6% to all Elemental Resistances per socketed Grand Spectrum",
-        "[Ruby] 2% increased Maximum Life per socketed Grand Spectrum",
-        "[Emerald] 2% increased Spirit per socketed Grand Spectrum"
-      ],
+      "explicit_mods": [],
       "mod_ids": [
         "UniqueAllResistancePerStackableJewel1",
         "UniqueMaximumLifePerStackableJewel1",
@@ -9085,6 +10032,30 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Emerald",
+          "mods": [
+            "2% increased Spirit per socketed Grand Spectrum"
+          ],
+          "group": "Base"
+        },
+        {
+          "label": "Ruby",
+          "mods": [
+            "2% increased Maximum Life per socketed Grand Spectrum"
+          ],
+          "group": "Base"
+        },
+        {
+          "label": "Sapphire",
+          "mods": [
+            "+6% to all Elemental Resistances per socketed Grand Spectrum"
+          ],
+          "group": "Base"
+        }
+      ],
+      "variant_rule": "drops on one of the bases Ruby, Emerald, Sapphire",
       "alternate_bases": [
         "Ruby",
         "Emerald",
@@ -9253,7 +10224,7 @@
     },
     {
       "name": "Greentusk",
-      "base": null,
+      "base": "Sanctuary Sword",
       "slot": "sword",
       "league": null,
       "source": null,
@@ -9273,6 +10244,135 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(4-6)% increased Attack Speed",
+          "mod_ids": [
+            "UniqueDomhanArbiterOfAsh3",
+            "UniqueDomhanArbiterOfDivinity2",
+            "UniqueDomhanDruid3",
+            "UniqueDomhanDuelist2",
+            "UniqueDomhanGeonor4",
+            "UniqueDomhanGeonorEndgame4"
+          ],
+          "observed_examples": [
+            "10% increased Attack Speed"
+          ],
+          "seen": 15
+        },
+        {
+          "text": "+(30-50) to Dexterity",
+          "mod_ids": [
+            "UniqueDexterity1",
+            "UniqueDexterity10",
+            "UniqueDexterity11",
+            "UniqueDexterity12",
+            "UniqueDexterity13",
+            "UniqueDexterity14"
+          ],
+          "observed_examples": [
+            "+12 to Dexterity"
+          ],
+          "seen": 15
+        },
+        {
+          "text": "Adds (4-6) to (7-10) Physical Damage",
+          "mod_ids": [
+            "UniqueDomhanBodach1",
+            "UniqueDomhanDruid1",
+            "UniqueDomhanDuelist1",
+            "UniqueDomhanExecutioner1",
+            "UniqueDomhanExecutionerEndgame1",
+            "UniqueDomhanHuntress1"
+          ],
+          "observed_examples": [
+            "Adds 10 to 15 Physical Damage"
+          ],
+          "seen": 15
+        },
+        {
+          "text": "All Hits count as Consuming the Parried Debuff while in your Main Hand",
+          "mod_ids": [],
+          "observed_examples": [
+            "All Hits count as Consuming the Parried Debuff while in your Main Hand"
+          ],
+          "seen": 15
+        },
+        {
+          "text": "Engage applies Parried on Hit while in Off-hand",
+          "mod_ids": [],
+          "observed_examples": [
+            "Engage applies Parried on Hit while in Off-hand"
+          ],
+          "seen": 15
+        },
+        {
+          "text": "Hits do not remove the Parried Debuff while in your Main Hand",
+          "mod_ids": [],
+          "observed_examples": [
+            "Hits do not remove the Parried Debuff while in your Main Hand"
+          ],
+          "seen": 15
+        },
+        {
+          "text": "Parried lasts for an additional +2 seconds",
+          "mod_ids": [],
+          "observed_examples": [
+            "Parried lasts for an additional +2 seconds"
+          ],
+          "seen": 6
+        },
+        {
+          "text": "Parried lasts for an additional +(1-2) second",
+          "mod_ids": [
+            "UniqueAdditionalParryDebuffDurationSeconds1"
+          ],
+          "observed_examples": [
+            "Parried lasts for an additional +1 second"
+          ],
+          "seen": 5
+        }
+      ],
+      "live_check": {
+        "observations": 15,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Parried lasts for an additional +1 second",
+            "seen": 5
+          },
+          {
+            "text": "Parried lasts for an additional +2 seconds",
+            "seen": 6
+          },
+          {
+            "text": "+12 to Dexterity",
+            "seen": 15
+          },
+          {
+            "text": "10% increased Attack Speed",
+            "seen": 15
+          },
+          {
+            "text": "Adds 10 to 15 Physical Damage",
+            "seen": 15
+          },
+          {
+            "text": "All Hits count as Consuming the Parried Debuff while in your Main Hand",
+            "seen": 15
+          },
+          {
+            "text": "Engage applies Parried on Hit while in Off-hand",
+            "seen": 15
+          },
+          {
+            "text": "Hits do not remove the Parried Debuff while in your Main Hand",
+            "seen": 15
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -9327,7 +10427,7 @@
     },
     {
       "name": "Grip of Kulemak",
-      "base": null,
+      "base": "Abyssal Signet",
       "slot": "ring",
       "league": null,
       "source": null,
@@ -9347,6 +10447,189 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(20-30)% increased Critical Hit Chance",
+          "mod_ids": [
+            "UniqueCriticalStrikeChance1",
+            "UniqueCriticalStrikeChance10",
+            "UniqueCriticalStrikeChance11",
+            "UniqueCriticalStrikeChance12",
+            "UniqueCriticalStrikeChance13",
+            "UniqueCriticalStrikeChance14"
+          ],
+          "observed_examples": [
+            "30% increased Critical Hit Chance"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "25% reduced Light Radius",
+          "mod_ids": [
+            "UniqueLightRadius1",
+            "UniqueLightRadius10",
+            "UniqueLightRadius11",
+            "UniqueLightRadius12",
+            "UniqueLightRadius13",
+            "UniqueLightRadius14"
+          ],
+          "observed_examples": [
+            "22% reduced Light Radius"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "50% reduced Presence Area of Effect",
+          "mod_ids": [
+            "UniqueMutatedVaalPresenceRadius",
+            "UniqueMutatedVaalPresenceRadius1",
+            "UniqueMutatedVaalPresenceRadius2",
+            "UniquePresenceRadius1",
+            "UniquePresenceRadius2",
+            "UniquePresenceRadius3"
+          ],
+          "observed_examples": [
+            "22% reduced Presence Area of Effect"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Inflict Abyssal Wasting on Hit",
+          "mod_ids": [
+            "UniqueLoreweaveKulemak1"
+          ],
+          "observed_examples": [
+            "Inflict Abyssal Wasting on Hit"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(2-3)% increased Intelligence",
+          "mod_ids": [
+            "UniqueJewelRadiusPercentIntelligence",
+            "UniquePercentageIntelligence1",
+            "UniquePercentageIntelligence2",
+            "UniquePercentageIntelligence3"
+          ],
+          "observed_examples": [
+            "7% increased Intelligence"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+1 to Maximum Frenzy Charges",
+          "mod_ids": [
+            "UniqueMaximumFrenzyCharges1"
+          ],
+          "observed_examples": [
+            "+1 to Maximum Frenzy Charges"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+1 to Maximum Power Charges",
+          "mod_ids": [
+            "UniqueMaximumPowerCharges1",
+            "UniqueMaximumPowerCharges2",
+            "UniqueMaximumPowerChargesWand_1"
+          ],
+          "observed_examples": [
+            "+1 to Maximum Power Charges"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently",
+          "mod_ids": [],
+          "observed_examples": [
+            "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments",
+          "mod_ids": [],
+          "observed_examples": [
+            "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Gain (2-4)% of Damage as Extra Cold Damage",
+          "mod_ids": [
+            "UniqueDamageGainedAsCold1",
+            "UniqueDamageGainedAsCold2",
+            "UniqueDamageGainedAsCold3",
+            "UniqueDamageGainedAsCold4",
+            "UniqueDomhanGeonor2",
+            "UniqueDomhanGeonorEndgame2"
+          ],
+          "observed_examples": [
+            "Gain 13% of Damage as Extra Cold Damage"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Spell Skills have 17% increased Area of Effect",
+          "mod_ids": [],
+          "observed_examples": [
+            "Spell Skills have 17% increased Area of Effect"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Inflict Abyssal Wasting on Hit",
+            "seen": 2
+          },
+          {
+            "text": "+1 to Maximum Frenzy Charges",
+            "seen": 1
+          },
+          {
+            "text": "+1 to Maximum Power Charges",
+            "seen": 1
+          },
+          {
+            "text": "22% reduced Light Radius",
+            "seen": 2
+          },
+          {
+            "text": "22% reduced Presence Area of Effect",
+            "seen": 2
+          },
+          {
+            "text": "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently",
+            "seen": 1
+          },
+          {
+            "text": "30% increased Critical Hit Chance",
+            "seen": 2
+          },
+          {
+            "text": "7% increased Intelligence",
+            "seen": 1
+          },
+          {
+            "text": "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments",
+            "seen": 1
+          },
+          {
+            "text": "Gain 13% of Damage as Extra Cold Damage",
+            "seen": 1
+          },
+          {
+            "text": "Spell Skills have 17% increased Area of Effect",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -9415,18 +10698,12 @@
       ],
       "grants_skill": null,
       "mods": [
-        "[Fire] Allies in your Presence deal (15-23) to (28-35) added Attack Fire Damage",
-        "[Cold] Allies in your Presence deal (15-23) to (28-35) added Attack Cold Damage",
-        "[Lightning] Allies in your Presence deal 1 to (56-70) added Attack Lightning Damage",
         "50% of your Base Life Regeneration is granted to Allies in your Presence",
         "+(5-10) to all Attributes",
         "25% increased Light Radius"
       ],
       "implicit_mods": [],
       "explicit_mods": [
-        "[Fire] Allies in your Presence deal (15-23) to (28-35) added Attack Fire Damage",
-        "[Cold] Allies in your Presence deal (15-23) to (28-35) added Attack Cold Damage",
-        "[Lightning] Allies in your Presence deal 1 to (56-70) added Attack Lightning Damage",
         "50% of your Base Life Regeneration is granted to Allies in your Presence",
         "+(5-10) to all Attributes",
         "25% increased Light Radius"
@@ -9448,6 +10725,27 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Fire",
+          "mods": [
+            "Allies in your Presence deal (15-23) to (28-35) added Attack Fire Damage"
+          ]
+        },
+        {
+          "label": "Cold",
+          "mods": [
+            "Allies in your Presence deal (15-23) to (28-35) added Attack Cold Damage"
+          ]
+        },
+        {
+          "label": "Lightning",
+          "mods": [
+            "Allies in your Presence deal 1 to (56-70) added Attack Lightning Damage"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [
         "Grants Skill: Level (1-20) Purity of Fire",
@@ -9777,6 +11075,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 4,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 3
@@ -9784,7 +11087,7 @@
     },
     {
       "name": "Heart of the Well",
-      "base": null,
+      "base": "Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -9804,6 +11107,720 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "Gain (2-4)% of Damage as Extra Lightning Damage",
+          "mod_ids": [
+            "UniqueDamageGainedAsLightning1",
+            "UniqueDamageGainedAsLightning2",
+            "UniqueDomhanJamanra2",
+            "UniqueDomhanJamanraEndgame2",
+            "UniqueHeartPrefixDamageGainedAsChaos",
+            "UniqueJewelRadiusDamageAsLightning"
+          ],
+          "observed_examples": [
+            "Gain 10% of Damage as Extra Lightning Damage"
+          ],
+          "seen": 20
+        },
+        {
+          "text": "Recover (2-4)% of maximum Life on Kill",
+          "mod_ids": [
+            "UniqueHeartSuffixMaximumLifeOnKillPercent",
+            "UniqueMaximumLifeOnKillPercent3"
+          ],
+          "observed_examples": [
+            "Recover 1% of maximum Life on Kill"
+          ],
+          "seen": 12
+        },
+        {
+          "text": "Gain (2-4)% of Damage as Extra Chaos Damage",
+          "mod_ids": [
+            "UniqueDamageAddedAsChaos1",
+            "UniqueDamageGainedAsChaos1",
+            "UniqueDomhanQueenOfFilth2",
+            "UniqueDomhanQueenOfFilthEndgame2",
+            "UniqueHeartPrefixDamageGainedAsCold",
+            "UniqueJewelRadiusDamageAsChaos"
+          ],
+          "observed_examples": [
+            "Gain 10% of Damage as Extra Chaos Damage"
+          ],
+          "seen": 11
+        },
+        {
+          "text": "Gain (2-4)% of Damage as Extra Fire Damage",
+          "mod_ids": [
+            "UniqueDamageGainedAsFire1",
+            "UniqueDamageGainedAsFire2",
+            "UniqueDamageGainedAsFire3",
+            "UniqueDamageGainedAsFire4",
+            "UniqueDamageGainedAsFire5",
+            "UniqueDomhanArbiterOfAsh2"
+          ],
+          "observed_examples": [
+            "Gain 10% of Damage as Extra Fire Damage"
+          ],
+          "seen": 10
+        },
+        {
+          "text": "Gain (2-4)% of Damage as Extra Cold Damage",
+          "mod_ids": [
+            "UniqueDamageGainedAsCold1",
+            "UniqueDamageGainedAsCold2",
+            "UniqueDamageGainedAsCold3",
+            "UniqueDamageGainedAsCold4",
+            "UniqueDomhanGeonor2",
+            "UniqueDomhanGeonorEndgame2"
+          ],
+          "observed_examples": [
+            "Gain 10% of Damage as Extra Cold Damage"
+          ],
+          "seen": 9
+        },
+        {
+          "text": "Recover (1-2)% of maximum Mana on Kill",
+          "mod_ids": [
+            "UniqueHeartSuffixManaGainedOnKillPercentage",
+            "UniqueMutatedVaalMaximumManaOnKillPercent"
+          ],
+          "observed_examples": [
+            "Recover 1% of maximum Mana on Kill"
+          ],
+          "seen": 8
+        },
+        {
+          "text": "(10-15)% increased Critical Damage Bonus",
+          "mod_ids": [
+            "UniqueCriticalMultiplier1",
+            "UniqueCriticalMultiplier2",
+            "UniqueCriticalMultiplier3",
+            "UniqueHeartSuffixCritMultiplierForJewel"
+          ],
+          "observed_examples": [
+            "10% increased Critical Damage Bonus"
+          ],
+          "seen": 6
+        },
+        {
+          "text": "(30-50)% increased Skill Effect Duration",
+          "mod_ids": [
+            "UniqueDomhanRanger3",
+            "UniqueHeartPrefixSkillEffectDuration",
+            "UniqueHeartSuffixSkillEffectDuration",
+            "UniqueSkillEffectDuration1",
+            "UniqueSkillEffectDuration2"
+          ],
+          "observed_examples": [
+            "14% increased Skill Effect Duration"
+          ],
+          "seen": 6
+        },
+        {
+          "text": "(4-6)% increased Attack Speed",
+          "mod_ids": [
+            "UniqueDomhanArbiterOfAsh3",
+            "UniqueDomhanArbiterOfDivinity2",
+            "UniqueDomhanDruid3",
+            "UniqueDomhanDuelist2",
+            "UniqueDomhanGeonor4",
+            "UniqueDomhanGeonorEndgame4"
+          ],
+          "observed_examples": [
+            "2% increased Attack Speed"
+          ],
+          "seen": 6
+        },
+        {
+          "text": "(20-40)% increased Critical Hit Chance for Spells",
+          "mod_ids": [
+            "UniqueHeartSuffixSpellCriticalStrikeChance",
+            "UniqueSpellCriticalStrikeChance1",
+            "UniqueSpellCriticalStrikeChance2",
+            "UniqueSpellCriticalStrikeChance3"
+          ],
+          "observed_examples": [
+            "5% increased Critical Hit Chance for Spells"
+          ],
+          "seen": 5
+        },
+        {
+          "text": "(10-50)% increased speed of Recoup Effects",
+          "mod_ids": [
+            "UniqueHeartPrefixRecoupSpeed",
+            "UniqueRecoupSpeed1"
+          ],
+          "observed_examples": [
+            "12% increased speed of Recoup Effects"
+          ],
+          "seen": 4
+        },
+        {
+          "text": "(5-10)% increased Cast Speed",
+          "mod_ids": [
+            "UniqueHeartSuffixIncreasedCastSpeedForJewel",
+            "UniqueIncreasedCastSpeed1",
+            "UniqueIncreasedCastSpeed10",
+            "UniqueIncreasedCastSpeed11",
+            "UniqueIncreasedCastSpeed12",
+            "UniqueIncreasedCastSpeed13"
+          ],
+          "observed_examples": [
+            "3% increased Cast Speed"
+          ],
+          "seen": 3
+        },
+        {
+          "text": "Add (4-10)% of maximum Energy Shield to your Stun Threshold",
+          "mod_ids": [
+            "UniqueHeartSuffixStunThresholdfromEnergyShield"
+          ],
+          "observed_examples": [
+            "Add 5% of maximum Energy Shield to your Stun Threshold"
+          ],
+          "seen": 3
+        },
+        {
+          "text": "(15-25)% chance for Lightning Damage with Hits to be Lucky",
+          "mod_ids": [
+            "UniqueHeartPrefixLuckyLightningDamageChancePercent"
+          ],
+          "observed_examples": [
+            "18% chance for Lightning Damage with Hits to be Lucky"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(30-40)% reduced Flask Effect Duration",
+          "mod_ids": [
+            "UniqueBeltFlaskDuration1",
+            "UniqueHeartSuffixFlaskDuration"
+          ],
+          "observed_examples": [
+            "6% increased Flask Effect Duration"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(40-60)% increased Energy Shield from Equipped Body Armour",
+          "mod_ids": [
+            "UniqueHeartPrefixMaximumEnergyShieldFromBodyArmour"
+          ],
+          "observed_examples": [
+            "52% increased Energy Shield from Equipped Body Armour"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(5-8)% increased Attack Speed while a Rare or Unique Enemy is in your Presence",
+          "mod_ids": [
+            "UniqueHeartPrefixAttackSpeedPercentIfRareOrUniqueEnemyNearby"
+          ],
+          "observed_examples": [
+            "6% increased Attack Speed while a Rare or Unique Enemy is in your Presence"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "+(15-25)% Surpassing chance to Pierce a target",
+          "mod_ids": [
+            "UniqueArrowPierceChance1",
+            "UniqueHeartPrefixChanceToPierce"
+          ],
+          "observed_examples": [
+            "+47% Surpassing chance to Pierce a target"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "+1% to Maximum Cold Resistance",
+          "mod_ids": [
+            "UniqueHeartSuffixMaximumColdResist",
+            "UniqueJewelRadiusMaxColdResistance",
+            "UniqueMaximumColdResist1",
+            "UniqueMaximumColdResist2",
+            "UniqueMaximumElementalResistances1",
+            "UniqueMaximumElementalResistances2"
+          ],
+          "observed_examples": [
+            "+1% to Maximum Cold Resistance"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "+1% to Maximum Lightning Resistance",
+          "mod_ids": [
+            "UniqueHeartSuffixMaximumLightningResist",
+            "UniqueJewelRadiusMaxLightningResistance",
+            "UniqueMaximumElementalResistances1",
+            "UniqueMaximumElementalResistances2",
+            "UniqueMaximumElementalResistances3",
+            "UniqueMaximumElementalResistances4"
+          ],
+          "observed_examples": [
+            "+1% to Maximum Lightning Resistance"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "10% increased Movement Speed",
+          "mod_ids": [
+            "UniqueHeartSuffixMovementVelocity",
+            "UniqueMovementVelocity1",
+            "UniqueMovementVelocity10",
+            "UniqueMovementVelocity11",
+            "UniqueMovementVelocity12",
+            "UniqueMovementVelocity13"
+          ],
+          "observed_examples": [
+            "1% increased Movement Speed"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "10% of Skill Mana Costs Converted to Life Costs",
+          "mod_ids": [
+            "UniqueHeartSuffixLifeCost",
+            "UniqueLifeCost2"
+          ],
+          "observed_examples": [
+            "2% of Skill Mana Costs Converted to Life Costs"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Damaging Ailments deal damage (2-4)% faster",
+          "mod_ids": [
+            "UniqueHeartSuffixFasterAilmentDamageForJewel"
+          ],
+          "observed_examples": [
+            "Damaging Ailments deal damage 4% faster"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Gain 1 Rage on Melee Hit",
+          "mod_ids": [
+            "UniqueHeartSuffixRageOnHit",
+            "UniqueRageOnHit1"
+          ],
+          "observed_examples": [
+            "Gain 1 Rage on Melee Hit"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Gain 5 Rage when Hit by an Enemy",
+          "mod_ids": [
+            "UniqueGainRageWhenHit1",
+            "UniqueHeartSuffixGainRageWhenHit"
+          ],
+          "observed_examples": [
+            "Gain 1 Rage when Hit by an Enemy"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(10-15)% increased Skill Speed",
+          "mod_ids": [
+            "UniqueHeartPrefixIncreasedSkillSpeed",
+            "UniqueIncreasedSkillSpeed1",
+            "UniqueIncreasedSkillSpeed2",
+            "UniqueIncreasedSkillSpeed3",
+            "UniqueIncreasedSkillSpeed4",
+            "UniqueIncreasedSkillSpeed5"
+          ],
+          "observed_examples": [
+            "7% increased Skill Speed"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(30-50)% increased Stun Buildup",
+          "mod_ids": [
+            "UniqueHeartSuffixStunDamageIncrease",
+            "UniqueStunDamageIncrease1",
+            "UniqueStunDamageIncrease2",
+            "UniqueStunDamageIncrease3",
+            "UniqueStunDamageIncrease4",
+            "UniqueStunDamageIncrease5"
+          ],
+          "observed_examples": [
+            "12% increased Stun Buildup"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(40-60)% increased Armour from Equipped Body Armour",
+          "mod_ids": [
+            "UniqueHeartPrefixBodyArmourFromBodyArmour"
+          ],
+          "observed_examples": [
+            "56% increased Armour from Equipped Body Armour"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(40-60)% increased Evasion Rating from Equipped Body Armour",
+          "mod_ids": [
+            "UniqueHeartPrefixEvasionRatingFromBodyArmour"
+          ],
+          "observed_examples": [
+            "49% increased Evasion Rating from Equipped Body Armour"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(5-10)% chance to Aggravate Bleeding on targets you Hit with Attacks",
+          "mod_ids": [
+            "UniqueHeartPrefixAggravateBleedOnAttackHitChance"
+          ],
+          "observed_examples": [
+            "6% chance to Aggravate Bleeding on targets you Hit with Attacks"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(5-30)% of Damage taken Recouped as Life",
+          "mod_ids": [
+            "UniqueDamageTakenGainedAsLife1",
+            "UniqueDamageTakenGainedAsLife2",
+            "UniqueDamageTakenGainedAsLife3",
+            "UniqueHeartSuffixLifeRecoupForJewel",
+            "UniqueMutatedVaalDamageLifeRecoup",
+            "UniqueMutatedVaalDamageTakenGainedAsLife"
+          ],
+          "observed_examples": [
+            "2% of Damage taken Recouped as Life"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(6-12)% increased Elemental Ailment Threshold",
+          "mod_ids": [
+            "UniqueHeartSuffixIncreasedAilmentThreshold"
+          ],
+          "observed_examples": [
+            "7% increased Elemental Ailment Threshold"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(67-91)% increased chance to inflict Ailments",
+          "mod_ids": [
+            "UniqueDomhanXesht4",
+            "UniqueHeartSuffixAilmentChance",
+            "UniqueMutatedVaalAilmentChance"
+          ],
+          "observed_examples": [
+            "5% increased chance to inflict Ailments"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+1% to Maximum Fire Resistance",
+          "mod_ids": [
+            "UniqueHeartSuffixMaximumFireResist",
+            "UniqueJewelRadiusMaxFireResistance",
+            "UniqueMaximumElementalResistances1",
+            "UniqueMaximumElementalResistances2",
+            "UniqueMaximumElementalResistances3",
+            "UniqueMaximumElementalResistances4"
+          ],
+          "observed_examples": [
+            "+1% to Maximum Fire Resistance"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "-(10-5)% to all Maximum Elemental Resistances",
+          "mod_ids": [
+            "UniqueHeartPrefixMaximumElementalResistance",
+            "UniqueMaximumElementalResistance1"
+          ],
+          "observed_examples": [
+            "+1% to all Maximum Elemental Resistances"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "100% increased Culling Strike Threshold",
+          "mod_ids": [
+            "UniqueCullingStrikeThreshold1",
+            "UniqueHeartPrefixCullingStrikeThreshold"
+          ],
+          "observed_examples": [
+            "17% increased Culling Strike Threshold"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "100% increased Flask Charges gained",
+          "mod_ids": [
+            "UniqueHeartSuffixIncreasedFlaskChargesGained",
+            "UniqueIncreasedFlaskChargesGained1",
+            "UniqueIncreasedFlaskChargesGained2",
+            "UniqueIncreasedFlaskChargesGained3",
+            "UniqueIncreasedFlaskChargesGained4",
+            "UniqueMutatedVaalBeltIncreasedFlaskChargesGained"
+          ],
+          "observed_examples": [
+            "8% increased Flask Charges gained"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "50% increased Life Regeneration rate",
+          "mod_ids": [
+            "UniqueHeartSuffixLifeRegenerationRate",
+            "UniqueLifeRegenerationRate1"
+          ],
+          "observed_examples": [
+            "8% increased Life Regeneration rate"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "50% of Damage is taken from Mana before Life",
+          "mod_ids": [
+            "UniqueDamageRemovedFromManaBeforeLife1",
+            "UniqueDamageRemovedFromManaBeforeLife2",
+            "UniqueDamageRemovedFromManaBeforeLife3",
+            "UniqueHeartSuffixDamageRemovedFromManaBeforeLife",
+            "UniqueMutatedVaalDamageRemovedFromManaBeforeLife"
+          ],
+          "observed_examples": [
+            "3% of Damage is taken from Mana before Life"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Charms applied to you have (15-25)% increased Effect",
+          "mod_ids": [
+            "UniqueHeartPrefixCharmEffect"
+          ],
+          "observed_examples": [
+            "Charms applied to you have 21% increased Effect"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Debuffs on you expire (4-8)% faster",
+          "mod_ids": [
+            "UniqueHeartSuffixDebuffTimePassed"
+          ],
+          "observed_examples": [
+            "Debuffs on you expire 7% faster"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Minions Revive (10-15)% faster",
+          "mod_ids": [
+            "UniqueHeartPrefixMinionReviveSpeed",
+            "UniqueLoreweaveHeartbound2",
+            "UniqueMinionReviveSpeed1",
+            "UniqueMinionReviveSpeed2",
+            "UniqueMinionReviveSpeed4",
+            "UniqueMinionReviveSpeed6"
+          ],
+          "observed_examples": [
+            "Minions Revive 5% faster"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Regenerate (1-1.5)% of maximum Life per Second if you've used a Life Flask in the past 10 seconds",
+          "mod_ids": [
+            "UniqueHeartPrefixFlaskLifeRegenForXSeconds"
+          ],
+          "observed_examples": [
+            "Regenerate 1.2% of maximum Life per Second if you've used a Life Flask in the past 10 seconds"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 36,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "+1% to Maximum Cold Resistance",
+            "seen": 2
+          },
+          {
+            "text": "+1% to Maximum Fire Resistance",
+            "seen": 1
+          },
+          {
+            "text": "+1% to Maximum Lightning Resistance",
+            "seen": 2
+          },
+          {
+            "text": "+1% to all Maximum Elemental Resistances",
+            "seen": 1
+          },
+          {
+            "text": "+47% Surpassing chance to Pierce a target",
+            "seen": 2
+          },
+          {
+            "text": "1% increased Movement Speed",
+            "seen": 2
+          },
+          {
+            "text": "10% increased Critical Damage Bonus",
+            "seen": 6
+          },
+          {
+            "text": "12% increased Stun Buildup",
+            "seen": 1
+          },
+          {
+            "text": "12% increased speed of Recoup Effects",
+            "seen": 4
+          },
+          {
+            "text": "14% increased Skill Effect Duration",
+            "seen": 6
+          },
+          {
+            "text": "17% increased Culling Strike Threshold",
+            "seen": 1
+          },
+          {
+            "text": "18% chance for Lightning Damage with Hits to be Lucky",
+            "seen": 2
+          },
+          {
+            "text": "2% increased Attack Speed",
+            "seen": 6
+          },
+          {
+            "text": "2% of Damage taken Recouped as Life",
+            "seen": 1
+          },
+          {
+            "text": "2% of Skill Mana Costs Converted to Life Costs",
+            "seen": 2
+          },
+          {
+            "text": "3% increased Cast Speed",
+            "seen": 3
+          },
+          {
+            "text": "3% of Damage is taken from Mana before Life",
+            "seen": 1
+          },
+          {
+            "text": "49% increased Evasion Rating from Equipped Body Armour",
+            "seen": 1
+          },
+          {
+            "text": "5% increased Critical Hit Chance for Spells",
+            "seen": 5
+          },
+          {
+            "text": "5% increased chance to inflict Ailments",
+            "seen": 1
+          },
+          {
+            "text": "52% increased Energy Shield from Equipped Body Armour",
+            "seen": 2
+          },
+          {
+            "text": "56% increased Armour from Equipped Body Armour",
+            "seen": 1
+          },
+          {
+            "text": "6% chance to Aggravate Bleeding on targets you Hit with Attacks",
+            "seen": 1
+          },
+          {
+            "text": "6% increased Attack Speed while a Rare or Unique Enemy is in your Presence",
+            "seen": 2
+          },
+          {
+            "text": "6% increased Flask Effect Duration",
+            "seen": 2
+          },
+          {
+            "text": "7% increased Elemental Ailment Threshold",
+            "seen": 1
+          },
+          {
+            "text": "7% increased Skill Speed",
+            "seen": 1
+          },
+          {
+            "text": "8% increased Flask Charges gained",
+            "seen": 1
+          },
+          {
+            "text": "8% increased Life Regeneration rate",
+            "seen": 1
+          },
+          {
+            "text": "Add 5% of maximum Energy Shield to your Stun Threshold",
+            "seen": 3
+          },
+          {
+            "text": "Charms applied to you have 21% increased Effect",
+            "seen": 1
+          },
+          {
+            "text": "Damaging Ailments deal damage 4% faster",
+            "seen": 2
+          },
+          {
+            "text": "Debuffs on you expire 7% faster",
+            "seen": 1
+          },
+          {
+            "text": "Gain 1 Rage on Melee Hit",
+            "seen": 2
+          },
+          {
+            "text": "Gain 1 Rage when Hit by an Enemy",
+            "seen": 2
+          },
+          {
+            "text": "Gain 10% of Damage as Extra Chaos Damage",
+            "seen": 11
+          },
+          {
+            "text": "Gain 10% of Damage as Extra Cold Damage",
+            "seen": 9
+          },
+          {
+            "text": "Gain 10% of Damage as Extra Fire Damage",
+            "seen": 10
+          },
+          {
+            "text": "Gain 10% of Damage as Extra Lightning Damage",
+            "seen": 20
+          },
+          {
+            "text": "Minions Revive 5% faster",
+            "seen": 1
+          },
+          {
+            "text": "Recover 1% of maximum Life on Kill",
+            "seen": 12
+          },
+          {
+            "text": "Recover 1% of maximum Mana on Kill",
+            "seen": 8
+          },
+          {
+            "text": "Regenerate 1.2% of maximum Life per Second if you've used a Life Flask in the past 10 seconds",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -9903,6 +11920,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -10014,6 +12036,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Inevitable Attack Critical Hits",
+            "seen": 2
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Grants Skill: Future-Past"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 4
@@ -10134,6 +12170,9 @@
       "origin": "Ezomyte",
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Horns of Brynden"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -10246,33 +12285,6 @@
       }
     },
     {
-      "name": "Husk of Dreams",
-      "base": null,
-      "slot": "body",
-      "league": null,
-      "source": null,
-      "implicits": 0,
-      "sockets": null,
-      "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
-      "confirmed_in_game_data": true,
-      "stash_category": "Body Armour",
-      "internal_id": "FourUniqueBodyStrInt4",
-      "art": "Art/2DItems/Armours/BodyArmours/Uniques/HuskOfDreams.dds",
-      "flavour_text": "\"Do not despair! Give yourself to the woods!\nBecome empty, and the Goddess will find you.\nFrom within her roots... you shall be restored.\"\n- Cirel of Caer Tarth",
-      "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
-      "rarity": {
-        "drop_tier": "unknown",
-        "base_competition": 0
-      }
-    },
-    {
       "name": "Hyrri's Ire",
       "base": "Adorned Coat",
       "slot": "body",
@@ -10318,6 +12330,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -10372,6 +12389,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -10769,12 +12791,15 @@
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Molten Tenet"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
         "drop_tier": "vendor",
-        "base_competition": 2
+        "base_competition": 3
       }
     },
     {
@@ -10789,8 +12814,8 @@
       "grants_skill": null,
       "mods": [
         "20% of Flask Recovery applied Instantly",
-        "(-20-20)% reduced Charm Charges gained",
-        "(-10-10)% reduced Charm Charges used",
+        "20% reduced to 20% increased Charm Charges gained",
+        "10% reduced to 10% increased Charm Charges used",
         "(20-30)% increased bonuses gained from left Equipped Ring",
         "(20-30)% increased bonuses gained from right Equipped Ring"
       ],
@@ -10798,8 +12823,8 @@
         "20% of Flask Recovery applied Instantly"
       ],
       "explicit_mods": [
-        "(-20-20)% reduced Charm Charges gained",
-        "(-10-10)% reduced Charm Charges used",
+        "20% reduced to 20% increased Charm Charges gained",
+        "10% reduced to 10% increased Charm Charges used",
         "(20-30)% increased bonuses gained from left Equipped Ring",
         "(20-30)% increased bonuses gained from right Equipped Ring"
       ],
@@ -10820,6 +12845,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 4,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 3
@@ -10970,6 +13000,12 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "observed_base": "Knight Armour"
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -11104,6 +13140,11 @@
       "pob_literal_lines_dropped": [
         "Mirrored"
       ],
+      "live_check": {
+        "observations": 8,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 4
@@ -11207,7 +13248,7 @@
     },
     {
       "name": "Kaom's Roots",
-      "base": null,
+      "base": "Monument Greaves",
       "slot": "boots",
       "league": null,
       "source": null,
@@ -11227,6 +13268,120 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "+8 to maximum Life",
+          "mod_ids": [
+            "UniqueDomhanPaleAngel2",
+            "UniqueDomhanQueenOfFilth3",
+            "UniqueDomhanQueenOfFilthEndgame3",
+            "UniqueIncreasedLife1",
+            "UniqueIncreasedLife10",
+            "UniqueIncreasedLife11"
+          ],
+          "observed_examples": [
+            "+282 to maximum Life"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Knocked Back",
+          "mod_ids": [
+            "UniqueCannotBeKnockedBack1"
+          ],
+          "observed_examples": [
+            "Cannot be Knocked Back"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Light Stunned",
+          "mod_ids": [
+            "UniqueCannotBeLightStunned1",
+            "UniqueCannotBeLightStunned2",
+            "UniqueCannotBeLightStunned3"
+          ],
+          "observed_examples": [
+            "Cannot be Light Stunned"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.2 seconds while moving",
+          "mod_ids": [
+            "UniqueMountainsWake1"
+          ],
+          "observed_examples": [
+            "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+          "mod_ids": [
+            "UniqueMountainsWake1"
+          ],
+          "observed_examples": [
+            "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 14 Mountain's Wake",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Skill: Level 14 Mountain's Wake"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Your speed is unaffected by Slows",
+          "mod_ids": [
+            "UniqueNoSlowPotency1",
+            "UniqueNoSlowPotency2"
+          ],
+          "observed_examples": [
+            "Your speed is unaffected by Slows"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Grants Skill: Level 14 Mountain's Wake",
+            "seen": 1
+          },
+          {
+            "text": "+282 to maximum Life",
+            "seen": 1
+          },
+          {
+            "text": "Cannot be Knocked Back",
+            "seen": 1
+          },
+          {
+            "text": "Cannot be Light Stunned",
+            "seen": 1
+          },
+          {
+            "text": "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving",
+            "seen": 1
+          },
+          {
+            "text": "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+            "seen": 1
+          },
+          {
+            "text": "Your speed is unaffected by Slows",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -11324,6 +13479,25 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Runic Influx",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Alternating every 5 seconds:",
+          "Take 40% less Damage from Hits",
+          "Take 40% less Damage over time"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 2
@@ -11417,6 +13591,9 @@
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "The Biting Gale"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -11504,6 +13681,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 17,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -11645,6 +13827,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -11793,6 +13980,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "possibly_stale",
+        "not_seen_on_live_items": [
+          "Grants Skill: Valako's Charge"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -12176,6 +14371,69 @@
         "Legacy of Sulphur",
         "Legacy of Topaz"
       ],
+      "live_check": {
+        "observations": 14,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Legacy of Amethyst",
+            "seen": 1
+          },
+          {
+            "text": "Legacy of Basalt",
+            "seen": 1
+          },
+          {
+            "text": "Legacy of Bismuth",
+            "seen": 6
+          },
+          {
+            "text": "Legacy of Diamond",
+            "seen": 7
+          },
+          {
+            "text": "Legacy of Gold",
+            "seen": 2
+          },
+          {
+            "text": "Legacy of Granite",
+            "seen": 1
+          },
+          {
+            "text": "Legacy of Jade",
+            "seen": 2
+          },
+          {
+            "text": "Legacy of Quicksilver",
+            "seen": 7
+          },
+          {
+            "text": "Legacy of Ruby",
+            "seen": 2
+          },
+          {
+            "text": "Legacy of Sapphire",
+            "seen": 1
+          },
+          {
+            "text": "Legacy of Silver",
+            "seen": 7
+          },
+          {
+            "text": "Legacy of Stibnite",
+            "seen": 1
+          },
+          {
+            "text": "Legacy of Sulphur",
+            "seen": 7
+          },
+          {
+            "text": "Legacy of Topaz",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 3
@@ -12354,6 +14612,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -12510,7 +14773,7 @@
     },
     {
       "name": "Megalomaniac",
-      "base": null,
+      "base": "Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -12530,6 +14793,13 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": []
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -12578,6 +14848,25 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Gain 10 Rage when any Life Flask effect ends if you have at least 200 Strength",
+            "seen": 1
+          },
+          {
+            "text": "Skills which require Glory generate 10 Glory every",
+            "seen": 1
+          },
+          {
+            "text": "second if you have used a Life Flask Recently",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 2
@@ -12715,6 +15004,22 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "32% increased Mana Recovery from Flasks",
+            "seen": 2
+          },
+          {
+            "text": "Gain Arcane Surge when you use a Mana Flask",
+            "seen": 2
+          }
+        ],
+        "observed_base": "Linen Belt"
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 2
@@ -12808,6 +15113,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 11,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 4
@@ -12944,6 +15254,45 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 7,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "+10% to all Elemental Resistances per Socket filled",
+            "seen": 5
+          },
+          {
+            "text": "+12% to Chaos Resistance per Socket filled",
+            "seen": 1
+          },
+          {
+            "text": "+14 to Spirit per Socket filled",
+            "seen": 2
+          },
+          {
+            "text": "+52 to maximum Life per Socket filled",
+            "seen": 4
+          },
+          {
+            "text": "+7 to all Attributes per Socket filled",
+            "seen": 1
+          },
+          {
+            "text": "11% increased Global Armour, Evasion and Energy Shield per Socket filled",
+            "seen": 2
+          },
+          {
+            "text": "11.8 Life Regeneration per second per Socket filled",
+            "seen": 2
+          },
+          {
+            "text": "Hits against you have 13% reduced Critical Damage Bonus per Socket filled",
+            "seen": 4
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 1
@@ -12998,6 +15347,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -13085,6 +15439,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 21,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -13274,6 +15633,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -13406,6 +15770,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Grants Skill: Level 16 Siren's Scales",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Cannot Regenerate Mana if you haven't dealt a Critical Hit Recently"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -13715,6 +16093,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 2
@@ -13769,6 +16152,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 5,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 2
@@ -13811,6 +16199,17 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Chaos Resistance of Enemies in your Presence is 0",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 4
@@ -13889,6 +16288,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -13896,7 +16300,7 @@
     },
     {
       "name": "Pale Sovereign's Demand",
-      "base": null,
+      "base": "Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -13916,6 +16320,316 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "Grants Moderate Enhancement Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Enhancement Affinity"
+          ],
+          "seen": 3
+        },
+        {
+          "text": "Grants Greater Assault Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Assault Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Greater Bewitchment Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Bewitchment Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Defiance Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Defiance Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Impact Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Impact Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Molten Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Molten Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Vitae Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Vitae Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Moderate Fulmination Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Fulmination Affinity"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Greater Anima Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Anima Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Arcana Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Arcana Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Entropy Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Entropy Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Impact Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Impact Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Influence Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Influence Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Vitae Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Greater Vitae Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Anima Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Anima Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Bewitchment Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Bewitchment Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Fulmination Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Fulmination Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Glacial Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Lesser Glacial Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Bewitchment Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Bewitchment Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Crushing Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Crushing Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Entropy Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Entropy Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Insulation Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Insulation Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Leadership Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Leadership Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Liturgy Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Liturgy Affinity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Sanguimancy Affinity",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Moderate Sanguimancy Affinity"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 12,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Grants Greater Anima Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Greater Arcana Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Greater Assault Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Greater Bewitchment Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Greater Entropy Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Greater Impact Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Greater Influence Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Greater Vitae Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Lesser Anima Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Lesser Bewitchment Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Lesser Defiance Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Lesser Fulmination Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Lesser Glacial Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Lesser Impact Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Lesser Molten Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Lesser Vitae Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Moderate Bewitchment Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Moderate Crushing Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Moderate Enhancement Affinity",
+            "seen": 3
+          },
+          {
+            "text": "Grants Moderate Entropy Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Moderate Fulmination Affinity",
+            "seen": 2
+          },
+          {
+            "text": "Grants Moderate Insulation Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Moderate Leadership Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Moderate Liturgy Affinity",
+            "seen": 1
+          },
+          {
+            "text": "Grants Moderate Sanguimancy Affinity",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -13936,7 +16650,7 @@
         "Gain 27% of Damage as Extra Chaos Damage",
         "+(7-13) to all Attributes",
         "23% reduced Light Radius",
-        "(-13-13)% reduced Skill Effect Duration",
+        "13% reduced to 13% increased Skill Effect Duration",
         "Grants effect of Dreaming Gloom Shrine"
       ],
       "implicit_mods": [
@@ -13946,7 +16660,7 @@
         "Gain 27% of Damage as Extra Chaos Damage",
         "+(7-13) to all Attributes",
         "23% reduced Light Radius",
-        "(-13-13)% reduced Skill Effect Duration",
+        "13% reduced to 13% increased Skill Effect Duration",
         "Grants effect of Dreaming Gloom Shrine"
       ],
       "mod_ids": [
@@ -14286,6 +17000,24 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 4,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "+1 to Level of all Chaos Skills",
+            "seen": 1
+          },
+          {
+            "text": "5% Global chance to Blind Enemies on Hit",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -14382,6 +17114,28 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Grants Skill: Level 18 Power Leylines",
+            "seen": 1
+          },
+          {
+            "text": "20% chance when you spawn a Remnant for it to",
+            "seen": 1
+          },
+          {
+            "text": "be a Power Charge Remnant instead",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "12% increased Critical Damage Bonus per Power Charge"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -14427,6 +17181,29 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "+3 Charm Slots",
+            "seen": 1
+          },
+          {
+            "text": "Charms cannot be Used",
+            "seen": 1
+          },
+          {
+            "text": "Grants Wildwood Empowerment Bonuses based on your Charms",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Charms use no Charges"
+        ],
+        "observed_base": "Maji Platemail"
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 2
@@ -14533,7 +17310,7 @@
     },
     {
       "name": "Prism of Belief",
-      "base": null,
+      "base": "Diamond",
       "slot": "jewel",
       "league": null,
       "source": null,
@@ -14553,6 +17330,121 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "+(1-3) to Level of all 0 Skills",
+          "mod_ids": [
+            "UniqueJewelSpecificSkillLevelBonus1",
+            "UniqueJewelSpecificSkillLevelBonus2"
+          ],
+          "observed_examples": [
+            "+2 to Level of all Arc Skills",
+            "+2 to Level of all Bonestorm Skills",
+            "+2 to Level of all Comet Skills"
+          ],
+          "seen": 42
+        }
+      ],
+      "live_check": {
+        "observations": 42,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "+2 to Level of all Arc Skills",
+            "seen": 2
+          },
+          {
+            "text": "+2 to Level of all Bonestorm Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Comet Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Cross Slash Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Despair Skills",
+            "seen": 2
+          },
+          {
+            "text": "+2 to Level of all Elemental Weakness Skills",
+            "seen": 4
+          },
+          {
+            "text": "+2 to Level of all Essence Drain Skills",
+            "seen": 4
+          },
+          {
+            "text": "+2 to Level of all Falling Thunder Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Firestorm Skills",
+            "seen": 2
+          },
+          {
+            "text": "+2 to Level of all Flame Breath Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Flameblast Skills",
+            "seen": 3
+          },
+          {
+            "text": "+2 to Level of all Flicker Strike Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Frost Wall Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Frostbolt Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Lightning Spear Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Oil Barrage Skills",
+            "seen": 2
+          },
+          {
+            "text": "+2 to Level of all Poisonburst Arrow Skills",
+            "seen": 1
+          },
+          {
+            "text": "+2 to Level of all Spiral Volley Skills",
+            "seen": 5
+          },
+          {
+            "text": "+2 to Level of all Stormblast Bolts Skills",
+            "seen": 3
+          },
+          {
+            "text": "+2 to Level of all Sunder Skills",
+            "seen": 2
+          },
+          {
+            "text": "+2 to Level of all Tamed Companion Skills",
+            "seen": 1
+          },
+          {
+            "text": "+3 to Level of all Entangle Skills",
+            "seen": 1
+          },
+          {
+            "text": "+3 to Level of all Ice Shot Skills",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -14753,6 +17645,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -14843,6 +17743,32 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Grants Skill: Level 20 Radiance",
+            "seen": 1
+          },
+          {
+            "text": "+48 to maximum Life",
+            "seen": 1
+          },
+          {
+            "text": "Increases and Reductions to Light Radius also",
+            "seen": 1
+          },
+          {
+            "text": "apply to Ignite Magnitude",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Enemies in your Presence are Ignited as though dealt 200 Base Fire Damage"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -15066,6 +17992,21 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Enemies in your Presence have double Power",
+            "seen": 2
+          },
+          {
+            "text": "Gain Redblade Ferocity for 8 seconds when your Warcry counts at least 20 Power",
+            "seen": 2
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -15312,17 +18253,25 @@
         "UniqueLifeFlaskRecoveryAmount1",
         "UniqueSigilOfLifeSkill1"
       ],
-      "confirmed_in_game_data": false,
-      "stash_category": null,
-      "internal_id": null,
-      "art": null,
-      "flavour_text": null,
+      "confirmed_in_game_data": true,
+      "stash_category": "Body Armour",
+      "internal_id": "FourUniqueBodyStrInt4",
+      "art": "Art/2DItems/Armours/BodyArmours/Uniques/HuskOfDreams.dds",
+      "flavour_text": "\"Do not despair! Give yourself to the woods!\nBecome empty, and the Goddess will find you.\nFrom within her roots... you shall be restored.\"\n- Cirel of Caer Tarth",
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Husk of Dreams"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -15330,7 +18279,7 @@
     },
     {
       "name": "Riptide",
-      "base": null,
+      "base": "Seaglass Spear",
       "slot": "spear",
       "league": null,
       "source": null,
@@ -15350,6 +18299,101 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(200-300)% increased Freeze Buildup inflicted on Parried targets",
+          "mod_ids": [
+            "UniqueFreezeBuildupAgainstParriedEnemies1"
+          ],
+          "observed_examples": [
+            "282% increased Freeze Buildup inflicted on Parried targets"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+(30-50) to Dexterity",
+          "mod_ids": [
+            "UniqueDexterity1",
+            "UniqueDexterity10",
+            "UniqueDexterity11",
+            "UniqueDexterity12",
+            "UniqueDexterity13",
+            "UniqueDexterity14"
+          ],
+          "observed_examples": [
+            "+28 to Dexterity"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+15% to Critical Hit Chance",
+          "mod_ids": [
+            "UniqueDomhanAberration3",
+            "UniqueDomhanExecutioner2",
+            "UniqueDomhanExecutionerEndgame2",
+            "UniqueDomhanGeonor3",
+            "UniqueDomhanGeonorEndgame3",
+            "UniqueDomhanLocalCriticalStrikeChance1"
+          ],
+          "observed_examples": [
+            "+6.02% to Critical Hit Chance"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Adds (8-10) to (15-18) Cold Damage",
+          "mod_ids": [
+            "UniqueDomhanAberration1",
+            "UniqueDomhanGeonor1",
+            "UniqueDomhanGeonorEndgame1",
+            "UniqueDomhanSiren1",
+            "UniqueDomhanSirenEndgame1",
+            "UniqueDomhanXyclucian2"
+          ],
+          "observed_examples": [
+            "Adds 142 to 276 Cold Damage"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Gain (15-25)% of Damage as Extra Cold Damage against Frozen targets",
+          "mod_ids": [
+            "UniqueDamageAsExtraColdAgainstFrozenEnemies1"
+          ],
+          "observed_examples": [
+            "Gain 28% of Damage as Extra Cold Damage against Frozen targets"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "+28 to Dexterity",
+            "seen": 1
+          },
+          {
+            "text": "+6.02% to Critical Hit Chance",
+            "seen": 1
+          },
+          {
+            "text": "282% increased Freeze Buildup inflicted on Parried targets",
+            "seen": 1
+          },
+          {
+            "text": "Adds 142 to 276 Cold Damage",
+            "seen": 1
+          },
+          {
+            "text": "Gain 28% of Damage as Extra Cold Damage against Frozen targets",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -15427,31 +18471,12 @@
       ],
       "grants_skill": null,
       "mods": [
-        "Used when you kill a Rare or Unique enemy",
-        "[Bear] Possessed by Spirit Of The Bear for (10-20) seconds on use",
-        "[Boar] Possessed by Spirit Of The Boar for (10-20) seconds on use",
-        "[Cat] Possessed by Spirit Of The Cat for (10-20) seconds on use",
-        "[Owl] Possessed by Spirit Of The Owl for (10-20) seconds on use",
-        "[Ox] Possessed by Spirit Of The Ox for (10-20) seconds on use",
-        "[Primate] Possessed by Spirit Of The Primate for (10-20) seconds on use",
-        "[Serpent] Possessed by Spirit Of The Serpent for (10-20) seconds on use",
-        "[Stag] Possessed by Spirit Of The Stag for (10-20) seconds on use",
-        "[Wolf] Possessed by Spirit Of The Wolf for (10-20) seconds on use"
+        "Used when you kill a Rare or Unique enemy"
       ],
       "implicit_mods": [
         "Used when you kill a Rare or Unique enemy"
       ],
-      "explicit_mods": [
-        "[Bear] Possessed by Spirit Of The Bear for (10-20) seconds on use",
-        "[Boar] Possessed by Spirit Of The Boar for (10-20) seconds on use",
-        "[Cat] Possessed by Spirit Of The Cat for (10-20) seconds on use",
-        "[Owl] Possessed by Spirit Of The Owl for (10-20) seconds on use",
-        "[Ox] Possessed by Spirit Of The Ox for (10-20) seconds on use",
-        "[Primate] Possessed by Spirit Of The Primate for (10-20) seconds on use",
-        "[Serpent] Possessed by Spirit Of The Serpent for (10-20) seconds on use",
-        "[Stag] Possessed by Spirit Of The Stag for (10-20) seconds on use",
-        "[Wolf] Possessed by Spirit Of The Wolf for (10-20) seconds on use"
-      ],
+      "explicit_mods": [],
       "mod_ids": [
         "UniqueCharmBearPossess1",
         "UniqueCharmBoarPossess1",
@@ -15472,8 +18497,70 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Owl",
+          "mods": [
+            "Possessed by Spirit Of The Owl for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Serpent",
+          "mods": [
+            "Possessed by Spirit Of The Serpent for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Primate",
+          "mods": [
+            "Possessed by Spirit Of The Primate for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Bear",
+          "mods": [
+            "Possessed by Spirit Of The Bear for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Boar",
+          "mods": [
+            "Possessed by Spirit Of The Boar for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Ox",
+          "mods": [
+            "Possessed by Spirit Of The Ox for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Wolf",
+          "mods": [
+            "Possessed by Spirit Of The Wolf for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Stag",
+          "mods": [
+            "Possessed by Spirit Of The Stag for (10-20) seconds on use"
+          ]
+        },
+        {
+          "label": "Cat",
+          "mods": [
+            "Possessed by Spirit Of The Cat for (10-20) seconds on use"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 8,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -15616,6 +18703,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "41% chance for Spell Skills to fire 2 additional Projectiles",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -15664,6 +18765,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 6,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -15737,6 +18843,21 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 4,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Grants Skill: Level 19 Purity of Fire",
+            "seen": 3
+          },
+          {
+            "text": "50% reduced Spirit",
+            "seen": 4
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 6
@@ -15928,14 +19049,17 @@
         "UniqueAllAttributes9",
         "UniqueColdAndLightningResPerFireResItem1"
       ],
-      "confirmed_in_game_data": false,
-      "stash_category": null,
-      "internal_id": null,
-      "art": null,
-      "flavour_text": null,
+      "confirmed_in_game_data": true,
+      "stash_category": "Ring",
+      "internal_id": "FourUniqueSanctum4a",
+      "art": "Art/2DItems/Rings/Uniques/EmberheartSeal.dds",
+      "flavour_text": "The Vaal protected those who integrated into their \nculture. Many neighbours became one. Sekhema Safrin \nvowed the Maraketh identity would remain resolute.",
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Sekhema's Resolve Fire"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -15992,6 +19116,23 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runeforged"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "389% increased Physical Damage",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Adds (33-41) to (47-53) Fire Damage"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -16047,6 +19188,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "not_seen_on_live_items": [
+          "Grants Skill: Sand Blink"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -16182,6 +19331,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 4,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -16230,6 +19384,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 4,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -16410,87 +19569,6 @@
       }
     },
     {
-      "name": "Sekhema's Resolve Cold",
-      "base": null,
-      "slot": "ring",
-      "league": null,
-      "source": null,
-      "implicits": 0,
-      "sockets": null,
-      "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
-      "confirmed_in_game_data": true,
-      "stash_category": "Ring",
-      "internal_id": "FourUniqueSanctum4b",
-      "art": "Art/2DItems/Rings/Uniques/RimeveilSeal.dds",
-      "flavour_text": "During the Winter of the World, her akhara began\nshepherding jingakh across the harsh Vastiri. Sekhema\nEshtera planted the seeds of Maraketh diplomacy.",
-      "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
-      "rarity": {
-        "drop_tier": "unknown",
-        "base_competition": 0
-      }
-    },
-    {
-      "name": "Sekhema's Resolve Fire",
-      "base": null,
-      "slot": "ring",
-      "league": null,
-      "source": null,
-      "implicits": 0,
-      "sockets": null,
-      "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
-      "confirmed_in_game_data": true,
-      "stash_category": "Ring",
-      "internal_id": "FourUniqueSanctum4a",
-      "art": "Art/2DItems/Rings/Uniques/EmberheartSeal.dds",
-      "flavour_text": "The Vaal protected those who integrated into their \nculture. Many neighbours became one. Sekhema Safrin \nvowed the Maraketh identity would remain resolute.",
-      "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
-      "rarity": {
-        "drop_tier": "unknown",
-        "base_competition": 0
-      }
-    },
-    {
-      "name": "Sekhema's Resolve Lightning",
-      "base": null,
-      "slot": "ring",
-      "league": null,
-      "source": null,
-      "implicits": 0,
-      "sockets": null,
-      "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
-      "confirmed_in_game_data": true,
-      "stash_category": "Ring",
-      "internal_id": "FourUniqueSanctum4c",
-      "art": "Art/2DItems/Rings/Uniques/StormforgedSeal.dds",
-      "flavour_text": "The relative peace under the fledgling Empire saw\nthe first Sekhema to choose, in her resplendent age and\nwisdom, to step down. The role of Zaitema was born.",
-      "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
-      "rarity": {
-        "drop_tier": "unknown",
-        "base_competition": 0
-      }
-    },
-    {
       "name": "Serle's Grit",
       "base": "Kalguuran Forgehammer",
       "slot": "mace",
@@ -16666,7 +19744,7 @@
     },
     {
       "name": "Seven-League Step",
-      "base": null,
+      "base": "Featherweight Boots",
       "slot": "boots",
       "league": null,
       "source": null,
@@ -16686,6 +19764,35 @@
       "origin": "Seven-League",
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "10% increased Movement Speed",
+          "mod_ids": [
+            "UniqueHeartSuffixMovementVelocity",
+            "UniqueMovementVelocity1",
+            "UniqueMovementVelocity10",
+            "UniqueMovementVelocity11",
+            "UniqueMovementVelocity12",
+            "UniqueMovementVelocity13"
+          ],
+          "observed_examples": [
+            "40% increased Movement Speed"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "40% increased Movement Speed",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -17023,6 +20130,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -17502,6 +20617,17 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "14% increased Mana Cost Efficiency",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 3
@@ -17509,7 +20635,7 @@
     },
     {
       "name": "Solerai's Radiance",
-      "base": null,
+      "base": "Plate Belt",
       "slot": "belt",
       "league": null,
       "source": null,
@@ -17529,6 +20655,111 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "+(100-150) to Armour",
+          "mod_ids": [
+            "UniqueGlobalFlatPhysicalDamageReductionRating1",
+            "UniqueIncreasedPhysicalDamageReductionRating1",
+            "UniqueIncreasedPhysicalDamageReductionRating2",
+            "UniqueIncreasedPhysicalDamageReductionRating3",
+            "UniqueIncreasedPhysicalDamageReductionRating4",
+            "UniqueLocalIncreasedPhysicalDamageReductionRating1"
+          ],
+          "observed_examples": [
+            "+170 to Armour"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+(2-4)% to Fire Resistance",
+          "mod_ids": [
+            "UniqueFireResist1",
+            "UniqueFireResist10",
+            "UniqueFireResist11",
+            "UniqueFireResist12",
+            "UniqueFireResist13",
+            "UniqueFireResist14"
+          ],
+          "observed_examples": [
+            "+36% to Fire Resistance"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "25% reduced Light Radius",
+          "mod_ids": [
+            "UniqueLightRadius1",
+            "UniqueLightRadius10",
+            "UniqueLightRadius11",
+            "UniqueLightRadius12",
+            "UniqueLightRadius13",
+            "UniqueLightRadius14"
+          ],
+          "observed_examples": [
+            "15% increased Light Radius"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 13 Blazing Glare",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Skill: Level 13 Blazing Glare"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Ignites you inflict on Blinded targets deal Damage 98% faster",
+          "mod_ids": [],
+          "observed_examples": [
+            "Ignites you inflict on Blinded targets deal Damage 98% faster"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Targets Blinded by you cannot inflict Damaging Ailments",
+          "mod_ids": [
+            "UniqueBlindedEnemiesCannotInflictDamagingAilments1"
+          ],
+          "observed_examples": [
+            "Targets Blinded by you cannot inflict Damaging Ailments"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "+170 to Armour",
+            "seen": 1
+          },
+          {
+            "text": "Grants Skill: Level 13 Blazing Glare",
+            "seen": 1
+          },
+          {
+            "text": "+36% to Fire Resistance",
+            "seen": 1
+          },
+          {
+            "text": "15% increased Light Radius",
+            "seen": 1
+          },
+          {
+            "text": "Ignites you inflict on Blinded targets deal Damage 98% faster",
+            "seen": 1
+          },
+          {
+            "text": "Targets Blinded by you cannot inflict Damaging Ailments",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -17838,6 +21069,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -17886,6 +21122,9 @@
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Splinter of Lorrata"
+      ],
       "pob_name": "Splinter of Lorrata",
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
@@ -17957,23 +21196,9 @@
         "Warrior"
       ],
       "grants_skill": null,
-      "mods": [
-        "[Ranger] Can Allocate Passive Skills from the Ranger's starting point",
-        "[Shadow] Can Allocate Passive Skills from the Shadow's starting point",
-        "[Sorceress] Can Allocate Passive Skills from the Sorceress's starting point",
-        "[Warrior] Can Allocate Passive Skills from the Warrior's starting point",
-        "[Mercenary] Can Allocate Passive Skills from the Mercenary's starting point",
-        "[Templar] Can Allocate Passive Skills from the Templar's starting point"
-      ],
+      "mods": [],
       "implicit_mods": [],
-      "explicit_mods": [
-        "[Ranger] Can Allocate Passive Skills from the Ranger's starting point",
-        "[Shadow] Can Allocate Passive Skills from the Shadow's starting point",
-        "[Sorceress] Can Allocate Passive Skills from the Sorceress's starting point",
-        "[Warrior] Can Allocate Passive Skills from the Warrior's starting point",
-        "[Mercenary] Can Allocate Passive Skills from the Mercenary's starting point",
-        "[Templar] Can Allocate Passive Skills from the Templar's starting point"
-      ],
+      "explicit_mods": [],
       "mod_ids": [
         "UniqueJewelSplitPersonalityClassStart2",
         "UniqueJewelSplitPersonalityClassStart6",
@@ -17991,10 +21216,54 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Mercenary",
+          "mods": [
+            "Can Allocate Passive Skills from the Mercenary's starting point"
+          ]
+        },
+        {
+          "label": "Ranger",
+          "mods": [
+            "Can Allocate Passive Skills from the Ranger's starting point"
+          ]
+        },
+        {
+          "label": "Shadow",
+          "mods": [
+            "Can Allocate Passive Skills from the Shadow's starting point"
+          ]
+        },
+        {
+          "label": "Sorceress",
+          "mods": [
+            "Can Allocate Passive Skills from the Sorceress's starting point"
+          ]
+        },
+        {
+          "label": "Templar",
+          "mods": [
+            "Can Allocate Passive Skills from the Templar's starting point"
+          ]
+        },
+        {
+          "label": "Warrior",
+          "mods": [
+            "Can Allocate Passive Skills from the Warrior's starting point"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [
         "Corrupted"
       ],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 2
@@ -18184,85 +21453,13 @@
       "grants_skill": "Parry",
       "mods": [
         "Grants Skill: Parry",
-        "(100-300)% increased Evasion Rating",
-        "[Level: 2 Cold, 1 Fire, 3 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 2 Cold, 1 Fire, 3 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 2 Cold, 1 Fire, 3 Lightning] +2 to Level of all Lightning Skills",
-        "[Level: 3 Cold, 1 Fire, 2 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 3 Cold, 1 Fire, 2 Lightning] +2 to Level of all Cold Skills",
-        "[Level: 3 Cold, 1 Fire, 2 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 1 Cold, 2 Fire, 3 Lightning] +2 to Level of all Fire Skills",
-        "[Level: 1 Cold, 2 Fire, 3 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 1 Cold, 2 Fire, 3 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 3 Cold, 2 Fire, 1 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 3 Cold, 2 Fire, 1 Lightning] +2 to Level of all Cold Skills",
-        "[Level: 3 Cold, 2 Fire, 1 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 1 Cold, 3 Fire, 2 Lightning] +2 to Level of all Fire Skills",
-        "[Level: 1 Cold, 3 Fire, 2 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 1 Cold, 3 Fire, 2 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 2 Cold, 3 Fire, 1 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 2 Cold, 3 Fire, 1 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 2 Cold, 3 Fire, 1 Lightning] +2 to Level of all Lightning Skills",
-        "[Max Res: 1 Fire, 2 Cold, 3 Lightning] +1% to Maximum Fire Resistance",
-        "[Max Res: 1 Fire, 2 Cold, 3 Lightning] +2% to Maximum Cold Resistance",
-        "[Max Res: 1 Fire, 2 Cold, 3 Lightning] +3% to Maximum Lightning Resistance",
-        "[Max Res: 1 Fire, 3 Cold, 2 Lightning] +1% to Maximum Fire Resistance",
-        "[Max Res: 1 Fire, 3 Cold, 2 Lightning] +3% to Maximum Cold Resistance",
-        "[Max Res: 1 Fire, 3 Cold, 2 Lightning] +2% to Maximum Lightning Resistance",
-        "[Max Res: 2 Fire, 1 Cold, 3 Lightning] +2% to Maximum Fire Resistance",
-        "[Max Res: 2 Fire, 1 Cold, 3 Lightning] +1% to Maximum Cold Resistance",
-        "[Max Res: 2 Fire, 1 Cold, 3 Lightning] +3% to Maximum Lightning Resistance",
-        "[Max Res: 2 Fire, 3 Cold, 1 Lightning] +2% to Maximum Fire Resistance",
-        "[Max Res: 2 Fire, 3 Cold, 1 Lightning] +3% to Maximum Cold Resistance",
-        "[Max Res: 2 Fire, 3 Cold, 1 Lightning] +1% to Maximum Lightning Resistance",
-        "[Max Res: 3 Fire, 1 Cold, 2 Lightning] +3% to Maximum Fire Resistance",
-        "[Max Res: 3 Fire, 1 Cold, 2 Lightning] +1% to Maximum Cold Resistance",
-        "[Max Res: 3 Fire, 1 Cold, 2 Lightning] +2% to Maximum Lightning Resistance",
-        "[Max Res: 3 Fire, 2 Cold, 1 Lightning] +3% to Maximum Fire Resistance",
-        "[Max Res: 3 Fire, 2 Cold, 1 Lightning] +2% to Maximum Cold Resistance",
-        "[Max Res: 3 Fire, 2 Cold, 1 Lightning] +1% to Maximum Lightning Resistance"
+        "(100-300)% increased Evasion Rating"
       ],
       "implicit_mods": [
         "Grants Skill: Parry"
       ],
       "explicit_mods": [
-        "(100-300)% increased Evasion Rating",
-        "[Level: 2 Cold, 1 Fire, 3 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 2 Cold, 1 Fire, 3 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 2 Cold, 1 Fire, 3 Lightning] +2 to Level of all Lightning Skills",
-        "[Level: 3 Cold, 1 Fire, 2 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 3 Cold, 1 Fire, 2 Lightning] +2 to Level of all Cold Skills",
-        "[Level: 3 Cold, 1 Fire, 2 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 1 Cold, 2 Fire, 3 Lightning] +2 to Level of all Fire Skills",
-        "[Level: 1 Cold, 2 Fire, 3 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 1 Cold, 2 Fire, 3 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 3 Cold, 2 Fire, 1 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 3 Cold, 2 Fire, 1 Lightning] +2 to Level of all Cold Skills",
-        "[Level: 3 Cold, 2 Fire, 1 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 1 Cold, 3 Fire, 2 Lightning] +2 to Level of all Fire Skills",
-        "[Level: 1 Cold, 3 Fire, 2 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 1 Cold, 3 Fire, 2 Lightning] +1 to Level of all Lightning Skills",
-        "[Level: 2 Cold, 3 Fire, 1 Lightning] +1 to Level of all Fire Skills",
-        "[Level: 2 Cold, 3 Fire, 1 Lightning] +1 to Level of all Cold Skills",
-        "[Level: 2 Cold, 3 Fire, 1 Lightning] +2 to Level of all Lightning Skills",
-        "[Max Res: 1 Fire, 2 Cold, 3 Lightning] +1% to Maximum Fire Resistance",
-        "[Max Res: 1 Fire, 2 Cold, 3 Lightning] +2% to Maximum Cold Resistance",
-        "[Max Res: 1 Fire, 2 Cold, 3 Lightning] +3% to Maximum Lightning Resistance",
-        "[Max Res: 1 Fire, 3 Cold, 2 Lightning] +1% to Maximum Fire Resistance",
-        "[Max Res: 1 Fire, 3 Cold, 2 Lightning] +3% to Maximum Cold Resistance",
-        "[Max Res: 1 Fire, 3 Cold, 2 Lightning] +2% to Maximum Lightning Resistance",
-        "[Max Res: 2 Fire, 1 Cold, 3 Lightning] +2% to Maximum Fire Resistance",
-        "[Max Res: 2 Fire, 1 Cold, 3 Lightning] +1% to Maximum Cold Resistance",
-        "[Max Res: 2 Fire, 1 Cold, 3 Lightning] +3% to Maximum Lightning Resistance",
-        "[Max Res: 2 Fire, 3 Cold, 1 Lightning] +2% to Maximum Fire Resistance",
-        "[Max Res: 2 Fire, 3 Cold, 1 Lightning] +3% to Maximum Cold Resistance",
-        "[Max Res: 2 Fire, 3 Cold, 1 Lightning] +1% to Maximum Lightning Resistance",
-        "[Max Res: 3 Fire, 1 Cold, 2 Lightning] +3% to Maximum Fire Resistance",
-        "[Max Res: 3 Fire, 1 Cold, 2 Lightning] +1% to Maximum Cold Resistance",
-        "[Max Res: 3 Fire, 1 Cold, 2 Lightning] +2% to Maximum Lightning Resistance",
-        "[Max Res: 3 Fire, 2 Cold, 1 Lightning] +3% to Maximum Fire Resistance",
-        "[Max Res: 3 Fire, 2 Cold, 1 Lightning] +2% to Maximum Cold Resistance",
-        "[Max Res: 3 Fire, 2 Cold, 1 Lightning] +1% to Maximum Lightning Resistance"
+        "(100-300)% increased Evasion Rating"
       ],
       "mod_ids": [
         "UniqueLocalIncreasedEvasionRatingPercent25",
@@ -18288,8 +21485,124 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Max Res: 1 Fire, 2 Cold, 3 Lightning",
+          "mods": [
+            "+1% to Maximum Fire Resistance",
+            "+2% to Maximum Cold Resistance",
+            "+3% to Maximum Lightning Resistance"
+          ],
+          "group": "Max Res"
+        },
+        {
+          "label": "Max Res: 1 Fire, 3 Cold, 2 Lightning",
+          "mods": [
+            "+1% to Maximum Fire Resistance",
+            "+3% to Maximum Cold Resistance",
+            "+2% to Maximum Lightning Resistance"
+          ],
+          "group": "Max Res"
+        },
+        {
+          "label": "Max Res: 2 Fire, 1 Cold, 3 Lightning",
+          "mods": [
+            "+2% to Maximum Fire Resistance",
+            "+1% to Maximum Cold Resistance",
+            "+3% to Maximum Lightning Resistance"
+          ],
+          "group": "Max Res"
+        },
+        {
+          "label": "Max Res: 2 Fire, 3 Cold, 1 Lightning",
+          "mods": [
+            "+2% to Maximum Fire Resistance",
+            "+3% to Maximum Cold Resistance",
+            "+1% to Maximum Lightning Resistance"
+          ],
+          "group": "Max Res"
+        },
+        {
+          "label": "Max Res: 3 Fire, 1 Cold, 2 Lightning",
+          "mods": [
+            "+3% to Maximum Fire Resistance",
+            "+1% to Maximum Cold Resistance",
+            "+2% to Maximum Lightning Resistance"
+          ],
+          "group": "Max Res"
+        },
+        {
+          "label": "Max Res: 3 Fire, 2 Cold, 1 Lightning",
+          "mods": [
+            "+3% to Maximum Fire Resistance",
+            "+2% to Maximum Cold Resistance",
+            "+1% to Maximum Lightning Resistance"
+          ],
+          "group": "Max Res"
+        },
+        {
+          "label": "Level: 2 Cold, 1 Fire, 3 Lightning",
+          "mods": [
+            "+1 to Level of all Fire Skills",
+            "+1 to Level of all Cold Skills",
+            "+2 to Level of all Lightning Skills"
+          ],
+          "group": "Level"
+        },
+        {
+          "label": "Level: 3 Cold, 1 Fire, 2 Lightning",
+          "mods": [
+            "+1 to Level of all Fire Skills",
+            "+2 to Level of all Cold Skills",
+            "+1 to Level of all Lightning Skills"
+          ],
+          "group": "Level"
+        },
+        {
+          "label": "Level: 1 Cold, 2 Fire, 3 Lightning",
+          "mods": [
+            "+2 to Level of all Fire Skills",
+            "+1 to Level of all Cold Skills",
+            "+1 to Level of all Lightning Skills"
+          ],
+          "group": "Level"
+        },
+        {
+          "label": "Level: 3 Cold, 2 Fire, 1 Lightning",
+          "mods": [
+            "+1 to Level of all Fire Skills",
+            "+2 to Level of all Cold Skills",
+            "+1 to Level of all Lightning Skills"
+          ],
+          "group": "Level"
+        },
+        {
+          "label": "Level: 1 Cold, 3 Fire, 2 Lightning",
+          "mods": [
+            "+2 to Level of all Fire Skills",
+            "+1 to Level of all Cold Skills",
+            "+1 to Level of all Lightning Skills"
+          ],
+          "group": "Level"
+        },
+        {
+          "label": "Level: 2 Cold, 3 Fire, 1 Lightning",
+          "mods": [
+            "+1 to Level of all Fire Skills",
+            "+1 to Level of all Cold Skills",
+            "+2 to Level of all Lightning Skills"
+          ],
+          "group": "Level"
+        }
+      ],
+      "variant_rule": "rolls one variant from each group: Level, Max Res",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 10,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -18523,6 +21836,12 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": []
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 2
@@ -18672,6 +21991,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 2
@@ -18760,7 +22084,7 @@
       "pob_literal_lines_dropped": [],
       "rarity": {
         "drop_tier": "boss",
-        "base_competition": 2
+        "base_competition": 8
       }
     },
     {
@@ -19144,6 +22468,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -19200,6 +22529,14 @@
       "pob_literal_lines_dropped": [
         "Has 4 Augment Sockets"
       ],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -19245,6 +22582,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 2
@@ -19374,6 +22716,16 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "not_seen_on_live_items": [
+          "Grants Skill: Herald of Ash",
+          "Grants Skill: Herald of Ice",
+          "Grants Skill: Herald of Thunder"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -19423,6 +22775,25 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "12% increased Life Cost Efficiency",
+            "seen": 1
+          },
+          {
+            "text": "Regenerate 2.08% of maximum Life per second",
+            "seen": 2
+          }
+        ],
+        "not_seen_on_live_items": [
+          "Skills Gain 100% of Mana Cost as Extra Life Cost",
+          "Grants Skill: Life Remnants"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -19465,6 +22836,9 @@
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Vow of Naoma"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -19798,6 +23172,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 10,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -19858,7 +23237,7 @@
     },
     {
       "name": "The Flame of Hope",
-      "base": null,
+      "base": "Tribal Bow",
       "slot": "bow",
       "league": null,
       "source": null,
@@ -19878,6 +23257,154 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(4-6)% increased Attack Speed",
+          "mod_ids": [
+            "UniqueDomhanArbiterOfAsh3",
+            "UniqueDomhanArbiterOfDivinity2",
+            "UniqueDomhanDruid3",
+            "UniqueDomhanDuelist2",
+            "UniqueDomhanGeonor4",
+            "UniqueDomhanGeonorEndgame4"
+          ],
+          "observed_examples": [
+            "15% increased Attack Speed"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Adds (33-41) to (47-53) Fire Damage",
+          "mod_ids": [
+            "UniqueDomhanArbiterOfAsh1",
+            "UniqueDomhanHartlin1",
+            "UniqueDomhanHartlinEndgame1",
+            "UniqueDomhanXyclucian1",
+            "UniqueDomhanXyclucianEndgame1",
+            "UniqueDomhanZalmarath2"
+          ],
+          "observed_examples": [
+            "Adds 176 to 501 Fire Damage"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Avatar of Fire",
+          "mod_ids": [
+            "UniqueAvatarOfFire1",
+            "UniqueAvatarOfFire2",
+            "UniqueDomhanHartlinEndgame7"
+          ],
+          "observed_examples": [
+            "Avatar of Fire"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Enemies that stay within 2 metres for 0.5 seconds",
+          "mod_ids": [
+            "UniqueBowAttackIgniteProliferation1"
+          ],
+          "observed_examples": [
+            "Enemies that stay within 2 metres for 0.5 seconds"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 18 Blazing Vortex",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Skill: Level 18 Blazing Vortex"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Ignites inflicted with this Weapon Spread to other",
+          "mod_ids": [
+            "UniqueBowAttackIgniteProliferation1"
+          ],
+          "observed_examples": [
+            "Ignites inflicted with this Weapon Spread to other"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Ignites you inflict deal Damage (50-100)% faster",
+          "mod_ids": [
+            "UniqueFasterIgnite1"
+          ],
+          "observed_examples": [
+            "Ignites you inflict deal Damage 85% faster"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
+          "mod_ids": [],
+          "observed_examples": [
+            "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "Targets can be affected by +1 of your Poisons at the same time",
+          "mod_ids": [
+            "UniqueDomhanShadow5",
+            "UniqueDomhanViper5",
+            "UniqueDomhanViperEndgame6",
+            "UniqueMutatedVaalPoisonStackCount",
+            "UniquePoisonStackCount1"
+          ],
+          "observed_examples": [
+            "Targets can be affected by +1 of your Poisons at the same time"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 1,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Grants Skill: Level 18 Blazing Vortex",
+            "seen": 1
+          },
+          {
+            "text": "Targets can be affected by +1 of your Poisons at the same time",
+            "seen": 1
+          },
+          {
+            "text": "15% increased Attack Speed",
+            "seen": 1
+          },
+          {
+            "text": "Adds 176 to 501 Fire Damage",
+            "seen": 1
+          },
+          {
+            "text": "Avatar of Fire",
+            "seen": 1
+          },
+          {
+            "text": "Enemies that stay within 2 metres for 0.5 seconds",
+            "seen": 1
+          },
+          {
+            "text": "Ignites inflicted with this Weapon Spread to other",
+            "seen": 1
+          },
+          {
+            "text": "Ignites you inflict deal Damage 85% faster",
+            "seen": 1
+          },
+          {
+            "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -19985,7 +23512,7 @@
     },
     {
       "name": "The Hallowed Monarch",
-      "base": null,
+      "base": "Lavish Crown",
       "slot": "helmet",
       "league": null,
       "source": null,
@@ -20005,6 +23532,118 @@
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
+      "base_source": "live_item_observation",
+      "observed_mod_pool": [
+        {
+          "text": "(30-60)% increased Armour and Energy Shield",
+          "mod_ids": [
+            "UniqueAtziriSplendourArmourAndEnergyShield1",
+            "UniqueLocalIncreasedArmourAndEnergyShield1",
+            "UniqueLocalIncreasedArmourAndEnergyShield10",
+            "UniqueLocalIncreasedArmourAndEnergyShield11",
+            "UniqueLocalIncreasedArmourAndEnergyShield12",
+            "UniqueLocalIncreasedArmourAndEnergyShield13"
+          ],
+          "observed_examples": [
+            "176% increased Armour and Energy Shield"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "+(10-20) to all Attributes",
+          "mod_ids": [
+            "UniqueAllAttributes1",
+            "UniqueAllAttributes10",
+            "UniqueAllAttributes11",
+            "UniqueAllAttributes12",
+            "UniqueAllAttributes13",
+            "UniqueAllAttributes14"
+          ],
+          "observed_examples": [
+            "+11 to all Attributes"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "+(25-35)% to all Elemental Resistances",
+          "mod_ids": [
+            "UniqueAllResistances1",
+            "UniqueAllResistances10",
+            "UniqueAllResistances11",
+            "UniqueAllResistances12",
+            "UniqueAllResistances13",
+            "UniqueAllResistances14"
+          ],
+          "observed_examples": [
+            "+11% to all Elemental Resistances"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "25% reduced Light Radius",
+          "mod_ids": [
+            "UniqueLightRadius1",
+            "UniqueLightRadius10",
+            "UniqueLightRadius11",
+            "UniqueLightRadius12",
+            "UniqueLightRadius13",
+            "UniqueLightRadius14"
+          ],
+          "observed_examples": [
+            "41% increased Light Radius"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds",
+          "mod_ids": [
+            "UniqueLinkedMinionsGainRareMonsterModsOnKill1"
+          ],
+          "observed_examples": [
+            "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Grants Skill: Level 18 Holyflame Link",
+          "mod_ids": [],
+          "observed_examples": [
+            "Grants Skill: Level 18 Holyflame Link"
+          ],
+          "seen": 1
+        }
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "no_membership",
+        "observed_lines": [
+          {
+            "text": "Grants Skill: Level 18 Holyflame Link",
+            "seen": 1
+          },
+          {
+            "text": "+11 to all Attributes",
+            "seen": 2
+          },
+          {
+            "text": "+11% to all Elemental Resistances",
+            "seen": 2
+          },
+          {
+            "text": "176% increased Armour and Energy Shield",
+            "seen": 2
+          },
+          {
+            "text": "41% increased Light Radius",
+            "seen": 2
+          },
+          {
+            "text": "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds",
+            "seen": 2
+          }
+        ]
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "unknown",
         "base_competition": 0
@@ -20053,6 +23692,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -20106,6 +23750,11 @@
       "pob_literal_lines_dropped": [
         "Grants Skill: Level (1-20) Wildwood's Gifts"
       ],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -20130,33 +23779,6 @@
       "internal_id": "FourUniqueHelmetStrDex6",
       "art": "Art/2DItems/Armours/Helmets/Uniques/DevotionHelm.dds",
       "flavour_text": "\"Look upon this helm. Your predecessor wore it with pride,\nknowing that to die in service of his king would be the highest\nof honours... and die he did. May you be so lucky.\"\n- King Cadigan IV",
-      "origin": null,
-      "mod_text_source": null,
-      "mod_membership_source": null,
-      "rarity": {
-        "drop_tier": "unknown",
-        "base_competition": 0
-      }
-    },
-    {
-      "name": "The Immortan",
-      "base": null,
-      "slot": "body",
-      "league": null,
-      "source": null,
-      "implicits": 0,
-      "sockets": null,
-      "variants": [],
-      "grants_skill": null,
-      "mods": [],
-      "implicit_mods": [],
-      "explicit_mods": [],
-      "mod_ids": [],
-      "confirmed_in_game_data": true,
-      "stash_category": "Body Armour",
-      "internal_id": "FourUniqueBodyStr4",
-      "art": "Art/2DItems/Armours/BodyArmours/Uniques/TheRoadWarrior.dds",
-      "flavour_text": "That most legendary caravan bandit had\none rule: never let them see you flinch.",
       "origin": null,
       "mod_text_source": null,
       "mod_membership_source": null,
@@ -20361,6 +23983,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 6,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -20727,14 +24354,17 @@
         "UniqueLifeRegeneration14",
         "UniqueNoExtraBleedDamageWhileMoving1"
       ],
-      "confirmed_in_game_data": false,
-      "stash_category": null,
-      "internal_id": null,
-      "art": null,
-      "flavour_text": null,
+      "confirmed_in_game_data": true,
+      "stash_category": "Body Armour",
+      "internal_id": "FourUniqueBodyStr4",
+      "art": "Art/2DItems/Armours/BodyArmours/Uniques/TheRoadWarrior.dds",
+      "flavour_text": "That most legendary caravan bandit had\none rule: never let them see you flinch.",
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "The Immortan"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -21168,49 +24798,13 @@
       "grants_skill": "Feast of Flesh",
       "mods": [
         "Grants Skill: Feast of Flesh",
-        "(60-80)% increased Desecrated Modifier magnitudes",
-        "[Chaos Damage and Curse] (100-160)% increased Chaos Damage",
-        "[Chaos Damage and Curse] Enemies you Curse have -(8-5)% to Chaos Resistance",
-        "[Chaos Damage and Explode] (100-160)% increased Chaos Damage",
-        "[Chaos Damage and Explode] Enemies you kill have a (5-10)% chance to explode, dealing a quarter of their maximum Life as Chaos damage",
-        "[Spell Physical Damage and Bleed Chance] (100-160)% increased Spell Physical Damage",
-        "[Spell Physical Damage and Bleed Chance] (40-50)% increased Pin Buildup",
-        "[Spirit and Spirit Reservation Efficiency] +(40-60) to Spirit",
-        "[Spirit and Spirit Reservation Efficiency] (6-10)% increased Spirit Reservation Efficiency of Skills",
-        "[Elemental Damage and Ailment Duration] (10-20)% increased Duration of Elemental Ailments on Enemies",
-        "[Elemental Damage and Ailment Duration] (100-160)% increased Elemental Damage",
-        "[Unholy Might] (28-56)% increased Magnitude of Unholy Might buffs you grant",
-        "[Unholy Might] You have Unholy Might",
-        "[His Dark Horizon] Grants Skill: His Dark Horizon",
-        "[His Foul Emergence] Grants Skill: His Foul Emergence",
-        "[His Grave Command] Grants Skill: His Grave Command",
-        "[His Scattering Calamity] Grants Skill: His Scattering Calamity",
-        "[His Vile Intrusion] Grants Skill: His Vile Intrusion",
-        "[His Winnowing Flame] Grants Skill: His Winnowing Flame"
+        "(60-80)% increased Desecrated Modifier magnitudes"
       ],
       "implicit_mods": [
         "Grants Skill: Feast of Flesh"
       ],
       "explicit_mods": [
-        "(60-80)% increased Desecrated Modifier magnitudes",
-        "[Chaos Damage and Curse] (100-160)% increased Chaos Damage",
-        "[Chaos Damage and Curse] Enemies you Curse have -(8-5)% to Chaos Resistance",
-        "[Chaos Damage and Explode] (100-160)% increased Chaos Damage",
-        "[Chaos Damage and Explode] Enemies you kill have a (5-10)% chance to explode, dealing a quarter of their maximum Life as Chaos damage",
-        "[Spell Physical Damage and Bleed Chance] (100-160)% increased Spell Physical Damage",
-        "[Spell Physical Damage and Bleed Chance] (40-50)% increased Pin Buildup",
-        "[Spirit and Spirit Reservation Efficiency] +(40-60) to Spirit",
-        "[Spirit and Spirit Reservation Efficiency] (6-10)% increased Spirit Reservation Efficiency of Skills",
-        "[Elemental Damage and Ailment Duration] (10-20)% increased Duration of Elemental Ailments on Enemies",
-        "[Elemental Damage and Ailment Duration] (100-160)% increased Elemental Damage",
-        "[Unholy Might] (28-56)% increased Magnitude of Unholy Might buffs you grant",
-        "[Unholy Might] You have Unholy Might",
-        "[His Dark Horizon] Grants Skill: His Dark Horizon",
-        "[His Foul Emergence] Grants Skill: His Foul Emergence",
-        "[His Grave Command] Grants Skill: His Grave Command",
-        "[His Scattering Calamity] Grants Skill: His Scattering Calamity",
-        "[His Vile Intrusion] Grants Skill: His Vile Intrusion",
-        "[His Winnowing Flame] Grants Skill: His Winnowing Flame"
+        "(60-80)% increased Desecrated Modifier magnitudes"
       ],
       "mod_ids": [
         "UniqueDesecratedModEffect1",
@@ -21236,8 +24830,104 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "His Dark Horizon",
+          "mods": [
+            "Grants Skill: His Dark Horizon"
+          ]
+        },
+        {
+          "label": "His Foul Emergence",
+          "mods": [
+            "Grants Skill: His Foul Emergence"
+          ]
+        },
+        {
+          "label": "His Grave Command",
+          "mods": [
+            "Grants Skill: His Grave Command"
+          ]
+        },
+        {
+          "label": "His Scattering Calamity",
+          "mods": [
+            "Grants Skill: His Scattering Calamity"
+          ]
+        },
+        {
+          "label": "His Vile Intrusion",
+          "mods": [
+            "Grants Skill: His Vile Intrusion"
+          ]
+        },
+        {
+          "label": "His Winnowing Flame",
+          "mods": [
+            "Grants Skill: His Winnowing Flame"
+          ]
+        },
+        {
+          "label": "Elemental Damage and Ailment Duration",
+          "mods": [
+            "(10-20)% increased Duration of Elemental Ailments on Enemies",
+            "(100-160)% increased Elemental Damage"
+          ]
+        },
+        {
+          "label": "Spirit and Spirit Reservation Efficiency",
+          "mods": [
+            "+(40-60) to Spirit",
+            "(6-10)% increased Spirit Reservation Efficiency of Skills"
+          ]
+        },
+        {
+          "label": "Chaos Damage and Curse",
+          "mods": [
+            "(100-160)% increased Chaos Damage",
+            "Enemies you Curse have -(8-5)% to Chaos Resistance"
+          ]
+        },
+        {
+          "label": "Spell Physical Damage and Bleed Chance",
+          "mods": [
+            "(100-160)% increased Spell Physical Damage",
+            "(40-50)% increased Pin Buildup"
+          ]
+        },
+        {
+          "label": "Chaos Damage and Explode",
+          "mods": [
+            "(100-160)% increased Chaos Damage",
+            "Enemies you kill have a (5-10)% chance to explode, dealing a quarter of their maximum Life as Chaos damage"
+          ]
+        },
+        {
+          "label": "Unholy Might",
+          "mods": [
+            "(28-56)% increased Magnitude of Unholy Might buffs you grant",
+            "You have Unholy Might"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "55% chance for Spell Skills to fire 2 additional Projectiles",
+            "seen": 1
+          },
+          {
+            "text": "Gain 75% of Damage as Extra Chaos Damage",
+            "seen": 1
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -21310,18 +25000,14 @@
         "Has no Attribute Requirements",
         "(100-150)% increased Evasion and Energy Shield",
         "(20-30)% increased Critical Hit Chance",
-        "+(13-17)% to Chaos Resistance",
-        "[Equipment] Equipment has no Attribute Requirements",
-        "[Skill Gems] Skill Gems have no Attribute Requirements"
+        "+(13-17)% to Chaos Resistance"
       ],
       "implicit_mods": [],
       "explicit_mods": [
         "Has no Attribute Requirements",
         "(100-150)% increased Evasion and Energy Shield",
         "(20-30)% increased Critical Hit Chance",
-        "+(13-17)% to Chaos Resistance",
-        "[Equipment] Equipment has no Attribute Requirements",
-        "[Skill Gems] Skill Gems have no Attribute Requirements"
+        "+(13-17)% to Chaos Resistance"
       ],
       "mod_ids": [
         "UniqueLocalNoAttributeRequirements2",
@@ -21340,8 +25026,42 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "Equipment",
+          "mods": [
+            "Equipment has no Attribute Requirements"
+          ]
+        },
+        {
+          "label": "Skill Gems",
+          "mods": [
+            "Skill Gems have no Attribute Requirements"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 11,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "+3 to Level of all Curse Skills",
+            "seen": 10
+          },
+          {
+            "text": "14% increased Mana Cost Efficiency",
+            "seen": 2
+          },
+          {
+            "text": "20% increased chance to inflict Ailments",
+            "seen": 3
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 2
@@ -21543,6 +25263,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -21690,6 +25415,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -21726,6 +25456,14 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -22042,6 +25780,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 2,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Ignore Strength Requirements of main hand Weapon",
+            "seen": 2
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -22298,6 +26050,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -22483,6 +26240,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 16,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -22687,6 +26449,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Bleeding Enemies you Kill with Hits Shatter",
+            "seen": 1
+          }
+        ],
+        "not_seen_on_live_items": [
+          "(10-20)% chance to inflict Bleeding"
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 4
@@ -22706,7 +26482,7 @@
         "(6-15)% increased Rarity of Items found",
         "+(0-80) to maximum Life",
         "+(0-20) to Spirit",
-        "(-25-25)% reduced Rarity of Items found",
+        "25% reduced to 25% increased Rarity of Items found",
         "+(-40-40)% to Fire Resistance",
         "+(-40-40)% to Cold Resistance",
         "+(-40-40)% to Lightning Resistance"
@@ -22717,7 +26493,7 @@
       "explicit_mods": [
         "+(0-80) to maximum Life",
         "+(0-20) to Spirit",
-        "(-25-25)% reduced Rarity of Items found",
+        "25% reduced to 25% increased Rarity of Items found",
         "+(-40-40)% to Fire Resistance",
         "+(-40-40)% to Cold Resistance",
         "+(-40-40)% to Lightning Resistance"
@@ -23009,17 +26785,9 @@
         "4 Sinister Sockets"
       ],
       "grants_skill": null,
-      "mods": [
-        "[2 Sinister Sockets] Allocates 2 Sinister Jewel sockets",
-        "[3 Sinister Sockets] Allocates 3 Sinister Jewel sockets",
-        "[4 Sinister Sockets] Allocates 4 Sinister Jewel sockets"
-      ],
+      "mods": [],
       "implicit_mods": [],
-      "explicit_mods": [
-        "[2 Sinister Sockets] Allocates 2 Sinister Jewel sockets",
-        "[3 Sinister Sockets] Allocates 3 Sinister Jewel sockets",
-        "[4 Sinister Sockets] Allocates 4 Sinister Jewel sockets"
-      ],
+      "explicit_mods": [],
       "mod_ids": [
         "UniqueJewelGrantsVoicesJewelSockets1",
         "UniqueJewelGrantsVoicesJewelSockets2",
@@ -23034,6 +26802,27 @@
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
       "base_in_game_data": true,
+      "variant_mods": [
+        {
+          "label": "2 Sinister Sockets",
+          "mods": [
+            "Allocates 2 Sinister Jewel sockets"
+          ]
+        },
+        {
+          "label": "3 Sinister Sockets",
+          "mods": [
+            "Allocates 3 Sinister Jewel sockets"
+          ]
+        },
+        {
+          "label": "4 Sinister Sockets",
+          "mods": [
+            "Allocates 4 Sinister Jewel sockets"
+          ]
+        }
+      ],
+      "variant_rule": "rolls one of these variants",
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [
         "Corrupted"
@@ -23125,6 +26914,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 1
@@ -23176,6 +26970,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 3
@@ -23314,6 +27113,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 1,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -23626,6 +27430,20 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "observed_base_prefixes": [
+        "Runemastered"
+      ],
+      "live_check": {
+        "observations": 10,
+        "status": "possibly_stale",
+        "live_only_lines": [
+          {
+            "text": "Whispers of Doom",
+            "seen": 10
+          }
+        ]
+      },
+      "possibly_stale": true,
       "rarity": {
         "drop_tier": "general",
         "base_competition": 1
@@ -23946,6 +27764,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 3,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "league",
         "base_competition": 2
@@ -24034,14 +27857,17 @@
         "UniqueAllAttributes9",
         "UniqueFireAndLightningRestPerColdResItem1"
       ],
-      "confirmed_in_game_data": false,
-      "stash_category": null,
-      "internal_id": null,
-      "art": null,
-      "flavour_text": null,
+      "confirmed_in_game_data": true,
+      "stash_category": "Ring",
+      "internal_id": "FourUniqueSanctum4c",
+      "art": "Art/2DItems/Rings/Uniques/StormforgedSeal.dds",
+      "flavour_text": "The relative peace under the fledgling Empire saw\nthe first Sekhema to choose, in her resplendent age and\nwisdom, to step down. The role of Zaitema was born.",
       "origin": null,
       "mod_text_source": "game_files",
       "mod_membership_source": "pob2_export_mod_ids",
+      "alternate_names": [
+        "Sekhema's Resolve Lightning"
+      ],
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
@@ -24126,6 +27952,11 @@
       "base_in_game_data": true,
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
+      "live_check": {
+        "observations": 2,
+        "status": "consistent"
+      },
+      "possibly_stale": false,
       "rarity": {
         "drop_tier": "boss",
         "base_competition": 3
@@ -24145,8 +27976,8 @@
         "(210-270)% increased Evasion and Energy Shield",
         "+(40-60) to maximum Mana",
         "50% increased Attribute Requirements",
-        "(-30-30)% reduced Life Regeneration rate",
-        "(-30-30)% reduced Mana Regeneration Rate",
+        "30% reduced to 30% increased Life Regeneration rate",
+        "30% reduced to 30% increased Mana Regeneration Rate",
         "Soul Eater"
       ],
       "implicit_mods": [],
@@ -24154,8 +27985,8 @@
         "(210-270)% increased Evasion and Energy Shield",
         "+(40-60) to maximum Mana",
         "50% increased Attribute Requirements",
-        "(-30-30)% reduced Life Regeneration rate",
-        "(-30-30)% reduced Mana Regeneration Rate",
+        "30% reduced to 30% increased Life Regeneration rate",
+        "30% reduced to 30% increased Mana Regeneration Rate",
         "Soul Eater"
       ],
       "mod_ids": [

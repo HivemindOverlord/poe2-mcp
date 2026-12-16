@@ -56,6 +56,7 @@ from src.parsers.specifications.passiveskills_spec import (  # noqa: E402
     DatTable,
     parse_psg,
     read_passive_skills,
+    read_passive_variants,
     read_skill_gem_names,
     read_string_ids,
 )
@@ -68,6 +69,16 @@ DATA = PROJECT_ROOT / "data"
 BALANCE = DATA / "extracted" / "Data" / "balance"
 STATDESC = DATA / "extracted" / "Data" / "statdescriptions"
 PSG_FILE = DATA / "extracted" / "metadata" / "passiveskillgraph.psg"
+
+
+def set_extracted_root(root: Path) -> None:
+    """Point the readers at another extraction root (e.g. a main checkout from a worktree)."""
+    global BALANCE, STATDESC, PSG_FILE
+    root = Path(root)
+    BALANCE = root / "Data" / "balance"
+    STATDESC = root / "Data" / "statdescriptions"
+    PSG_FILE = root / "metadata" / "passiveskillgraph.psg"
+
 
 OUT_TREE = DATA / "game" / "passive_tree" / "tree.json"
 OUT_TREE_META = DATA / "game" / "passive_tree" / "metadata.json"
@@ -236,6 +247,32 @@ def load_mastery_effects() -> List[Dict[str, Any]]:
     return [{"row_index": i, "id": s} for i, s in enumerate(read_string_ids(path)) if s]
 
 
+BULLET = re.compile(r"^\s*\u2022\s*")
+
+
+def strip_bullet(line: str) -> str:
+    """Drop the leading '\u2022 ' list bullet GGG puts on sub-lines of some
+    descriptions (Infiltrator targets); tools print their own bullets."""
+    return BULLET.sub("", line)
+
+
+def stats_source_of(stats: List[str], options: List[Any], undescribed: List[str]) -> str:
+    """Where a node's text came from.
+
+    datc64+csd      own stats rendered from the game's stat descriptions
+    choice_options  no own stats; the player picks one of `options`
+    data_gap        the row has stats but none has a description we can render
+    none            the row has no stats at all (e.g. ascendancy start nodes)
+    """
+    if stats:
+        return "datc64+csd"
+    if options:
+        return "choice_options"
+    if undescribed:
+        return "data_gap"
+    return "none"
+
+
 def render_stats(
     row: Dict[str, Any], stat_ids: List[str], renderer: CsdRenderer, gem_names: Dict[int, str]
 ) -> Dict[str, Any]:
@@ -252,7 +289,8 @@ def render_stats(
             break
         extra, undescribed = renderer.render({k: stat_map[k] for k in undescribed}, scope)
         lines += extra
-    lines = [ln.strip() for ln in lines if ln.strip()]
+    lines = [strip_bullet(ln.strip()) for ln in lines if ln.strip()]
+    lines = [ln for ln in lines if ln]
     granted = (
         gem_names.get(row["granted_skill_key"]) if row["granted_skill_key"] is not None else None
     )
@@ -288,7 +326,16 @@ def write_json(path: Path, payload: Any, dry: bool, indent: Optional[int] = 2) -
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--extracted",
+        type=Path,
+        default=None,
+        help="extraction root holding Data/balance, Data/statdescriptions and "
+        "metadata/passiveskillgraph.psg (default: data/extracted)",
+    )
     args = ap.parse_args()
+    if args.extracted:
+        set_extracted_root(args.extracted)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
     rows = read_passive_skills(BALANCE)
@@ -299,6 +346,7 @@ def main() -> int:
     row_by_index = {r["row_index"]: r for r in rows}
     class_names = load_class_names()
     gem_names = read_skill_gem_names(BALANCE)
+    variants = read_passive_variants(BALANCE)
     masteries = load_mastery_effects()
     psg = parse_psg(PSG_FILE)
     renderer = CsdRenderer(STATDESC)
@@ -329,11 +377,61 @@ def main() -> int:
     asc_nodes: Dict[str, Dict[str, Dict[str, Any]]] = collections.defaultdict(dict)
     undescribed_counter: collections.Counter = collections.Counter()
     row_by_node_id = {r["node_id"]: r for r in rows if r["id"]}
+    rendered_by_row: Dict[int, Dict[str, Any]] = {
+        r["row_index"]: render_stats(r, stat_ids, renderer, gem_names) for r in rows if r["id"]
+    }
+
+    def option_payload(row_index: int) -> Optional[Dict[str, Any]]:
+        orow = row_by_index.get(row_index)
+        if not orow or not orow["id"]:
+            return None
+        rend = rendered_by_row[row_index]
+        return {
+            "node_id": orow["node_id"],
+            "name": clean_markup(orow["name"]) or orow["id"],
+            "stats": rend["stats"],
+            "granted_skill": rend["granted_skill"],
+        }
+
+    # Multiple-choice nodes: VariantType @419 -> passiveskillvariants options.
+    options_by_row: Dict[int, List[Dict[str, Any]]] = {}
+    choice_parent: Dict[int, int] = {}  # option row -> choosing node's node_id
+    for r in rows:
+        vtype = r["variant_type_key"]
+        if not r["id"] or vtype is None or vtype not in variants:
+            continue
+        opts = [o for o in (option_payload(ri) for ri in variants[vtype]) if o]
+        if opts:
+            options_by_row[r["row_index"]] = opts
+            for ri in variants[vtype]:
+                choice_parent.setdefault(ri, r["node_id"])
+
+    # Swap-in ascendancies (Abyssal Lich): base graph row -> {asc name: override}.
+    overridden_by: Dict[int, Dict[str, Dict[str, Any]]] = collections.defaultdict(dict)
+    for o in overrides:
+        if o["base_row"] is None or o["override_row"] is None:
+            continue
+        oasc = ascs.get(o["ascendancy_key"]) if o["ascendancy_key"] is not None else None
+        payload = option_payload(o["override_row"])
+        if oasc and payload:
+            overridden_by[o["base_row"]][oasc["display_name"]] = payload
+    # Ascendancies that reuse another ascendancy's graph (base asc name -> variants).
+    variant_ascendancies: Dict[str, List[str]] = collections.defaultdict(list)
+    for o in overrides:
+        brow = row_by_index.get(o["base_row"]) if o["base_row"] is not None else None
+        oasc = ascs.get(o["ascendancy_key"]) if o["ascendancy_key"] is not None else None
+        basc = (
+            ascs.get(brow["ascendancy_key"])
+            if brow and brow["ascendancy_key"] is not None
+            else None
+        )
+        if oasc and basc and oasc["display_name"] not in variant_ascendancies[basc["display_name"]]:
+            variant_ascendancies[basc["display_name"]].append(oasc["display_name"])
 
     for r in rows:
         if not r["id"]:
             continue
-        rendered = render_stats(r, stat_ids, renderer, gem_names)
+        rendered = rendered_by_row[r["row_index"]]
         undescribed_counter.update(rendered["undescribed_stats"])
         override = override_by_row.get(r["row_index"])
         asc_key = r["ascendancy_key"]
@@ -363,8 +461,20 @@ def main() -> int:
             "stat_values": rendered["stat_values"],
             "granted_skill": rendered["granted_skill"],
             "flavour_text": clean_markup(r["flavour_text"]),
-            "stats_source": "datc64+csd" if rendered["stats"] else "none",
+            "stats_source": stats_source_of(
+                rendered["stats"],
+                options_by_row.get(r["row_index"], []),
+                rendered["undescribed_stats"],
+            ),
         }
+        if r["row_index"] in options_by_row:
+            node["options"] = options_by_row[r["row_index"]]
+        if r["row_index"] in choice_parent:
+            node["choice_of"] = choice_parent[r["row_index"]]
+        if r["row_index"] in overridden_by:
+            node["ascendancy_overrides"] = overridden_by[r["row_index"]]
+        if asc_name in variant_ascendancies and g is not None:
+            node["shared_with_ascendancies"] = variant_ascendancies[asc_name]
         if base_row:
             node["replaces"] = base_row["node_id"]
             node["replaces_name"] = clean_markup(base_row["name"]) or base_row["id"]
@@ -380,8 +490,17 @@ def main() -> int:
                 "name": node["name"],
                 "kind": kind,
                 "stats": node["stats"],
+                "stats_source": node["stats_source"],
                 "in_tree_graph": node["in_tree_graph"],
             }
+            for extra in (
+                "options",
+                "choice_of",
+                "ascendancy_overrides",
+                "shared_with_ascendancies",
+            ):
+                if extra in node:
+                    asc_nodes[asc_name][str(r["node_id"])][extra] = node[extra]
             if base_row:
                 asc_nodes[asc_name][str(r["node_id"])].update(
                     {"replaces": node["replaces"], "replaces_name": node["replaces_name"]}
@@ -422,8 +541,12 @@ def main() -> int:
                 "ascendancy": n["ascendancy"],
                 "class_start": n["class_start"],
                 "granted_skill": n["granted_skill"],
+                "stats_source": n["stats_source"],
             }
         )
+        for extra in ("options", "ascendancy_overrides", "shared_with_ascendancies"):
+            if extra in n:
+                base[extra] = n[extra]
         psg_nodes[str(nid)] = base
     psg_nodes = dict(sorted(psg_nodes.items(), key=lambda kv: int(kv[0])))
 
@@ -531,7 +654,11 @@ def main() -> int:
                 "Infernalist covenants / Master at Arms weapon masteries, plus cut "
                 "content), except for graph-less swap-in ascendancies (Abyssal Lich). "
                 "Abyssal Lich's 13 nodes come from ascendancypassiveskilloverrides.datc64; "
-                "each carries `replaces` = the Lich graph node it swaps in for. "
+                "each carries `replaces` = the Lich graph node it swaps in for. An "
+                "Abyssal Lich allocates the whole Lich graph (ascendancy_variants), and "
+                "Lich graph nodes it swaps carry `ascendancy_overrides`. Multiple-choice "
+                "nodes (passiveskills VariantType @419 -> passiveskillvariants.datc64) "
+                "carry `options`; each option row carries `choice_of`. "
                 "Graph nodes that are cut content (DNT-named, plus dead-end smalls "
                 "leading to them) sit in the off-graph map with cut_content=true."
             ),
@@ -543,6 +670,13 @@ def main() -> int:
             "ascendancy_count": len(on_graph),
             "node_count": asc_node_total,
             "off_graph_node_count": off_graph_total,
+        },
+        # Swap-in ascendancies that play on another ascendancy's graph: the
+        # variant gets every base graph node, with `ascendancy_overrides` applied.
+        "ascendancy_variants": {
+            variant: {"base_ascendancy": base}
+            for base, vs in sorted(variant_ascendancies.items())
+            for variant in vs
         },
         "ascendancy_nodes": {
             k: dict(sorted(v.items(), key=lambda kv: int(kv[0])))
@@ -603,6 +737,14 @@ def main() -> int:
                 "ascendancy graph node the row takes the place of (ascendancypassiveskilloverrides.datc64).",
                 "in_tree_graph=false rows are not placed on passiveskillgraph.psg (anoint-only, atlas, quest, "
                 "swap-in variants...).",
+                "stats_source: datc64+csd (own stats rendered) | choice_options (no own stats; see options) | "
+                "data_gap (stats present but none describable) | none (row has no stats).",
+                "options (multiple-choice nodes): [{node_id, name, stats, granted_skill}] from passiveskills "
+                "VariantType @419 -> passiveskillvariants.datc64; option rows carry choice_of = the choosing node.",
+                "ascendancy_overrides (base graph nodes a swap-in ascendancy replaces): {ascendancy: {node_id, "
+                "name, stats, granted_skill}}; shared_with_ascendancies lists swap-in ascendancies that also "
+                "allocate the node (Abyssal Lich on the Lich graph).",
+                "Leading '\u2022 ' list bullets are stripped from stat lines.",
                 "1.0 layout: passiveskills row 487->500 bytes (ReminderTexts list removed at @119; 7 trailing "
                 "columns added). See src/parsers/specifications/passiveskills_spec.py.",
             ],

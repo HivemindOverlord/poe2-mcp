@@ -34,6 +34,10 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Show base damage for every stat set in `inspect_spell_gem`, with damage over time per second (Essence Drain's 455/s DoT at level 20 was hidden), and show attack damage effectiveness and attack speed per level for attacks
 * Add `include_granted` and `gem_types` to `list_all_spells`: list granted skills labelled with their source, and list attacks or other skill kinds. Attacks show their level-20 base multiplier and attack speed. An unknown `gem_types` value returns an error listing the known kinds, and filters that match nothing no longer fall back to the legacy skill file
 * Show the skill a support grants in `inspect_support_gem` (`grants_skills`)
+* Update `inspect_passive_node` for ascendancy nodes: name the ascendancy and base class, list the options of multiple-choice nodes (Implanted Gems, Brew Concoction, Bannerlord, Formative Years...), show the Abyssal Lich version of Lich nodes it swaps, and say "stats not extracted (data gap)" instead of "No stats" when the game row has stats we cannot render
+* Update `list_all_notables` to show the ascendancy and choice options, and to match `filter_stat` against option text (Implanted Gems is now found by "Intelligence requirement")
+* Add an optional `ascendancy` argument to `analyze_passive_tree`; `analyze_character` passes the character's ascendancy, so an Abyssal Lich's swapped Lich nodes resolve to the Abyssal Lich text (Rupture the Flesh, Physical, not Rupture the Soul, Chaos)
+* Update `inspect_unique` to warn when a unique's mod list conflicts with live 1.0 items (lines on live items but not in the list, list lines never seen, other base), to show variant pools in their own section, the observed base and mods of uniques with no membership list (Prism of Belief, Heart of the Well, Agnar...), runeforged/runemastered bases seen live, and alternate names
 
 --- Docker ---
 * Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
@@ -44,6 +48,8 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 --- Infrastructure ---
 * Add `async with PoE2BuildOptimizerMCP() as srv` for scripts that embed the server: it initializes and always runs `cleanup()`, so the aiosqlite worker thread no longer keeps the process alive after `asyncio.run()` returns
 * Ship `data/game/**` in the pip wheel: package-data only listed `data/*.json`, and the data release carries just the `CANONICAL_FILES`, so pip installs had no 1.0 passive tree, gems, stats, stat descriptions, ascendancies or keywords (#210)
+* Add `scripts/collect_unique_live_text_v1.py`, which aggregates unique tooltip text from a folder of PoB build XML (no character, account or item ids), strips Runemastered/Runeforged base prefixes, and writes `live_item_observations.json`
+* Add `--extracted` to `extract_passive_tree_v2.py` and `extract_uniques_data.py`, so a worktree can regenerate from another checkout's extracted game files
 
 --- Licensing ---
 * Relicense from MIT to GNU AGPL v3 or later (AGPL-3.0-or-later), copyright Porter Tech LLC. Earlier releases (v1.0.0 on PyPI, GitHub releases up to `data-v1.0.0-1`) stay available under MIT
@@ -56,6 +62,14 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Add `granted_by` to 301 `skill_gems.json` records (item-, ascendancy- and base-item-granted skills) and `grants_skills` to every `support_gems.json` record
 * Add per-level `base_multiplier`, `attack_speed_multiplier`, `attack_time_ms`, `stat_set_damage` and `stat_set_base_multiplier` to `skill_gems.json` from `grantedeffectstatsetsperlevel` @176 and `grantedeffectsperlevel` @56/@80. Reconciled against the PoB oracle: base multiplier 12,764/12,764, later-stat-set base multiplier 6,184/6,184, attack speed 4,777/4,777, cooldown 7,646/7,646, later-stat-set damage 4,960 match, 11 PoB multiplier form, 2 differ (one Djinn minion skill). Later stat sets are paired with PoB's by label, since PoB drops the game's Hidden sets
 * Replace `skill_gems.json` `stat_sets` with game-file stat sets (labels, effectiveness, constant stats). The PoB-Lua extractor had emitted `{index: N}` placeholders that hid every stat set after the first
+* Add multiple-choice options to the passive tree: `passiveskills.datc64` @419 is a VariantType key into `passiveskillvarianttypes`, and `passiveskillvariants.datc64` lists each type's option rows. 720 nodes gain `options` (15 ascendancy notables, the rest attribute and atlas nodes); option rows carry `choice_of`. `stats_source` is now `datc64+csd`, `choice_options`, `data_gap` or `none`; no allocatable ascendancy notable is left empty
+* Add `ascendancy_overrides` (Lich graph nodes Abyssal Lich swaps), `shared_with_ascendancies` and an `ascendancy_variants` map (Abyssal Lich plays on the Lich graph) to `tree.json`, `nodes.json` and `psg_passive_nodes.json`
+* Strip leading "• " bullets from passive stat lines (31 lines in `tree.json`, Infiltrator targets)
+* Fix unique variant labels leaking into mod text (`[Equipment]`, `[Level: ...]`): variant lines move to `variant_mods` with a `variant_rule` (Sunsplinter rolls one from each of two groups)
+* Fix zero-crossing unique rolls rendering as "(-20-20)% reduced": they now name both ends ("20% reduced to 20% increased Charm Charges gained")
+* Add a live-item check to `uniques.json`: `live_check` and `possibly_stale` per record from `data/game/uniques/live_item_observations.json` (tooltip text of 519 unique items in 80 live 1.0 builds; names, bases and mod lines only). 34 records are flagged (Doedre's Tenure, Coward's Legacy, Windscream, Apron of Emiran, Mageblood...), 74 agree. Observed text is never merged into `mods`
+* Set the base of uniques with no membership list from live items (`base_source: live_item_observation`), e.g. Prism of Belief and Heart of the Well (Diamond), Agnar (Vampiric Longsword), and describe their observed mod pool matched to 1.0 game mods (`observed_mod_pool`, e.g. Prism: `UniqueJewelSpecificSkillLevelBonus1`)
+* Fix unique names to the `words.datc64` Text2 spelling where live items (Byrnabas, was Brynabas; Reverie; Eshtera's Path) or the membership layer (Safrin's Resolve, Zaida's Longevity, The Road Warrior) use it. The stash spelling stays as `alternate_names`, and `inspect_unique` accepts either
 
 --- Knowledge ---
 * Rewrite the Runic Ward entry from the 1.0 game definition (`keywordpopups.datc64`): it only absorbs damage that would take Life to 0, regenerates 5% per second by default, prevents Culling on monsters, and comes from Runeforging at the Verisium Anvil. Replaces the 0.5 placeholder

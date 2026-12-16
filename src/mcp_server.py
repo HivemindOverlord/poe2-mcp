@@ -1427,6 +1427,14 @@ class PoE2BuildOptimizerMCP:
                                 "description": "Whether to find nearest unallocated notables",
                                 "default": True,
                             },
+                            "ascendancy": {
+                                "type": "string",
+                                "description": (
+                                    "Optional: the character's ascendancy. An Abyssal Lich "
+                                    "allocates Lich graph ids; with this set, the nodes it "
+                                    "swaps resolve to the Abyssal Lich versions."
+                                ),
+                            },
                         },
                         "required": ["node_ids"],
                     },
@@ -2149,7 +2157,11 @@ class PoE2BuildOptimizerMCP:
                 try:
                     passive_ids = character_data.get("passive_tree", [])
                     if passive_ids:
-                        passive_analysis = self.passive_tree_resolver.analyze_build(passive_ids)
+                        passive_analysis = self.passive_tree_resolver.analyze_build(
+                            passive_ids,
+                            ascendancy=character_data.get("ascendancy")
+                            or character_data.get("class"),
+                        )
                         logger.info(
                             f"[ANALYZE_CHAR] Resolved {passive_analysis.total_nodes} passive nodes"
                         )
@@ -7370,7 +7382,9 @@ Consider:
 
             # Analyze the build
             analysis = self.passive_tree_resolver.analyze_build(
-                node_ids, find_recommendations=find_recommendations
+                node_ids,
+                find_recommendations=find_recommendations,
+                ascendancy=(args.get("ascendancy") or "").strip() or None,
             )
 
             # Build response
@@ -7829,8 +7843,28 @@ Could not extract account and character from URL.
 
             rarity = found.get("rarity", {})
             lines = [f"# {found['name']}"]
+            if found.get("alternate_names"):
+                lines.append(f"**Also known as:** {', '.join(found['alternate_names'])}")
+            live = found.get("live_check") or {}
+            if found.get("possibly_stale"):
+                lines.append(
+                    f"\n> **Possibly stale:** this record's mod list disagrees with "
+                    f"{live.get('observations', 'some')} live 1.0 item(s). Trust the live "
+                    "lines below over the mod list where they conflict.\n"
+                )
             if found.get("base"):
-                lines.append(f"**Base:** {found['base']}")
+                base_note = ""
+                if found.get("base_source") == "live_item_observation":
+                    base_note = " (seen on live items; no game-file link)"
+                lines.append(f"**Base:** {found['base']}{base_note}")
+            if found.get("observed_base_prefixes"):
+                lines.append(
+                    "**Upgraded bases seen live:** "
+                    + ", ".join(
+                        f"{p} {found.get('base') or ''}".strip()
+                        for p in found["observed_base_prefixes"]
+                    )
+                )
             if found.get("slot"):
                 lines.append(f"**Slot:** {found['slot']}")
             if found.get("grants_skill"):
@@ -7854,7 +7888,8 @@ Could not extract account and character from URL.
             if found.get("origin"):
                 lines.append(f"**Origin:** {found['origin']}")
 
-            if found.get("variants"):
+            variant_mods = found.get("variant_mods") or []
+            if found.get("variants") and not variant_mods:
                 lines.append("\n**Variants:** " + " | ".join(found["variants"]))
 
             mods = found.get("mods", [])
@@ -7862,11 +7897,40 @@ Could not extract account and character from URL.
             if mods:
                 for m in mods:
                     lines.append(f"- {m}")
-            else:
+            elif not variant_mods:
                 lines.append(
                     "_No mod text: the game client does not ship which mods this unique "
                     "rolls (server-side), and no membership list exists for it yet._"
                 )
+            if variant_mods:
+                rule = found.get("variant_rule") or "rolls one of these variants"
+                lines.append(f"\n## Variants ({rule})")
+                for v in variant_mods:
+                    group = f" [{v['group']}]" if v.get("group") else ""
+                    lines.append(f"\n**{v['label']}**{group}")
+                    lines.extend(f"- {m}" for m in v.get("mods", []))
+            if live.get("live_only_lines") or live.get("not_seen_on_live_items"):
+                lines.append(f"\n## Live 1.0 items ({live.get('observations', '?')} seen)")
+                for o in live.get("live_only_lines", []):
+                    lines.append(f"- On live items, not in the mod list: {o['text']}")
+                for t in live.get("not_seen_on_live_items", []):
+                    lines.append(f"- In the mod list, not seen on any live item: {t}")
+                if live.get("observed_base"):
+                    lines.append(f"- Live items use base: {live['observed_base']}")
+            pool = found.get("observed_mod_pool") or []
+            if pool:
+                lines.append(
+                    f"\n## Mods seen on live items ({live.get('observations', '?')} items; "
+                    "not a complete pool)"
+                )
+                for g in pool[:25]:
+                    ids = f" (game mod: {g['mod_ids'][0]})" if g.get("mod_ids") else ""
+                    example = g["observed_examples"][0] if g.get("observed_examples") else ""
+                    shown = g["text"] if g.get("mod_ids") else example
+                    extra = f"; e.g. {example}" if g.get("mod_ids") and example != shown else ""
+                    lines.append(f"- {shown}{ids}{extra} (seen {g.get('seen', 1)}x)")
+                if len(pool) > 25:
+                    lines.append(f"- ... {len(pool) - 25} more distinct lines")
             if found.get("flavour_text"):
                 lines.append("\n> " + found["flavour_text"].replace("\n", "\n> "))
 
@@ -7876,6 +7940,8 @@ Could not extract account and character from URL.
             src = "data/game/uniques/uniques.json (game files: mods.datc64 + .csd"
             if found.get("mod_membership_source"):
                 src += f"; mod membership: {found['mod_membership_source']}"
+            if live:
+                src += "; live check: data/game/uniques/live_item_observations.json"
             lines.append("\n" + format_provenance(CANONICAL, source=src + ")"))
             return [types.TextContent(type="text", text="\n".join(lines))]
 
@@ -7903,10 +7969,11 @@ Could not extract account and character from URL.
 
             # Filter by stat text if provided
             if filter_stat:
+                # Choice nodes (Implanted Gems...) match on their options' text too.
                 notables = [
                     n
                     for n in notables
-                    if n and any(filter_stat in stat.lower() for stat in n.stats)
+                    if n and any(filter_stat in stat.lower() for stat in n.search_stats)
                 ]
 
             # Sort
@@ -7925,11 +7992,17 @@ Could not extract account and character from URL.
             for notable in notables:
                 if not notable:
                     continue
-                response += f"### {notable.name}\n"
+                heading = f"### {notable.name}"
+                if notable.ascendancy:
+                    heading += f" ({notable.ascendancy})"
+                response += heading + "\n"
                 for stat in notable.stats[:3]:  # Limit stats shown
                     response += f"- {stat}\n"
                 if len(notable.stats) > 3:
                     response += f"- *(+{len(notable.stats) - 3} more stats)*\n"
+                if notable.options:
+                    names = ", ".join(o.get("name", "?") for o in notable.options)
+                    response += f"- *Choose one: {names}*\n"
                 response += "\n"
 
             if not notables:
@@ -7940,6 +8013,47 @@ Could not extract account and character from URL.
         except Exception as e:
             logger.error(f"Error listing notables: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    @staticmethod
+    def _format_node_stat_sections(node: Any) -> str:
+        """Stats / choice options / swap-in override sections for inspect_passive_node.
+
+        ``node`` is a ResolvedNode or AscendancyNode (both carry stats,
+        stats_source, options, ascendancy_overrides, shared_with_ascendancies).
+        """
+        stats = list(getattr(node, "stats", []) or [])
+        options = list(getattr(node, "options", []) or [])
+        source = getattr(node, "stats_source", "") or ""
+        text = "\n## Stats\n"
+        if stats:
+            text += "".join(f"- {stat}\n" for stat in stats)
+        elif options:
+            text += "*No fixed stats: allocating this node lets you choose one option below.*\n"
+        elif source == "data_gap":
+            text += (
+                "*Stats not extracted (data gap): the game row has stats, but none has a "
+                "description we can render.*\n"
+            )
+        else:
+            text += "*No stats*\n"
+        if options:
+            text += f"\n## Choose one ({len(options)} options)\n"
+            for opt in options:
+                text += f"\n### {opt.get('name', '?')} (node {opt.get('node_id', '?')})\n"
+                text += "".join(f"- {stat}\n" for stat in opt.get("stats", [])) or "- *No stats*\n"
+        overrides = getattr(node, "ascendancy_overrides", {}) or {}
+        for asc_name, ovr in sorted(overrides.items()):
+            text += (
+                f"\n## As {asc_name}: {ovr.get('name', '?')} (node {ovr.get('node_id', '?')})\n"
+                f"{asc_name} allocates this position but gets this node instead:\n"
+            )
+            text += "".join(f"- {stat}\n" for stat in ovr.get("stats", [])) or "- *No stats*\n"
+        shared = [
+            a for a in (getattr(node, "shared_with_ascendancies", []) or []) if a not in overrides
+        ]
+        if shared:
+            text += f"\n*Also allocated unchanged by: {', '.join(shared)}.*\n"
+        return text
 
     def _format_ascendancy_node_fallback(self, query: Any) -> Optional[str]:
         """inspect_passive_node text for an ascendancy row the PSG resolver lacks.
@@ -7969,8 +8083,11 @@ Could not extract account and character from URL.
             text += "**Status:** Cut content — present in the game files but not obtainable\n"
         elif node.off_graph and not node.replaces:
             text += "**Placement:** Choice option granted by another node, not a tree position\n"
-        text += "\n## Stats\n"
-        text += "".join(f"- {stat}\n" for stat in node.stats) or "*No stats*\n"
+            if node.choice_of:
+                parent = get_ascendancy_resolver().get_node(node.choice_of)
+                parent_name = parent.name if parent else "node"
+                text += f"**Chosen on:** {parent_name} ({node.choice_of})\n"
+        text += self._format_node_stat_sections(node)
         text += "\n" + format_provenance(CANONICAL, source="data/game/ascendancies/nodes.json")
         return text
 
@@ -8048,18 +8165,22 @@ Could not extract account and character from URL.
 
             # Format detailed response
             response = f"# {found.name}\n\n"
-            response += f"**Type:** {found.node_type.title()}\n"
+            if found.ascendancy:
+                try:
+                    from .parsers.ascendancy_resolver import AscendancyResolver
+                except ImportError:
+                    from src.parsers.ascendancy_resolver import AscendancyResolver
+                base_class = AscendancyResolver.ASCENDANCY_TO_CLASS.get(found.ascendancy)
+                where = f"{found.ascendancy}, {base_class}" if base_class else found.ascendancy
+                response += f"**Type:** Ascendancy {found.node_type.replace('_', ' ')} ({where})\n"
+            else:
+                response += f"**Type:** {found.node_type.title()}\n"
             response += f"**Node ID:** {found.node_id}\n"
 
             if found.x != 0 or found.y != 0:
                 response += f"**Position:** ({found.x:.0f}, {found.y:.0f})\n"
 
-            response += "\n## Stats\n"
-            if found.stats:
-                for stat in found.stats:
-                    response += f"- {stat}\n"
-            else:
-                response += "*No stats*\n"
+            response += self._format_node_stat_sections(found)
 
             if found.connections:
                 response += f"\n## Connections\n"

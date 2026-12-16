@@ -1,0 +1,6857 @@
+{
+  "_meta": {
+    "description": "Unique tooltip text observed on items exported from the live game (PoB build XML). Reference for staleness checks only: never merged into mod text.",
+    "sample": "80 live PoE2 1.0 builds measured in Path of Building (2026-12-15 sweep)",
+    "builds": 80,
+    "unique_items": 519,
+    "distinct_uniques": 126,
+    "collected_at": "2026-12-16",
+    "privacy": "only unique name, base and mod lines; no character/account names, import codes or item ids; aggregated per unique",
+    "collector": "scripts/collect_unique_live_text_v1.py",
+    "base_prefixes_stripped": [
+      "Runemastered",
+      "Runeforged"
+    ],
+    "skipped_lines": "enchant/rune/crafted lines, item-state lines (Corrupted...), and implicits of corrupted items"
+  },
+  "uniques": {
+    "Against the Darkness": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Time-Lost Diamond",
+      "bases": {
+        "Time-Lost Diamond": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "Notable Passive Skills in Radius also grant +8 to Spirit",
+          "seen": 1
+        },
+        {
+          "text": "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Notable Passive Skills in Radius also grant Gain 4% of Damage as Extra Fire Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "Agnar": {
+      "observations": 4,
+      "corrupted_observations": 1,
+      "base": "Vampiric Longsword",
+      "bases": {
+        "Vampiric Longsword": 4
+      },
+      "base_prefixes": {
+        "Runemastered": 3
+      },
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 14 Fangs of Agnar",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 17 Fangs of Agnar",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 18 Fangs of Agnar",
+          "seen": 1
+        },
+        {
+          "text": "Leeches 10.15% of Physical Damage as Life",
+          "seen": 1
+        },
+        {
+          "text": "Leeches 11.73% of Physical Damage as Life",
+          "seen": 1
+        },
+        {
+          "text": "Leeches 8.57% of Physical Damage as Life",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+11% to Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "+16% to Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "+17% to Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "+20% to Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "+5.04% to Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "+7.12% to Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "+7.88% to Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "+7.96% to Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "54% increased Immobilisation Buildup",
+          "seen": 1
+        },
+        {
+          "text": "55% increased Immobilisation Buildup",
+          "seen": 1
+        },
+        {
+          "text": "75% increased Immobilisation Buildup",
+          "seen": 1
+        },
+        {
+          "text": "77% increased Immobilisation Buildup",
+          "seen": 1
+        },
+        {
+          "text": "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies",
+          "seen": 4
+        },
+        {
+          "text": "Hits with this Weapon have 4 to 5 Added Cold Damage per Player Level",
+          "seen": 1
+        },
+        {
+          "text": "Hits with this Weapon have 4 to 6 Added Cold Damage per Player Level",
+          "seen": 1
+        },
+        {
+          "text": "Hits with this Weapon have 4 to 7 Added Cold Damage per Player Level",
+          "seen": 2
+        },
+        {
+          "text": "Life Leech recovers based on your Cold damage as well as Physical damage",
+          "seen": 4
+        }
+      ]
+    },
+    "Amor Mandragora": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Changeling Talisman",
+      "bases": {
+        "Changeling Talisman": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+13 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "15% increased Skill Effect Duration",
+          "seen": 1
+        },
+        {
+          "text": "Adds 19 to 26 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Enemies in your Presence are Hindered",
+          "seen": 1
+        },
+        {
+          "text": "Gain 1 Druidic Prowess for every 20 total Rage spent",
+          "seen": 1
+        }
+      ]
+    },
+    "Apron of Emiran": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Hermit Garb",
+      "bases": {
+        "Hermit Garb": 2
+      },
+      "base_prefixes": {
+        "Runemastered": 2
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+16 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+18 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+50 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+56 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "150% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "173% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Bleeding you inflict is Aggravated",
+          "seen": 2
+        }
+      ]
+    },
+    "Arakaali's Gift": {
+      "observations": 5,
+      "corrupted_observations": 0,
+      "base": "Antidote Charm",
+      "bases": {
+        "Antidote Charm": 5
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you become Poisoned",
+          "seen": 5
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "Recover Life equal to 40% of Mana Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Life equal to 47% of Mana Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Life equal to 54% of Mana Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Life equal to 56% of Mana Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Life equal to 59% of Mana Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Mana equal to 15% of Life Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Mana equal to 16% of Life Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Mana equal to 17% of Life Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Mana equal to 19% of Life Flask's Recovery Amount when used",
+          "seen": 1
+        },
+        {
+          "text": "Recover Mana equal to 20% of Life Flask's Recovery Amount when used",
+          "seen": 1
+        }
+      ]
+    },
+    "Arvil's Wheel": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Hardwood Targe",
+      "bases": {
+        "Hardwood Targe": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Parry",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+49 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+54 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "50% increased Skill Effect Duration",
+          "seen": 1
+        },
+        {
+          "text": "79% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "Lose 1% of maximum Life on Kill",
+          "seen": 1
+        },
+        {
+          "text": "Lose 1% of maximum Mana on Kill",
+          "seen": 1
+        }
+      ]
+    },
+    "Asphyxia's Wrath": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Broadhead Quiver",
+      "bases": {
+        "Broadhead Quiver": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Adds 1 to 3 Physical Damage to Attacks",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+10% to Cold Resistance",
+          "seen": 2
+        },
+        {
+          "text": "8% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "9% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "Adds 3 to 8 Cold damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Adds 4 to 5 Cold damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Attacks Gain 10% of Damage as Extra Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Attacks Gain 9% of Damage as Extra Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Enemies Chilled by your Hits increase damage taken by Chill Magnitude",
+          "seen": 2
+        }
+      ]
+    },
+    "Atziri's Disdain": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Gold Circlet",
+      "bases": {
+        "Gold Circlet": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+79 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+94 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "10% of Damage taken bypasses Energy Shield",
+          "seen": 2
+        },
+        {
+          "text": "19% increased Rarity of Items found",
+          "seen": 1
+        },
+        {
+          "text": "20% increased Rarity of Items found",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10% of maximum Life as Extra maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Gain 15% of maximum Life as Extra maximum Energy Shield",
+          "seen": 1
+        }
+      ]
+    },
+    "Atziri's Splendour": {
+      "observations": 7,
+      "corrupted_observations": 5,
+      "base": "Sacrificial Regalia",
+      "bases": {
+        "Sacrificial Regalia": 7
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+1 to Level of all Corrupted Skill Gems",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+11% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+16% to all Elemental Resistances",
+          "seen": 2
+        },
+        {
+          "text": "+17% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+188 to Armour",
+          "seen": 1
+        },
+        {
+          "text": "+193 to Armour",
+          "seen": 1
+        },
+        {
+          "text": "+20% to all Elemental Resistances",
+          "seen": 2
+        },
+        {
+          "text": "+69 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+79 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+81 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+9% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "123% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "13% increased Cost Efficiency",
+          "seen": 1
+        },
+        {
+          "text": "159% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "179% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "19% increased Cost Efficiency",
+          "seen": 1
+        },
+        {
+          "text": "19% increased effect of Socketed Soul Cores",
+          "seen": 1
+        },
+        {
+          "text": "212% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "277% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "332% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "Has no Attribute Requirements",
+          "seen": 5
+        },
+        {
+          "text": "Only Soul Cores can be Socketed in this item",
+          "seen": 7
+        },
+        {
+          "text": "Skills from Corrupted Gems have 44% of Mana Costs Converted to Life Costs",
+          "seen": 1
+        },
+        {
+          "text": "Skills from Corrupted Gems have 50% of Mana Costs Converted to Life Costs",
+          "seen": 2
+        },
+        {
+          "text": "This item gains bonuses from Socketed Soul Cores as though it was also Boots",
+          "seen": 1
+        },
+        {
+          "text": "This item gains bonuses from Socketed Soul Cores as though it was also Gloves",
+          "seen": 3
+        },
+        {
+          "text": "This item gains bonuses from Socketed Soul Cores as though it was also a Helmet",
+          "seen": 1
+        },
+        {
+          "text": "This item gains bonuses from Socketed Soul Cores as though it was also a Shield",
+          "seen": 1
+        }
+      ]
+    },
+    "Atziri's Step": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Cinched Boots",
+      "bases": {
+        "Cinched Boots": 2
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+79 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+99 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "-10% to amount of Damage Prevented by Deflection",
+          "seen": 1
+        },
+        {
+          "text": "-7% to amount of Damage Prevented by Deflection",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "33% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "87% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "96% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Light Stunned by Deflected Hits",
+          "seen": 2
+        },
+        {
+          "text": "Gain Deflection Rating equal to 59% of Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "Gain Deflection Rating equal to 64% of Evasion Rating",
+          "seen": 1
+        }
+      ]
+    },
+    "Beira's Anguish": {
+      "observations": 12,
+      "corrupted_observations": 0,
+      "base": "Dousing Charm",
+      "bases": {
+        "Dousing Charm": 12
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you become Ignited",
+          "seen": 12
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "21% Chance to gain a charge when you kill an enemy",
+          "seen": 1
+        },
+        {
+          "text": "22% Chance to gain a charge when you kill an enemy",
+          "seen": 1
+        },
+        {
+          "text": "23% Chance to gain a charge when you kill an enemy",
+          "seen": 5
+        },
+        {
+          "text": "24% Chance to gain a charge when you kill an enemy",
+          "seen": 1
+        },
+        {
+          "text": "25% Chance to gain a charge when you kill an enemy",
+          "seen": 4
+        },
+        {
+          "text": "Creates Ignited Ground for 4 seconds when used, Igniting enemies as though dealing Fire damage equal to 500% of your maximum Life",
+          "seen": 12
+        }
+      ]
+    },
+    "Blackflame": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Amethyst Ring",
+      "bases": {
+        "Amethyst Ring": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+12% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+9% to Chaos Resistance",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "120% increased Ignite Magnitude",
+          "seen": 1
+        },
+        {
+          "text": "18% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "21% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "62% reduced Ignite Duration on Enemies",
+          "seen": 1
+        },
+        {
+          "text": "87% reduced Ignite Duration on Enemies",
+          "seen": 1
+        },
+        {
+          "text": "98% increased Ignite Magnitude",
+          "seen": 1
+        },
+        {
+          "text": "Ignite you inflict deals Chaos Damage instead of Fire Damage",
+          "seen": 2
+        },
+        {
+          "text": "Withered does not expire on Enemies Ignited by you",
+          "seen": 2
+        },
+        {
+          "text": "Withered you inflict also increases Fire Hit Damage Taken",
+          "seen": 2
+        }
+      ]
+    },
+    "Blueflame Bracers": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Goldcast Cuffs",
+      "bases": {
+        "Goldcast Cuffs": 2
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 17 Frostflame",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+25% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+29% to Cold Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+30% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "100% of Fire Damage Converted to Cold Damage",
+          "seen": 2
+        },
+        {
+          "text": "121% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "127% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes",
+          "seen": 2
+        }
+      ]
+    },
+    "Breath of the Mountains": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Sapphire Charm",
+      "bases": {
+        "Sapphire Charm": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you take Cold damage from a Hit",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "12% reduced Charges per use",
+          "seen": 1
+        },
+        {
+          "text": "Grants a Power Charge on use",
+          "seen": 1
+        }
+      ]
+    },
+    "Byrnabas": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Wide Belt",
+      "bases": {
+        "Wide Belt": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "30% increased Flask Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 18 Storm Caster",
+          "seen": 1
+        },
+        {
+          "text": "Has 1 Charm Slot",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+39% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+59 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "7.6 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Chilled",
+          "seen": 1
+        },
+        {
+          "text": "Storm Skills have +1 to Limit",
+          "seen": 1
+        }
+      ]
+    },
+    "Cadiro's Gambit": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Primed Quiver",
+      "bases": {
+        "Primed Quiver": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "10% increased Attack Speed",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow",
+          "seen": 1
+        }
+      ]
+    },
+    "Chernobog's Pillar": {
+      "observations": 5,
+      "corrupted_observations": 3,
+      "base": "Blacksteel Tower Shield",
+      "bases": {
+        "Blacksteel Tower Shield": 5
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Raise Shield",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+156 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+159 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+171 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+189 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+191 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+24% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+27% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+28% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+29% to Chaos Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+31% to Fire Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+36% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+37% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+39% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "111% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "117% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "120% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "140% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "143% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "Gain 1% of damage as Fire damage per 1% Chance to Block",
+          "seen": 5
+        }
+      ]
+    },
+    "Cloak of Defiance": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Havoc Raiment",
+      "bases": {
+        "Havoc Raiment": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+162 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+92 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "53% of Damage is taken from Mana before Life",
+          "seen": 1
+        },
+        {
+          "text": "57% of Damage is taken from Mana before Life",
+          "seen": 1
+        },
+        {
+          "text": "62% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "74% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "83% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "83% increased Mana Regeneration Rate",
+          "seen": 1
+        }
+      ]
+    },
+    "Cloak of Flame": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Silk Robe",
+      "bases": {
+        "Silk Robe": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+36 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+37% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "27 to 38 Fire Thorns damage",
+          "seen": 1
+        },
+        {
+          "text": "38% reduced Ignite Duration on you",
+          "seen": 1
+        },
+        {
+          "text": "61% of Physical Damage taken as Fire Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "Constricting Command": {
+      "observations": 11,
+      "corrupted_observations": 6,
+      "base": "Viper Cap",
+      "bases": {
+        "Viper Cap": 11
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+101 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+11 to all Attributes",
+          "seen": 3
+        },
+        {
+          "text": "+112 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+118 to maximum Life",
+          "seen": 2
+        },
+        {
+          "text": "+12 to all Attributes",
+          "seen": 2
+        },
+        {
+          "text": "+120 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+14 to all Attributes",
+          "seen": 4
+        },
+        {
+          "text": "+15 to all Attributes",
+          "seen": 2
+        },
+        {
+          "text": "+81 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+83 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+87 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+88 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+96 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+98 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "10.1 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "10.2 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "11.3 Life Regeneration per second",
+          "seen": 2
+        },
+        {
+          "text": "11.8 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "11.9 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "8.3 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "8.5 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "9.2 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "9.6 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "9.8 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "Require 4 fewer enemies to be Surrounded",
+          "seen": 11
+        }
+      ]
+    },
+    "Cospri's Will": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Assassin Garb",
+      "bases": {
+        "Assassin Garb": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Withering Presence",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+28% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "184% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Curses you inflict can affect Hexproof Enemies",
+          "seen": 1
+        },
+        {
+          "text": "Curses you inflict have infinite Duration",
+          "seen": 1
+        },
+        {
+          "text": "Withered you inflict has infinite Duration",
+          "seen": 1
+        }
+      ]
+    },
+    "Coward's Legacy": {
+      "observations": 8,
+      "corrupted_observations": 2,
+      "base": "Mail Belt",
+      "bases": {
+        "Mail Belt": 8
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "10% reduced Flask Charges used",
+          "seen": 1
+        },
+        {
+          "text": "11% reduced Flask Charges used",
+          "seen": 2
+        },
+        {
+          "text": "13% reduced Flask Charges used",
+          "seen": 2
+        },
+        {
+          "text": "14% reduced Flask Charges used",
+          "seen": 1
+        },
+        {
+          "text": "Has 1 Charm Slot",
+          "seen": 3
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 3
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+20 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+21 to Dexterity",
+          "seen": 3
+        },
+        {
+          "text": "+22 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+23 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+24 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+27 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "-10 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "-11 to Strength",
+          "seen": 3
+        },
+        {
+          "text": "-12 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "-14 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "-18 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "32% increased Life and Mana Recovery from Flasks",
+          "seen": 1
+        },
+        {
+          "text": "33% increased Life and Mana Recovery from Flasks",
+          "seen": 1
+        },
+        {
+          "text": "36% increased Life and Mana Recovery from Flasks",
+          "seen": 1
+        },
+        {
+          "text": "37% increased Life and Mana Recovery from Flasks",
+          "seen": 3
+        },
+        {
+          "text": "38% increased Life and Mana Recovery from Flasks",
+          "seen": 2
+        },
+        {
+          "text": "5% increased Movement Speed",
+          "seen": 8
+        },
+        {
+          "text": "Regenerate 2.2% of maximum Life per second while on Low Life",
+          "seen": 1
+        },
+        {
+          "text": "You are Cursed with Despair",
+          "seen": 8
+        },
+        {
+          "text": "You count as on Low Life",
+          "seen": 8
+        }
+      ]
+    },
+    "Cradle of Blood": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Anemic Flask",
+      "bases": {
+        "Anemic Flask": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "334% increased maximum Charges",
+          "seen": 1
+        },
+        {
+          "text": "Consumes all charges when used to grant Bloodwell for 12 seconds",
+          "seen": 1
+        },
+        {
+          "text": "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+          "seen": 1
+        },
+        {
+          "text": "No Mana Recovery",
+          "seen": 1
+        },
+        {
+          "text": "Requires no charge to use",
+          "seen": 1
+        }
+      ]
+    },
+    "Crown of Eyes": {
+      "observations": 3,
+      "corrupted_observations": 3,
+      "base": "Vermeil Circlet",
+      "bases": {
+        "Vermeil Circlet": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+10 to all Attributes",
+          "seen": 2
+        },
+        {
+          "text": "+13 to all Attributes",
+          "seen": 1
+        },
+        {
+          "text": "+173 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "+183 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "+193 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "-10% to Fire Resistance",
+          "seen": 3
+        },
+        {
+          "text": "100% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "102% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "113% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Increases and Reductions to Spell damage also apply to Attacks",
+          "seen": 3
+        }
+      ]
+    },
+    "Crown of the Victor": {
+      "observations": 3,
+      "corrupted_observations": 1,
+      "base": "Iron Crown",
+      "bases": {
+        "Iron Crown": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+1 to Level of all Skills",
+          "seen": 3
+        },
+        {
+          "text": "10% increased Rarity of Items found",
+          "seen": 1
+        },
+        {
+          "text": "12% increased Rarity of Items found",
+          "seen": 2
+        },
+        {
+          "text": "Gain 10 Life per enemy killed",
+          "seen": 3
+        },
+        {
+          "text": "Gain 10 Mana per enemy killed",
+          "seen": 3
+        }
+      ]
+    },
+    "Cursecarver": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Acrid Wand",
+      "bases": {
+        "Acrid Wand": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 16 Decompose",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+4 to Level of Elemental Weakness Skills",
+          "seen": 1
+        },
+        {
+          "text": "19% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "33% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "44% more Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "Lose 10 Life per enemy killed",
+          "seen": 1
+        }
+      ]
+    },
+    "Darkness Enthroned": {
+      "observations": 6,
+      "corrupted_observations": 0,
+      "base": "Fine Belt",
+      "bases": {
+        "Fine Belt": 6
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Flasks gain 0.25 charges per Second",
+          "seen": 2
+        },
+        {
+          "text": "Flasks gain 0.3 charges per Second",
+          "seen": 1
+        },
+        {
+          "text": "Flasks gain 0.32 charges per Second",
+          "seen": 2
+        },
+        {
+          "text": "Flasks gain 0.33 charges per Second",
+          "seen": 1
+        },
+        {
+          "text": "Has 1 Charm Slot",
+          "seen": 2
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 4
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "100% increased effect of Socketed Augment Items",
+          "seen": 2
+        },
+        {
+          "text": "66% increased effect of Socketed Augment Items",
+          "seen": 1
+        },
+        {
+          "text": "97% increased effect of Socketed Augment Items",
+          "seen": 1
+        },
+        {
+          "text": "98% increased effect of Socketed Augment Items",
+          "seen": 1
+        },
+        {
+          "text": "99% increased effect of Socketed Augment Items",
+          "seen": 1
+        },
+        {
+          "text": "This item gains bonuses from Socketed Items as though it was Boots",
+          "seen": 1
+        },
+        {
+          "text": "This item gains bonuses from Socketed Items as though it was Gloves",
+          "seen": 4
+        },
+        {
+          "text": "This item gains bonuses from Socketed Items as though it was a Helmet",
+          "seen": 1
+        }
+      ]
+    },
+    "Decree of Acuity": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Ancient Visor",
+      "bases": {
+        "Ancient Visor": 2
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+32 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+38 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "227% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "269% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "Gain 24% of Evasion Rating as extra Armour",
+          "seen": 1
+        },
+        {
+          "text": "Gain 25% of Evasion Rating as extra Armour",
+          "seen": 1
+        },
+        {
+          "text": "The Effect of Blind on you is reversed",
+          "seen": 2
+        },
+        {
+          "text": "You are Blind",
+          "seen": 2
+        }
+      ]
+    },
+    "Decree of Flight": {
+      "observations": 7,
+      "corrupted_observations": 5,
+      "base": "Ancient Leggings",
+      "bases": {
+        "Ancient Leggings": 7
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "151% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "158% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "163% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "165% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "176% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "195% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "208% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "24% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "29% faster Dodge Roll",
+          "seen": 2
+        },
+        {
+          "text": "30% faster Dodge Roll",
+          "seen": 4
+        },
+        {
+          "text": "30% increased Movement Speed",
+          "seen": 6
+        },
+        {
+          "text": "33% faster Dodge Roll",
+          "seen": 1
+        },
+        {
+          "text": "Divine Flight",
+          "seen": 7
+        },
+        {
+          "text": "Gain Guard equal to 10% of missing Energy Shield for 4 seconds when you Dodge Roll",
+          "seen": 1
+        },
+        {
+          "text": "Gain Guard equal to 11% of missing Energy Shield for 4 seconds when you Dodge Roll",
+          "seen": 1
+        },
+        {
+          "text": "Gain Guard equal to 12% of missing Energy Shield for 4 seconds when you Dodge Roll",
+          "seen": 1
+        },
+        {
+          "text": "Gain Guard equal to 15% of missing Energy Shield for 4 seconds when you Dodge Roll",
+          "seen": 2
+        },
+        {
+          "text": "Gain Guard equal to 17% of missing Energy Shield for 4 seconds when you Dodge Roll",
+          "seen": 1
+        },
+        {
+          "text": "Gain Guard equal to 18% of missing Energy Shield for 4 seconds when you Dodge Roll",
+          "seen": 1
+        },
+        {
+          "text": "Maximum amount of Guard is based on maximum Energy Shield instead",
+          "seen": 7
+        }
+      ]
+    },
+    "Defiance of Destiny": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Jade Amulet",
+      "bases": {
+        "Jade Amulet": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+15 to Dexterity",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+19 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "12% increased maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "Recover 28% of Missing Life before being Hit by an Enemy",
+          "seen": 1
+        }
+      ]
+    },
+    "Doedre's Damning": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Lazuli Ring",
+      "bases": {
+        "Lazuli Ring": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+26 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+29 to maximum Mana",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+15% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+18% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10 Mana per enemy killed",
+          "seen": 1
+        },
+        {
+          "text": "Gain 8 Mana per enemy killed",
+          "seen": 1
+        },
+        {
+          "text": "You can apply an additional Curse",
+          "seen": 2
+        }
+      ]
+    },
+    "Doedre's Tenure": {
+      "observations": 7,
+      "corrupted_observations": 6,
+      "base": "Stitched Gloves",
+      "bases": {
+        "Stitched Gloves": 7
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+10 to Intelligence",
+          "seen": 2
+        },
+        {
+          "text": "+12 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+13 to Intelligence",
+          "seen": 2
+        },
+        {
+          "text": "+14 to Intelligence",
+          "seen": 2
+        },
+        {
+          "text": "+20 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+22 to maximum Energy Shield",
+          "seen": 2
+        },
+        {
+          "text": "+25 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+26 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+27 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+28 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Spell Damage",
+          "seen": 7
+        },
+        {
+          "text": "Spells have +0.1 seconds to Total Cast Time",
+          "seen": 7
+        }
+      ]
+    },
+    "Doomfletch": {
+      "observations": 9,
+      "corrupted_observations": 8,
+      "base": "Composite Bow",
+      "bases": {
+        "Composite Bow": 9
+      },
+      "base_prefixes": {
+        "Runeforged": 8
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+10 to Dexterity",
+          "seen": 4
+        },
+        {
+          "text": "+11 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+12 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+9 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "32% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "37% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "39% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "41% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "47% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "48% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "49% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "54% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "Adds 5 to 12 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 7 to 10 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 7 to 12 Physical Damage",
+          "seen": 3
+        },
+        {
+          "text": "Adds 7 to 13 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 7 to 14 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 7 to 15 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 8 to 13 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Attacks with this Weapon Gain 100% of Physical damage as extra damage of each Element",
+          "seen": 4
+        },
+        {
+          "text": "Attacks with this Weapon Gain 106% of Physical damage as extra damage of each Element",
+          "seen": 1
+        },
+        {
+          "text": "Attacks with this Weapon Gain 111% of Physical damage as extra damage of each Element",
+          "seen": 1
+        },
+        {
+          "text": "Attacks with this Weapon Gain 113% of Physical damage as extra damage of each Element",
+          "seen": 1
+        },
+        {
+          "text": "Attacks with this Weapon Gain 114% of Physical damage as extra damage of each Element",
+          "seen": 1
+        },
+        {
+          "text": "Attacks with this Weapon Gain 118% of Physical damage as extra damage of each Element",
+          "seen": 1
+        }
+      ]
+    },
+    "Doomgate": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Braced Tower Shield",
+      "bases": {
+        "Braced Tower Shield": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Raise Shield",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+13% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "104% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "85% increased Block chance",
+          "seen": 1
+        },
+        {
+          "text": "Enemies are Culled on Block",
+          "seen": 1
+        },
+        {
+          "text": "You take 30% of damage from Blocked Hits",
+          "seen": 1
+        }
+      ]
+    },
+    "Dream Fragments": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Sapphire Ring",
+      "bases": {
+        "Sapphire Ring": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+29% to Cold Resistance",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "18% increased maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "46% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "You cannot be Chilled or Frozen",
+          "seen": 1
+        }
+      ]
+    },
+    "Enfolding Dawn": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Pilgrim Vestments",
+      "bases": {
+        "Pilgrim Vestments": 1
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+100 to Spirit",
+          "seen": 1
+        },
+        {
+          "text": "+14% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "74% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Gain no inherent bonus from Intelligence",
+          "seen": 1
+        }
+      ]
+    },
+    "Eshtera's Path": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Ring",
+      "bases": {
+        "Ring": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+19 to all Attributes",
+          "seen": 1
+        },
+        {
+          "text": "+9% to Fire and Cold Resistances per Equipped Item with a Lightning Resistance Modifier",
+          "seen": 1
+        },
+        {
+          "text": "19% increased Rarity of Items found",
+          "seen": 1
+        },
+        {
+          "text": "You can only Socket Sapphire Jewels in this item",
+          "seen": 1
+        }
+      ]
+    },
+    "Fireflower": {
+      "observations": 7,
+      "corrupted_observations": 1,
+      "base": "Solar Amulet",
+      "bases": {
+        "Solar Amulet": 7
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+10 to Spirit",
+          "seen": 1
+        },
+        {
+          "text": "+11 to Spirit",
+          "seen": 1
+        },
+        {
+          "text": "+12 to Spirit",
+          "seen": 1
+        },
+        {
+          "text": "+15 to Spirit",
+          "seen": 3
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+4 to Level of all Fire Skills",
+          "seen": 4
+        },
+        {
+          "text": "+5 to Level of all Fire Skills",
+          "seen": 3
+        },
+        {
+          "text": "10% increased Rarity of Items found",
+          "seen": 2
+        },
+        {
+          "text": "11% increased Rarity of Items found",
+          "seen": 1
+        },
+        {
+          "text": "12% increased Rarity of Items found",
+          "seen": 2
+        },
+        {
+          "text": "13% increased Rarity of Items found",
+          "seen": 2
+        },
+        {
+          "text": "32% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "35% increased Mana Regeneration Rate",
+          "seen": 2
+        },
+        {
+          "text": "36% increased Mana Regeneration Rate",
+          "seen": 2
+        },
+        {
+          "text": "40% increased Mana Regeneration Rate",
+          "seen": 2
+        },
+        {
+          "text": "Take 100 Fire Damage when you Ignite an Enemy",
+          "seen": 4
+        },
+        {
+          "text": "Take 125 Fire Damage when you Ignite an Enemy",
+          "seen": 2
+        },
+        {
+          "text": "Take 127 Fire Damage when you Ignite an Enemy",
+          "seen": 1
+        }
+      ]
+    },
+    "Flesh Crucible": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Diamond",
+      "bases": {
+        "Diamond": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "10% less Spirit",
+          "seen": 1
+        },
+        {
+          "text": "10% less maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "Chaos Inoculation",
+          "seen": 1
+        },
+        {
+          "text": "Mind Over Matter",
+          "seen": 1
+        }
+      ]
+    },
+    "For Utopia": {
+      "observations": 4,
+      "corrupted_observations": 0,
+      "base": "Stone Charm",
+      "bases": {
+        "Stone Charm": 4
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you become Stunned",
+          "seen": 4
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "Defend with 200% of Armour during effect",
+          "seen": 4
+        }
+      ]
+    },
+    "Forsaken Bangle": {
+      "observations": 3,
+      "corrupted_observations": 0,
+      "base": "Amethyst Charm",
+      "bases": {
+        "Amethyst Charm": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you take Chaos damage from a Hit",
+          "seen": 3
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "19% increased Duration",
+          "seen": 1
+        },
+        {
+          "text": "21% increased Duration",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Duration",
+          "seen": 1
+        },
+        {
+          "text": "50% of Chaos damage you prevent when Hit Recouped as Life and Mana during effect",
+          "seen": 3
+        }
+      ]
+    },
+    "From Nothing": {
+      "observations": 3,
+      "corrupted_observations": 3,
+      "base": "Diamond",
+      "bases": {
+        "Diamond": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "Passives in Radius of Blackflame Covenant can be Allocated",
+          "seen": 1
+        },
+        {
+          "text": "Passives in Radius of Heartstopper can be Allocated",
+          "seen": 2
+        },
+        {
+          "text": "without being connected to your tree",
+          "seen": 3
+        }
+      ]
+    },
+    "Greentusk": {
+      "observations": 15,
+      "corrupted_observations": 4,
+      "base": "Sanctuary Sword",
+      "bases": {
+        "Sanctuary Sword": 15
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Parried lasts for an additional +1 second",
+          "seen": 5
+        },
+        {
+          "text": "Parried lasts for an additional +2 seconds",
+          "seen": 6
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+12 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+13 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+14 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+15 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+16 to Dexterity",
+          "seen": 3
+        },
+        {
+          "text": "+17 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+18 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+19 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+20 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "10% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "12% increased Attack Speed",
+          "seen": 4
+        },
+        {
+          "text": "13% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "14% increased Attack Speed",
+          "seen": 2
+        },
+        {
+          "text": "15% increased Attack Speed",
+          "seen": 7
+        },
+        {
+          "text": "Adds 10 to 15 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 10 to 16 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 10 to 17 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 10 to 19 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 11 to 15 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 11 to 18 Physical Damage",
+          "seen": 2
+        },
+        {
+          "text": "Adds 12 to 15 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 12 to 16 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 8 to 17 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 9 to 14 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 9 to 15 Physical Damage",
+          "seen": 2
+        },
+        {
+          "text": "Adds 9 to 16 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 9 to 17 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "All Hits count as Consuming the Parried Debuff while in your Main Hand",
+          "seen": 15
+        },
+        {
+          "text": "Engage applies Parried on Hit while in Off-hand",
+          "seen": 15
+        },
+        {
+          "text": "Hits do not remove the Parried Debuff while in your Main Hand",
+          "seen": 15
+        }
+      ]
+    },
+    "Grip of Kulemak": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Abyssal Signet",
+      "bases": {
+        "Abyssal Signet": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Inflict Abyssal Wasting on Hit",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+1 to Maximum Frenzy Charges",
+          "seen": 1
+        },
+        {
+          "text": "+1 to Maximum Power Charges",
+          "seen": 1
+        },
+        {
+          "text": "22% reduced Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "22% reduced Presence Area of Effect",
+          "seen": 1
+        },
+        {
+          "text": "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently",
+          "seen": 1
+        },
+        {
+          "text": "28% reduced Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "28% reduced Presence Area of Effect",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "39% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "7% increased Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments",
+          "seen": 1
+        },
+        {
+          "text": "Gain 13% of Damage as Extra Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Spell Skills have 17% increased Area of Effect",
+          "seen": 1
+        }
+      ]
+    },
+    "Headhunter": {
+      "observations": 4,
+      "corrupted_observations": 0,
+      "base": "Heavy Belt",
+      "bases": {
+        "Heavy Belt": 4
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "21% increased Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "26% increased Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "28% increased Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 4
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+16 to Dexterity",
+          "seen": 2
+        },
+        {
+          "text": "+16 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+17 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+18 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+18 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+19 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+20 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+49 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+55 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+57 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+59 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "When you kill a Rare monster, you gain its Modifiers for 60 seconds",
+          "seen": 4
+        }
+      ]
+    },
+    "Heart of the Well": {
+      "observations": 36,
+      "corrupted_observations": 0,
+      "base": "Diamond",
+      "bases": {
+        "Diamond": 36
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+1% to Maximum Cold Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+1% to Maximum Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+1% to Maximum Lightning Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+1% to all Maximum Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+47% Surpassing chance to Pierce a target",
+          "seen": 1
+        },
+        {
+          "text": "+50% Surpassing chance to Pierce a target",
+          "seen": 1
+        },
+        {
+          "text": "1% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "10% increased Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "12% increased Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "12% increased Stun Buildup",
+          "seen": 1
+        },
+        {
+          "text": "12% increased speed of Recoup Effects",
+          "seen": 1
+        },
+        {
+          "text": "13% increased speed of Recoup Effects",
+          "seen": 1
+        },
+        {
+          "text": "14% increased Skill Effect Duration",
+          "seen": 1
+        },
+        {
+          "text": "14% increased speed of Recoup Effects",
+          "seen": 2
+        },
+        {
+          "text": "17% increased Culling Strike Threshold",
+          "seen": 1
+        },
+        {
+          "text": "18% chance for Lightning Damage with Hits to be Lucky",
+          "seen": 1
+        },
+        {
+          "text": "2% increased Attack Speed",
+          "seen": 4
+        },
+        {
+          "text": "2% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "2% of Damage taken Recouped as Life",
+          "seen": 1
+        },
+        {
+          "text": "2% of Skill Mana Costs Converted to Life Costs",
+          "seen": 1
+        },
+        {
+          "text": "21% chance for Lightning Damage with Hits to be Lucky",
+          "seen": 1
+        },
+        {
+          "text": "3% increased Attack Speed",
+          "seen": 2
+        },
+        {
+          "text": "3% increased Cast Speed",
+          "seen": 3
+        },
+        {
+          "text": "3% of Damage is taken from Mana before Life",
+          "seen": 1
+        },
+        {
+          "text": "3% of Skill Mana Costs Converted to Life Costs",
+          "seen": 1
+        },
+        {
+          "text": "49% increased Evasion Rating from Equipped Body Armour",
+          "seen": 1
+        },
+        {
+          "text": "5% increased Critical Hit Chance for Spells",
+          "seen": 2
+        },
+        {
+          "text": "5% increased Skill Effect Duration",
+          "seen": 2
+        },
+        {
+          "text": "5% increased chance to inflict Ailments",
+          "seen": 1
+        },
+        {
+          "text": "52% increased Energy Shield from Equipped Body Armour",
+          "seen": 1
+        },
+        {
+          "text": "56% increased Armour from Equipped Body Armour",
+          "seen": 1
+        },
+        {
+          "text": "59% increased Energy Shield from Equipped Body Armour",
+          "seen": 1
+        },
+        {
+          "text": "6% chance to Aggravate Bleeding on targets you Hit with Attacks",
+          "seen": 1
+        },
+        {
+          "text": "6% increased Attack Speed while a Rare or Unique Enemy is in your Presence",
+          "seen": 1
+        },
+        {
+          "text": "6% increased Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "6% increased Critical Hit Chance for Spells",
+          "seen": 1
+        },
+        {
+          "text": "6% increased Flask Effect Duration",
+          "seen": 1
+        },
+        {
+          "text": "6% increased Skill Effect Duration",
+          "seen": 1
+        },
+        {
+          "text": "7% increased Critical Damage Bonus",
+          "seen": 1
+        },
+        {
+          "text": "7% increased Critical Hit Chance for Spells",
+          "seen": 1
+        },
+        {
+          "text": "7% increased Elemental Ailment Threshold",
+          "seen": 1
+        },
+        {
+          "text": "7% increased Flask Effect Duration",
+          "seen": 1
+        },
+        {
+          "text": "7% increased Skill Speed",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Attack Speed while a Rare or Unique Enemy is in your Presence",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Critical Damage Bonus",
+          "seen": 2
+        },
+        {
+          "text": "8% increased Critical Hit Chance for Spells",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Flask Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Life Regeneration rate",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Skill Effect Duration",
+          "seen": 2
+        },
+        {
+          "text": "Add 5% of maximum Energy Shield to your Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "Add 6% of maximum Energy Shield to your Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "Add 7% of maximum Energy Shield to your Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "Charms applied to you have 21% increased Effect",
+          "seen": 1
+        },
+        {
+          "text": "Damaging Ailments deal damage 4% faster",
+          "seen": 2
+        },
+        {
+          "text": "Debuffs on you expire 7% faster",
+          "seen": 1
+        },
+        {
+          "text": "Gain 1 Rage on Melee Hit",
+          "seen": 2
+        },
+        {
+          "text": "Gain 1 Rage when Hit by an Enemy",
+          "seen": 2
+        },
+        {
+          "text": "Gain 10% of Damage as Extra Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10% of Damage as Extra Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10% of Damage as Extra Fire Damage",
+          "seen": 2
+        },
+        {
+          "text": "Gain 10% of Damage as Extra Lightning Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 11% of Damage as Extra Chaos Damage",
+          "seen": 3
+        },
+        {
+          "text": "Gain 11% of Damage as Extra Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 11% of Damage as Extra Lightning Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 12% of Damage as Extra Chaos Damage",
+          "seen": 2
+        },
+        {
+          "text": "Gain 12% of Damage as Extra Cold Damage",
+          "seen": 2
+        },
+        {
+          "text": "Gain 12% of Damage as Extra Fire Damage",
+          "seen": 2
+        },
+        {
+          "text": "Gain 12% of Damage as Extra Lightning Damage",
+          "seen": 4
+        },
+        {
+          "text": "Gain 13% of Damage as Extra Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 13% of Damage as Extra Cold Damage",
+          "seen": 2
+        },
+        {
+          "text": "Gain 13% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 13% of Damage as Extra Lightning Damage",
+          "seen": 6
+        },
+        {
+          "text": "Gain 14% of Damage as Extra Lightning Damage",
+          "seen": 5
+        },
+        {
+          "text": "Gain 15% of Damage as Extra Cold Damage",
+          "seen": 3
+        },
+        {
+          "text": "Gain 15% of Damage as Extra Fire Damage",
+          "seen": 4
+        },
+        {
+          "text": "Gain 15% of Damage as Extra Lightning Damage",
+          "seen": 3
+        },
+        {
+          "text": "Gain 8% of Damage as Extra Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 9% of Damage as Extra Chaos Damage",
+          "seen": 3
+        },
+        {
+          "text": "Gain 9% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Minions Revive 5% faster",
+          "seen": 1
+        },
+        {
+          "text": "Recover 1% of maximum Life on Kill",
+          "seen": 3
+        },
+        {
+          "text": "Recover 1% of maximum Mana on Kill",
+          "seen": 4
+        },
+        {
+          "text": "Recover 2% of maximum Life on Kill",
+          "seen": 9
+        },
+        {
+          "text": "Recover 2% of maximum Mana on Kill",
+          "seen": 4
+        },
+        {
+          "text": "Regenerate 1.2% of maximum Life per Second if you've used a Life Flask in the past 10 seconds",
+          "seen": 1
+        }
+      ]
+    },
+    "Heatshiver": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Velvet Cap",
+      "bases": {
+        "Velvet Cap": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+26% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+27% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+28% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+30% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+64 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+79 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "52% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "69% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "Gain 1% of Cold damage as Extra Fire damage per 1% Chill Magnitude on enemy",
+          "seen": 2
+        }
+      ]
+    },
+    "Hinekora's Sight": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Stellar Amulet",
+      "bases": {
+        "Stellar Amulet": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+5 to all Attributes",
+          "seen": 1
+        },
+        {
+          "text": "+7 to all Attributes",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+821 to Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "+934 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "+980 to Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "+989 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Blinded",
+          "seen": 2
+        },
+        {
+          "text": "Inevitable Attack Critical Hits",
+          "seen": 2
+        }
+      ]
+    },
+    "Hyrri's Ire": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Adorned Coat",
+      "bases": {
+        "Adorned Coat": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "You are Immune to Bleeding",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+30 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+35 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "114% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "148% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Freeze Duration on Enemies",
+          "seen": 2
+        },
+        {
+          "text": "Evasion Rating is doubled if you have not been Hit Recently",
+          "seen": 2
+        },
+        {
+          "text": "Gain 19% of Damage as Extra Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 20% of Damage as Extra Cold Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "Hysseg's Claw": {
+      "observations": 3,
+      "corrupted_observations": 0,
+      "base": "Familial Talisman",
+      "bases": {
+        "Familial Talisman": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 12 Cackling Companions",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 15 Cackling Companions",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 18 Cackling Companions",
+          "seen": 1
+        },
+        {
+          "text": "Minions deal 37% increased Damage",
+          "seen": 1
+        },
+        {
+          "text": "Minions deal 45% increased Damage",
+          "seen": 1
+        },
+        {
+          "text": "Minions deal 47% increased Damage",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+13 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+13 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+14 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+15 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+8 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+8 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "5% increased Movement Speed",
+          "seen": 3
+        },
+        {
+          "text": "6% increased Damage per Minion",
+          "seen": 2
+        },
+        {
+          "text": "8% increased Damage per Minion",
+          "seen": 1
+        },
+        {
+          "text": "81% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "91% increased Physical Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "Ingenuity": {
+      "observations": 4,
+      "corrupted_observations": 1,
+      "base": "Utility Belt",
+      "bases": {
+        "Utility Belt": 4
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "20% of Flask Recovery applied Instantly",
+          "seen": 3
+        },
+        {
+          "text": "Has 1 Charm Slot",
+          "seen": 1
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "10% reduced Charm Charges used",
+          "seen": 1
+        },
+        {
+          "text": "19% increased Charm Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "2% increased Charm Charges used",
+          "seen": 1
+        },
+        {
+          "text": "2% reduced Charm Charges used",
+          "seen": 1
+        },
+        {
+          "text": "20% reduced Charm Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "23% increased bonuses gained from left Equipped Ring",
+          "seen": 2
+        },
+        {
+          "text": "28% increased bonuses gained from right Equipped Ring",
+          "seen": 2
+        },
+        {
+          "text": "29% increased bonuses gained from right Equipped Ring",
+          "seen": 1
+        },
+        {
+          "text": "30% increased bonuses gained from left Equipped Ring",
+          "seen": 2
+        },
+        {
+          "text": "30% increased bonuses gained from right Equipped Ring",
+          "seen": 1
+        },
+        {
+          "text": "6% reduced Charm Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "9% increased Charm Charges used",
+          "seen": 1
+        },
+        {
+          "text": "9% reduced Charm Charges gained",
+          "seen": 1
+        }
+      ]
+    },
+    "Irongrasp": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Knight Armour",
+      "bases": {
+        "Knight Armour": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+100 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+115 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "148% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "Iron Grip",
+          "seen": 1
+        },
+        {
+          "text": "Iron Will",
+          "seen": 1
+        }
+      ]
+    },
+    "Kalandra's Touch": {
+      "observations": 8,
+      "corrupted_observations": 0,
+      "base": "Ring",
+      "bases": {
+        "Ring": 8
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "Reflects opposite Ring",
+          "seen": 8
+        }
+      ]
+    },
+    "Kaom's Roots": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Monument Greaves",
+      "bases": {
+        "Monument Greaves": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 14 Mountain's Wake",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+282 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Knocked Back",
+          "seen": 1
+        },
+        {
+          "text": "Cannot be Light Stunned",
+          "seen": 1
+        },
+        {
+          "text": "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving",
+          "seen": 1
+        },
+        {
+          "text": "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15",
+          "seen": 1
+        },
+        {
+          "text": "Your speed is unaffected by Slows",
+          "seen": 1
+        }
+      ]
+    },
+    "Keeper of the Arc": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Spiritbone Crown",
+      "bases": {
+        "Spiritbone Crown": 1
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "15.5 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "20% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "310% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Runic Influx",
+          "seen": 1
+        }
+      ]
+    },
+    "Lavianga's Spirits": {
+      "observations": 17,
+      "corrupted_observations": 4,
+      "base": "Gargantuan Mana Flask",
+      "bases": {
+        "Gargantuan Mana Flask": 17
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "70% reduced Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "71% reduced Amount Recovered",
+          "seen": 3
+        },
+        {
+          "text": "72% reduced Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "73% reduced Amount Recovered",
+          "seen": 3
+        },
+        {
+          "text": "74% reduced Amount Recovered",
+          "seen": 3
+        },
+        {
+          "text": "75% reduced Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "76% reduced Amount Recovered",
+          "seen": 2
+        },
+        {
+          "text": "79% reduced Amount Recovered",
+          "seen": 2
+        },
+        {
+          "text": "80% reduced Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "This Flask cannot be Used but applies its Effect constantly",
+          "seen": 17
+        }
+      ]
+    },
+    "Leopold's Applause": {
+      "observations": 3,
+      "corrupted_observations": 2,
+      "base": "Embroidered Gloves",
+      "bases": {
+        "Embroidered Gloves": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+69 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+81 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+82 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "13% increased Rarity of Items found",
+          "seen": 2
+        },
+        {
+          "text": "14% increased Rarity of Items found",
+          "seen": 1
+        },
+        {
+          "text": "71% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "90% increased Energy Shield",
+          "seen": 2
+        },
+        {
+          "text": "Damage Penetrates 10% Elemental Resistances",
+          "seen": 3
+        },
+        {
+          "text": "Your Hits can Penetrate Elemental Resistances down to a minimum of -50%",
+          "seen": 3
+        }
+      ]
+    },
+    "Lightning Coil": {
+      "observations": 3,
+      "corrupted_observations": 3,
+      "base": "Ancestral Mail",
+      "bases": {
+        "Ancestral Mail": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+100 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+20 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+24 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+30 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+84 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+89 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "-31% to Lightning Resistance",
+          "seen": 1
+        },
+        {
+          "text": "-37% to Lightning Resistance",
+          "seen": 1
+        },
+        {
+          "text": "-38% to Lightning Resistance",
+          "seen": 1
+        },
+        {
+          "text": "104% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "37% of Physical damage from Hits taken as Lightning damage",
+          "seen": 1
+        },
+        {
+          "text": "46% of Physical damage from Hits taken as Lightning damage",
+          "seen": 1
+        },
+        {
+          "text": "50% of Physical damage from Hits taken as Lightning damage",
+          "seen": 1
+        },
+        {
+          "text": "82% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "94% increased Armour and Evasion",
+          "seen": 1
+        }
+      ]
+    },
+    "Mageblood": {
+      "observations": 14,
+      "corrupted_observations": 0,
+      "base": "Utility Belt",
+      "bases": {
+        "Utility Belt": 14
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "20% of Flask Recovery applied Instantly",
+          "seen": 14
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 14
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "All Mage's Legacies have 30% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "All Mage's Legacies have 31% increased effect per duplicate Mage's Legacy you have",
+          "seen": 2
+        },
+        {
+          "text": "All Mage's Legacies have 37% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "All Mage's Legacies have 39% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "All Mage's Legacies have 40% increased effect per duplicate Mage's Legacy you have",
+          "seen": 2
+        },
+        {
+          "text": "All Mage's Legacies have 44% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "All Mage's Legacies have 45% increased effect per duplicate Mage's Legacy you have",
+          "seen": 3
+        },
+        {
+          "text": "All Mage's Legacies have 46% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "All Mage's Legacies have 47% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "All Mage's Legacies have 48% increased effect per duplicate Mage's Legacy you have",
+          "seen": 1
+        },
+        {
+          "text": "Legacy of Amethyst",
+          "seen": 1
+        },
+        {
+          "text": "Legacy of Basalt",
+          "seen": 1
+        },
+        {
+          "text": "Legacy of Bismuth",
+          "seen": 6
+        },
+        {
+          "text": "Legacy of Diamond",
+          "seen": 7
+        },
+        {
+          "text": "Legacy of Gold",
+          "seen": 2
+        },
+        {
+          "text": "Legacy of Granite",
+          "seen": 1
+        },
+        {
+          "text": "Legacy of Jade",
+          "seen": 2
+        },
+        {
+          "text": "Legacy of Quicksilver",
+          "seen": 7
+        },
+        {
+          "text": "Legacy of Ruby",
+          "seen": 2
+        },
+        {
+          "text": "Legacy of Sapphire",
+          "seen": 1
+        },
+        {
+          "text": "Legacy of Silver",
+          "seen": 7
+        },
+        {
+          "text": "Legacy of Stibnite",
+          "seen": 1
+        },
+        {
+          "text": "Legacy of Sulphur",
+          "seen": 7
+        },
+        {
+          "text": "Legacy of Topaz",
+          "seen": 1
+        }
+      ]
+    },
+    "Marohi Erqi": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Totemic Greatclub",
+      "bases": {
+        "Totemic Greatclub": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Crushes Enemies on Hit",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+150 Strength Requirement",
+          "seen": 1
+        },
+        {
+          "text": "-255 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "35% reduced Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "636% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Causes 47% increased Stun Buildup",
+          "seen": 1
+        },
+        {
+          "text": "Heavy Stuns targets with Opening Blows",
+          "seen": 1
+        }
+      ]
+    },
+    "Megalomaniac": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Diamond",
+      "bases": {
+        "Diamond": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": []
+    },
+    "Meginord's Girdle": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Rawhide Belt",
+      "bases": {
+        "Rawhide Belt": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+45% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+46 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Flask Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "50% increased Flask Charges used",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10 Rage when any Life Flask effect ends if you have at least 200 Strength",
+          "seen": 1
+        },
+        {
+          "text": "Skills which require Glory generate 10 Glory every",
+          "seen": 1
+        },
+        {
+          "text": "second if you have used a Life Flask Recently",
+          "seen": 1
+        }
+      ]
+    },
+    "Midnight Braid": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Linen Belt",
+      "bases": {
+        "Linen Belt": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "32% increased Mana Recovery from Flasks",
+          "seen": 1
+        },
+        {
+          "text": "35% increased Mana Recovery from Flasks",
+          "seen": 1
+        },
+        {
+          "text": "Has 1 Charm Slot",
+          "seen": 1
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+15% to all Elemental Resistances",
+          "seen": 2
+        },
+        {
+          "text": "+46 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+49 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "50% of Damage taken Recouped as Mana",
+          "seen": 2
+        },
+        {
+          "text": "Gain Arcane Surge when you use a Mana Flask",
+          "seen": 2
+        }
+      ]
+    },
+    "Ming's Heart": {
+      "observations": 11,
+      "corrupted_observations": 2,
+      "base": "Amethyst Ring",
+      "bases": {
+        "Amethyst Ring": 11
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+11% to Chaos Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+13% to Chaos Resistance",
+          "seen": 5
+        },
+        {
+          "text": "+15% to Chaos Resistance",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "19% reduced maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "20% reduced maximum Life",
+          "seen": 9
+        },
+        {
+          "text": "24% reduced maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "27% reduced Global Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "30% reduced Global Armour, Evasion and Energy Shield",
+          "seen": 10
+        },
+        {
+          "text": "Gain 36% of Damage as Extra Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 38% of Damage as Extra Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 40% of Damage as Extra Chaos Damage",
+          "seen": 5
+        },
+        {
+          "text": "Gain 48% of Damage as Extra Chaos Damage",
+          "seen": 4
+        }
+      ]
+    },
+    "Morior Invictus": {
+      "observations": 7,
+      "corrupted_observations": 6,
+      "base": "Grand Regalia",
+      "bases": {
+        "Grand Regalia": 7
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+10% to all Elemental Resistances per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+12% to Chaos Resistance per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+12% to all Elemental Resistances per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+14 to Spirit per Socket filled",
+          "seen": 2
+        },
+        {
+          "text": "+52 to maximum Life per Socket filled",
+          "seen": 2
+        },
+        {
+          "text": "+59 to maximum Life per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+60 to maximum Life per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+7 to all Attributes per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+8% to all Elemental Resistances per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "+9% to all Elemental Resistances per Socket filled",
+          "seen": 2
+        },
+        {
+          "text": "11% increased Global Armour, Evasion and Energy Shield per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "11.8 Life Regeneration per second per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "15% increased Global Armour, Evasion and Energy Shield per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "355% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "357% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "362% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "372% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "392% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "440% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "469% increased Armour, Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "8.8 Life Regeneration per second per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "Hits against you have 13% reduced Critical Damage Bonus per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "Hits against you have 15% reduced Critical Damage Bonus per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "Hits against you have 17% reduced Critical Damage Bonus per Socket filled",
+          "seen": 1
+        },
+        {
+          "text": "Hits against you have 20% reduced Critical Damage Bonus per Socket filled",
+          "seen": 1
+        }
+      ]
+    },
+    "Murkshaft": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Toxic Quiver",
+      "bases": {
+        "Toxic Quiver": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "25% increased Magnitude of Poison you inflict",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 18 Bursting Fen Toad",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "11% increased Poison Duration",
+          "seen": 1
+        },
+        {
+          "text": "20% increased Poison Duration",
+          "seen": 1
+        },
+        {
+          "text": "24% chance to Poison on Hit with Attacks",
+          "seen": 1
+        },
+        {
+          "text": "33% chance to Poison on Hit with Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Adds 5 to 11 Physical Damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Adds 9 to 16 Physical Damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Blind Targets when you Poison them",
+          "seen": 2
+        },
+        {
+          "text": "Gain 10 Mana per enemy killed",
+          "seen": 1
+        },
+        {
+          "text": "Gain 11 Mana per enemy killed",
+          "seen": 1
+        }
+      ]
+    },
+    "Nascent Hope": {
+      "observations": 21,
+      "corrupted_observations": 1,
+      "base": "Thawing Charm",
+      "bases": {
+        "Thawing Charm": 21
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you become Frozen",
+          "seen": 20
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "20% Chance to gain a charge when you kill an enemy",
+          "seen": 2
+        },
+        {
+          "text": "21% Chance to gain a charge when you kill an enemy",
+          "seen": 2
+        },
+        {
+          "text": "22% Chance to gain a charge when you kill an enemy",
+          "seen": 1
+        },
+        {
+          "text": "23% Chance to gain a charge when you kill an enemy",
+          "seen": 4
+        },
+        {
+          "text": "24% Chance to gain a charge when you kill an enemy",
+          "seen": 7
+        },
+        {
+          "text": "25% Chance to gain a charge when you kill an enemy",
+          "seen": 5
+        },
+        {
+          "text": "Energy Shield Recharge starts on use",
+          "seen": 21
+        }
+      ]
+    },
+    "Ngamahu's Chosen": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Ruby Charm",
+      "bases": {
+        "Ruby Charm": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you take Fire damage from a Hit",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "38% increased maximum Charges",
+          "seen": 1
+        },
+        {
+          "text": "40% increased maximum Charges",
+          "seen": 1
+        },
+        {
+          "text": "Grants up to your maximum Rage on use",
+          "seen": 2
+        }
+      ]
+    },
+    "Nightscale": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Pauascale Gloves",
+      "bases": {
+        "Pauascale Gloves": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 16 Siren's Scales",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+10 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+20% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Mana Regeneration Rate if you've dealt a Critical Hit Recently",
+          "seen": 1
+        },
+        {
+          "text": "40% increased Critical Hit Chance",
+          "seen": 1
+        }
+      ]
+    },
+    "Olrovasara": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Torment Club",
+      "bases": {
+        "Torment Club": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+304 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "21% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "Adds 1 to 60 Lightning Damage",
+          "seen": 1
+        },
+        {
+          "text": "On Hitting an enemy, gains maximum added Lightning damage equal to",
+          "seen": 1
+        },
+        {
+          "text": "the enemy's Power for 20 seconds, up to a total of 500",
+          "seen": 1
+        }
+      ]
+    },
+    "Opportunity": {
+      "observations": 5,
+      "corrupted_observations": 1,
+      "base": "Ultimate Life Flask",
+      "bases": {
+        "Ultimate Life Flask": 5
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "146% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "147% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "148% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "149% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "150% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "41% reduced Recovery rate",
+          "seen": 3
+        },
+        {
+          "text": "44% reduced Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "45% reduced Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "52% reduced Charges per use",
+          "seen": 1
+        },
+        {
+          "text": "54% reduced Charges per use",
+          "seen": 1
+        },
+        {
+          "text": "56% reduced Charges per use",
+          "seen": 1
+        },
+        {
+          "text": "75% reduced Charges per use",
+          "seen": 2
+        },
+        {
+          "text": "Cannot be Used manually",
+          "seen": 5
+        },
+        {
+          "text": "Effect is not removed when Unreserved Life is Filled",
+          "seen": 5
+        },
+        {
+          "text": "Skills have 112% longer Perfect Timing window during effect",
+          "seen": 1
+        },
+        {
+          "text": "Skills have 115% longer Perfect Timing window during effect",
+          "seen": 1
+        },
+        {
+          "text": "Skills have 119% longer Perfect Timing window during effect",
+          "seen": 1
+        },
+        {
+          "text": "Skills have 90% longer Perfect Timing window during effect",
+          "seen": 1
+        },
+        {
+          "text": "Skills have 93% longer Perfect Timing window during effect",
+          "seen": 1
+        },
+        {
+          "text": "Used when you release a skill with Perfect Timing",
+          "seen": 5
+        }
+      ]
+    },
+    "Original Sin": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Amethyst Ring",
+      "bases": {
+        "Amethyst Ring": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+12% to Chaos Resistance",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+19% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "100% of Elemental Damage Converted to Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Chaos Resistance of Enemies in your Presence is 0",
+          "seen": 1
+        }
+      ]
+    },
+    "Painter's Servant": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Torn Gloves",
+      "bases": {
+        "Torn Gloves": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "33% of Elemental Damage Converted to Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "33% of Elemental Damage Converted to Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "33% of Elemental Damage Converted to Lightning Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10% of Elemental Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 10% of Elemental Damage as Extra Lightning Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 9% of Elemental Damage as Extra Cold Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "Pale Sovereign's Demand": {
+      "observations": 12,
+      "corrupted_observations": 0,
+      "base": "Diamond",
+      "bases": {
+        "Diamond": 12
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "Grants Greater Anima Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Arcana Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Assault Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Greater Bewitchment Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Greater Entropy Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Impact Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Influence Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Greater Vitae Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Anima Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Bewitchment Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Defiance Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Fulmination Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Glacial Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Lesser Impact Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Molten Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Lesser Vitae Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Moderate Bewitchment Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Crushing Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Enhancement Affinity",
+          "seen": 3
+        },
+        {
+          "text": "Grants Moderate Entropy Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Fulmination Affinity",
+          "seen": 2
+        },
+        {
+          "text": "Grants Moderate Insulation Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Leadership Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Liturgy Affinity",
+          "seen": 1
+        },
+        {
+          "text": "Grants Moderate Sanguimancy Affinity",
+          "seen": 1
+        }
+      ]
+    },
+    "Plaguefinger": {
+      "observations": 4,
+      "corrupted_observations": 3,
+      "base": "Gauze Wraps",
+      "bases": {
+        "Gauze Wraps": 4
+      },
+      "base_prefixes": {
+        "Runemastered": 2
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+1 to Level of all Chaos Skills",
+          "seen": 1
+        },
+        {
+          "text": "23% chance to Poison on Hit",
+          "seen": 1
+        },
+        {
+          "text": "25% chance to Poison on Hit",
+          "seen": 1
+        },
+        {
+          "text": "27% chance to Poison on Hit",
+          "seen": 1
+        },
+        {
+          "text": "28% chance to Poison on Hit",
+          "seen": 1
+        },
+        {
+          "text": "31% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "4% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "43% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "45% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "5% Global chance to Blind Enemies on Hit",
+          "seen": 1
+        },
+        {
+          "text": "6% increased Attack Speed",
+          "seen": 2
+        },
+        {
+          "text": "All Damage from Hits Contributes to Poison Magnitude",
+          "seen": 4
+        },
+        {
+          "text": "Cannot inflict Elemental Ailments",
+          "seen": 4
+        }
+      ]
+    },
+    "Powertread": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Hunting Shoes",
+      "bases": {
+        "Hunting Shoes": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Power Leylines",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+1 to Maximum Power Charges",
+          "seen": 1
+        },
+        {
+          "text": "+17 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "20% chance when you spawn a Remnant for it to",
+          "seen": 1
+        },
+        {
+          "text": "20% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "72% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "be a Power Charge Remnant instead",
+          "seen": 1
+        }
+      ]
+    },
+    "Pragmatism": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Maji Platemail",
+      "bases": {
+        "Maji Platemail": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+17% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+17% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+3 Charm Slots",
+          "seen": 1
+        },
+        {
+          "text": "245% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "Charms cannot be Used",
+          "seen": 1
+        },
+        {
+          "text": "Grants Wildwood Empowerment Bonuses based on your Charms",
+          "seen": 1
+        }
+      ]
+    },
+    "Prism of Belief": {
+      "observations": 42,
+      "corrupted_observations": 42,
+      "base": "Diamond",
+      "bases": {
+        "Diamond": 42
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+2 to Level of all Arc Skills",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Bonestorm Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Comet Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Cross Slash Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Despair Skills",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Elemental Weakness Skills",
+          "seen": 4
+        },
+        {
+          "text": "+2 to Level of all Essence Drain Skills",
+          "seen": 4
+        },
+        {
+          "text": "+2 to Level of all Falling Thunder Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Firestorm Skills",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Flame Breath Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Flameblast Skills",
+          "seen": 3
+        },
+        {
+          "text": "+2 to Level of all Flicker Strike Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Frost Wall Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Frostbolt Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Lightning Spear Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Oil Barrage Skills",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Poisonburst Arrow Skills",
+          "seen": 1
+        },
+        {
+          "text": "+2 to Level of all Spiral Volley Skills",
+          "seen": 5
+        },
+        {
+          "text": "+2 to Level of all Stormblast Bolts Skills",
+          "seen": 3
+        },
+        {
+          "text": "+2 to Level of all Sunder Skills",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Tamed Companion Skills",
+          "seen": 1
+        },
+        {
+          "text": "+3 to Level of all Entangle Skills",
+          "seen": 1
+        },
+        {
+          "text": "+3 to Level of all Ice Shot Skills",
+          "seen": 1
+        }
+      ]
+    },
+    "Queen of the Forest": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Smuggler Coat",
+      "bases": {
+        "Smuggler Coat": 1
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+12% to Lightning Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+30% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "-10% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "282% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%",
+          "seen": 1
+        },
+        {
+          "text": "Other Modifiers to Movement Speed except for Sprinting do not apply",
+          "seen": 1
+        }
+      ]
+    },
+    "Radiant Grief": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Lace Hood",
+      "bases": {
+        "Lace Hood": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 20 Radiance",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+28% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+48 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "Increases and Reductions to Light Radius also",
+          "seen": 1
+        },
+        {
+          "text": "apply to Ignite Magnitude",
+          "seen": 1
+        }
+      ]
+    },
+    "Redblade Banner": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Heraldric Tower Shield",
+      "bases": {
+        "Heraldric Tower Shield": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Raise Shield",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+117 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+131 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "+28 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+30 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "114% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "116% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "23% increased Block chance",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Block chance",
+          "seen": 1
+        },
+        {
+          "text": "Enemies in your Presence have double Power",
+          "seen": 2
+        },
+        {
+          "text": "Gain Redblade Ferocity for 8 seconds when your Warcry counts at least 20 Power",
+          "seen": 2
+        }
+      ]
+    },
+    "Reverie": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Shaman Mantle",
+      "bases": {
+        "Shaman Mantle": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Rite of Restoration",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+19% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+20% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "-10% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "-11% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "107% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "149% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "55% less Life Flask Recovery",
+          "seen": 1
+        },
+        {
+          "text": "65% less Life Flask Recovery",
+          "seen": 1
+        },
+        {
+          "text": "Cannot use Life Flasks",
+          "seen": 2
+        },
+        {
+          "text": "Non-Unique Life Flasks apply their Effects constantly",
+          "seen": 2
+        },
+        {
+          "text": "Recovery from Life Flasks cannot be Instant",
+          "seen": 2
+        },
+        {
+          "text": "Recovery from your Life Flasks cannot be applied to anything other than you",
+          "seen": 2
+        }
+      ]
+    },
+    "Riptide": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Seaglass Spear",
+      "bases": {
+        "Seaglass Spear": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+28 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+6.02% to Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "282% increased Freeze Buildup inflicted on Parried targets",
+          "seen": 1
+        },
+        {
+          "text": "Adds 142 to 276 Cold Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 28% of Damage as Extra Cold Damage against Frozen targets",
+          "seen": 1
+        }
+      ]
+    },
+    "Rite of Passage": {
+      "observations": 8,
+      "corrupted_observations": 0,
+      "base": "Golden Charm",
+      "bases": {
+        "Golden Charm": 8
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you kill a Rare or Unique enemy",
+          "seen": 8
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "Possessed by Spirit Of The Bear for 18 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Bear for 20 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Boar for 18 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Owl for 18 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Primate for 19 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Serpent for 17 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Stag for 14 seconds on use",
+          "seen": 1
+        },
+        {
+          "text": "Possessed by Spirit Of The Stag for 19 seconds on use",
+          "seen": 1
+        }
+      ]
+    },
+    "Runeseeker's Call": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Runic Fork",
+      "bases": {
+        "Runic Fork": 1
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [
+        {
+          "text": "41% chance for Spell Skills to fire 2 additional Projectiles",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 20 The Stars Answer",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "100% increased effect of Socketed Runes",
+          "seen": 1
+        },
+        {
+          "text": "Only Runes can be Socketed in this item",
+          "seen": 1
+        }
+      ]
+    },
+    "Ryslatha's Coil": {
+      "observations": 6,
+      "corrupted_observations": 4,
+      "base": "Ornate Belt",
+      "bases": {
+        "Ornate Belt": 6
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "11% reduced Charm Charges used",
+          "seen": 1
+        },
+        {
+          "text": "12% reduced Charm Charges used",
+          "seen": 1
+        },
+        {
+          "text": "Has 1 Charm Slot",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+100 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+84 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+86 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+88 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+92 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+97 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "27% less minimum Physical Attack Damage",
+          "seen": 1
+        },
+        {
+          "text": "30% less minimum Physical Attack Damage",
+          "seen": 5
+        },
+        {
+          "text": "33% more maximum Physical Attack Damage",
+          "seen": 1
+        },
+        {
+          "text": "34% more maximum Physical Attack Damage",
+          "seen": 1
+        },
+        {
+          "text": "35% increased Flask Life Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "37% increased Flask Life Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "39% increased Flask Life Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "39% more maximum Physical Attack Damage",
+          "seen": 1
+        },
+        {
+          "text": "40% increased Flask Life Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "40% more maximum Physical Attack Damage",
+          "seen": 2
+        },
+        {
+          "text": "41% increased Flask Life Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "44% more maximum Physical Attack Damage",
+          "seen": 1
+        },
+        {
+          "text": "50% increased Flask Life Recovery rate",
+          "seen": 1
+        }
+      ]
+    },
+    "Sacred Flame": {
+      "observations": 4,
+      "corrupted_observations": 1,
+      "base": "Shrine Sceptre",
+      "bases": {
+        "Shrine Sceptre": 4
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 19 Purity of Fire",
+          "seen": 2
+        },
+        {
+          "text": "Grants Skill: Level 20 Purity of Fire",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "50% reduced Spirit",
+          "seen": 3
+        },
+        {
+          "text": "55% reduced Spirit",
+          "seen": 1
+        },
+        {
+          "text": "Allies in your Presence Gain 19% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Allies in your Presence Gain 20% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Allies in your Presence Gain 25% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Allies in your Presence Gain 27% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Allies in your Presence Regenerate 2.1% of their Maximum Life per second",
+          "seen": 3
+        },
+        {
+          "text": "Allies in your Presence Regenerate 2.7% of their Maximum Life per second",
+          "seen": 1
+        },
+        {
+          "text": "Enemies in your Presence Resist Elemental Damage based on their Lowest Resistance",
+          "seen": 4
+        },
+        {
+          "text": "Gain 53% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 58% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 60% of Damage as Extra Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Gain 70% of Damage as Extra Fire Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "Saitha's Spear": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Barbed Spear",
+      "bases": {
+        "Barbed Spear": 1
+      },
+      "base_prefixes": {
+        "Runeforged": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "23% chance to inflict Bleeding on Hit",
+          "seen": 1
+        },
+        {
+          "text": "31% chance to Aggravate Bleeding on Hit",
+          "seen": 1
+        },
+        {
+          "text": "389% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 14 to 28 Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Aggravating any Bleeding with this Weapon also Aggravates all Ignites on the target",
+          "seen": 1
+        }
+      ]
+    },
+    "Sands of Silk": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Shrouded Vest",
+      "bases": {
+        "Shrouded Vest": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+13 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "+20 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+62 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+8% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "36% increased Cooldown Recovery Rate",
+          "seen": 1
+        },
+        {
+          "text": "68% increased Evasion Rating",
+          "seen": 1
+        }
+      ]
+    },
+    "Sanguis Heroum": {
+      "observations": 4,
+      "corrupted_observations": 0,
+      "base": "Staunching Charm",
+      "bases": {
+        "Staunching Charm": 4
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you start Bleeding",
+          "seen": 4
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "Creates Consecrated Ground on use",
+          "seen": 4
+        },
+        {
+          "text": "Gains 0.15 Charges per Second",
+          "seen": 1
+        },
+        {
+          "text": "Gains 0.17 Charges per Second",
+          "seen": 1
+        },
+        {
+          "text": "Gains 0.20 Charges per Second",
+          "seen": 2
+        }
+      ]
+    },
+    "Scold's Bridle": {
+      "observations": 4,
+      "corrupted_observations": 3,
+      "base": "Jade Tiara",
+      "bases": {
+        "Jade Tiara": 4
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+103 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+112 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+149 to maximum Energy Shield",
+          "seen": 2
+        },
+        {
+          "text": "+150 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+86 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+98 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+99 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "15% reduced Cast Speed",
+          "seen": 4
+        },
+        {
+          "text": "65% increased Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "76% increased Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "88% increased Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "96% increased Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "Take 65% of Mana Costs you pay for Skills as Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Take 97% of Mana Costs you pay for Skills as Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "Take 99% of Mana Costs you pay for Skills as Physical Damage",
+          "seen": 2
+        }
+      ]
+    },
+    "Seven-League Step": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Featherweight Boots",
+      "bases": {
+        "Featherweight Boots": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "40% increased Movement Speed",
+          "seen": 1
+        }
+      ]
+    },
+    "Sierran Inheritance": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Marabout Garb",
+      "bases": {
+        "Marabout Garb": 1
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+40% to Lightning Resistance",
+          "seen": 1
+        },
+        {
+          "text": "-15% to Cold Resistance",
+          "seen": 1
+        },
+        {
+          "text": "27% increased Energy Shield Recharge Rate",
+          "seen": 1
+        },
+        {
+          "text": "75% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "All Damage taken from Hits Contributes to Magnitude of Chill inflicted on you",
+          "seen": 1
+        },
+        {
+          "text": "The Effect of Chill on you is reversed",
+          "seen": 1
+        }
+      ]
+    },
+    "Snakepit": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Pearl Ring",
+      "bases": {
+        "Pearl Ring": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "8% increased Cast Speed",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "11% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "13% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "14% increased Mana Cost Efficiency",
+          "seen": 1
+        },
+        {
+          "text": "21% increased Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "26% increased Spell Damage",
+          "seen": 1
+        },
+        {
+          "text": "Left ring slot: Projectiles from Spells Fork",
+          "seen": 2
+        },
+        {
+          "text": "Left ring slot: Projectiles from Spells cannot Chain",
+          "seen": 2
+        },
+        {
+          "text": "Projectiles from Spells cannot Pierce",
+          "seen": 2
+        },
+        {
+          "text": "Right ring slot: Projectiles from Spells Chain +1 times",
+          "seen": 2
+        },
+        {
+          "text": "Right ring slot: Projectiles from Spells cannot Fork",
+          "seen": 1
+        }
+      ]
+    },
+    "Solerai's Radiance": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Plate Belt",
+      "bases": {
+        "Plate Belt": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+170 to Armour",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 13 Blazing Glare",
+          "seen": 1
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+36% to Fire Resistance",
+          "seen": 1
+        },
+        {
+          "text": "15% increased Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "Ignites you inflict on Blinded targets deal Damage 98% faster",
+          "seen": 1
+        },
+        {
+          "text": "Targets Blinded by you cannot inflict Damaging Ailments",
+          "seen": 1
+        }
+      ]
+    },
+    "Spiteful Floret": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Nettle Talisman",
+      "bases": {
+        "Nettle Talisman": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Sanguine Revelry",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+11 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "50% chance to inflict Bleeding on Hit",
+          "seen": 1
+        },
+        {
+          "text": "86% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "9% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "Every 5 Rage also grants 5% of Damage taken Recouped as Life",
+          "seen": 1
+        }
+      ]
+    },
+    "Split Personality": {
+      "observations": 3,
+      "corrupted_observations": 3,
+      "base": "Ruby",
+      "bases": {
+        "Ruby": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "Can Allocate Passive Skills from the Sorceress's starting point",
+          "seen": 1
+        },
+        {
+          "text": "Can Allocate Passive Skills from the Templar's starting point",
+          "seen": 2
+        }
+      ]
+    },
+    "Sunsplinter": {
+      "observations": 10,
+      "corrupted_observations": 2,
+      "base": "Array Buckler",
+      "bases": {
+        "Array Buckler": 10
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Parry",
+          "seen": 8
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+1 to Level of all Cold Skills",
+          "seen": 8
+        },
+        {
+          "text": "+1 to Level of all Fire Skills",
+          "seen": 7
+        },
+        {
+          "text": "+1 to Level of all Lightning Skills",
+          "seen": 5
+        },
+        {
+          "text": "+1% to Maximum Cold Resistance",
+          "seen": 6
+        },
+        {
+          "text": "+1% to Maximum Fire Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+1% to Maximum Lightning Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Cold Skills",
+          "seen": 2
+        },
+        {
+          "text": "+2 to Level of all Fire Skills",
+          "seen": 3
+        },
+        {
+          "text": "+2 to Level of all Lightning Skills",
+          "seen": 5
+        },
+        {
+          "text": "+2% to Maximum Cold Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+2% to Maximum Fire Resistance",
+          "seen": 3
+        },
+        {
+          "text": "+2% to Maximum Lightning Resistance",
+          "seen": 5
+        },
+        {
+          "text": "+3% to Maximum Cold Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+3% to Maximum Fire Resistance",
+          "seen": 5
+        },
+        {
+          "text": "+3% to Maximum Lightning Resistance",
+          "seen": 3
+        },
+        {
+          "text": "115% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "123% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "166% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "189% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "191% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "205% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "220% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "230% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "250% increased Evasion Rating",
+          "seen": 1
+        },
+        {
+          "text": "259% increased Evasion Rating",
+          "seen": 1
+        }
+      ]
+    },
+    "Tabula Rasa": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Garment",
+      "bases": {
+        "Garment": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": []
+    },
+    "Temporalis": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Silk Robe",
+      "bases": {
+        "Silk Robe": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+119 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+15% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "17% of Damage taken Recouped as Mana",
+          "seen": 1
+        },
+        {
+          "text": "21% of Damage taken Recouped as Life",
+          "seen": 1
+        },
+        {
+          "text": "Skills have -1.98 seconds to Cooldown",
+          "seen": 1
+        }
+      ]
+    },
+    "The Brass Dome": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Champion Cuirass",
+      "bases": {
+        "Champion Cuirass": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants 15% of this item's Armour to Allies in your Presence",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+286 to Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "-10% to all Maximum Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "590% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "Take no Extra Damage from Critical Hits",
+          "seen": 1
+        }
+      ]
+    },
+    "The Bringer of Rain": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Decorated Helm",
+      "bases": {
+        "Decorated Helm": 1
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+219 to Accuracy Rating",
+          "seen": 1
+        },
+        {
+          "text": "107% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "42 Life Regeneration per second",
+          "seen": 1
+        },
+        {
+          "text": "904% increased Armour and Evasion",
+          "seen": 1
+        },
+        {
+          "text": "Can't use Body Armour",
+          "seen": 1
+        },
+        {
+          "text": "This item gains bonuses from Socketed Items as though it was a Body Armour",
+          "seen": 1
+        },
+        {
+          "text": "You can wield Two-Handed Axes, Maces and Swords in one hand",
+          "seen": 1
+        }
+      ]
+    },
+    "The Burden of Shadows": {
+      "observations": 2,
+      "corrupted_observations": 0,
+      "base": "Chiming Staff",
+      "bases": {
+        "Chiming Staff": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Sigil of Power",
+          "seen": 2
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "24% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "26% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "Skill Mana Costs Converted to Life Costs",
+          "seen": 2
+        },
+        {
+          "text": "Skills Gain 1% of Damage as Chaos Damage per 3 Life Cost",
+          "seen": 2
+        }
+      ]
+    },
+    "The Coming Calamity": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Heroic Armour",
+      "bases": {
+        "Heroic Armour": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+38% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "Enemies in your Presence have no Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "Herald Skills deal 57% increased Damage",
+          "seen": 1
+        }
+      ]
+    },
+    "The Covenant": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Altar Robe",
+      "bases": {
+        "Altar Robe": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+101 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+139 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "10% of Spell Damage Leeched as Life",
+          "seen": 1
+        },
+        {
+          "text": "111% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "12% increased Life Cost Efficiency",
+          "seen": 1
+        },
+        {
+          "text": "135% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Regenerate 2.08% of maximum Life per second",
+          "seen": 1
+        },
+        {
+          "text": "Regenerate 2.93% of maximum Life per second",
+          "seen": 1
+        }
+      ]
+    },
+    "The Fall of the Axe": {
+      "observations": 10,
+      "corrupted_observations": 0,
+      "base": "Silver Charm",
+      "bases": {
+        "Silver Charm": 10
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you are affected by a Slow",
+          "seen": 10
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "Grants Onslaught during effect",
+          "seen": 10
+        }
+      ]
+    },
+    "The Flame of Hope": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Tribal Bow",
+      "bases": {
+        "Tribal Bow": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Blazing Vortex",
+          "seen": 1
+        },
+        {
+          "text": "Targets can be affected by +1 of your Poisons at the same time",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "15% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "Adds 176 to 501 Fire Damage",
+          "seen": 1
+        },
+        {
+          "text": "Avatar of Fire",
+          "seen": 1
+        },
+        {
+          "text": "Enemies that stay within 2 metres for 0.5 seconds",
+          "seen": 1
+        },
+        {
+          "text": "Ignites inflicted with this Weapon Spread to other",
+          "seen": 1
+        },
+        {
+          "text": "Ignites you inflict deal Damage 85% faster",
+          "seen": 1
+        },
+        {
+          "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
+          "seen": 1
+        }
+      ]
+    },
+    "The Hallowed Monarch": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Lavish Crown",
+      "bases": {
+        "Lavish Crown": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 18 Holyflame Link",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+11 to all Attributes",
+          "seen": 1
+        },
+        {
+          "text": "+11% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+12 to all Attributes",
+          "seen": 1
+        },
+        {
+          "text": "+13% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "176% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "178% increased Armour and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "41% increased Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "50% increased Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds",
+          "seen": 1
+        },
+        {
+          "text": "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 73.2 seconds",
+          "seen": 1
+        }
+      ]
+    },
+    "The Hammer of Faith": {
+      "observations": 3,
+      "corrupted_observations": 3,
+      "base": "Giant Maul",
+      "bases": {
+        "Giant Maul": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+10% to all Elemental Resistances",
+          "seen": 3
+        },
+        {
+          "text": "10% reduced Attack Speed",
+          "seen": 3
+        },
+        {
+          "text": "335% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "349% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "350% increased Physical Damage",
+          "seen": 1
+        },
+        {
+          "text": "50% increased Mana Regeneration Rate",
+          "seen": 3
+        },
+        {
+          "text": "Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds",
+          "seen": 3
+        }
+      ]
+    },
+    "The Hollow Mask": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Hewn Mask",
+      "bases": {
+        "Hewn Mask": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+13% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+62 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "-10% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "100% increased Reservation Efficiency of Remnant Skills",
+          "seen": 1
+        },
+        {
+          "text": "15% additional Physical Damage Reduction",
+          "seen": 1
+        },
+        {
+          "text": "Remnants you create affect Allies in your Presence as well as you when collected",
+          "seen": 1
+        }
+      ]
+    },
+    "The Lethal Draw": {
+      "observations": 6,
+      "corrupted_observations": 4,
+      "base": "Sacral Quiver",
+      "bases": {
+        "Sacral Quiver": 6
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Gain 2 Life per Enemy Hit with Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Gain 3 Life per Enemy Hit with Attacks",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+15% Surpassing chance to Pierce a target",
+          "seen": 2
+        },
+        {
+          "text": "+16% Surpassing chance to Pierce a target",
+          "seen": 1
+        },
+        {
+          "text": "+17% Surpassing chance to Pierce a target",
+          "seen": 1
+        },
+        {
+          "text": "+22% Surpassing chance to Pierce a target",
+          "seen": 1
+        },
+        {
+          "text": "+24% Surpassing chance to Pierce a target",
+          "seen": 1
+        },
+        {
+          "text": "10% increased Attack Speed",
+          "seen": 2
+        },
+        {
+          "text": "6% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "9% increased Attack Speed",
+          "seen": 2
+        },
+        {
+          "text": "Bow Attacks consume 10% of your maximum Life Flask Charges if possible to deal added Physical damage equal to 10% of Flask's Life Recovery amount",
+          "seen": 4
+        },
+        {
+          "text": "Bow Attacks consume 11% of your maximum Life Flask Charges if possible to deal added Physical damage equal to 11% of Flask's Life Recovery amount",
+          "seen": 1
+        },
+        {
+          "text": "Bow Attacks consume 12% of your maximum Life Flask Charges if possible to deal added Physical damage equal to 11% of Flask's Life Recovery amount",
+          "seen": 1
+        },
+        {
+          "text": "Gain 4 Life per Enemy Hit with Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Gain 5 Life per Enemy Hit with Attacks",
+          "seen": 4
+        },
+        {
+          "text": "Gain 6 Life per Enemy Hit with Attacks",
+          "seen": 1
+        }
+      ]
+    },
+    "The Unborn Lich": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Ravenous Staff",
+      "bases": {
+        "Ravenous Staff": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 20 Feast of Flesh",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 20 His Scattering Calamity",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "55% chance for Spell Skills to fire 2 additional Projectiles",
+          "seen": 1
+        },
+        {
+          "text": "79% increased Desecrated Modifier magnitudes",
+          "seen": 1
+        },
+        {
+          "text": "84% increased Magnitude of Unholy Might buffs you grant",
+          "seen": 1
+        },
+        {
+          "text": "Gain 75% of Damage as Extra Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "You have Unholy Might",
+          "seen": 1
+        }
+      ]
+    },
+    "The Vertex": {
+      "observations": 11,
+      "corrupted_observations": 11,
+      "base": "Tribal Mask",
+      "bases": {
+        "Tribal Mask": 11
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+13% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+15% to Chaos Resistance",
+          "seen": 3
+        },
+        {
+          "text": "+16% to Chaos Resistance",
+          "seen": 1
+        },
+        {
+          "text": "+17% to Chaos Resistance",
+          "seen": 2
+        },
+        {
+          "text": "+3 to Level of all Curse Skills",
+          "seen": 2
+        },
+        {
+          "text": "+4 to Level of all Curse Skills",
+          "seen": 5
+        },
+        {
+          "text": "+5 to Level of all Curse Skills",
+          "seen": 3
+        },
+        {
+          "text": "112% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "122% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "14% increased Mana Cost Efficiency",
+          "seen": 1
+        },
+        {
+          "text": "140% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "146% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "147% increased Evasion and Energy Shield",
+          "seen": 2
+        },
+        {
+          "text": "17% increased Mana Cost Efficiency",
+          "seen": 1
+        },
+        {
+          "text": "20% increased chance to inflict Ailments",
+          "seen": 1
+        },
+        {
+          "text": "21% increased chance to inflict Ailments",
+          "seen": 1
+        },
+        {
+          "text": "22% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "23% increased Critical Hit Chance",
+          "seen": 3
+        },
+        {
+          "text": "24% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "28% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "28% increased chance to inflict Ailments",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Critical Hit Chance",
+          "seen": 1
+        },
+        {
+          "text": "84% increased Evasion and Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Equipment has no Attribute Requirements",
+          "seen": 6
+        },
+        {
+          "text": "Has no Attribute Requirements",
+          "seen": 11
+        },
+        {
+          "text": "Skill Gems have no Attribute Requirements",
+          "seen": 2
+        }
+      ]
+    },
+    "The Whispering Ice": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Permafrost Staff",
+      "bases": {
+        "Permafrost Staff": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Grants Skill: Level 19 Heart of Ice",
+          "seen": 1
+        },
+        {
+          "text": "Grants Skill: Level 19 Icestorm",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+7 to Level of all Cold Spell Skills",
+          "seen": 1
+        },
+        {
+          "text": "14% reduced Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "2% increased Spell Damage per 10 Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "5% increased Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by 51%",
+          "seen": 1
+        }
+      ]
+    },
+    "Threaded Light": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Woven Focus",
+      "bases": {
+        "Woven Focus": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "20% increased Light Radius",
+          "seen": 1
+        },
+        {
+          "text": "33% increased Mana Regeneration Rate",
+          "seen": 1
+        },
+        {
+          "text": "55% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "8% increased Spell Damage per 10 Spirit",
+          "seen": 1
+        }
+      ]
+    },
+    "Thrillsteel": {
+      "observations": 3,
+      "corrupted_observations": 3,
+      "base": "Spired Greathelm",
+      "bases": {
+        "Spired Greathelm": 3
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "Onslaught",
+          "seen": 3
+        }
+      ]
+    },
+    "Treefingers": {
+      "observations": 2,
+      "corrupted_observations": 1,
+      "base": "Riveted Mitts",
+      "bases": {
+        "Riveted Mitts": 2
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+17 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+18 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "22% increased Stun Buildup",
+          "seen": 1
+        },
+        {
+          "text": "27% increased Stun Buildup",
+          "seen": 1
+        },
+        {
+          "text": "42% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "44% increased Armour",
+          "seen": 1
+        },
+        {
+          "text": "5% reduced Attack Speed",
+          "seen": 2
+        },
+        {
+          "text": "Adds 7 to 12 Physical Damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Adds 8 to 15 Physical Damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "Giant's Blood",
+          "seen": 2
+        },
+        {
+          "text": "Ignore Strength Requirements of main hand Weapon",
+          "seen": 2
+        }
+      ]
+    },
+    "Uhtred's Chalice": {
+      "observations": 3,
+      "corrupted_observations": 0,
+      "base": "Transcendent Mana Flask",
+      "bases": {
+        "Transcendent Mana Flask": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "241% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "277% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "278% increased Amount Recovered",
+          "seen": 1
+        },
+        {
+          "text": "54% reduced maximum Charges",
+          "seen": 1
+        },
+        {
+          "text": "56% reduced maximum Charges",
+          "seen": 1
+        },
+        {
+          "text": "57% reduced maximum Charges",
+          "seen": 1
+        },
+        {
+          "text": "70% reduced Recovery rate",
+          "seen": 3
+        },
+        {
+          "text": "Lose 5% Life per second while you have no Runic Ward during Effect",
+          "seen": 3
+        },
+        {
+          "text": "Mana Recovery from Flasks can Overflow maximum Mana during Effect",
+          "seen": 3
+        }
+      ]
+    },
+    "Valako's Roar": {
+      "observations": 16,
+      "corrupted_observations": 8,
+      "base": "Topaz Charm",
+      "bases": {
+        "Topaz Charm": 16
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "Used when you take Lightning damage from a Hit",
+          "seen": 8
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "30% increased Charges gained",
+          "seen": 2
+        },
+        {
+          "text": "31% increased Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "35% increased Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "36% increased Charges gained",
+          "seen": 3
+        },
+        {
+          "text": "38% increased Charges gained",
+          "seen": 1
+        },
+        {
+          "text": "40% increased Charges gained",
+          "seen": 8
+        },
+        {
+          "text": "Grants a Frenzy Charge on use",
+          "seen": 16
+        }
+      ]
+    },
+    "Venopuncture": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Iron Ring",
+      "bases": {
+        "Iron Ring": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+27 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Magnitude of Bleeding you inflict",
+          "seen": 1
+        },
+        {
+          "text": "Adds 6 to 13 Physical Damage to Attacks",
+          "seen": 1
+        },
+        {
+          "text": "All Damage from Hits against Bleeding targets Contributes to Chill Magnitude",
+          "seen": 1
+        },
+        {
+          "text": "All Damage taken from Hits while Bleeding Contributes to Magnitude of Chill on you",
+          "seen": 1
+        },
+        {
+          "text": "Bleeding Enemies you Kill with Hits Shatter",
+          "seen": 1
+        }
+      ]
+    },
+    "Voltaxic Rift": {
+      "observations": 1,
+      "corrupted_observations": 1,
+      "base": "Fanatic Bow",
+      "bases": {
+        "Fanatic Bow": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "12% increased Attack Speed",
+          "seen": 1
+        },
+        {
+          "text": "90% of Lightning Damage Converted to Chaos Damage",
+          "seen": 1
+        },
+        {
+          "text": "Adds 1 to 554 Lightning Damage",
+          "seen": 1
+        },
+        {
+          "text": "Chaos Damage from Hits also Contributes to Shock Chance",
+          "seen": 1
+        }
+      ]
+    },
+    "Waistgate": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Heavy Belt",
+      "bases": {
+        "Heavy Belt": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "28% increased Stun Threshold",
+          "seen": 1
+        },
+        {
+          "text": "Has 2 Charm Slots",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+60 to maximum Mana",
+          "seen": 1
+        },
+        {
+          "text": "+62 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "27% increased Flask Mana Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "30% increased Flask Life Recovery rate",
+          "seen": 1
+        },
+        {
+          "text": "Life and Mana Flasks can be equipped in either slot",
+          "seen": 1
+        }
+      ]
+    },
+    "Wanderlust": {
+      "observations": 1,
+      "corrupted_observations": 0,
+      "base": "Wrapped Sandals",
+      "bases": {
+        "Wrapped Sandals": 1
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+17 to maximum Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "+5 to Dexterity",
+          "seen": 1
+        },
+        {
+          "text": "20% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "Your speed is unaffected by Slows",
+          "seen": 1
+        }
+      ]
+    },
+    "Windscream": {
+      "observations": 10,
+      "corrupted_observations": 4,
+      "base": "Feathered Sandals",
+      "bases": {
+        "Feathered Sandals": 10
+      },
+      "base_prefixes": {
+        "Runemastered": 1
+      },
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+12 to Intelligence",
+          "seen": 2
+        },
+        {
+          "text": "+13 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+14 to Intelligence",
+          "seen": 2
+        },
+        {
+          "text": "+15 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+16 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+18 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+19 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "+20 to Intelligence",
+          "seen": 1
+        },
+        {
+          "text": "15% increased Movement Speed",
+          "seen": 1
+        },
+        {
+          "text": "18% increased Movement Speed",
+          "seen": 3
+        },
+        {
+          "text": "19% increased Movement Speed",
+          "seen": 2
+        },
+        {
+          "text": "20% increased Movement Speed",
+          "seen": 4
+        },
+        {
+          "text": "56% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "59% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "64% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "65% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "68% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "72% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "73% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "85% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "93% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "97% increased Energy Shield",
+          "seen": 1
+        },
+        {
+          "text": "Curse Skills have 12% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "Curse Skills have 15% increased Cast Speed",
+          "seen": 2
+        },
+        {
+          "text": "Curse Skills have 17% increased Cast Speed",
+          "seen": 3
+        },
+        {
+          "text": "Curse Skills have 19% increased Cast Speed",
+          "seen": 1
+        },
+        {
+          "text": "Curse Skills have 20% increased Cast Speed",
+          "seen": 3
+        },
+        {
+          "text": "Curses have no Activation Delay",
+          "seen": 10
+        },
+        {
+          "text": "Whispers of Doom",
+          "seen": 10
+        }
+      ]
+    },
+    "Yoke of Suffering": {
+      "observations": 3,
+      "corrupted_observations": 0,
+      "base": "Bloodstone Amulet",
+      "bases": {
+        "Bloodstone Amulet": 3
+      },
+      "base_prefixes": {},
+      "implicit_lines": [
+        {
+          "text": "+32 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+34 to maximum Life",
+          "seen": 1
+        },
+        {
+          "text": "+37 to maximum Life",
+          "seen": 1
+        }
+      ],
+      "explicit_lines": [
+        {
+          "text": "+12% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+14% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "+15% to all Elemental Resistances",
+          "seen": 1
+        },
+        {
+          "text": "24% increased Elemental Damage",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Elemental Damage",
+          "seen": 1
+        },
+        {
+          "text": "27% increased Elemental Damage",
+          "seen": 1
+        },
+        {
+          "text": "30% reduced Duration of Ignite, Shock and Chill on Enemies",
+          "seen": 1
+        },
+        {
+          "text": "39% reduced Duration of Ignite, Shock and Chill on Enemies",
+          "seen": 2
+        },
+        {
+          "text": "Enemies take 15% increased Damage for each Elemental Ailment type among",
+          "seen": 1
+        },
+        {
+          "text": "Enemies take 18% increased Damage for each Elemental Ailment type among",
+          "seen": 1
+        },
+        {
+          "text": "Enemies take 20% increased Damage for each Elemental Ailment type among",
+          "seen": 1
+        },
+        {
+          "text": "your Ailments on them",
+          "seen": 3
+        }
+      ]
+    },
+    "Zerphi's Genesis": {
+      "observations": 2,
+      "corrupted_observations": 2,
+      "base": "Heavy Belt",
+      "bases": {
+        "Heavy Belt": 2
+      },
+      "base_prefixes": {},
+      "implicit_lines": [],
+      "explicit_lines": [
+        {
+          "text": "+10 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "+33 to Strength",
+          "seen": 1
+        },
+        {
+          "text": "25% increased Corrupted Charms effect duration",
+          "seen": 1
+        },
+        {
+          "text": "46% increased Corrupted Charms effect duration",
+          "seen": 1
+        },
+        {
+          "text": "50% of Charges consumed by used Charms are granted to your Life Flasks",
+          "seen": 1
+        },
+        {
+          "text": "50% of Charges consumed by used Life Flasks are granted to your Charms",
+          "seen": 1
+        },
+        {
+          "text": "54% of Charges consumed by used Life Flasks are granted to your Charms",
+          "seen": 1
+        },
+        {
+          "text": "57% of Charges consumed by used Charms are granted to your Life Flasks",
+          "seen": 1
+        },
+        {
+          "text": "Corrupted Blood cannot be inflicted on you",
+          "seen": 2
+        },
+        {
+          "text": "Skills from Corrupted Gems have 24% increased Cost Efficiency during any Flask Effect",
+          "seen": 1
+        },
+        {
+          "text": "Skills from Corrupted Gems have 27% increased Cost Efficiency during any Flask Effect",
+          "seen": 1
+        }
+      ]
+    }
+  }
+}

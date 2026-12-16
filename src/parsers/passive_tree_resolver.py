@@ -20,7 +20,7 @@ import logging
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +39,23 @@ class ResolvedNode:
     y: float = 0.0
     connections: List[int] = field(default_factory=list)
     icon: str = ""
+    # Ascendancy display name ('' for main-tree nodes).
+    ascendancy: str = ""
+    # datc64+csd | choice_options | data_gap | none (see extract_passive_tree_v2.py)
+    stats_source: str = ""
+    # Multiple-choice nodes: [{node_id, name, stats, granted_skill}] the player picks one of.
+    options: List[Dict[str, Any]] = field(default_factory=list)
+    # Swap-in ascendancies replacing this node: {ascendancy: {node_id, name, stats}}.
+    ascendancy_overrides: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    # Swap-in ascendancies that also allocate this node unchanged (Abyssal Lich).
+    shared_with_ascendancies: List[str] = field(default_factory=list)
+    # Set when resolve(ascendancy=...) swapped in an override row: the base node's name.
+    overridden_from: Optional[str] = None
+
+    @property
+    def search_stats(self) -> List[str]:
+        """Own stats plus every option's stats (for text filters on choice nodes)."""
+        return list(self.stats) + [s for o in self.options for s in o.get("stats", [])]
 
     @property
     def node_type(self) -> str:
@@ -438,12 +455,16 @@ class PassiveTreeResolver:
 
         return result
 
-    def resolve(self, node_id: int) -> Optional[ResolvedNode]:
+    def resolve(self, node_id: int, ascendancy: Optional[str] = None) -> Optional[ResolvedNode]:
         """
         Resolve a single node ID to full data.
 
         Args:
             node_id: The poe.ninja/PSG numeric node ID
+            ascendancy: The character's ascendancy, if known. A swap-in
+                ascendancy (Abyssal Lich) allocates the base ascendancy's graph
+                ids, so its overridden nodes resolve to the override's name and
+                stats (e.g. 23352 Rupture the Soul -> Rupture the Flesh).
 
         Returns:
             ResolvedNode with full data, or None if not found
@@ -454,10 +475,25 @@ class PassiveTreeResolver:
         if not node_data:
             return None
 
+        overrides = node_data.get("ascendancy_overrides") or {}
+        name = node_data.get("name", f"Unknown-{node_id}")
+        stats = node_data.get("stats", [])
+        node_asc = node_data.get("ascendancy", "") or ""
+        overridden_from = None
+        if ascendancy:
+            if ascendancy in overrides:
+                ovr = overrides[ascendancy]
+                overridden_from = name
+                name = ovr.get("name") or name
+                stats = ovr.get("stats", [])
+                node_asc = ascendancy
+            elif ascendancy in (node_data.get("shared_with_ascendancies") or []):
+                node_asc = ascendancy
+
         return ResolvedNode(
             node_id=node_id,
-            name=node_data.get("name", f"Unknown-{node_id}"),
-            stats=node_data.get("stats", []),
+            name=name,
+            stats=stats,
             is_notable=node_data.get("is_notable", False),
             is_keystone=node_data.get("is_keystone", False),
             is_jewel_socket="Jewel Socket" in node_data.get("name", ""),
@@ -465,21 +501,30 @@ class PassiveTreeResolver:
             y=node_data.get("y", 0.0),
             connections=node_data.get("connections", []),
             icon=node_data.get("icon", ""),
+            ascendancy=node_asc,
+            stats_source=node_data.get("stats_source", ""),
+            options=node_data.get("options", []),
+            ascendancy_overrides=overrides,
+            shared_with_ascendancies=node_data.get("shared_with_ascendancies", []),
+            overridden_from=overridden_from,
         )
 
-    def resolve_many(self, node_ids: List[int]) -> List[ResolvedNode]:
+    def resolve_many(
+        self, node_ids: List[int], ascendancy: Optional[str] = None
+    ) -> List[ResolvedNode]:
         """
         Resolve multiple node IDs.
 
         Args:
             node_ids: List of node IDs
+            ascendancy: Optional character ascendancy (see ``resolve``)
 
         Returns:
             List of ResolvedNode objects (only includes found nodes)
         """
         nodes = []
         for nid in node_ids:
-            node = self.resolve(nid)
+            node = self.resolve(nid, ascendancy=ascendancy)
             if node:
                 nodes.append(node)
         return nodes
@@ -571,7 +616,10 @@ class PassiveTreeResolver:
         return sorted(found, key=lambda x: x[1])
 
     def analyze_build(
-        self, node_ids: List[int], find_recommendations: bool = True
+        self,
+        node_ids: List[int],
+        find_recommendations: bool = True,
+        ascendancy: Optional[str] = None,
     ) -> BuildAnalysis:
         """
         Analyze a character's allocated passive nodes.
@@ -579,6 +627,8 @@ class PassiveTreeResolver:
         Args:
             node_ids: List of allocated node IDs from poe.ninja
             find_recommendations: Whether to find nearest unallocated notables
+            ascendancy: Character ascendancy; swap-in ascendancies (Abyssal
+                Lich) then resolve their overridden nodes (see ``resolve``)
 
         Returns:
             BuildAnalysis with categorized nodes and recommendations
@@ -594,7 +644,7 @@ class PassiveTreeResolver:
         node_set = set(node_ids)
 
         for nid in node_ids:
-            node = self.resolve(nid)
+            node = self.resolve(nid, ascendancy=ascendancy)
             if not node:
                 unresolved.append(nid)
                 continue

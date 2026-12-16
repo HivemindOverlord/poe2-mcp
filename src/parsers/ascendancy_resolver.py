@@ -62,6 +62,16 @@ class AscendancyNode:
     # or cut content still shipped in passiveskills.datc64.
     off_graph: bool = False
     cut_content: bool = False
+    # datc64+csd | choice_options | data_gap | none
+    stats_source: str = ""
+    # Multiple-choice nodes: [{node_id, name, stats, granted_skill}].
+    options: List[Dict[str, Any]] = field(default_factory=list)
+    # Option rows: node id of the multiple-choice node that offers this row.
+    choice_of: Optional[str] = None
+    # Base graph nodes a swap-in ascendancy replaces: {ascendancy: {node_id, name, stats}}.
+    ascendancy_overrides: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    # Swap-in ascendancies that allocate this node unchanged.
+    shared_with_ascendancies: List[str] = field(default_factory=list)
 
 
 class AscendancyResolver:
@@ -342,6 +352,13 @@ class AscendancyResolver:
             replaces_name=node_data.get("replaces_name"),
             off_graph=off_graph,
             cut_content=bool(node_data.get("cut_content")),
+            stats_source=node_data.get("stats_source", ""),
+            options=node_data.get("options", []),
+            choice_of=(
+                str(node_data["choice_of"]) if node_data.get("choice_of") is not None else None
+            ),
+            ascendancy_overrides=node_data.get("ascendancy_overrides", {}),
+            shared_with_ascendancies=node_data.get("shared_with_ascendancies", []),
         )
 
     def get_ascendancy_info(self, ascendancy_name: str) -> Optional[Dict]:

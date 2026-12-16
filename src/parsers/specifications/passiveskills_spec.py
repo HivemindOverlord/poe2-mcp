@@ -27,6 +27,14 @@ sums to exactly 500 bytes. Only the columns this repo consumes are pinned:
     @321  i32   WeaponPointsGranted
     @403  i32   Stat6
     @407  i32   Stat7
+    @419  key   VariantType           (-> passiveskillvarianttypes.datc64; set on
+                                       multiple-choice nodes such as Implanted
+                                       Gems / Brew Concoction. Unnamed in the PoB
+                                       spec; identified 2026-12-15 by matching
+                                       all 15 ascendancy choice nodes)
+
+passiveskillvariants.datc64 (32-byte rows): @0 key Type -> passiveskillvarianttypes,
+@16 key Variant -> passiveskills (one row per selectable option).
 
 0.5 -> 1.0 layout change (487 -> 500 bytes):
   * REMOVED  ReminderTexts (list, 16B) that sat at @119 in 0.5. Every column
@@ -79,6 +87,7 @@ OFF_GRANTED_SKILL = 305
 OFF_WEAPON_POINTS = 321
 OFF_STAT6 = 403
 OFF_STAT7 = 407
+OFF_VARIANT_TYPE = 419
 
 
 class DatTable:
@@ -168,9 +177,28 @@ def read_passive_skills(balance_dir: Path) -> List[Dict[str, Any]]:
                 "weapon_points_granted": t.i32(i, OFF_WEAPON_POINTS),
                 "stat_keys": stat_keys,
                 "stat_values": values[: len(stat_keys)],
+                "variant_type_key": t.key(i, OFF_VARIANT_TYPE),
             }
         )
     return rows
+
+
+def read_passive_variants(balance_dir: Path) -> Dict[int, List[int]]:
+    """passiveskillvariants.datc64 -> {variant type row: [option passiveskills rows]}.
+
+    A node whose VariantType (@419) is T offers the player one of the rows
+    listed under T (PoB calls these isMultipleChoiceVariant options).
+    """
+    path = Path(balance_dir) / "passiveskillvariants.datc64"
+    if not path.exists():
+        return {}
+    t = DatTable(path)
+    out: Dict[int, List[int]] = {}
+    for i in range(t.row_count):
+        vtype, option = t.key(i, 0), t.key(i, 16)
+        if vtype is not None and option is not None:
+            out.setdefault(vtype, []).append(option)
+    return out
 
 
 def read_string_ids(path: Path) -> List[str]:

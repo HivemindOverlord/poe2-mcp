@@ -674,8 +674,14 @@ class FreshDataProvider:
             return re.sub(r"[^a-z0-9]", "", s.lower())
 
         target = norm(name)
-        for u in self._load_uniques():
+        uniques = self._load_uniques()
+        for u in uniques:
             if norm(u.get("name", "")) == target:
+                return u
+        # Second spellings / former names (words.datc64 Text2, PoB names).
+        for u in uniques:
+            aliases = list(u.get("alternate_names") or []) + [u.get("pob_name") or ""]
+            if any(a and norm(a) == target for a in aliases):
                 return u
         return None
 
