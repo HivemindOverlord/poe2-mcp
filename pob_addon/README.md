@@ -209,7 +209,7 @@ client.get_calcs()["CombinedDPS"]
 
 - It reads the installed PoB and never modifies it. The first run copies PoB's Lua tree (about 450 MB) to `cache/pob_headless/tree`; later runs reuse it until PoB updates (`manifest.xml` changes). `POE2_MCP_POB_HEADLESS_CACHE` moves it.
 - The copy's `config.lua` takes its port from `POB_BRIDGE_PORT`, so several headless copies can run side by side on different ports. The GUI add-on keeps 49085, and headless refuses 49085-49088.
-- `src/pob/headless.py` also needs upstream PoB's `_SimpleGraphic.def.lua` (headless API stubs, MIT). Packaged releases do not ship it. It is looked up in the install, then `POB_SIMPLEGRAPHIC_DEF`, then known PoB source checkouts. If none has it, clone PathOfBuilding-PoE2 and point `POB_SIMPLEGRAPHIC_DEF` at its `src/_SimpleGraphic.def.lua`.
+- The packaged PoB install is all headless mode needs. `pob_addon/headless/RuntimeStubs.lua` stands in for the GUI host's global API (drawing, images, modules, console), so no PoB source checkout is required.
 - A headless PoB started by `start_headless` stops when the starting Python process exits, or with `stop_headless(port)`. Its log is `cache/pob_headless/headless_<port>.log`.
 - No update checks or network access run from the headless copy. Windows only (it uses the packaged PoB's DLLs).
 

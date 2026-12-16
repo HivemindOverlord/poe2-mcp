@@ -13,7 +13,7 @@ Data flow:
     -> ensure_working_copy(): installed PoB -> private copy of its Lua tree in
        cache/pob_headless/tree (re-copied only when the install changes) +
        overlay (repo add-on with an env-driven port, Launch.lua loader hook,
-       pob_addon/headless/HeadlessBridge.lua, _SimpleGraphic.def.lua)
+       pob_addon/headless/HeadlessBridge.lua + RuntimeStubs.lua)
     -> subprocess `python -m src.pob.headless --port N`
        -> run_in_process(): ctypes on lua51.dll, chdir into the copy,
           run HeadlessBridge.lua (blocks forever)
@@ -22,9 +22,8 @@ Data flow:
 The user's installed PoB is only read, never modified. The GUI add-on keeps
 its fixed port 49085: only the copy's config.lua reads POB_BRIDGE_PORT.
 
-_SimpleGraphic.def.lua (upstream PoB's SimpleGraphic API stubs, MIT) is not
-vendored. Packaged PoB releases do not ship it, so it is looked up in the
-install, then POB_SIMPLEGRAPHIC_DEF, then PoB source checkouts.
+RuntimeStubs.lua (this repo) stands in for the GUI host's global API, so no
+PoB source checkout is needed: the packaged PoB install is enough.
 
 Windows-only in practice (the packaged PoB ships Windows DLLs).
 """
@@ -66,7 +65,7 @@ GUI_BRIDGE_PORTS = range(49085, 49089)
 COPY_DIRS = ("Classes", "Modules", "Data", "TreeData", "lua")
 COPY_FILES = ("Launch.lua", "GameVersions.lua", "UpdateCheck.lua")
 RUNTIME_DLLS = ("lua51.dll", "socket.dll", "zlib1.dll")
-SIMPLEGRAPHIC_DEF = "_SimpleGraphic.def.lua"
+RUNTIME_STUBS = "RuntimeStubs.lua"
 BRIDGE_LUA = "HeadlessBridge.lua"
 STAMP_NAME = ".mcp_headless_stamp.json"
 COPY_LAYOUT_VERSION = 1  # bump when COPY_DIRS/COPY_FILES change
@@ -142,47 +141,26 @@ def resolve_runtime(pob_path: Optional[Path] = None) -> PoBRuntime:
     return PoBRuntime(install=pob_path, tree_dir=tree_dir, runtime_dir=runtime_dir)
 
 
-def _source_checkout_roots() -> List[Path]:
-    """PoB source checkouts that may hold _SimpleGraphic.def.lua."""
-    home = Path.home()
-    roots = [
-        home / "ClaudesPathOfExile2EnhancementService" / "pob2-oracle-1.0",
-        home / "ClaudesPathOfExile2EnhancementService" / "PathOfBuilding-PoE2",
-    ]
-    roots.extend(installer._candidate_install_paths())
-    return roots
-
-
-def find_simplegraphic_def(runtime: PoBRuntime) -> Path:
-    """Locate upstream PoB's _SimpleGraphic.def.lua (headless API stubs).
-
-    Order: the install's Lua tree, POB_SIMPLEGRAPHIC_DEF, then PoB source
-    checkouts (``<root>/src/_SimpleGraphic.def.lua``).
-    """
-    candidates = [runtime.tree_dir / SIMPLEGRAPHIC_DEF, runtime.install / "src" / SIMPLEGRAPHIC_DEF]
-    env = os.environ.get("POB_SIMPLEGRAPHIC_DEF")
-    if env:
-        candidates.append(Path(env))
-    candidates.extend(root / "src" / SIMPLEGRAPHIC_DEF for root in _source_checkout_roots())
-    for c in candidates:
-        if c.is_file():
-            return c
-    raise HeadlessError(
-        f"{SIMPLEGRAPHIC_DEF} not found. Packaged PoB releases do not ship it: clone "
-        "PathOfBuilding-PoE2 and set POB_SIMPLEGRAPHIC_DEF to its src/_SimpleGraphic.def.lua."
-    )
-
-
-def _bridge_lua_source() -> Path:
-    """pob_addon/headless/HeadlessBridge.lua (source checkout or .mcpb bundle)."""
+def _headless_lua_source(name: str) -> Path:
+    """A file from pob_addon/headless/ (source checkout or .mcpb bundle)."""
     here = Path(__file__).resolve()
     for c in (
-        here.parents[2] / "pob_addon" / "headless" / BRIDGE_LUA,
-        here.parents[1] / "pob_addon" / "headless" / BRIDGE_LUA,
+        here.parents[2] / "pob_addon" / "headless" / name,
+        here.parents[1] / "pob_addon" / "headless" / name,
     ):
         if c.is_file():
             return c
-    raise HeadlessError(f"{BRIDGE_LUA} not found (expected pob_addon/headless/).")
+    raise HeadlessError(f"{name} not found (expected pob_addon/headless/).")
+
+
+def _bridge_lua_source() -> Path:
+    """pob_addon/headless/HeadlessBridge.lua."""
+    return _headless_lua_source(BRIDGE_LUA)
+
+
+def _runtime_stubs_source() -> Path:
+    """pob_addon/headless/RuntimeStubs.lua (the GUI host's API as headless stand-ins)."""
+    return _headless_lua_source(RUNTIME_STUBS)
 
 
 # ---------------------------------------------------------------------------
@@ -256,7 +234,7 @@ def _copy_tree(runtime: PoBRuntime, dest: Path) -> None:
         shutil.copy2(src, dest / name)
 
 
-def _apply_overlay(copy_dir: Path, addon_src: Path, bridge_lua: Path, sg_def: Path) -> None:
+def _apply_overlay(copy_dir: Path, addon_src: Path, bridge_lua: Path, stubs: Path) -> None:
     """Lay the add-on, the loader hook and the headless entry point over the copy."""
     addons = copy_dir / "Addons" / "MCPBridge"
     addons.mkdir(parents=True, exist_ok=True)
@@ -272,7 +250,7 @@ def _apply_overlay(copy_dir: Path, addon_src: Path, bridge_lua: Path, sg_def: Pa
         raise HeadlessError("Could not find where to hook the add-on loader in Launch.lua.")
 
     shutil.copy2(bridge_lua, copy_dir / BRIDGE_LUA)
-    shutil.copy2(sg_def, copy_dir / SIMPLEGRAPHIC_DEF)
+    shutil.copy2(stubs, copy_dir / RUNTIME_STUBS)
     (copy_dir / "user").mkdir(exist_ok=True)
 
 
@@ -286,11 +264,11 @@ def ensure_working_copy(
     writes to the installed PoB.
     """
     runtime = resolve_runtime(pob_path)
-    sg_def = find_simplegraphic_def(runtime)
     addon_src = installer._bundled_addon_source()
     if addon_src is None:
         raise HeadlessError("Add-on source not found (expected pob_addon/src/Addons).")
     bridge_lua = _bridge_lua_source()
+    stubs = _runtime_stubs_source()
 
     cache_dir = Path(
         cache_dir or os.environ.get("POE2_MCP_POB_HEADLESS_CACHE") or DEFAULT_CACHE_DIR
@@ -301,7 +279,7 @@ def ensure_working_copy(
         addon_src / "init.lua",
         *(addon_src / "MCPBridge" / n for n in ("bridge.lua", "commands.lua", "config.lua")),
         bridge_lua,
-        sg_def,
+        stubs,
     ]
     overlay_fp = overlay_fingerprint(overlay_files)
     stamp = _read_stamp(copy_dir)
@@ -324,7 +302,7 @@ def ensure_working_copy(
         stamp = {}
 
     if refreshed or stamp.get("overlay") != overlay_fp:
-        _apply_overlay(copy_dir, addon_src, bridge_lua, sg_def)
+        _apply_overlay(copy_dir, addon_src, bridge_lua, stubs)
         stamp = {"install": install_fp, "overlay": overlay_fp, "pob_path": str(runtime.install)}
         (copy_dir / STAMP_NAME).write_text(json.dumps(stamp, indent=2), encoding="utf-8")
 

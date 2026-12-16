@@ -5,17 +5,16 @@
 -- GUI frame loop (which stalls whenever another app, e.g. the game, has focus).
 --
 -- Data flow: src/pob/headless.py (ctypes on the installed PoB's lua51.dll,
--- cwd = the private working copy) -> this file -> _SimpleGraphic.def.lua stubs
+-- cwd = the private working copy) -> this file -> RuntimeStubs.lua (GUI host API)
 -- -> real time/zlib/path functions below -> Launch.lua (loads Addons/MCPBridge,
 -- whose config.lua reads its port from POB_BRIDGE_PORT) -> loop: OnFrame
 -- (bridge poll + PoB recalcs) every 10 ms.
 --
--- _SimpleGraphic.def.lua is NOT vendored here: headless.py copies it into the
--- working copy at run time from the PoB install or a PoB source checkout. The
--- callback table and the lcurl require hook follow upstream PoB's
+-- headless.py copies RuntimeStubs.lua next to this file in the working copy.
+-- The callback table and the lcurl require hook follow upstream PoB's
 -- src/HeadlessWrapper.lua (MIT).
 
-dofile("_SimpleGraphic.def.lua")
+dofile("RuntimeStubs.lua")
 
 local ffi = require("ffi")
 local socket = require("socket")

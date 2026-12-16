@@ -42,7 +42,6 @@ def make_fake_install(root: Path) -> Path:
     (root / "GameVersions.lua").write_text("-- versions", encoding="utf-8")
     (root / "UpdateCheck.lua").write_text("-- update", encoding="utf-8")
     (root / "manifest.xml").write_text("<PoBVersion v='1'/>", encoding="utf-8")
-    (root / SG_DEF_NAME).write_text("-- stubs", encoding="utf-8")
     for d in headless.COPY_DIRS:
         (root / d).mkdir()
         (root / d / "file.lua").write_text(f"-- {d}", encoding="utf-8")
@@ -51,7 +50,7 @@ def make_fake_install(root: Path) -> Path:
     return root
 
 
-SG_DEF_NAME = headless.SIMPLEGRAPHIC_DEF
+STUBS_NAME = headless.RUNTIME_STUBS
 
 
 @pytest.fixture
@@ -104,21 +103,39 @@ def test_src_layout_uses_runtime_folder(tmp_path: Path):
     assert rt.runtime_dir == root / "runtime"
 
 
-def test_simplegraphic_def_env_fallback(fake_install: Path, tmp_path: Path, monkeypatch):
-    (fake_install / SG_DEF_NAME).unlink()
-    elsewhere = tmp_path / "stubs.lua"
-    elsewhere.write_text("-- stubs", encoding="utf-8")
-    monkeypatch.setenv("POB_SIMPLEGRAPHIC_DEF", str(elsewhere))
-    with mock.patch.object(headless, "_source_checkout_roots", return_value=[]):
-        assert headless.find_simplegraphic_def(headless.resolve_runtime(fake_install)) == elsewhere
+def test_working_copy_needs_no_pob_source_checkout(fake_install: Path, cache_dir: Path):
+    """A packaged install alone is enough: the runtime stubs come from this repo."""
+    wc = headless.ensure_working_copy(fake_install, cache_dir)
+    stubs = (wc.path / STUBS_NAME).read_text(encoding="utf-8")
+    assert "function SetCallback" in stubs and "function PLoadModule" in stubs
+    bridge = (wc.path / headless.BRIDGE_LUA).read_text(encoding="utf-8")
+    assert 'dofile("RuntimeStubs.lua")' in bridge
 
 
-def test_simplegraphic_def_missing_raises(fake_install: Path, monkeypatch):
-    (fake_install / SG_DEF_NAME).unlink()
-    monkeypatch.delenv("POB_SIMPLEGRAPHIC_DEF", raising=False)
-    with mock.patch.object(headless, "_source_checkout_roots", return_value=[]):
-        with pytest.raises(HeadlessError, match="POB_SIMPLEGRAPHIC_DEF"):
-            headless.find_simplegraphic_def(headless.resolve_runtime(fake_install))
+def test_runtime_stubs_cover_the_host_api():
+    """Globals the GUI host provides that PoB calls at load or calc time."""
+    text = headless._runtime_stubs_source().read_text(encoding="utf-8")
+    for name in (
+        "SetMainObject",
+        "NewImageHandle",
+        "GetScreenSize",
+        "SetDrawColor",
+        "DrawString",
+        "DrawStringWidth",
+        "StripEscapes",
+        "NewFileSearch",
+        "LoadModule",
+        "PLoadModule",
+        "PCall",
+        "ConPrintf",
+        "LaunchSubScript",
+        "IsKeyDown",
+        "Copy",
+        "Paste",
+        "Deflate",
+        "Inflate",
+    ):
+        assert name in text, name
 
 
 # ---------------------------------------------------------------------------
@@ -135,7 +152,7 @@ def test_first_run_copies_tree_and_overlay(fake_install: Path, cache_dir: Path):
     assert (wc.path / "Addons" / "init.lua").is_file()
     assert (wc.path / "Addons" / "MCPBridge" / "bridge.lua").is_file()
     assert (wc.path / headless.BRIDGE_LUA).is_file()
-    assert (wc.path / SG_DEF_NAME).is_file()
+    assert (wc.path / STUBS_NAME).is_file()
     assert (wc.path / "user").is_dir()
     # The copy's Launch.lua is hooked; the install's is untouched.
     assert headless.installer.ADDON_LOADER_MARKER in (wc.path / "Launch.lua").read_text()
@@ -165,15 +182,15 @@ def test_overlay_change_reapplies_without_recopy(
     fake_install: Path, cache_dir: Path, tmp_path: Path
 ):
     headless.ensure_working_copy(fake_install, cache_dir)
-    new_def = tmp_path / "newdef.lua"
-    new_def.write_text("-- new stubs", encoding="utf-8")
+    new_stubs = tmp_path / "newstubs.lua"
+    new_stubs.write_text("-- new stubs", encoding="utf-8")
     with (
-        mock.patch.object(headless, "find_simplegraphic_def", return_value=new_def),
+        mock.patch.object(headless, "_runtime_stubs_source", return_value=new_stubs),
         mock.patch.object(headless, "_copy_tree") as copy_tree,
     ):
         wc = headless.ensure_working_copy(fake_install, cache_dir)
     copy_tree.assert_not_called()
-    assert (wc.path / SG_DEF_NAME).read_text() == "-- new stubs"
+    assert (wc.path / STUBS_NAME).read_text() == "-- new stubs"
 
 
 # ---------------------------------------------------------------------------
