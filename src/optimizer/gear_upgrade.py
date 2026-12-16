@@ -2,7 +2,8 @@
 Best item upgrade for one gear slot, measured in a running Path of Building.
 
 For the build open in PoB (or given XML) this swaps candidate items into one
-slot, reloads, and reads PoB's own DPS/EHP for the main skill. Three modes:
+slot (or the tree's jewel sockets), reloads, and reads PoB's own DPS/EHP for
+the main skill. Six modes:
 
   unique                 every unique PoB knows for the slot's item class
                          (current variant, every range at its maximum roll)
@@ -11,22 +12,36 @@ slot, reloads, and reads PoB's own DPS/EHP for the main skill. Three modes:
                          roll (best tier <= item level 86, maximum roll)
   reroll_keep_specials   re-roll only the plain affixes of the slot's rare and
                          keep its {fractured}/{desecrated}/{crafted} lines
+  jewel_ceiling          every rare jewel socketed in the passive tree re-rolled
+                         to 2 prefixes + 2 suffixes (ModJewel.lua), one jewel at
+                         a time, each kept only if it beats the jewel it replaces
+                         (the slot argument is not used)
+  runes                  every rune / soul core / idol that fits the slot's item
+                         class (ModRunes.lua), one socket at a time; runes that
+                         change what the item may legally hold are locked
+  corruption             every corruption implicit the slot's (uncorrupted) base
+                         can roll (ModCorrupted.lua), added as one more implicit
 
-Every candidate must pass the validity rules (same as the tree/support sweeps):
+Every candidate must pass the validity rules (same as the tree/support sweeps),
+always measured against the build as it was when the search started, never
+against a state reached by earlier changes in the same search (the jewel and
+rune modes change the build step by step; the floor must not drift):
   * TotalEHP >= 90% of the starting build
   * attribute shortfall (Req - attribute) no worse than the starting build's
   * sustain: life+mana spent per second beyond recovery <= start * 1.10 + 25,
     and ManaRegenRecovery >= min(0, starting regen)
 
 Data flow:
-    PoB install Data/ (Uniques/*.lua, ModItem.lua, Bases/*.lua) --PoBItemData-->
-    candidate item texts --with_item()--> edited build XML
+    PoB install Data/ (Uniques/*.lua, ModItem.lua, ModJewel.lua, ModRunes.lua,
+    ModCorrupted.lua, Bases/*.lua) --PoBItemData--> candidate item texts
+    --with_item() / with_item_id()--> edited build XML
     --SkillMeasurer.measure() (load, re-find main skill, get_output)--> outputs
     --reject_reason()/violation()--> ranked candidates --format_gear_report()--> markdown
 
 Game data comes from the user's own PoB install (src/pob/headless.resolve_runtime),
 never vendored here. Ported from the 2026-12 build-sweep prototypes
-(gear_uniques_v1, rare_craft_v1, rare_keep_v1, optimize_real_v1).
+(gear_uniques_v1, rare_craft_v1, rare_keep_v1, optimize_real_v1,
+jewel_craft_v1, rune_sweep_v1, corrupt_sweep_v1).
 """
 
 from __future__ import annotations
@@ -46,7 +61,15 @@ except ImportError:  # pragma: no cover - direct execution fallback
 
 logger = logging.getLogger(__name__)
 
-MODES = ("unique", "rare_ceiling", "reroll_keep_specials")
+MODES = (
+    "unique",
+    "rare_ceiling",
+    "reroll_keep_specials",
+    "jewel_ceiling",
+    "runes",
+    "corruption",
+)
+SLOTLESS_MODES = ("jewel_ceiling",)  # work on the tree's jewel sockets, not a gear slot
 GEAR_SLOTS = (
     "Weapon 1",
     "Weapon 2",
@@ -85,6 +108,11 @@ UNIQUE_FAMILIES = {
 ILVL = 86
 SCREEN_DPS, SCREEN_EHP = 25, 8  # rare_ceiling: candidates kept per affix type after the screen
 REROLL_SCREEN = 30  # reroll_keep_specials: candidates kept after the screen
+JEWEL_SCREEN = 20  # jewel_ceiling: affixes kept after the single-affix screen
+JEWEL_PREFIXES = JEWEL_SUFFIXES = 2
+# A step in the jewel/rune modes must beat the current state by this factor (PoB noise).
+MIN_GAIN = 1.0005
+AFFIX_TYPES = ("Prefix", "Suffix")
 MAX_CONSECUTIVE_ERRORS = 5
 
 ATTRS = ("Str", "Dex", "Int")
@@ -115,13 +143,16 @@ _UNIQUE_SKIP = (
 )
 _RANGE = re.compile(r"\(-?[\d.]+--?[\d.]+\)")
 _MOD_LINE = re.compile(
-    r'\s*\["[^"]+"\] = \{ type = "(Prefix|Suffix)", affix = "[^"]*", (.*?), statOrder = .*?'
+    r'\s*\["[^"]+"\] = \{ type = "(\w+)", affix = "[^"]*", (.*?), statOrder = .*?'
     r'level = (\d+), group = "([^"]+)", weightKey = \{ ([^}]*) \}, weightVal = \{ ([^}]*) \}'
 )
 _MOD_TYPE_LINE = re.compile(
     r'\s*\["[^"]+"\] = \{ type = "(Prefix|Suffix)", affix = "[^"]*", (.*?), statOrder'
 )
 _LUA_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
+_STRUCTURAL_RUNE = re.compile(r"additional (Crafted )?Modifier|Modifiers? allowed")
+_RUNE_ENTRY = re.compile(r'^\t\["([^"]+)"\] = \{(.*?)^\t\},', re.M | re.S)
+_RUNE_KEY = re.compile(r'^\t\t\["([^"]+)"\] = \{', re.M)
 
 
 class GearSearchError(RuntimeError):
@@ -184,33 +215,46 @@ def parse_uniques(text: str) -> List[Dict[str, Any]]:
 
 
 def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
-    """PoB Data/Bases/<class>.lua -> {base name: {type, tags}}."""
+    """PoB Data/Bases/<class>.lua -> {base name: {type, subType, tags, weapon, armour}}.
+
+    ``weapon`` / ``armour`` say whether the base has a weapon or armour stat block
+    (PoB's ``base.weapon`` / ``base.armour``), which decides its rune category.
+    """
     out: Dict[str, Dict[str, Any]] = {}
     for chunk in text.split("itemBases[")[1:]:
         name = re.search(r'\bname = "((?:[^"\\]|\\.)*)"', chunk)
         if not name:
             continue
         typ = re.search(r'\btype = "([^"]*)"', chunk)
+        sub = re.search(r'\bsubType = "([^"]*)"', chunk)
         tags = re.search(r"\btags = \{([^}]*)\}", chunk)
         out.setdefault(
             name.group(1),
             {
                 "type": typ.group(1) if typ else "",
+                "subType": sub.group(1) if sub else "",
                 "tags": set(re.findall(r"(\w+) = true", tags.group(1))) if tags else set(),
+                "weapon": bool(re.search(r"^\s*weapon = \{", chunk, re.M)),
+                "armour": bool(re.search(r"^\s*armour = \{", chunk, re.M)),
             },
         )
     return out
 
 
-def parse_affix_pool(mod_text: str, tags: Set[str], ilvl: int = ILVL) -> Dict[str, Dict[str, Any]]:
-    """ModItem.lua -> group -> best tier {type, lines, level, group} the base can roll at ``ilvl``.
+def parse_affix_pool(
+    mod_text: str, tags: Set[str], ilvl: int = ILVL, types: Iterable[str] = AFFIX_TYPES
+) -> Dict[str, Dict[str, Any]]:
+    """Mod*.lua -> group -> best tier {type, lines, level, group} the base can roll at ``ilvl``.
 
+    ``types`` picks the mod types read: prefixes/suffixes (ModItem.lua, ModJewel.lua)
+    or ("Corrupted",) for ModCorrupted.lua.
     PoB's weight rule: the first weightKey the base has decides the weight; 0 = cannot roll.
     """
+    wanted = set(types)
     best: Dict[str, Dict[str, Any]] = {}
     for line in mod_text.splitlines():
         m = _MOD_LINE.match(line)
-        if not m:
+        if not m or m.group(1) not in wanted:
             continue
         typ, strings, level, group = m.group(1), m.group(2), int(m.group(3)), m.group(4)
         keys = re.findall(r'"([^"]+)"', m.group(5))
@@ -246,6 +290,55 @@ def parse_mod_types(mod_text: str) -> Dict[str, str]:
     return out
 
 
+def parse_runes(text: str) -> Dict[str, Dict[str, Any]]:
+    """ModRunes.lua -> rune name -> {keys, unique_ok, corrupted_ok, limit, structural}.
+
+    ``keys`` are the item categories the rune has a mod for ("helmet", "caster"...),
+    ``limit`` is its "Limited to: N" (None when unlimited), and ``structural`` marks a
+    rune whose text changes what the item may legally hold (crafted/affix allowances).
+    """
+    out: Dict[str, Dict[str, Any]] = {}
+    for name, body in _RUNE_ENTRY.findall(text):
+        limits = [int(v) for v in re.findall(r"\blimit = (\d+)", body)]
+        out[name] = {
+            "keys": set(_RUNE_KEY.findall(body)),
+            "unique_ok": "canSocketInUniqueItems = true" in body,
+            "corrupted_ok": "canSocketInCorruptedSanctified = true" in body,
+            "limit": min(limits) if limits else None,
+            "structural": bool(_STRUCTURAL_RUNE.search(body)),
+        }
+    return out
+
+
+def socket_augment_types(info: Dict[str, Any]) -> Tuple[Optional[str], str]:
+    """(broad, specific) rune categories of a base, per PoB Classes/Item.lua
+    ItemClass:GetSocketedAugmentTypes (PathOfBuilding-PoE2 76a451c47). PoB applies
+    a rune's mods for exactly these two keys of its ModRunes.lua entry."""
+    sub = (info.get("subType") or "").lower()
+    typ = (info.get("type") or "").lower()
+    tags = info.get("tags") or set()
+    broad: Optional[str] = None
+    if info.get("weapon"):
+        broad = "weapon"
+    elif info.get("armour"):
+        broad = "armour"
+    elif tags & {"wand", "staff", "sceptre"}:
+        broad = "caster"
+    shields = {
+        "armour": "tower shield",
+        "evasion": "buckler",
+        "armour/evasion": "targe",
+        "armour/energy shield": "crest shield",
+    }
+    if sub == "warstaff":
+        specific = "quarterstaff"
+    elif typ == "shield" and sub in shields:
+        specific = shields[sub]
+    else:
+        specific = typ
+    return broad, specific
+
+
 @dataclass
 class PoBItemData:
     """Lazy reader for the item data files of an installed PoB (its Data/ folder)."""
@@ -255,6 +348,8 @@ class PoBItemData:
     _mod_text: Optional[str] = field(default=None, repr=False)
     _mod_types: Optional[Dict[str, str]] = field(default=None, repr=False)
     _uniques: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict, repr=False)
+    _mod_files: Dict[str, str] = field(default_factory=dict, repr=False)
+    _runes: Optional[Dict[str, Dict[str, Any]]] = field(default=None, repr=False)
 
     @classmethod
     def from_install(cls, pob_path: Optional[Path] = None) -> "PoBItemData":
@@ -310,11 +405,33 @@ class PoBItemData:
             )
         return self._uniques[file_stem]
 
-    def affix_pool(self, base: str, ilvl: int = ILVL) -> Dict[str, Dict[str, Any]]:
+    def mod_file(self, name: str) -> str:
+        """Text of Data/<name> (ModJewel.lua, ModCorrupted.lua, ModRunes.lua...)."""
+        if name == "ModItem.lua":
+            return self.mod_text
+        if name not in self._mod_files:
+            path = self.data_dir / name
+            if not path.is_file():
+                raise GearSearchError(f"PoB data file {name} not found in {self.data_dir}")
+            self._mod_files[name] = path.read_text(encoding="utf-8")
+        return self._mod_files[name]
+
+    def runes(self) -> Dict[str, Dict[str, Any]]:
+        if self._runes is None:
+            self._runes = parse_runes(self.mod_file("ModRunes.lua"))
+        return self._runes
+
+    def affix_pool(
+        self,
+        base: str,
+        ilvl: int = ILVL,
+        mod_file: str = "ModItem.lua",
+        types: Iterable[str] = AFFIX_TYPES,
+    ) -> Dict[str, Dict[str, Any]]:
         info = self.bases.get(base)
         if info is None:
             raise GearSearchError(f"Base '{base}' is not in PoB's base item list")
-        return parse_affix_pool(self.mod_text, info["tags"], ilvl)
+        return parse_affix_pool(self.mod_file(mod_file), info["tags"], ilvl, types)
 
 
 # ---------------------------------------------------------------------------
@@ -404,6 +521,48 @@ def rare_item_text(
     return "\n" + "\n".join(lines) + "\n"
 
 
+def item_runes(text: str) -> List[str]:
+    """Names on the item's "Rune:" lines, in socket order ("None" = empty socket)."""
+    return [
+        line.strip()[5:].strip()
+        for line in (text or "").splitlines()
+        if line.strip().startswith("Rune:")
+    ]
+
+
+def set_runes(text: str, runes: List[str]) -> str:
+    """Item text with its "Rune:" lines renamed in order. PoB rebuilds the rune mod
+    lines from these names on load, so nothing else in the text has to change."""
+    out, k = [], 0
+    for line in (text or "").strip("\n").splitlines():
+        if line.strip().startswith("Rune:") and k < len(runes):
+            out.append(f"Rune: {runes[k]}")
+            k += 1
+        else:
+            out.append(line)
+    return "\n" + "\n".join(out) + "\n"
+
+
+def is_corrupted(text: str) -> bool:
+    """True for a Corrupted (or Mirrored) item: no further Vaal orb or rune change applies."""
+    return any(line.strip() in ("Corrupted", "Mirrored") for line in (text or "").splitlines())
+
+
+def corrupted_item_text(text: str, lines: List[str]) -> str:
+    """The item with ``lines`` added as extra implicits (max roll) and a Corrupted line."""
+    rows = [line.strip() for line in (text or "").strip().splitlines()]
+    i = next((k for k, line in enumerate(rows) if line.startswith("Implicits:")), None)
+    if i is None:
+        raise GearSearchError("The item text has no 'Implicits:' line to add a corruption to")
+    try:
+        n = int(rows[i].split(":")[1])
+    except ValueError:
+        n = 0
+    rows[i] = f"Implicits: {n + len(lines)}"
+    rows[i + 1 + n : i + 1 + n] = [ranged(line) for line in lines]
+    return "\n" + "\n".join(rows + ["Corrupted"]) + "\n"
+
+
 # ---------------------------------------------------------------------------
 # Build XML
 # ---------------------------------------------------------------------------
@@ -443,6 +602,58 @@ def with_item(xml_text: str, slot: str, text: str) -> str:
         return ""
     item.text = text
     return ET.tostring(root, encoding="unicode")
+
+
+def with_item_id(xml_text: str, item_id: str, text: str) -> str:
+    """Build XML with item ``item_id``'s text replaced (tree jewels have no gear slot)."""
+    root = ET.fromstring(xml_text)
+    items = root.find("Items")
+    if items is None:
+        raise GearSearchError("Build XML has no <Items> section")
+    for item in items.findall("Item"):
+        if item.get("id") == item_id:
+            item.text = text
+    return ET.tostring(root, encoding="unicode")
+
+
+def tree_jewels(xml_text: str) -> List[Tuple[str, str, str]]:
+    """[(item id, tree node id, item text)] of every item socketed in the active passive spec."""
+    root = ET.fromstring(xml_text)
+    items_el = root.find("Items")
+    tree = root.find("Tree")
+    if items_el is None or tree is None:
+        return []
+    specs = tree.findall("Spec")
+    if not specs:
+        return []
+    try:
+        spec = specs[int(tree.get("activeSpec") or 1) - 1]
+    except (ValueError, IndexError):
+        spec = specs[0]
+    items = {i.get("id"): i for i in items_el.findall("Item")}
+    out = []
+    sockets = spec.find("Sockets")
+    for s in sockets.findall("Socket") if sockets is not None else []:
+        item = items.get(s.get("itemId"))
+        if item is not None and s.get("itemId") != "0":
+            out.append((s.get("itemId") or "", s.get("nodeId") or "", item.text or ""))
+    return out
+
+
+def equipped_rune_counts(xml_text: str, skip_slot: str = "") -> Dict[str, int]:
+    """Rune name -> how many sockets of the active item set hold it (``skip_slot`` left out)."""
+    root = ET.fromstring(xml_text)
+    counts: Dict[str, int] = {}
+    for slot in GEAR_SLOTS:
+        if slot == skip_slot:
+            continue
+        s, items = _slot_and_items(root, slot)
+        if s is None or s.get("itemId") in (None, "0"):
+            continue
+        item = next((i for i in items.findall("Item") if i.get("id") == s.get("itemId")), None)
+        for name in item_runes(item.text or "") if item is not None else []:
+            counts[name] = counts.get(name, 0) + 1
+    return counts
 
 
 # ---------------------------------------------------------------------------
@@ -569,14 +780,19 @@ class _Runner:
 
     def __init__(self, measurer: SkillMeasurer, src: str, slot: str):
         self.m = measurer
-        self.src = src
+        self.src = src  # the build being edited; the jewel/rune modes move it forward
         self.slot = slot
         self.errors_in_row = 0
 
     def item(self, text: str) -> Tuple[Dict[str, float], str]:
+        """``text`` in this runner's slot of ``src``, measured."""
         xml = with_item(self.src, self.slot, text)
         if not xml:
             return {}, "slot is empty"
+        return self.xml(xml)
+
+    def xml(self, xml: str) -> Tuple[Dict[str, float], str]:
+        """Any edited build XML, measured; ({}, error) when this one measurement failed."""
         try:
             out = self.m.measure(xml)
         except GearSearchError:
@@ -612,7 +828,7 @@ def _row(
         "dps_change_pct": round((dps / base_dps - 1) * 100, 2) if base_dps and dps else None,
         "valid": not reason,
         "reject": reason,
-        "text": text.strip("\n"),
+        "text": "\n".join(line.strip() for line in text.strip().splitlines()),
         **extra,
     }
 
@@ -643,25 +859,37 @@ def search_uniques(
     return {"unique_files": list(files), "rows": rows}
 
 
-def _screen(run: _Runner, build: Callable[[List[Dict]], str], pool: List[Dict]) -> List[Tuple]:
+Measure = Callable[[List[Dict]], Dict[str, float]]  # affix list -> PoB outputs
+
+
+def _item_measure(run: _Runner, build: Callable[[List[Dict]], str]) -> Measure:
+    """Affixes -> outputs of the runner's slot holding ``build(affixes)``."""
+    return lambda affixes: run.item(build(affixes))[0]
+
+
+def _screen(measure: Measure, pool: List[Dict]) -> List[Tuple]:
     screen = []
     for a in pool:
-        out, _ = run.item(build([a]))
+        out = measure([a])
         screen.append((a, out.get("CombinedDPS") or 0, out.get("TotalEHP") or 0))
     return screen
 
 
 def _greedy(
-    run: _Runner,
-    build: Callable[[List[Dict]], str],
+    measure: Measure,
     cands: List[Dict],
     max_prefix: int,
     max_suffix: int,
     base_out: Dict[str, float],
 ) -> Tuple[List, List]:
-    """Add one affix at a time: the step closest to passing the rules, then the most DPS."""
+    """Add one affix at a time: the step closest to passing the rules, then the most DPS.
+
+    Stops early when every remaining affix would break the rules further than the item
+    already does: an open affix slot beats a forced affix that makes the item invalid.
+    """
     chosen: List[Dict] = []
     steps = []
+    prev_v: Optional[float] = None
     for _ in range(max_prefix + max_suffix):
         n_pre = sum(a["type"] == "Prefix" for a in chosen)
         n_suf = len(chosen) - n_pre
@@ -673,12 +901,13 @@ def _greedy(
                 a["type"] == "Suffix" and n_suf >= max_suffix
             ):
                 continue
-            out, _ = run.item(build(chosen + [a]))
+            out = measure(chosen + [a])
             key = (-violation(out, base_out), out.get("CombinedDPS") or 0)
             if best is None or key > best[0]:
                 best = (key, a, out)
-        if best is None:
+        if best is None or (prev_v is not None and -best[0][0] > prev_v):
             break
+        prev_v = -best[0][0]
         chosen.append(best[1])
         steps.append(
             {
@@ -706,14 +935,15 @@ def search_rare_ceiling(
     def build(affixes: List[Dict]) -> str:
         return rare_item_text(parts.base, parts.head, parts.implicits, affixes)
 
-    blank, _ = run.item(build([]))
-    screen = _screen(run, build, pool)
+    measure = _item_measure(run, build)
+    blank = measure([])
+    screen = _screen(measure, pool)
     cands: List[Dict] = []
     for typ in ("Prefix", "Suffix"):
         rows = [r for r in screen if r[0]["type"] == typ]
         cands += [r[0] for r in sorted(rows, key=lambda r: -r[1])[:SCREEN_DPS]]
         cands += [r[0] for r in sorted(rows, key=lambda r: -r[2])[:SCREEN_EHP] if r[0] not in cands]
-    chosen, steps = _greedy(run, build, cands, 3, 3, base_out)
+    chosen, steps = _greedy(measure, cands, 3, 3, base_out)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -761,9 +991,10 @@ def search_reroll(
             parts.base, parts.head, parts.implicits, affixes, title="Rerolled Ceiling", kept=kept
         )
 
-    screen = _screen(run, build, pool)
+    measure = _item_measure(run, build)
+    screen = _screen(measure, pool)
     cands = [r[0] for r in sorted(screen, key=lambda r: -r[1])[:REROLL_SCREEN]]
-    chosen, steps = _greedy(run, build, cands, n_pre, n_suf, base_out)
+    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -787,6 +1018,197 @@ def search_reroll(
     }
 
 
+def _beats(out: Dict[str, float], base_out: Dict[str, float], current_dps: float) -> bool:
+    """A step of the jewel/rune modes is taken only when it passes the rules against the
+    STARTING build ``base_out`` (never the state after earlier steps, so the EHP floor and
+    attribute/sustain limits cannot drift) and beats the current state's DPS."""
+    return violation(out, base_out) == 0 and (out.get("CombinedDPS") or 0) > current_dps * MIN_GAIN
+
+
+def search_jewels(
+    run: _Runner, data: PoBItemData, base_out: Dict[str, float], top_n: int
+) -> Dict[str, Any]:
+    """Each rare tree jewel in turn re-rolled to 2 prefixes + 2 suffixes (ModJewel.lua);
+    the new jewel is kept only if it beats the jewel it replaces. Later jewels are
+    searched with the earlier upgrades in place (``run.src`` moves forward)."""
+    jewels = tree_jewels(run.src)
+    if not jewels:
+        raise GearSearchError("No jewels are socketed in the active passive tree")
+    current = base_out.get("CombinedDPS") or 0
+    rows: List[Dict[str, Any]] = []
+    skipped: List[Dict[str, str]] = []
+    tried = 0
+    for item_id, node_id, text in jewels:
+        parts = split_item(text, data.bases.keys())
+        if parts is None or parts.rarity != "RARE":
+            skipped.append(
+                {"item_id": item_id, "name": parts.name if parts else "", "reason": "not a rare"}
+            )
+            continue
+        if parts.base not in data.bases:
+            skipped.append(
+                {"item_id": item_id, "name": parts.name, "reason": f"base '{parts.base}' unknown"}
+            )
+            continue
+        jewel_base = parts.base
+        pool = list(data.affix_pool(jewel_base, mod_file="ModJewel.lua").values())
+        if not pool:
+            skipped.append({"item_id": item_id, "name": parts.name, "reason": "no jewel affixes"})
+            continue
+
+        def build(affixes: List[Dict], base: str = jewel_base) -> str:
+            return rare_item_text(base, [], [], affixes, title="Jewel Ceiling")
+
+        def measure(affixes: List[Dict], iid: str = item_id, b: Any = build) -> Dict[str, float]:
+            return run.xml(with_item_id(run.src, iid, b(affixes)))[0]
+
+        before = current
+        screen = _screen(measure, pool)
+        cands = [r[0] for r in sorted(screen, key=lambda r: -r[1])[:JEWEL_SCREEN]]
+        chosen, steps = _greedy(measure, cands, JEWEL_PREFIXES, JEWEL_SUFFIXES, base_out)
+        new_text = build(chosen)
+        out = measure(chosen)
+        tried += len(pool)
+        upgraded = _beats(out, base_out, current)
+        if upgraded:
+            run.src = with_item_id(run.src, item_id, new_text)
+            current = out.get("CombinedDPS") or 0
+        rows.append(
+            _row(
+                f"{parts.name} ({parts.base})",
+                parts.base,
+                out,
+                base_out,
+                new_text,
+                item_id=item_id,
+                node=node_id,
+                before_dps=round(before),
+                upgraded=upgraded,
+                affixes=[a["lines"] for a in chosen],
+                steps=steps,
+            )
+        )
+    final, err = run.xml(run.src)
+    return {
+        "rows": rows,
+        "tried": tried,
+        "skipped": skipped,
+        "final": _row("All jewels", "", final, base_out, "", err),
+    }
+
+
+def search_runes(
+    run: _Runner, data: PoBItemData, parts: ItemParts, old_text: str, base_out: Dict[str, float]
+) -> Dict[str, Any]:
+    """Each socket of the slot's item in turn: every rune that fits the item class,
+    the best one kept if it beats the current rune. PoB rebuilds the rune mods from
+    the "Rune:" names on load, so only those names change."""
+    runes = item_runes(old_text)
+    if not runes:
+        raise GearSearchError(f"The item in {run.slot} has no rune sockets")
+    info = data.bases.get(parts.base)
+    if info is None:
+        raise GearSearchError(f"Base '{parts.base}' is not in PoB's base item list")
+    broad, specific = socket_augment_types(info)
+    keys = {k for k in (broad, specific) if k}
+    table = data.runes()
+    unique, corrupt = parts.rarity == "UNIQUE", is_corrupted(old_text)
+    cands = [
+        name
+        for name, r in table.items()
+        if r["keys"] & keys
+        and (r["unique_ok"] or not unique)
+        and (r["corrupted_ok"] or not corrupt)
+        and not r["structural"]  # never swap in a rune that changes the item's mod allowance
+    ]
+    if not cands:
+        raise GearSearchError(f"PoB has no runes for {info['type'] or parts.base} items")
+    # "Limited to: N" is counted over every equipped item (stricter than per item, never illegal).
+    elsewhere = equipped_rune_counts(run.src, run.slot)
+    text = old_text
+    current = base_out.get("CombinedDPS") or 0
+    sockets: List[Dict[str, Any]] = []
+    tried = valid = 0
+    for i, old in enumerate(list(runes)):
+        if (table.get(old) or {}).get("structural"):
+            sockets.append({"socket": i + 1, "before": old, "after": old, "locked": True})
+            continue
+        best_dps, best_name, n = current, old, 0
+        n_ok = 0
+        for name in cands:
+            limit = table[name]["limit"]
+            trial = runes[:i] + [name] + runes[i + 1 :]
+            if name == old or (
+                limit is not None and trial.count(name) + elsewhere.get(name, 0) > limit
+            ):
+                continue
+            n += 1
+            out, _ = run.item(set_runes(text, trial))
+            n_ok += violation(out, base_out) == 0
+            if _beats(out, base_out, best_dps):
+                best_dps, best_name = out.get("CombinedDPS") or 0, name
+        tried += n
+        valid += n_ok
+        if best_name != old:
+            runes[i] = best_name
+            text = set_runes(text, runes)
+            run.src = with_item(run.src, run.slot, text)
+            current = best_dps
+        sockets.append(
+            {
+                "socket": i + 1,
+                "before": old,
+                "after": best_name,
+                "dps": round(current),
+                "tried": n,
+                "locked": False,
+            }
+        )
+    out, err = run.item(text)
+    row = _row(f"{parts.name} (runes)", parts.base, out, base_out, text, err, runes=list(runes))
+    return {
+        "rows": [row],
+        "tried": tried,
+        "valid": valid,
+        "sockets": sockets,
+        "rune_categories": sorted(keys),
+        "rune_pool": len(cands),
+    }
+
+
+def search_corruption(
+    run: _Runner, data: PoBItemData, parts: ItemParts, old_text: str, base_out: Dict[str, float]
+) -> Dict[str, Any]:
+    """Every corruption implicit the base can roll (ModCorrupted.lua, best tier <= ilvl 86,
+    max roll) added as one more implicit, the item then Corrupted."""
+    if is_corrupted(old_text):
+        raise GearSearchError(
+            f"The item in {run.slot} is already corrupted (or mirrored); "
+            "it cannot be corrupted again"
+        )
+    pool = list(
+        data.affix_pool(parts.base, mod_file="ModCorrupted.lua", types=("Corrupted",)).values()
+    )
+    if not pool:
+        raise GearSearchError(f"PoB has no corruption implicits for '{parts.base}'")
+    rows = []
+    for mod in pool:
+        text = corrupted_item_text(old_text, mod["lines"])
+        out, err = run.item(text)
+        rows.append(
+            _row(
+                " / ".join(mod["lines"]),
+                parts.base,
+                out,
+                base_out,
+                text,
+                err,
+                implicit=mod["lines"],
+            )
+        )
+    return {"rows": rows, "pool": len(pool)}
+
+
 def find_gear_upgrade(
     client: Any,
     slot: str,
@@ -803,9 +1225,10 @@ def find_gear_upgrade(
 
     Args:
         client: PoBClient (or a compatible fake).
-        slot: PoB slot name, e.g. "Helmet", "Ring 1", "Weapon 2", "Weapon 1 Swap".
-        mode: "unique", "rare_ceiling" or "reroll_keep_specials".
-        top_n: rows returned (unique mode) / single affixes listed (rare modes).
+        slot: PoB slot name, e.g. "Helmet", "Ring 1", "Weapon 2", "Weapon 1 Swap"
+            (not used by "jewel_ceiling", which works on every tree jewel).
+        mode: one of MODES.
+        top_n: rows returned (unique/corruption) / single affixes listed (rare modes).
         xml_text: build XML; None = the build currently open in PoB.
         data: PoB item data; None = read from the PoB install.
         restore: reload the build that was open before the search.
@@ -814,7 +1237,9 @@ def find_gear_upgrade(
         dict with base outputs, ranked candidates (valid first, by DPS), the
         counts, and per-mode details. Raises GearSearchError for bad input.
     """
-    if slot not in GEAR_SLOTS:
+    if mode in SLOTLESS_MODES:
+        slot = "Tree jewels"
+    elif slot not in GEAR_SLOTS:
         raise GearSearchError(f"Unknown slot '{slot}'. Use one of: {', '.join(GEAR_SLOTS)}")
     if mode not in MODES:
         raise GearSearchError(f"Unknown mode '{mode}'. Use one of: {', '.join(MODES)}")
@@ -834,11 +1259,11 @@ def find_gear_upgrade(
     if not src:
         raise GearSearchError("No build is open in Path of Building (get_build returned no XML)")
 
-    old_text = slot_item_text(src, slot)
     if data is None:
         data = PoBItemData.from_install()
+    old_text = "" if mode in SLOTLESS_MODES else slot_item_text(src, slot)
     parts = split_item(old_text, data.bases.keys()) if old_text.strip() else None
-    if parts is None:
+    if parts is None and mode not in SLOTLESS_MODES:
         raise GearSearchError(
             f"{slot} is empty in this build (a two-handed weapon leaves Weapon 2 empty)"
         )
@@ -851,14 +1276,28 @@ def find_gear_upgrade(
         base_out = m.measure(src)
         if not base_out.get("CombinedDPS"):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
-        if mode == "unique":
-            detail = search_uniques(run, data, parts, old_text, base_out)
-        elif mode == "rare_ceiling":
-            detail = search_rare_ceiling(run, data, parts, base_out, top_n)
+        if mode == "jewel_ceiling":
+            detail = search_jewels(run, data, base_out, top_n)
         else:
-            detail = search_reroll(run, data, parts, base_out, top_n)
+            assert parts is not None  # checked above for every slot mode
+            if mode == "unique":
+                detail = search_uniques(run, data, parts, old_text, base_out)
+            elif mode == "rare_ceiling":
+                detail = search_rare_ceiling(run, data, parts, base_out, top_n)
+            elif mode == "reroll_keep_specials":
+                detail = search_reroll(run, data, parts, base_out, top_n)
+            elif mode == "runes":
+                detail = search_runes(run, data, parts, old_text, base_out)
+            else:
+                detail = search_corruption(run, data, parts, old_text, base_out)
         rows = detail.pop("rows")
-        rows.sort(key=lambda r: (not r["valid"], -(r["dps"] or 0)))
+        tried = detail.pop("tried", len(rows))
+        n_valid = detail.pop("valid", sum(r["valid"] for r in rows))
+        if mode not in ("jewel_ceiling", "runes"):  # those keep the order of the steps
+            rows.sort(key=lambda r: (not r["valid"], -(r["dps"] or 0)))
+        current = (
+            {"rarity": parts.rarity, "name": parts.name, "base": parts.base} if parts else None
+        )
         report.update(
             {
                 "skill": m.skill,
@@ -866,9 +1305,9 @@ def find_gear_upgrade(
                     "dps": round(base_out.get("CombinedDPS") or 0),
                     "ehp": round(base_out.get("TotalEHP") or 0),
                 },
-                "current_item": {"rarity": parts.rarity, "name": parts.name, "base": parts.base},
-                "tried": len(rows),
-                "valid": sum(r["valid"] for r in rows),
+                "current_item": current,
+                "tried": tried,
+                "valid": n_valid,
                 "candidates": rows[:top_n],
                 **detail,
             }
@@ -895,72 +1334,172 @@ def _pct(v: Optional[float]) -> str:
     return "n/a" if v is None else f"{v:+.1f}%"
 
 
+def _verdict(r: Dict[str, Any]) -> str:
+    return "valid" if r["valid"] else r["reject"]
+
+
+def _item_block(title: str, text: str) -> List[str]:
+    return ["", title, "```", text, "```"]
+
+
+def _format_jewels(report: Dict[str, Any]) -> List[str]:
+    out = [
+        "Each rare jewel in the tree re-rolled to 2 prefixes + 2 suffixes (best tier <= ilvl 86, "
+        "max rolls), one at a time; a new jewel is kept only if it beats the one it replaces.",
+        "",
+        "| # | Jewel | Tree node | Before | Ceiling DPS | EHP | Verdict | Kept |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    rows = report.get("candidates") or []
+    for i, r in enumerate(rows, 1):
+        out.append(
+            f"| {i} | {r['name']} | {r.get('node')} | {r.get('before_dps', 0):,} | {r['dps']:,} "
+            f"| {r['ehp']:,} "
+            f"| {_verdict(r)} | {'yes' if r.get('upgraded') else 'no'} |"
+        )
+    for s in report.get("skipped") or []:
+        out.append(f"- Skipped jewel {s['item_id']} {s['name']}: {s['reason']}")
+    final = report.get("final") or {}
+    if final:
+        out += [
+            "",
+            f"**All upgrades together**: {final['dps']:,} DPS ({_pct(final['dps_change_pct'])}), "
+            f"{final['ehp']:,} EHP, {_verdict(final)}.",
+        ]
+    upgraded = [r for r in rows if r.get("upgraded")]
+    if not upgraded:
+        out += ["", "No re-rolled jewel beats the jewels you have."]
+    for r in upgraded:
+        out += _item_block(
+            f"Jewel {r['item_id']} (tree node {r['node']}): replace {r['name']} with:", r["text"]
+        )
+    return out
+
+
+def _format_runes(report: Dict[str, Any]) -> List[str]:
+    out = [
+        f"Rune categories: {', '.join(report.get('rune_categories') or [])}; "
+        f"{report.get('rune_pool', 0)} runes fit. Sockets are tried one at a time.",
+        "",
+    ]
+    for s in report.get("sockets") or []:
+        if s.get("locked"):
+            out.append(
+                f"- Socket {s['socket']}: {s['before']} locked (it changes what the item may hold)"
+            )
+        elif s["after"] != s["before"]:
+            out.append(
+                f"- Socket {s['socket']}: {s['before']} -> **{s['after']}** ({s['dps']:,} DPS)"
+            )
+        else:
+            out.append(f"- Socket {s['socket']}: keep {s['before']} ({s['tried']} tried)")
+    rows = report.get("candidates") or []
+    changed = any(
+        s["after"] != s["before"] for s in report.get("sockets") or [] if not s.get("locked")
+    )
+    if rows:
+        r = rows[0]
+        out += [
+            "",
+            f"**{r['name']}**: {r['dps']:,} DPS ({_pct(r['dps_change_pct'])}), {r['ehp']:,} EHP, "
+            f"{_verdict(r)}.",
+        ]
+        if changed and r["valid"]:
+            out += _item_block("Item text with the new runes (Items > Create custom):", r["text"])
+    if not changed:
+        out += ["", "No rune beats the ones socketed now."]
+    return out
+
+
+def _format_table(report: Dict[str, Any], label: str) -> Tuple[List[str], Optional[Dict]]:
+    out = [
+        f"| # | {label} | Base | DPS | Change | EHP | Verdict |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    cands = report.get("candidates") or []
+    for i, r in enumerate(cands, 1):
+        out.append(
+            f"| {i} | {r['name']} | {r['base']} | {r['dps']:,} | {_pct(r['dps_change_pct'])} "
+            f"| {r['ehp']:,} | {_verdict(r)} |"
+        )
+    return out, next((r for r in cands if r["valid"]), None)
+
+
+def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
+    out: List[str] = []
+    if report["mode"] == "reroll_keep_specials":
+        out += [
+            f"Kept {len(report.get('kept') or [])} special lines; re-rolled "
+            f"{report.get('prefixes')} prefixes / {report.get('suffixes')} suffixes.",
+            "",
+        ]
+    cands = report.get("candidates") or []
+    best = cands[0] if cands else None
+    if best:
+        out.append(
+            f"**{best['name']}**: {best['dps']:,} DPS ({_pct(best['dps_change_pct'])}), "
+            f"{best['ehp']:,} EHP, {'valid' if best['valid'] else 'FAILS: ' + best['reject']}."
+        )
+    steps = report.get("steps") or []
+    if steps:
+        out += ["", "Affixes added (greedy order):"]
+        for s in steps:
+            out.append(
+                f"- {s['type']}: {' / '.join(s['added'])} -> {s['dps']:,} DPS, {s['ehp']:,} EHP"
+            )
+    single = report.get("single_affix_top") or []
+    if single:
+        out += ["", "Best single affixes on a blank item:"]
+        for s in single:
+            out.append(f"- {s['type']}: {' / '.join(s['lines'])} -> {s['dps']:,} DPS")
+    return out, best if best and best["valid"] else None
+
+
 def format_gear_report(report: Dict[str, Any]) -> str:
     """Markdown summary of a find_gear_upgrade() result."""
     base = report.get("base") or {}
     cur = report.get("current_item") or {}
-    out = [
-        f"# Gear upgrade search: {report['slot']} ({report['mode']})",
-        "",
-        f"Main skill: {report.get('skill')}. Current item: {cur.get('name')} "
-        f"({cur.get('rarity', '').lower()} {cur.get('base')}).",
+    mode = report["mode"]
+    out = [f"# Gear upgrade search: {report['slot']} ({mode})", ""]
+    skill = f"Main skill: {report.get('skill')}."
+    if cur:
+        skill += (
+            f" Current item: {cur.get('name')} ({cur.get('rarity', '').lower()} {cur.get('base')})."
+        )
+    out += [
+        skill,
         f"Current build: {base.get('dps', 0):,} DPS, {base.get('ehp', 0):,} EHP.",
         f"Tried {report.get('tried', 0)}, {report.get('valid', 0)} pass the rules "
-        "(EHP >= 90% of current, no new attribute shortfall, skill costs still sustained). "
-        f"{report.get('loads', 0)} PoB loads in {report.get('seconds', 0)} s.",
+        "(EHP >= 90% of the build as it was before the search, no new attribute shortfall, "
+        f"skill costs still sustained). {report.get('loads', 0)} PoB loads in "
+        f"{report.get('seconds', 0)} s.",
         "",
     ]
-    if report["mode"] == "reroll_keep_specials":
-        out.append(
-            f"Kept {len(report.get('kept') or [])} special lines; re-rolled "
-            f"{report.get('prefixes')} prefixes / {report.get('suffixes')} suffixes."
-        )
-        out.append("")
-    cands = report.get("candidates") or []
-    if report["mode"] == "unique":
-        out += [
-            "| # | Unique | Base | DPS | Change | EHP | Verdict |",
-            "|---|---|---|---|---|---|---|",
-        ]
-        for i, r in enumerate(cands, 1):
-            out.append(
-                f"| {i} | {r['name']} | {r['base']} | {r['dps']:,} | {_pct(r['dps_change_pct'])} "
-                f"| {r['ehp']:,} | {'valid' if r['valid'] else r['reject']} |"
-            )
-        best = next((r for r in cands if r["valid"]), None)
+    best: Optional[Dict[str, Any]] = None
+    if mode == "jewel_ceiling":
+        out += _format_jewels(report)
+    elif mode == "runes":
+        out += _format_runes(report)
     else:
-        best = cands[0] if cands else None
+        if mode in ("unique", "corruption"):
+            lines, best = _format_table(
+                report, "Unique" if mode == "unique" else "Corruption implicit"
+            )
+        else:
+            lines, best = _format_rare(report)
+        out += lines
         if best:
-            out.append(
-                f"**{best['name']}**: {best['dps']:,} DPS ({_pct(best['dps_change_pct'])}), "
-                f"{best['ehp']:,} EHP, {'valid' if best['valid'] else 'FAILS: ' + best['reject']}."
+            if best["dps"] <= base.get("dps", 0):
+                out += [
+                    "",
+                    "No valid candidate beats the current item's DPS; the best one is below.",
+                ]
+            out += _item_block(
+                "Item text of the best valid candidate (paste into PoB: Items > Create custom):",
+                best["text"],
             )
-        steps = report.get("steps") or []
-        if steps:
-            out += ["", "Affixes added (greedy order):"]
-            for s in steps:
-                out.append(
-                    f"- {s['type']}: {' / '.join(s['added'])} -> {s['dps']:,} DPS, {s['ehp']:,} EHP"
-                )
-        single = report.get("single_affix_top") or []
-        if single:
-            out += ["", "Best single affixes on a blank item:"]
-            for s in single:
-                out.append(f"- {s['type']}: {' / '.join(s['lines'])} -> {s['dps']:,} DPS")
-        if best and not best["valid"]:
-            best = None
-    if best:
-        if best["dps"] <= base.get("dps", 0):
-            out += ["", "No valid candidate beats the current item's DPS; the best one is below."]
-        out += [
-            "",
-            "Item text of the best valid candidate (paste into PoB: Items > Create custom):",
-            "```",
-            best["text"],
-            "```",
-        ]
-    else:
-        out += ["", "No candidate passes the rules for this slot."]
+        else:
+            out += ["", "No candidate passes the rules for this slot."]
     if report.get("restored") is False:
         out += ["", f"Warning: the original build was not reloaded: {report.get('restore_error')}"]
     return "\n".join(out)

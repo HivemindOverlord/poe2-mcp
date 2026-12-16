@@ -1,8 +1,8 @@
 """
 Tests for src/optimizer/gear_upgrade.py (best item for one gear slot).
 
-Everything runs without PoB: small fake Data/ files (Uniques, ModItem, Bases)
-in tmp_path and a fake PoBClient whose outputs come from the item text in the
+Everything runs without PoB: small fake Data/ files (Uniques, ModItem,
+ModJewel, ModRunes, ModCorrupted, Bases) in tmp_path and a fake PoBClient whose outputs come from the item text in the
 loaded build. The live test starts its own headless PoB on port 49200+ and is
 skipped unless POE2_MCP_RUN_HEADLESS=1 and POE2_MCP_GEAR_TEST_XML is set.
 """
@@ -180,6 +180,180 @@ MOD_LINES = [
 ]
 MOD_ITEM = "-- generated\nreturn {\n" + "\n".join(MOD_LINES) + "\n}\n"
 
+BASES_JEWEL = """itemBases["Metadata/Items/Jewels/JewelInt"] = {
+	name = "Sapphire",
+	type = "Jewel",
+	tags = { default = true, intjewel = true, jewel = true, },
+	implicitModTypes = { },
+	req = { },
+}
+"""
+
+BASES_HELMET = """itemBases["Metadata/Items/Armours/Helmets/Hat1"] = {
+	name = "Iron Hat",
+	type = "Helmet",
+	subType = "Armour",
+	tags = { armour = true, default = true, helmet = true, str_armour = true, },
+	armour = { Armour = 50, },
+	req = { },
+}
+"""
+
+BASES_MISC = """itemBases["Metadata/Items/Wands/Wand1"] = {
+	name = "Twig Wand",
+	type = "Wand",
+	tags = { default = true, onehand = true, wand = true, },
+	req = { },
+}
+itemBases["Metadata/Items/Shields/Buckler1"] = {
+	name = "Leather Buckler",
+	type = "Shield",
+	subType = "Evasion",
+	tags = { armour = true, buckler = true, default = true, shield = true, },
+	armour = { Evasion = 20, },
+	req = { },
+}
+itemBases["Metadata/Items/Staves/Warstaff1"] = {
+	name = "Long Quarterstaff",
+	type = "Staff",
+	subType = "Warstaff",
+	tags = { default = true, twohand = true, warstaff = true, },
+	weapon = { PhysicalMin = 7, PhysicalMax = 12, },
+	req = { },
+}
+"""
+
+MOD_JEWEL = (
+    "return {\n"
+    + "\n".join(
+        [
+            _mod(
+                "JSpell",
+                "Prefix",
+                "(10-15)% increased Spell Damage",
+                1,
+                "JSpell",
+                ["intjewel", "jewel"],
+                [1, 0],
+            ),
+            # one mod, two lines: big damage for 6% of the build's defences
+            _mod(
+                "JGlass",
+                "Prefix",
+                '(40-50)% increased Spell Damage", "(6-6)% reduced Defences',
+                1,
+                "JGlass",
+                ["intjewel", "jewel"],
+                [1, 0],
+            ),
+            _mod("JStrOnly", "Prefix", "+(80-90) to maximum Life", 1, "JLife", ["strjewel"], [1]),
+            _mod(
+                "JCast",
+                "Suffix",
+                "(4-6)% increased Cast Speed",
+                1,
+                "JCast",
+                ["intjewel", "jewel"],
+                [1, 0],
+            ),
+            _mod("JInt", "Suffix", "+(5-8) to Intelligence", 1, "JInt", ["jewel"], [1]),
+        ]
+    )
+    + "\n}\n"
+)
+
+
+def _rune(name: str, keys: List[str], line: str, *flags: str, typ: str = "Rune") -> str:
+    body = "".join(
+        f'\t\t["{k}"] = {{\n\t\t\t\ttype = "{typ}",\n\t\t\t\t"{line}",\n'
+        + "".join(f"\t\t\t\t{f},\n" for f in flags)
+        + "\t\t},\n"
+        for k in keys
+    )
+    return f'\t["{name}"] = {{\n{body}\t}},\n'
+
+
+MOD_RUNES = (
+    "return {\n"
+    + _rune(
+        "Spell Rune",
+        ["helmet"],
+        "10% increased Spell Damage",
+        "canSocketInUniqueItems = true",
+        "canSocketInCorruptedSanctified = true",
+    )
+    + _rune(
+        "Big Spell Rune",
+        ["armour"],
+        "30% increased Spell Damage",
+        "canSocketInCorruptedSanctified = true",
+    )
+    + _rune(
+        "Solo Core",
+        ["helmet"],
+        "40% increased Spell Damage",
+        "limit = 1",
+        "canSocketInUniqueItems = true",
+        typ="SoulCore",
+    )
+    + _rune("Glass Rune", ["helmet"], "60% increased Spell Damage", "canSocketInUniqueItems = true")
+    + _rune(
+        "Crafter's Rune",
+        ["helmet"],
+        "Can have 1 additional Crafted Modifier",
+        "canSocketInUniqueItems = true",
+    )
+    + _rune("Wand Rune", ["wand"], "90% increased Spell Damage")
+    + "}\n"
+)
+
+MOD_CORRUPTED = (
+    "return {\n"
+    + "\n".join(
+        [
+            _mod(
+                "CSpell1",
+                "Corrupted",
+                "(15-20)% increased Spell Damage",
+                1,
+                "CSpell",
+                ["ring", "default"],
+                [1, 0],
+            ),
+            _mod(
+                "CSpell2",
+                "Corrupted",
+                "(50-60)% increased Spell Damage",
+                90,
+                "CSpell",
+                ["ring", "default"],
+                [1, 0],
+            ),
+            _mod(
+                "CLife",
+                "Corrupted",
+                "+(20-30) to maximum Life",
+                1,
+                "CLife",
+                ["ring", "default"],
+                [1, 0],
+            ),
+            _mod(
+                "CNoRing",
+                "Corrupted",
+                "(5-9)% increased Cast Speed",
+                1,
+                "CCast",
+                ["ring", "focus"],
+                [0, 1],
+            ),
+            # a prefix in the same file is not a corruption
+            _mod("CPrefix", "Prefix", "+(1-2) to Strength", 1, "CStr", ["ring"], [1]),
+        ]
+    )
+    + "\n}\n"
+)
+
 
 @pytest.fixture
 def data_dir(tmp_path: Path) -> Path:
@@ -192,6 +366,12 @@ def data_dir(tmp_path: Path) -> Path:
     (d / "Bases" / "ring.lua").write_text(BASES_RING, encoding="utf-8")
     (d / "Bases" / "focus.lua").write_text(BASES_FOCUS, encoding="utf-8")
     (d / "ModItem.lua").write_text(MOD_ITEM, encoding="utf-8")
+    (d / "Bases" / "jewel.lua").write_text(BASES_JEWEL, encoding="utf-8")
+    (d / "Bases" / "helmet.lua").write_text(BASES_HELMET, encoding="utf-8")
+    (d / "Bases" / "misc.lua").write_text(BASES_MISC, encoding="utf-8")
+    (d / "ModJewel.lua").write_text(MOD_JEWEL, encoding="utf-8")
+    (d / "ModRunes.lua").write_text(MOD_RUNES, encoding="utf-8")
+    (d / "ModCorrupted.lua").write_text(MOD_CORRUPTED, encoding="utf-8")
     return d
 
 
@@ -237,16 +417,24 @@ Implicits: 1
 """
 
 
-def build_xml(slots: Dict[str, str]) -> str:
-    """A minimal PoB build: one item set, the given slot -> item text."""
+def build_xml(slots: Dict[str, str], jewels: Optional[List[str]] = None) -> str:
+    """A minimal PoB build: one item set, the given slot -> item text; ``jewels`` are
+    socketed in the passive tree (item ids 51, 52, ... on nodes 101, 102, ...)."""
     items = []
     slot_els = []
     for n, (slot, text) in enumerate(slots.items(), 1):
         items.append(f'<Item id="{n}">{text}</Item>')
         slot_els.append(f'<Slot name="{slot}" itemId="{n}"/>')
     slot_els.append('<Slot name="Weapon 2 Swap" itemId="0"/>')
+    sockets = []
+    for k, text in enumerate(jewels or [], 1):
+        items.append(f'<Item id="{50 + k}">{text}</Item>')
+        sockets.append(f'<Socket nodeId="{100 + k}" itemId="{50 + k}"/>')
+    sockets.append('<Socket nodeId="199" itemId="0"/>')
     return (
         '<PathOfBuilding2><Build level="90"/>'
+        '<Tree activeSpec="1"><Spec title="Main"><Sockets>'
+        f'{"".join(sockets)}</Sockets></Spec></Tree>'
         f'<Items activeItemSet="1">{"".join(items)}'
         f'<ItemSet id="1">{"".join(slot_els)}</ItemSet></Items>'
         "</PathOfBuilding2>"
@@ -266,16 +454,35 @@ def _max_roll(line: str) -> float:
     return float(m.group(1)) if m else 0.0
 
 
+# Fake rune effects (PoB rebuilds rune mods from the "Rune:" names): spell damage, defences lost.
+RUNE_EFFECTS = {
+    "Spell Rune": (10, 0),
+    "Big Spell Rune": (30, 0),
+    "Solo Core": (40, 0),
+    "Glass Rune": (60, 6),
+    "Crafter's Rune": (500, 0),  # huge, but it changes the item's crafted-mod allowance
+    "Wand Rune": (900, 0),
+}
+
+
 def fake_outputs(xml_text: str) -> Dict[str, float]:
-    """Toy calc: spell damage and cast speed scale DPS, life/ES give EHP, Glass Loop halves EHP."""
+    """Toy calc: spell damage and cast speed scale DPS, life/ES give EHP, Glass Loop halves
+    EHP, each "N% reduced Defences" (item line or Glass Rune) cuts EHP by N%."""
     root = ET.fromstring(xml_text)
     spell = cast = life = es = 0.0
     glass = False
     strength = 0.0
+    defence_mult = 1.0
     for item in root.iter("Item"):
         for line in (item.text or "").splitlines():
             line = re.sub(r"^(\{[^}]*\})+", "", line.strip())
-            if "Spell Damage" in line:
+            if line.startswith("Rune:"):
+                dmg, lost = RUNE_EFFECTS.get(line[5:].strip(), (0, 0))
+                spell += dmg
+                defence_mult *= 1 - lost / 100
+            elif "reduced Defences" in line:
+                defence_mult *= 1 - _max_roll(line) / 100
+            elif "Spell Damage" in line:
                 spell += _max_roll(line)
             elif "Cast Speed" in line:
                 cast += _max_roll(line)
@@ -290,7 +497,7 @@ def fake_outputs(xml_text: str) -> Dict[str, float]:
     ehp = 1000 + 10 * life + 5 * es
     return {
         "CombinedDPS": 1000 * (1 + spell / 100) * (1 + cast / 100),
-        "TotalEHP": ehp * (0.5 if glass else 1.0),
+        "TotalEHP": ehp * (0.5 if glass else 1.0) * defence_mult,
         "Life": 500 + life,
         "EnergyShield": es,
         "Str": 50 + strength,
@@ -682,6 +889,249 @@ def test_from_install_uses_resolved_tree(monkeypatch, data_dir):
 
 
 # ---------------------------------------------------------------------------
+# jewel_ceiling / runes / corruption
+# ---------------------------------------------------------------------------
+
+OLD_JEWEL = """
+Rarity: RARE
+Old Gem
+Sapphire
+Item Level: 70
+Implicits: 0
+5% increased Cast Speed
+"""
+UNIQUE_JEWEL = """
+Rarity: UNIQUE
+Prism of Thought
+Sapphire
+Implicits: 0
++10 to Intelligence
+"""
+HELMET_ITEM = """
+Rarity: RARE
+Storm Crown
+Iron Hat
+Item Level: 82
+Quality: 20
+Sockets: S S S
+Rune: Spell Rune
+Rune: Crafter's Rune
+Rune: Spell Rune
+Implicits: 0
++10 to maximum Life
+"""
+
+
+def test_parse_bases_subtype_and_stat_blocks(data):
+    hat = data.bases["Iron Hat"]
+    assert hat["subType"] == "Armour" and hat["armour"] and not hat["weapon"]
+    assert data.bases["Sapphire"]["type"] == "Jewel"
+
+
+def test_socket_augment_types_per_pob(data):
+    assert gu.socket_augment_types(data.bases["Iron Hat"]) == ("armour", "helmet")
+    assert gu.socket_augment_types(data.bases["Twig Wand"]) == ("caster", "wand")
+    assert gu.socket_augment_types(data.bases["Leather Buckler"]) == ("armour", "buckler")
+    assert gu.socket_augment_types(data.bases["Long Quarterstaff"]) == ("weapon", "quarterstaff")
+    assert gu.socket_augment_types(data.bases["Gold Ring"]) == (None, "ring")
+
+
+def test_parse_runes(data):
+    runes = data.runes()
+    assert set(runes) == {
+        "Spell Rune",
+        "Big Spell Rune",
+        "Solo Core",
+        "Glass Rune",
+        "Crafter's Rune",
+        "Wand Rune",
+    }
+    assert runes["Spell Rune"]["keys"] == {"helmet"}
+    assert runes["Spell Rune"]["unique_ok"] and runes["Spell Rune"]["corrupted_ok"]
+    assert not runes["Big Spell Rune"]["unique_ok"]
+    assert runes["Solo Core"]["limit"] == 1 and runes["Spell Rune"]["limit"] is None
+    assert runes["Crafter's Rune"]["structural"]
+    assert not runes["Glass Rune"]["structural"]
+
+
+def test_jewel_and_corruption_pools(data):
+    jewel = data.affix_pool("Sapphire", mod_file="ModJewel.lua")
+    assert set(jewel) == {"JSpell", "JGlass", "JCast", "JInt"}  # strjewel-only Life excluded
+    assert jewel["JGlass"]["lines"] == [
+        "(40-50)% increased Spell Damage",
+        "(6-6)% reduced Defences",
+    ]
+    corr = data.affix_pool("Gold Ring", mod_file="ModCorrupted.lua", types=("Corrupted",))
+    # level-90 tier is above ilvl 86; ring weight 0 blocks Cast; the Prefix row is not read
+    assert set(corr) == {"CSpell", "CLife"}
+    assert corr["CSpell"]["lines"] == ["(15-20)% increased Spell Damage"]
+    with pytest.raises(gu.GearSearchError, match="not found"):
+        data.mod_file("ModNothing.lua")
+
+
+def test_item_text_helpers():
+    assert gu.item_runes(HELMET_ITEM) == ["Spell Rune", "Crafter's Rune", "Spell Rune"]
+    new = gu.set_runes(HELMET_ITEM, ["Glass Rune", "Crafter's Rune", "Solo Core"])
+    assert gu.item_runes(new) == ["Glass Rune", "Crafter's Rune", "Solo Core"]
+    assert "+10 to maximum Life" in new
+    assert gu.is_corrupted(FOCUS_ITEM) and not gu.is_corrupted(RING_ITEM)
+    assert gu.is_corrupted("Rarity: RARE\nX\nGold Ring\nMirrored")
+    text = gu.corrupted_item_text(RING_ITEM, ["(15-20)% increased Spell Damage"])
+    lines = text.strip().splitlines()
+    assert lines[4:8] == [
+        "Implicits: 2",
+        "13% increased Rarity of Items found",
+        "{range:1}(15-20)% increased Spell Damage",
+        "+10 to maximum Life",
+    ]
+    assert lines[-1] == "Corrupted"
+    with pytest.raises(gu.GearSearchError, match="Implicits"):
+        gu.corrupted_item_text("Rarity: RARE\nX\nGold Ring", ["a"])
+
+
+def test_tree_jewels_and_with_item_id():
+    xml = build_xml({"Ring 1": RING_ITEM}, jewels=[OLD_JEWEL, UNIQUE_JEWEL])
+    found = gu.tree_jewels(xml)
+    assert [(i, n) for i, n, _ in found] == [("51", "101"), ("52", "102")]
+    new = gu.with_item_id(xml, "51", "\nRarity: RARE\nNew\nSapphire\n")
+    assert "New" in gu.tree_jewels(new)[0][2]
+    assert "Miracle Knuckle" in gu.slot_item_text(new, "Ring 1")
+
+
+def test_jewel_ceiling_floor_does_not_drift(data):
+    """Jewel 1 takes the glass prefix (EHP 94% of start: valid). The same prefix on
+    jewel 2 would leave 88% of the start, which only passes against the drifted
+    state (94% * 0.9 = 84.6%); the floor stays at the start, so jewel 2 does not take it."""
+    xml = build_xml({"Ring 1": RING_ITEM}, jewels=[OLD_JEWEL, OLD_JEWEL, UNIQUE_JEWEL])
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(
+        client, "", "jewel_ceiling", 10, data=data, measurer=make_measurer(client)
+    )
+    assert rep["slot"] == "Tree jewels" and rep["current_item"] is None
+    first, second = rep["candidates"]
+    assert first["item_id"] == "51" and second["item_id"] == "52"  # step order kept
+    assert first["upgraded"] and "reduced Defences" in first["text"]
+    assert second["upgraded"] and "reduced Defences" not in second["text"]
+    # only the glass prefix was left for the 4th affix: greedy leaves that slot open
+    assert len(second["affixes"]) == 3
+    assert rep["skipped"] == [{"item_id": "53", "name": "Prism of Thought", "reason": "not a rare"}]
+    base_ehp = rep["base"]["ehp"]
+    assert rep["final"]["valid"] and rep["final"]["ehp"] >= base_ehp * 0.9
+    assert rep["final"]["dps"] > rep["base"]["dps"]
+    assert client.loaded == xml  # original build restored
+    md = gu.format_gear_report(rep)
+    assert "Tree jewels (jewel_ceiling)" in md and "Jewel 51 (tree node 101)" in md
+
+
+def test_jewel_ceiling_keeps_better_jewel(data):
+    best_jewel = OLD_JEWEL.replace("5% increased Cast Speed", "900% increased Spell Damage")
+    xml = build_xml({"Ring 1": RING_ITEM}, jewels=[best_jewel])
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(
+        client, "Helmet", "jewel_ceiling", data=data, measurer=make_measurer(client)
+    )
+    assert not rep["candidates"][0]["upgraded"]
+    assert rep["final"]["dps"] == rep["base"]["dps"]
+    assert "No re-rolled jewel beats" in gu.format_gear_report(rep)
+
+
+def test_jewel_ceiling_without_jewels(data):
+    client = FakeClient(open_xml=build_xml({"Ring 1": RING_ITEM}))
+    with pytest.raises(gu.GearSearchError, match="No jewels"):
+        gu.find_gear_upgrade(client, "", "jewel_ceiling", data=data, measurer=make_measurer(client))
+    assert client.loaded == client.open_xml
+
+
+def test_runes_lock_structural_and_floor_does_not_drift(data):
+    """Socket 1 takes Glass Rune (60 dmg, EHP 94% of start). Socket 3 would take a second
+    Glass Rune (88% of start, valid only against the drifted state): it must take the
+    best rune that keeps the start's floor instead (Solo Core, 40). Crafter's Rune is
+    locked; Wand Rune does not fit a helmet; Big Spell Rune (armour) does."""
+    xml = build_xml({"Helmet": HELMET_ITEM, "Ring 1": RING_ITEM})
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(client, "Helmet", "runes", data=data, measurer=make_measurer(client))
+    socks = rep["sockets"]
+    assert socks[0]["after"] == "Glass Rune"
+    assert socks[1] == {
+        "socket": 2,
+        "before": "Crafter's Rune",
+        "after": "Crafter's Rune",
+        "locked": True,
+    }
+    assert socks[2]["after"] == "Solo Core"
+    assert rep["rune_categories"] == ["armour", "helmet"]
+    assert rep["rune_pool"] == 4  # Spell, Big Spell, Solo, Glass (no Crafter's, no Wand)
+    row = rep["candidates"][0]
+    assert row["valid"] and row["runes"] == ["Glass Rune", "Crafter's Rune", "Solo Core"]
+    assert gu.item_runes(row["text"]) == row["runes"]
+    assert client.loaded == xml
+    md = gu.format_gear_report(rep)
+    assert "locked" in md and "Rune: Solo Core" in md
+
+
+def test_runes_respect_limit_unique_and_lock(data):
+    """Solo Core (limit 1) already sits in the gloves; the helmet is unique, so Big Spell
+    Rune (no unique sockets) is out. A structural rune is never swapped in."""
+    unique_hat = HELMET_ITEM.replace("Rarity: RARE", "Rarity: UNIQUE")
+    gloves = "\nRarity: RARE\nGrip\nIron Hat\nSockets: S\nRune: Solo Core\nImplicits: 0\n"
+    xml = build_xml({"Helmet": unique_hat, "Gloves": gloves})
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(client, "Helmet", "runes", data=data, measurer=make_measurer(client))
+    runes = rep["candidates"][0]["runes"]
+    assert runes[1] == "Crafter's Rune"
+    assert "Solo Core" not in runes and "Big Spell Rune" not in runes
+    assert runes[0] == "Glass Rune" and runes[2] == "Spell Rune"
+
+
+def test_runes_need_sockets(data):
+    client = FakeClient(open_xml=build_xml({"Ring 1": RING_ITEM}))
+    with pytest.raises(gu.GearSearchError, match="no rune sockets"):
+        gu.find_gear_upgrade(client, "Ring 1", "runes", data=data, measurer=make_measurer(client))
+
+
+def test_corruption_mode(data):
+    xml = build_xml({"Ring 1": RING_ITEM})
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(
+        client, "Ring 1", "corruption", 5, data=data, measurer=make_measurer(client)
+    )
+    assert rep["pool"] == 2 and rep["tried"] == 2
+    best = rep["candidates"][0]
+    assert best["implicit"] == ["(15-20)% increased Spell Damage"]
+    assert best["dps"] == 1200 and best["valid"]
+    assert "Implicits: 2" in best["text"] and best["text"].endswith("Corrupted")
+    assert client.loaded == xml
+    md = gu.format_gear_report(rep)
+    assert "Corruption implicit" in md and "(15-20)% increased Spell Damage" in md
+
+
+def test_corruption_refuses_corrupted_item(data):
+    client = FakeClient(open_xml=build_xml({"Weapon 2": FOCUS_ITEM}))
+    with pytest.raises(gu.GearSearchError, match="already corrupted"):
+        gu.find_gear_upgrade(
+            client, "Weapon 2", "corruption", data=data, measurer=make_measurer(client)
+        )
+    assert client.loaded == client.open_xml
+
+
+def test_corruption_floor_uses_start_build(data, monkeypatch):
+    """A corruption that costs EHP below 90% of the start is rejected."""
+    corr = MOD_CORRUPTED.replace(
+        '"+(20-30) to maximum Life"',
+        '"(80-90)% increased Spell Damage", "(20-20)% reduced Defences"',
+    )
+    (data.data_dir / "ModCorrupted.lua").write_text(corr, encoding="utf-8")
+    fresh = gu.PoBItemData(data.data_dir)
+    client = FakeClient(open_xml=build_xml({"Ring 1": RING_ITEM}))
+    rep = gu.find_gear_upgrade(
+        client, "Ring 1", "corruption", data=fresh, measurer=make_measurer(client)
+    )
+    glass = next(r for r in rep["candidates"] if "reduced Defences" in r["name"])
+    assert not glass["valid"] and glass["reject"] == "EHP below 90% of current"
+    assert rep["candidates"][0]["valid"]
+
+
+# ---------------------------------------------------------------------------
 # MCP handler (no PoB)
 # ---------------------------------------------------------------------------
 
@@ -704,6 +1154,12 @@ async def test_handler_reports_unreachable(monkeypatch):
     assert "not reachable" in out[0].text
 
 
+def test_tool_schema_lists_new_modes():
+    from src import mcp_server
+
+    assert {"jewel_ceiling", "runes", "corruption"} <= set(mcp_server.GEAR_UPGRADE_MODES)
+
+
 # ---------------------------------------------------------------------------
 # Live (own headless PoB on 49200+)
 # ---------------------------------------------------------------------------
@@ -724,5 +1180,30 @@ def test_live_gear_upgrade_unique():
         rep = gu.find_gear_upgrade(PoBClient(port=port, timeout=60), slot, "unique", xml_text=xml)
         assert rep["base"]["dps"] > 0
         assert rep["tried"] > 0
+    finally:
+        headless.stop_headless(port)
+
+
+@pytest.mark.skipif(
+    os.environ.get("POE2_MCP_RUN_HEADLESS") != "1" or not os.environ.get("POE2_MCP_GEAR_TEST_XML"),
+    reason="launches a real headless PoB; set POE2_MCP_RUN_HEADLESS=1 and POE2_MCP_GEAR_TEST_XML",
+)
+def test_live_gear_upgrade_corruption():
+    """Corruption mode on an uncorrupted slot (POE2_MCP_GEAR_TEST_SLOT, default Ring 1)."""
+    from src.pob import headless
+    from src.pob.client import PoBClient
+
+    xml = Path(os.environ["POE2_MCP_GEAR_TEST_XML"]).read_text(encoding="utf-8")
+    slot = os.environ.get("POE2_MCP_GEAR_TEST_SLOT", "Ring 1")
+    port = headless.start_headless(int(os.environ.get("POE2_MCP_HEADLESS_TEST_PORT", "49201")))
+    try:
+        rep = gu.find_gear_upgrade(
+            PoBClient(port=port, timeout=60), slot, "corruption", xml_text=xml
+        )
+        assert rep["tried"] == rep["pool"] > 0
+        best = rep["candidates"][0]
+        assert best["text"].endswith("Corrupted")
+        if best["valid"]:
+            assert best["dps"] > 0
     finally:
         headless.stop_headless(port)

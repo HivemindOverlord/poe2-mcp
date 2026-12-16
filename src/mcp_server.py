@@ -1012,17 +1012,24 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="pob_find_gear_upgrade",
                     description=(
-                        "Find the best item upgrade for ONE gear slot of the build open in a "
-                        "running Path of Building: swaps candidate items into the slot, reloads, "
-                        "and ranks them by PoB's own DPS for the main skill. Modes: 'unique' (every "
-                        "unique PoB knows for the slot's item class, rolls at max, the slot's runes "
-                        "kept), 'rare_ceiling' (best-case rare on the slot's base: greedy 3 prefixes "
-                        "+ 3 suffixes, best tier <= ilvl 86, max rolls), 'reroll_keep_specials' "
-                        "(re-roll only the plain affixes of the slot's rare, keep fractured/"
-                        "desecrated/crafted lines). A candidate is valid only if EHP stays >= 90% "
-                        "of the current build, no new attribute shortfall appears, and skill costs "
-                        "stay sustained. Slow: about 1 s per PoB load; 'unique' tries 20-80 "
-                        "items, the rare modes 100-300 loads (2-5 minutes). Reloads the "
+                        "Find the best item upgrade for ONE gear slot (or the tree jewels) of the "
+                        "build open in a running Path of Building: swaps candidate items in, "
+                        "reloads, and ranks them by PoB's own DPS for the main skill. Modes: "
+                        "'unique' (every unique PoB knows for the slot's item class, rolls at max, "
+                        "the slot's runes kept), 'rare_ceiling' (best-case rare on the slot's base: "
+                        "greedy 3 prefixes + 3 suffixes, best tier <= ilvl 86, max rolls), "
+                        "'reroll_keep_specials' (re-roll only the plain affixes of the slot's rare, "
+                        "keep fractured/desecrated/crafted lines), 'jewel_ceiling' (every rare "
+                        "jewel in the passive tree re-rolled to 2 prefixes + 2 suffixes, one at a "
+                        "time, kept only if it beats the old jewel; slot not needed), 'runes' "
+                        "(best rune/soul core/idol per socket of the slot's item, one socket at a "
+                        "time; runes that change the item's crafted-mod/affix allowance are "
+                        "locked), 'corruption' (every corruption implicit the slot's uncorrupted "
+                        "base can roll, added as an extra implicit). A candidate is valid only if, "
+                        "against the build as it was before the search, EHP stays >= 90%, no new "
+                        "attribute shortfall appears, and skill costs stay sustained. Slow: about "
+                        "1 s per PoB load; 'unique'/'corruption' 10-80 loads, 'runes' 20-150, the "
+                        "rare modes 100-300, 'jewel_ceiling' about 100 per jewel. Reloads the "
                         "original build at the end."
                     ),
                     inputSchema={
@@ -1031,7 +1038,7 @@ class PoE2BuildOptimizerMCP:
                             "slot": {
                                 "type": "string",
                                 "enum": list(GEAR_UPGRADE_SLOTS),
-                                "description": "PoB gear slot to upgrade",
+                                "description": "PoB gear slot to upgrade (required except for mode 'jewel_ceiling')",
                             },
                             "mode": {
                                 "type": "string",
@@ -1042,14 +1049,14 @@ class PoE2BuildOptimizerMCP:
                             "top_n": {
                                 "type": "integer",
                                 "default": 10,
-                                "description": "Candidates listed (unique mode) or best single affixes listed (rare modes)",
+                                "description": "Candidates listed (unique/corruption modes) or best single affixes listed (rare modes)",
                             },
                             "port": {
                                 "type": "integer",
                                 "description": "Bridge port (default: auto-detect the GUI bridge on 49085-49088; pass a headless PoB's port to use that)",
                             },
                         },
-                        "required": ["slot"],
+                        "required": [],
                     },
                 ),
                 # System Tools
