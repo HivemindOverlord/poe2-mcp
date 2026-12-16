@@ -192,6 +192,27 @@ The pump is per bridge port. With two PoB instances open (the addon falls back f
 
 On other platforms, or for clients other than `PoBClient`, keep PoB in the foreground while the `pob_*` tools run.
 
+### Headless mode (no window)
+
+The frame pump cannot wake PoB while another app (a game) has focus: SimpleGraphic stalls completely. Headless mode avoids the GUI entirely. It runs PoB's own Lua calc code in the install's LuaJIT (`lua51.dll`) with no window and loops `OnFrame` every 10 ms, so the bridge always answers. Results match the GUI.
+
+```bash
+python -m src.pob.headless --port 49100      # from the repo root; runs until stopped
+```
+
+```python
+from src.pob.client import PoBClient
+client = PoBClient.start_headless(port=49100)  # returns once the bridge answers ping
+client.load_build(xml=build_xml)
+client.get_calcs()["CombinedDPS"]
+```
+
+- It reads the installed PoB and never modifies it. The first run copies PoB's Lua tree (about 450 MB) to `cache/pob_headless/tree`; later runs reuse it until PoB updates (`manifest.xml` changes). `POE2_MCP_POB_HEADLESS_CACHE` moves it.
+- The copy's `config.lua` takes its port from `POB_BRIDGE_PORT`, so several headless copies can run side by side on different ports. The GUI add-on keeps 49085, and headless refuses 49085-49088.
+- `src/pob/headless.py` also needs upstream PoB's `_SimpleGraphic.def.lua` (headless API stubs, MIT). Packaged releases do not ship it. It is looked up in the install, then `POB_SIMPLEGRAPHIC_DEF`, then known PoB source checkouts. If none has it, clone PathOfBuilding-PoE2 and point `POB_SIMPLEGRAPHIC_DEF` at its `src/_SimpleGraphic.def.lua`.
+- A headless PoB started by `start_headless` stops when the starting Python process exits, or with `stop_headless(port)`. Its log is `cache/pob_headless/headless_<port>.log`.
+- No update checks or network access run from the headless copy. Windows only (it uses the packaged PoB's DLLs).
+
 ### A PoB update needs one extra restart
 
 A PoB update replaces `src/Launch.lua`, which removes the addon's loader line. The addon files in `src/Addons/MCPBridge/` stay, but PoB no longer loads them, so the bridge is unreachable after the update.

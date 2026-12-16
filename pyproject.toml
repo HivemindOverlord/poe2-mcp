@@ -130,6 +130,7 @@ python_functions = ["test_*"]
 # requires_game_data)"` instead of the keyword selector in ci.yml.
 markers = [
     "network: needs internet (poe.ninja / official PoE API)",
+    "pob_headless: launches a real headless Path of Building (skipped unless POE2_MCP_RUN_HEADLESS=1)",
     "pob_required: needs a live Path of Building running with the bridge addon",
     "requires_game_data: needs extracted .datc64 game data / a populated DB",
 ]

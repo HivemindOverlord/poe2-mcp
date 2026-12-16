@@ -158,6 +158,37 @@ class PoBClient:
                 return client
         return None
 
+    @classmethod
+    def start_headless(
+        cls,
+        port: Optional[int] = None,
+        timeout: float = 30.0,
+        startup_timeout: float = 120.0,
+        **kwargs,
+    ) -> "PoBClient":
+        """
+        Opt-in: start a headless PoB bridge (no window, see src/pob/headless.py)
+        and return a client for it. The GUI path (find_bridge, 49085) is unchanged.
+
+        Args:
+            port: Headless bridge port (default 49100; 49085-49088 are refused).
+            timeout: Socket timeout of the returned client.
+            startup_timeout: Seconds to wait for the bridge to answer ping.
+            **kwargs: Passed to headless.start_headless (pob_path, cache_dir).
+
+        Raises:
+            headless.HeadlessError: PoB not installed, port busy, or startup failed.
+        """
+        try:
+            from . import headless
+        except ImportError:  # direct execution
+            from src.pob import headless
+
+        started = headless.start_headless(
+            port or headless.DEFAULT_HEADLESS_PORT, timeout=startup_timeout, **kwargs
+        )
+        return cls(port=started, timeout=timeout)
+
     def is_connected(self) -> bool:
         """Check if PoB is running and responsive."""
         try:
