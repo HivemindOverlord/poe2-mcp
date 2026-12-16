@@ -573,7 +573,7 @@ poe2-mcp/
 │       └── manager.py
 ├── data/                  # Game data files
 │   ├── psg_passive_nodes.json
-│   ├── poe2_support_gems_database.json
+│   ├── game/              # 1.0 canonical datasets (gems, tree, mods, items)
 │   └── poe2_mods_extracted.json
 └── tests/                 # Test suite
 ```

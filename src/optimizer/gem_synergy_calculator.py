@@ -33,6 +33,16 @@ from sqlalchemy import select
 
 logger = logging.getLogger(__name__)
 
+# PoB-derived 1.0 skill data (statSets with constantStats / effectiveness),
+# git-tracked under data/game/ (PoB oracle 76a451c47, see its metadata_v2.json).
+SKILL_GEMS_V2_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "data"
+    / "game"
+    / "skill_gems"
+    / "skill_gems_v2.json"
+)
+
 
 # Support validation rules (gem family + skill types, all read from game
 # data) live in a lightweight sibling module so they can be unit-tested
@@ -55,6 +65,57 @@ def _normalize_gem_name(name: str) -> str:
     all compare equal.
     """
     return fold_name(name)
+
+
+def _alias_rank(skill_key: str) -> int:
+    """Lower wins a display-name alias: player gem < unique copy < other."""
+    key = skill_key.lower()
+    if not key.endswith("player"):
+        return 2
+    return 1 if key.startswith("unique") else 0
+
+
+def _top_level(levels: Dict[str, Any]) -> Dict[str, Any]:
+    """Level-20 row of a canonical ``levels`` map (or the highest below it)."""
+    if not isinstance(levels, dict) or not levels:
+        return {}
+    if "20" in levels:
+        return levels["20"] or {}
+    numeric = sorted((int(k) for k in levels if str(k).isdigit() and int(k) <= 20), reverse=True)
+    return (levels[str(numeric[0])] or {}) if numeric else {}
+
+
+def _gem_stats_from_record(display_name: str, record: Dict[str, Any]) -> "GemStats":
+    """GemStats from a FreshDataProvider active-skill record.
+
+    Canonical 1.0 records (data/game/skill_gems/skill_gems.json) carry cast
+    time and per-level crit, cost and base damage; level 20 is used, matching
+    the legacy spell database. Legacy complete_models records carry none of
+    these and keep the defaults.
+
+    ``tags`` stays empty on purpose: _get_compatible_supports treats a
+    tagless skill as matching only requirement-free supports (~22). Feeding
+    the real skill types in makes ~350 supports compatible with Fireball and
+    the exhaustive 5-of-N search in find_best_combinations would not finish.
+    Support applicability is checked by support_validation instead.
+    """
+    tags: List[str] = []
+    level = _top_level(record.get("levels") or {})
+    damage = level.get("base_damage") or {}
+    dmg_min = sum(v for k, v in damage.items() if "minimum" in k and isinstance(v, (int, float)))
+    dmg_max = sum(v for k, v in damage.items() if "maximum" in k and isinstance(v, (int, float)))
+    costs = level.get("costs") or {}
+    return GemStats(
+        name=display_name,
+        tags=tags,
+        base_damage_min=float(dmg_min),
+        base_damage_max=float(dmg_max),
+        cast_time=float(record.get("cast_time") or 1.0),
+        crit_chance=float(level.get("crit_chance") or 0.0),
+        damage_effectiveness=100.0,
+        mana_cost=float(costs.get("Mana") or 0),
+        spirit_cost=int(costs.get("Spirit") or 0),
+    )
 
 
 @dataclass
@@ -181,10 +242,15 @@ class GemSynergyCalculator:
         """
         Initialize calculator with gem databases.
 
-        Now uses FreshDataProvider as Single Source of Truth (SSoT).
-        Falls back to JSON files only if FreshDataProvider has no data.
+        Uses FreshDataProvider as Single Source of Truth (SSoT): 1.0 active
+        skills from data/game/skill_gems/skill_gems.json and supports from
+        data/game/support_gems/support_gems.json. Also loads
+        data/game/skill_gems/skill_gems_v2.json for constantStats
+        (conversions, built-in mods) and damage effectiveness.
 
-        NEW: Also loads PoB complete skills for constantStats (conversions, built-in mods, etc.)
+        ``spell_db_path`` / ``support_db_path`` load a legacy-format JSON
+        database only when passed explicitly. There is no implicit fallback:
+        the old data/poe2_*_gems_database.json files were 0.3-era.
         """
         self.spell_gems: Dict[str, GemStats] = {}
         self.support_gems: Dict[str, SupportGemEffect] = {}
@@ -194,28 +260,25 @@ class GemSynergyCalculator:
         self._spell_aliases: Dict[str, str] = {}
         self._support_aliases: Dict[str, str] = {}
         self._fresh_provider = get_fresh_data_provider()
-        self._pob_skills = {}  # Cache for PoB complete skills with constantStats
+        self._pob_skills = {}  # skill_gems_v2.json records (statSets/constantStats)
+        self._pob_name_owner: Dict[str, str] = {}  # lowercased name -> effect id
 
         # Try to load from FreshDataProvider first (SSoT)
         self._load_from_fresh_provider()
 
-        # Load PoB complete skills for enhanced data (constantStats, damage effectiveness, etc.)
-        self._load_pob_complete_skills()
+        # Load 1.0 PoB-derived skill data (constantStats, damage effectiveness)
+        self._load_skill_gems_v2()
 
-        # Fall back to JSON files if needed
-        if not self.spell_gems:
-            if spell_db_path is None:
-                spell_db_path = (
-                    Path(__file__).parent.parent.parent / "data" / "poe2_spell_gems_database.json"
-                )
+        # Explicitly supplied legacy-format databases only (no stale default).
+        if not self.spell_gems and spell_db_path is not None:
             self._load_spell_database(spell_db_path)
-
-        if not self.support_gems:
-            if support_db_path is None:
-                support_db_path = (
-                    Path(__file__).parent.parent.parent / "data" / "poe2_support_gems_database.json"
-                )
+        if not self.support_gems and support_db_path is not None:
             self._load_support_database(support_db_path)
+        if not self.spell_gems or not self.support_gems:
+            logger.warning(
+                "GemSynergyCalculator: no canonical gem data in data/game/ "
+                f"({len(self.spell_gems)} skills, {len(self.support_gems)} supports)"
+            )
 
         logger.info(
             f"Loaded {len(self.spell_gems)} spell gems and {len(self.support_gems)} support gems (SSoT: Fresh Game Data + PoB)"
@@ -232,26 +295,16 @@ class GemSynergyCalculator:
 
             key = skill_id.lower()
             display_name = skill_data.get("display_name") or skill_data.get("name") or skill_id
-            self.spell_gems[key] = GemStats(
-                name=display_name,
-                tags=[],  # Tags would need extraction from game files
-                base_damage_min=0,  # Damage values need grantedeffectsperlevel extraction
-                base_damage_max=0,
-                cast_time=1.0,
-                crit_chance=0.0,
-                damage_effectiveness=100.0,
-                mana_cost=0,
-                spirit_cost=0,
-            )
+            self.spell_gems[key] = _gem_stats_from_record(display_name, skill_data)
 
             # Alias by display name so callers can say "fireball", not
             # "fireballplayer". Player variants win over monster/boss skills
-            # that share the same display name (e.g. boss Fireballs).
+            # that share the same display name (e.g. boss Fireballs), and the
+            # base gem wins over a unique item's copy (UniqueEarthbound...Spark).
             name_key = _normalize_gem_name(display_name) if display_name != skill_id else ""
             if name_key and name_key != key:
-                is_player_variant = key.endswith("player")
                 existing = self._spell_aliases.get(name_key)
-                if existing is None or (is_player_variant and not existing.endswith("player")):
+                if existing is None or _alias_rank(key) < _alias_rank(existing):
                     self._spell_aliases[name_key] = key
 
         # Load support gems
@@ -517,19 +570,16 @@ class GemSynergyCalculator:
 
         return re.sub(r"\s+[IVX]+$", "", gem_name).strip()
 
-    def _load_pob_complete_skills(self):
+    def _load_skill_gems_v2(self, path: Optional[Path] = None):
         """
-        Load PoB complete skills data for enhanced gem information.
-        This provides constantStats (conversions, built-in modifiers), damage effectiveness, etc.
+        Load data/game/skill_gems/skill_gems_v2.json (1.0, PoB-derived) for
+        constantStats (conversions, built-in modifiers) and damage effectiveness.
+        Replaces the gitignored, pre-1.0 data/pob_complete_skills.json.
         """
         try:
-            pob_skills_path = (
-                Path(__file__).parent.parent.parent / "data" / "pob_complete_skills.json"
-            )
+            pob_skills_path = path or SKILL_GEMS_V2_PATH
             if not pob_skills_path.exists():
-                logger.warning(
-                    "pob_complete_skills.json not found, constantStats won't be available"
-                )
+                logger.warning("skill_gems_v2.json not found, constantStats won't be available")
                 return
 
             with open(pob_skills_path, "r", encoding="utf-8") as f:
@@ -541,17 +591,23 @@ class GemSynergyCalculator:
                     continue
 
                 self._pob_skills[skill_id.lower()] = skill_data
-                # Also index by name for easier lookup
+                # Also index by name for easier lookup. v2 also holds monster
+                # and minion skills sharing a player skill's name, so a
+                # player effect wins the name slot.
                 skill_name = skill_data.get("name", "")
                 if skill_name:
-                    self._pob_skills[skill_name.lower()] = skill_data
+                    name_key = skill_name.lower()
+                    existing_id = self._pob_name_owner.get(name_key)
+                    if existing_id is None or _alias_rank(skill_id.lower()) < _alias_rank(
+                        existing_id
+                    ):
+                        self._pob_name_owner[name_key] = skill_id.lower()
+                        self._pob_skills[name_key] = skill_data
 
-            logger.info(
-                f"Loaded {len(skills)} skills from PoB complete skills (with constantStats)"
-            )
+            logger.info(f"Loaded {len(skills)} skills from skill_gems_v2.json (with constantStats)")
 
-        except Exception as e:
-            logger.error(f"Failed to load PoB complete skills: {e}")
+        except (OSError, json.JSONDecodeError) as e:
+            logger.error(f"Failed to load skill_gems_v2.json: {e}")
 
     def get_skill_constant_stats(self, skill_name: str) -> List[Tuple[str, Any]]:
         """

@@ -6,17 +6,36 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 try:
-    from ..config import DATA_DIR
     from ..data.fresh_data_provider import get_fresh_data_provider
+    from .support_validation import support_applies, support_damage_multiplier
 except ImportError:
-    from src.config import DATA_DIR
     from src.data.fresh_data_provider import get_fresh_data_provider
+    from src.optimizer.support_validation import support_applies, support_damage_multiplier
 
 logger = logging.getLogger(__name__)
 
+# 1.0 PoB-derived skill data (per-level stats, statSets), git-tracked.
+SKILL_GEMS_V2_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "data"
+    / "game"
+    / "skill_gems"
+    / "skill_gems_v2.json"
+)
+
+# Coarse skill class -> skill types, used only when the skill's own types
+# are unknown (skill not found in data).
+_COARSE_SKILL_TYPES = {
+    "attack": {"Attack"},
+    "spell": {"Spell"},
+    "minion": {"Minion"},
+    "aura": {"Buff", "Persistent"},
+    "warcry": {"Warcry"},
+}
+
 
 class SkillOptimizer:
-    """Optimizes skill gem setups using fresh game data and PoB complete skill data"""
+    """Optimizes skill gem setups from the 1.0 data/game/ gem datasets"""
 
     def __init__(self, db_manager) -> None:
         self.db_manager = db_manager
@@ -26,34 +45,43 @@ class SkillOptimizer:
         self._fresh_provider = get_fresh_data_provider()
 
     async def _load_support_gems(self) -> Dict[str, Any]:
-        """Load support gems from JSON database (scraped data)"""
+        """Support gems from FreshDataProvider (data/game/support_gems/, 1.0)."""
         if self._support_gems_cache is not None:
             return self._support_gems_cache
-
-        try:
-            support_gems_path = DATA_DIR / "poe2_support_gems_database.json"
-            with open(support_gems_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                self._support_gems_cache = data.get("support_gems", {})
-                return self._support_gems_cache
-        except Exception as e:
-            logger.error(f"Failed to load support gems database: {e}")
-            return {}
+        self._support_gems_cache = self._fresh_provider.get_all_support_gems()
+        if not self._support_gems_cache:
+            logger.error("No support gems available from FreshDataProvider")
+        return self._support_gems_cache
 
     def _load_pob_skills(self) -> Dict[str, Any]:
-        """Load skill data from pob_complete_skills.json"""
+        """Load data/game/skill_gems/skill_gems_v2.json (1.0, PoB-derived)."""
         if self._pob_skills_cache is not None:
             return self._pob_skills_cache
 
         try:
-            pob_skills_path = DATA_DIR / "pob_complete_skills.json"
-            with open(pob_skills_path, "r", encoding="utf-8") as f:
+            with open(SKILL_GEMS_V2_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                self._pob_skills_cache = data.get("skills", {})
-                return self._pob_skills_cache
-        except Exception as e:
-            logger.error(f"Failed to load PoB skills database: {e}")
-            return {}
+            # Player effects first so a player skill wins a name match over
+            # a monster/minion skill of the same name.
+            skills = data.get("skills", {})
+            ordered = sorted(skills.items(), key=lambda kv: "player" not in kv[0].lower())
+            self._pob_skills_cache = dict(ordered)
+        except (OSError, json.JSONDecodeError) as e:
+            logger.error(f"Failed to load skill_gems_v2.json: {e}")
+            self._pob_skills_cache = {}
+        return self._pob_skills_cache
+
+    @staticmethod
+    def _level_row(levels: Any, gem_level: int) -> Dict[str, Any]:
+        """Per-level row; skill_gems_v2 lists are 0-indexed (index 0 = level 1)."""
+        if isinstance(levels, list):
+            if not levels:
+                return {}
+            index = gem_level - 1 if 0 < gem_level <= len(levels) else 0
+            return levels[index] or {}
+        if isinstance(levels, dict):
+            return levels.get(str(gem_level), levels.get("1", {})) or {}
+        return {}
 
     def _get_skill_from_fresh_data(self, skill_name: str) -> Dict[str, Any]:
         """Get skill data from FreshDataProvider (no database query needed)."""
@@ -86,7 +114,7 @@ class SkillOptimizer:
 
     def _get_skill_from_pob(self, skill_name: str, gem_level: int = 20) -> Dict[str, Any]:
         """
-        Get skill data from pob_complete_skills.json with per-level stats.
+        Get skill data from skill_gems_v2.json with per-level stats.
 
         Returns enriched skill data including:
         - Per-level stats (mana cost, base multiplier, crit chance, etc.)
@@ -106,9 +134,7 @@ class SkillOptimizer:
                 or skill_id.lower() == skill_name.lower()
             ):
                 # Exact match found
-                levels = skill_data.get("levels", {})
-                level_key = str(gem_level)
-                level_data = levels.get(level_key, levels.get("1", {}))
+                level_data = self._level_row(skill_data.get("levels", []), gem_level)
 
                 return {
                     "id": skill_id,
@@ -131,9 +157,7 @@ class SkillOptimizer:
             skill_data_name = skill_data.get("name", "")
             if skill_name.lower() in skill_data_name.lower():
                 # Partial match found
-                levels = skill_data.get("levels", {})
-                level_key = str(gem_level)
-                level_data = levels.get(level_key, levels.get("1", {}))
+                level_data = self._level_row(skill_data.get("levels", []), gem_level)
 
                 return {
                     "id": skill_id,
@@ -152,13 +176,13 @@ class SkillOptimizer:
 
     async def _get_skill_from_datc64(self, skill_name: str) -> Dict[str, Any]:
         """
-        Query activeskills - now uses PoB complete skills first, then FreshDataProvider.
+        Query active skills: skill_gems_v2.json first, then FreshDataProvider.
         Returns enriched skill data with per-level stats when available.
         """
         # Priority 1: Try PoB complete skills (has full per-level data)
         pob_skill = self._get_skill_from_pob(skill_name)
         if pob_skill:
-            logger.info(f"Found skill '{skill_name}' in PoB complete skills database")
+            logger.info(f"Found skill '{skill_name}' in skill_gems_v2.json")
             return pob_skill
 
         # Priority 2: Try fresh data provider (datc64 extraction)
@@ -176,7 +200,7 @@ class SkillOptimizer:
         self, character_data: Dict[str, Any], goal: str = "balanced"
     ) -> Dict[str, Any]:
         """
-        Generate skill setup recommendations using PoB complete skills data with per-level stats.
+        Generate skill setup recommendations from 1.0 gem data with per-level stats.
 
         Args:
             character_data: Character data including active skills and gem level
@@ -205,7 +229,9 @@ class SkillOptimizer:
             skill_type = self._classify_skill(skill_data, main_skill)
 
             # Find compatible supports based on skill type and goal
-            recommended_supports = self._find_compatible_supports(skill_type, support_gems, goal)
+            recommended_supports = self._find_compatible_supports(
+                skill_type, support_gems, goal, skill_types=skill_data.get("skill_types")
+            )
 
             # Extract per-level data if available (from PoB)
             level_data = skill_data.get("level_data", {})
@@ -231,7 +257,10 @@ class SkillOptimizer:
                         "reasoning": f"Optimized for {goal} with {skill_type} skill",
                     }
                 ],
-                "data_source": "PoB Complete Skills (with per-level stats) + Fresh game data extraction",
+                "data_source": (
+                    "data/game/skill_gems/skill_gems_v2.json (per-level stats, PoB 1.0) + "
+                    "data/game/support_gems/support_gems.json (1.0 .datc64)"
+                ),
             }
 
             # Add per-level stats if available
@@ -336,30 +365,41 @@ class SkillOptimizer:
             return "spell"
 
     def _find_compatible_supports(
-        self, skill_type: str, support_gems: Dict[str, Any], goal: str
+        self,
+        skill_type: str,
+        support_gems: Dict[str, Any],
+        goal: str,
+        skill_types: Optional[List[str]] = None,
     ) -> List[str]:
-        """Find compatible support gems based on skill type and goal"""
-        compatible = []
+        """Supports that can apply to the skill, as 1.0 gem names.
+
+        Applicability follows the canonical support_gems.json
+        require_skill_types / exclude_skill_types (support_validation, per
+        PoB CalcTools.lua). Without the skill's own types, the coarse
+        skill_type stands in. For the "dps" goal, supports listing a final
+        damage multiplier above 1 are ranked first, largest first.
+        """
+        types = set(skill_types or []) or _COARSE_SKILL_TYPES.get(skill_type, set())
+        boosted: List[tuple] = []
+        others: List[str] = []
+        seen = set()
 
         for gem_id, gem_data in support_gems.items():
-            compatible_with = gem_data.get("compatible_with", [])
+            if not isinstance(gem_data, dict):
+                continue
+            gem_name = gem_data.get("gem_name") or gem_data.get("name") or gem_id
+            if gem_name in seen:
+                continue
+            verdict, _reason = support_applies(gem_data, types)
+            if verdict is not True:
+                continue
+            seen.add(gem_name)
+            multiplier, _used = support_damage_multiplier(gem_data.get("effects") or {})
+            if goal == "dps" and multiplier > 1.0:
+                boosted.append((multiplier, gem_name))
+            else:
+                others.append(gem_name)
 
-            # Check if support is compatible with skill type
-            if skill_type in compatible_with or "all" in compatible_with:
-                gem_name = gem_data.get("name", gem_id)
-
-                # Prioritize based on goal
-                if goal == "dps":
-                    # Prefer damage multipliers
-                    if any(
-                        key in gem_data.get("effects", {})
-                        for key in ["more_spell_damage", "more_attack_damage", "more_damage"]
-                    ):
-                        compatible.insert(0, gem_name)
-                    else:
-                        compatible.append(gem_name)
-                else:
-                    compatible.append(gem_name)
-
-        # Return top recommendations
+        boosted.sort(key=lambda item: (-item[0], item[1]))
+        compatible = [name for _m, name in boosted] + others
         return compatible[:10]

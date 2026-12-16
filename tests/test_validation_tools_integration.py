@@ -135,18 +135,19 @@ class TestValidationToolsIntegration:
         print("[OK] Can inspect spell: Fireball")
 
     def test_list_all_supports(self, gem_calculator):
-        """Test support listing with filtering"""
-        supports_file = Path(__file__).parent.parent / "data" / "poe2_support_gems_database.json"
+        """Supports load from the 1.0 canonical data/game/support_gems/."""
+        supports_file = (
+            Path(__file__).parent.parent / "data" / "game" / "support_gems" / "support_gems.json"
+        )
 
         if not supports_file.exists():
-            pytest.skip("Support gems database not found")
+            pytest.skip("Canonical support gems dataset not found")
 
-        with open(supports_file, "r") as f:
+        with open(supports_file, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # Count total supports
         support_gems = data.get("support_gems", {})
-        total = sum(1 for k, v in support_gems.items() if isinstance(v, dict) and "name" in v)
+        total = sum(1 for v in support_gems.values() if isinstance(v, dict) and "name" in v)
 
         assert total > 0, "Should have support gems in database"
         assert len(gem_calculator.support_gems) > 0, "Calculator should have loaded support gems"
@@ -156,21 +157,18 @@ class TestValidationToolsIntegration:
         )
 
     def test_list_all_spells(self, gem_calculator):
-        """Test spell listing with filtering"""
-        spells_file = Path(__file__).parent.parent / "data" / "poe2_spell_gems_database.json"
+        """Active skills load from the 1.0 canonical data/game/skill_gems/."""
+        skills_file = (
+            Path(__file__).parent.parent / "data" / "game" / "skill_gems" / "skill_gems.json"
+        )
 
-        if not spells_file.exists():
-            pytest.skip("Spell gems database not found")
+        if not skills_file.exists():
+            pytest.skip("Canonical skill gems dataset not found")
 
-        with open(spells_file, "r") as f:
+        with open(skills_file, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # Count total spells
-        total = 0
-        for category, spells in data.items():
-            if category == "metadata":
-                continue
-            total += sum(1 for k, v in spells.items() if isinstance(v, dict) and "name" in v)
+        total = sum(1 for g in data.get("skill_gems", []) if g.get("gem_type") == "Spell")
 
         assert total > 0, "Should have spell gems in database"
         assert len(gem_calculator.spell_gems) > 0, "Calculator should have loaded spell gems"

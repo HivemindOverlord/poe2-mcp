@@ -22,6 +22,55 @@ COMPLETE_MODELS_PATH = BASE_DIR / "data" / "complete_models"
 GAME_DATA_PATH = BASE_DIR / "data" / "game"
 SUPPORT_GEMS_CANONICAL = GAME_DATA_PATH / "support_gems" / "support_gems.json"
 BASE_ITEMS_CANONICAL = GAME_DATA_PATH / "base_items" / "base_items.json"
+ACTIVE_SKILLS_CANONICAL = GAME_DATA_PATH / "skill_gems" / "skill_gems.json"
+
+
+def load_canonical_active_skills(path: Path = ACTIVE_SKILLS_CANONICAL) -> Dict[str, Dict]:
+    """Active skill gems from data/game/skill_gems/skill_gems.json (1.0 .datc64).
+
+    Built by scripts/extract_gems_datc64_v3.py. Returns {granted_effect_id:
+    record}; support gems are skipped (they load from support_gems.json).
+    Each record keeps the legacy complete_models keys (``id``,
+    ``display_name``, ``tags``, ``is_support``) so existing lookups work, and
+    adds ``skill_types``, ``cast_time``, ``levels`` and ``stat_sets`` from the
+    gem's granted effect. Returns {} if the file is missing or unreadable.
+    """
+    if not path.exists():
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            gems = json.load(f).get("skill_gems", [])
+    except (OSError, json.JSONDecodeError) as e:
+        logger.warning(f"Failed to load canonical skill_gems: {e}")
+        return {}
+
+    skills: Dict[str, Dict] = {}
+    for gem in gems:
+        if not isinstance(gem, dict) or gem.get("gem_type") == "Support":
+            continue
+        granted = gem.get("granted_effect") or {}
+        effect_id = granted.get("effect_id") or gem.get("variant_id")
+        name = gem.get("name")
+        if not effect_id or not name:
+            continue
+        skills[effect_id] = {
+            "id": effect_id,
+            "name": name,
+            "display_name": name,
+            "is_support": False,
+            "gem_id": gem.get("gem_id"),
+            "variant_id": gem.get("variant_id"),
+            "gem_type": gem.get("gem_type"),
+            "tier": gem.get("tier"),
+            "tags": list(gem.get("tags") or []),
+            "requirements": gem.get("requirements") or {},
+            "skill_types": list(granted.get("skill_types") or []),
+            "cast_time": granted.get("cast_time"),
+            "levels": granted.get("levels") or {},
+            "stat_sets": granted.get("stat_sets") or [],
+            "source": "data/game/skill_gems/skill_gems.json",
+        }
+    return skills
 
 
 class Datc64Parser:
@@ -111,6 +160,10 @@ class FreshDataProvider:
         self._uniques: Optional[List[Dict]] = None  # lazy-loaded (see get_all_uniques)
 
         self._load_all_data()
+        # Canonical 1.0 active skills override the cascade's set: the
+        # git-tracked complete_models/active_skills.json is a pre-1.0
+        # grantedeffects dump (0.x names such as "Concentrated Effect").
+        self._load_active_skills_canonical()
         # Canonical base items override whatever the load path above produced
         # (complete_models carries none; the legacy cache/raw path mis-read Name).
         self._load_base_items_canonical()
@@ -241,6 +294,18 @@ class FreshDataProvider:
         except Exception as e:
             logger.warning(f"Failed to load canonical base_items: {e}")
             return False
+
+    def _load_active_skills_canonical(self) -> bool:
+        """Replace active skills with data/game/skill_gems/ (1.0 SSoT).
+
+        Returns False (leaving the cascade's set) if the file is absent.
+        """
+        skills = load_canonical_active_skills(ACTIVE_SKILLS_CANONICAL)
+        if not skills:
+            return False
+        self._active_skills = skills
+        logger.info(f"Loaded {len(skills)} active skills from canonical data/game/skill_gems/")
+        return True
 
     def _load_support_gems_canonical(self) -> bool:
         """Load support gems from data/game/support_gems/ (.datc64-extracted SSoT).
