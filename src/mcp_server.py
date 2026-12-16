@@ -2551,6 +2551,20 @@ class PoE2BuildOptimizerMCP:
                     lines.append(
                         "  -> Addon not installed. Use pob_install_addon, then restart PoB."
                     )
+            # Opt-in headless mode (no window, keeps answering while a game has focus).
+            try:
+                from .pob import headless
+            except ImportError:
+                from src.pob import headless
+            running = headless.running_headless()
+            if running:
+                ports = ", ".join(f"{p} (pid {pid})" for p, pid in sorted(running.items()))
+                lines.append(f"  Headless bridges started by this server: {ports}")
+            if status["pob_installed"]:
+                lines.append(
+                    "  Headless option: `python -m src.pob.headless --port 49100` runs PoB "
+                    "with no window (see pob_addon/README.md)."
+                )
             return [types.TextContent(type="text", text="\n".join(lines))]
         except Exception as e:
             logger.error(f"pob_status error: {e}", exc_info=True)
