@@ -267,11 +267,12 @@ class PoBItemData:
             tree_dir = headless.resolve_runtime(pob_path).tree_dir
         except headless.HeadlessError as e:
             # A source checkout without the native runtime still has the Lua data.
-            install = Path(pob_path) if pob_path else installer.find_pob_installation()
-            layout = installer._pob_layout(Path(install)) if install else None
-            if layout is None:
+            found = Path(pob_path) if pob_path else installer.find_pob_installation()
+            layout = installer._pob_layout(Path(found)) if found else None
+            if found is None or layout is None:
                 raise GearSearchError(str(e)) from e
-            tree_dir = Path(install) if layout == "root" else Path(install) / "src"
+            install = Path(found)
+            tree_dir = install if layout == "root" else install / "src"
         data_dir = tree_dir / "Data"
         if not (data_dir / "ModItem.lua").is_file():
             raise GearSearchError(f"PoB item data not found in {data_dir}")
