@@ -199840,7 +199840,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "Maligaro toiled within the cusp of death with his calibric extantia.\r\nWhat came back was always formidable. Always unsettling.",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 42151
     },
     "AscendancyShadow2Notable4b": {
@@ -266714,7 +266714,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 52859
     },
     "BrequelTreeRings56b": {
@@ -266736,7 +266736,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 52859
     },
     "BrequelTreeBreachstonesStartNode_": {
@@ -281836,7 +281836,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "DNT Not being implemented for 1.0, pushed 1.0.x",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 24972
     },
     "RedTowerMultichoiceB": {
@@ -281858,7 +281858,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "DNT Not being implemented for 1.0, pushed 1.0.x",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 24972
     },
     "RedTowerNotable_": {
@@ -281971,7 +281971,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "DNT Not being implemented for 1.0, pushed 1.0.x",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 18504
     },
     "RedAncientModifierMultichoiceB": {
@@ -281993,7 +281993,7 @@
       "stat_values": {},
       "granted_skill": null,
       "flavour_text": "DNT Not being implemented for 1.0, pushed 1.0.x",
-      "stats_source": "none",
+      "stats_source": "data_gap",
       "choice_of": 18504
     },
     "RedCleansedNotable": {

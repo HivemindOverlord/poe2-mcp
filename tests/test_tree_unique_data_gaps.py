@@ -105,6 +105,8 @@ def test_resolver_applies_swap_in_ascendancy_override(tmp_path):
     assert r.resolve(200, ascendancy="Titan").name == "Base Swap"
     analysis = r.analyze_build([200], find_recommendations=False, ascendancy="Abyssal Lich")
     assert analysis.notables[0].name == "Swapped In"
+    # character data spells the ascendancy in other cases
+    assert r.resolve(200, ascendancy="abyssal  LICH").name == "Swapped In"
 
 
 def _sections(node) -> str:
@@ -422,6 +424,74 @@ def test_canonical_uniques_regenerated():
         assert uniques[name]["base"] == base
     pool = uniques["Prism of Belief"]["observed_mod_pool"]
     assert pool[0]["mod_ids"][0] == "UniqueJewelSpecificSkillLevelBonus1"
+
+
+def test_mod_pool_prefers_candidates_whose_range_covers_the_roll():
+    """Text matching ignores numbers, so unrelated Unique* mods match a live line.
+    The pool must not show a range that excludes the observed roll (it showed
+    '(30-40)% reduced Flask Effect Duration' for a '6% increased' line)."""
+    import re
+
+    from extract_uniques_data import describe_mod_pool
+
+    class FakeIndex:
+        entries = [
+            ("UniqueBeltFlaskDuration1", "(30-40)% reduced Flask Effect Duration"),
+            ("UniqueHeartSuffixFlaskDuration", "(4-8)% increased Flask Effect Duration"),
+            ("UniqueOtherFlaskDuration", "(10-20)% increased Flask Effect Duration"),
+            ("UniqueCullingStrikeThreshold1", "100% increased Culling Strike Threshold"),
+            ("UniqueJewelSpecificSkillLevelBonus1", "+(1-3) to Level of all 0 Skills"),
+        ]
+
+        def match(self, text):
+            def shape(s):
+                s = re.sub(r"[+-]?\(?[\d.]+(?:-[\d.]+)?\)?", "#", s)
+                s = re.sub(r"increased|reduced", "x", s)
+                return re.sub(r"(?<=all )\S+(?= Skills)", "N", s)
+
+            return [(m, ln) for m, ln in self.entries if shape(ln) == shape(text)]
+
+    observed = [
+        {"text": "6% increased Flask Effect Duration", "seen": 2},
+        {"text": "17% increased Culling Strike Threshold", "seen": 1},
+        {"text": "+2 to Level of all Arc Skills", "seen": 3},
+    ]
+    pool = {g["observed_examples"][0]: g for g in describe_mod_pool(observed, FakeIndex(), "")}
+    flask = pool["6% increased Flask Effect Duration"]
+    assert flask["text"] == "(4-8)% increased Flask Effect Duration"
+    assert flask["mod_ids"][0] == "UniqueHeartSuffixFlaskDuration" and flask["range_matches"]
+    cull = pool["17% increased Culling Strike Threshold"]
+    # no candidate covers 17%: show the observed line, flag the id as closest only
+    assert cull["text"] == "17% increased Culling Strike Threshold"
+    assert cull["range_matches"] is False
+    prism = pool["+2 to Level of all Arc Skills"]
+    assert prism["text"] == "+(1-3) to Level of all <name> Skills"
+
+    # a mod id naming the unique wins over generic ids
+    heart = describe_mod_pool(
+        [{"text": "15% increased Flask Effect Duration", "seen": 1}],
+        FakeIndex(),
+        "Heart of the Flask",
+    )
+    assert heart[0]["mod_ids"][0] == "UniqueHeartSuffixFlaskDuration"
+
+
+def test_canonical_heart_pool_ranges_cover_observed_rolls():
+    if not UNIQUES_JSON.exists():
+        pytest.skip("uniques.json missing")
+    from extract_uniques_data import _range_holds
+
+    uniques = {u["name"]: u for u in json.loads(UNIQUES_JSON.read_text("utf-8"))["uniques"]}
+    for g in uniques["Heart of the Well"]["observed_mod_pool"]:
+        if g.get("range_matches"):
+            assert all(_range_holds(g["text"], ex) for ex in g["observed_examples"]), g
+
+
+def test_choice_option_without_stats_is_a_data_gap(tree_nodes):
+    by_id = {n["node_id"]: n for n in tree_nodes.values()}
+    maligaro = by_id[15108]  # The Grand Heist -> Maligaro's Perfection (grants an item)
+    assert maligaro["choice_of"] == 42151
+    assert maligaro["stats"] == [] and maligaro["stats_source"] == "data_gap"
 
 
 def test_provider_finds_unique_by_alternate_name():

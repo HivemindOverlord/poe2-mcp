@@ -6,7 +6,7 @@
     "cut_content_count": 2,
     "extractor": "scripts/extract_passive_tree_v2.py",
     "patch_version": "1.0",
-    "generated_at": "2026-12-16T02:57:18Z",
+    "generated_at": "2026-12-16T03:28:31Z",
     "ascendancy_count": 27,
     "node_count": 519,
     "off_graph_node_count": 110
@@ -5777,7 +5777,7 @@
         "name": "Maligaro's Perfection",
         "kind": "notable",
         "stats": [],
-        "stats_source": "none",
+        "stats_source": "data_gap",
         "in_tree_graph": false,
         "choice_of": 42151
       },

@@ -4,7 +4,7 @@
   "patch_version": "1.0",
   "patch_name": "1.0 Full Release",
   "patch_released": "2026-12-11",
-  "extracted_at": "2026-12-16T02:57:18Z",
+  "extracted_at": "2026-12-16T03:28:31Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_files": [
     "Data/balance/passiveskills.datc64",
@@ -30,8 +30,8 @@
   "ascendancy_classes_iterated": 37,
   "ascendancy_nodes": 519,
   "mastery_effects": 326,
-  "sha256": "ae5df8326d44714442584edc7f3ec82f028801e30c659be9bf516c31a6b8ebd0",
-  "bytes": 8656453,
+  "sha256": "261d68de6c51165e031b758cf15815d51e76bfeacd6341c09e0ca923f212cb55",
+  "bytes": 8656481,
   "schema_notes": [
     "Top-level keys: metadata, ascendancy_classes, nodes (dict keyed by string Id), mastery_effects.",
     "node_id is PassiveSkillNodeId (@48) - the poe.ninja / PSG / PoB node id. The pre-1.0 'graph_id' field was the Stats list COUNT misread as an id and has been removed.",
@@ -40,6 +40,10 @@
     "ascendancy is the display name for active ascendancies, '' for none or [DNT-UNUSED].",
     "replaces / replaces_name (swap-in override rows only, e.g. Abyssal Lich) name the base ascendancy graph node the row takes the place of (ascendancypassiveskilloverrides.datc64).",
     "in_tree_graph=false rows are not placed on passiveskillgraph.psg (anoint-only, atlas, quest, swap-in variants...).",
+    "stats_source: datc64+csd (own stats rendered) | choice_options (no own stats; see options) | data_gap (stats present but none describable) | none (row has no stats).",
+    "options (multiple-choice nodes): [{node_id, name, stats, granted_skill}] from passiveskills VariantType @419 -> passiveskillvariants.datc64; option rows carry choice_of = the choosing node.",
+    "ascendancy_overrides (base graph nodes a swap-in ascendancy replaces): {ascendancy: {node_id, name, stats, granted_skill}}; shared_with_ascendancies lists swap-in ascendancies that also allocate the node (Abyssal Lich on the Lich graph).",
+    "Leading '• ' list bullets are stripped from stat lines.",
     "1.0 layout: passiveskills row 487->500 bytes (ReminderTexts list removed at @119; 7 trailing columns added). See src/parsers/specifications/passiveskills_spec.py."
   ],
   "known_caveats": [

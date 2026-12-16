@@ -1069,6 +1069,7 @@
         {
           "text": "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Notable Passive Skills in Radius also grant Gain 3% of Damage as Extra Fire Damage"
           ],
@@ -1077,6 +1078,7 @@
         {
           "text": "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Notable Passive Skills in Radius also grant +1% to Maximum Cold Resistance"
           ],
@@ -1085,6 +1087,7 @@
         {
           "text": "Notable Passive Skills in Radius also grant +8 to Spirit",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Notable Passive Skills in Radius also grant +8 to Spirit"
           ],
@@ -1147,34 +1150,37 @@
           "mod_ids": [
             "UniqueImmobilisationBuildup1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "54% increased Immobilisation Buildup"
           ],
           "seen": 4
         },
         {
-          "text": "+(20-25)% to Critical Damage Bonus",
+          "text": "+(10-20)% to Critical Damage Bonus",
           "mod_ids": [
+            "UniqueLocalCriticalMultiplier4",
             "UniqueLocalCriticalMultiplier1",
             "UniqueLocalCriticalMultiplier2",
-            "UniqueLocalCriticalMultiplier3",
-            "UniqueLocalCriticalMultiplier4"
+            "UniqueLocalCriticalMultiplier3"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+11% to Critical Damage Bonus"
           ],
           "seen": 4
         },
         {
-          "text": "+15% to Critical Hit Chance",
+          "text": "+(5-7)% to Critical Hit Chance",
           "mod_ids": [
             "UniqueDomhanAberration3",
-            "UniqueDomhanExecutioner2",
-            "UniqueDomhanExecutionerEndgame2",
-            "UniqueDomhanGeonor3",
-            "UniqueDomhanGeonorEndgame3",
-            "UniqueDomhanLocalCriticalStrikeChance1"
+            "UniqueDomhanOlroth2",
+            "UniqueLocalCriticalStrikeChance10",
+            "UniqueLocalCriticalStrikeChance11",
+            "UniqueLocalCriticalStrikeChance12",
+            "UniqueLocalCriticalStrikeChance14"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+5.04% to Critical Hit Chance"
           ],
@@ -1185,6 +1191,7 @@
           "mod_ids": [
             "UniqueColdPenetrationVsFrozen1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies"
           ],
@@ -1195,6 +1202,7 @@
           "mod_ids": [
             "UniqueColdDamagePerPlayerLevel1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Hits with this Weapon have 4 to 5 Added Cold Damage per Player Level"
           ],
@@ -1206,6 +1214,7 @@
             "UniqueDomhanGeonorEndgame7",
             "UniqueLifeLeechAlsoBasedOnColdDamage1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Life Leech recovers based on your Cold damage as well as Physical damage"
           ],
@@ -1214,21 +1223,23 @@
         {
           "text": "Grants Skill: Level 14 Fangs of Agnar",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Skill: Level 14 Fangs of Agnar"
           ],
           "seen": 3
         },
         {
-          "text": "Leeches (15-20)% of Physical Damage as Life",
+          "text": "Leeches (10-20)% of Physical Damage as Life",
           "mod_ids": [
+            "UniqueLifeLeechLocal3",
             "UniqueDomhanPrisoner2",
             "UniqueDomhanPrisonerEndgame2",
             "UniqueLifeLeechLocal1",
             "UniqueLifeLeechLocal2",
-            "UniqueLifeLeechLocal3",
             "UniqueLifeLeechLocal4"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Leeches 10.15% of Physical Damage as Life"
           ],
@@ -5678,12 +5689,13 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "(30-40)% increased maximum Charges",
+          "text": "(200-400)% increased maximum Charges",
           "mod_ids": [
+            "UniqueFlaskExtraCharges3",
             "UniqueFlaskExtraCharges1",
-            "UniqueFlaskExtraCharges2",
-            "UniqueFlaskExtraCharges3"
+            "UniqueFlaskExtraCharges2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "334% increased maximum Charges"
           ],
@@ -5692,20 +5704,22 @@
         {
           "text": "Consumes all charges when used to grant Bloodwell for (8-12) seconds",
           "mod_ids": [
-            "UniqueBloodwellFlask",
-            "UniqueFlaskConsumesChargesToGrantBloodwell1"
+            "UniqueFlaskConsumesChargesToGrantBloodwell1",
+            "UniqueBloodwellFlask"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Consumes all charges when used to grant Bloodwell for 12 seconds"
           ],
           "seen": 1
         },
         {
-          "text": "Gains (2-5) Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
+          "text": "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost",
           "mod_ids": [
             "UniqueBloodwellFlask",
             "UniqueFlaskChargeGainFromLifeCosts1"
           ],
+          "range_matches": false,
           "observed_examples": [
             "Gains 3 Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost"
           ],
@@ -5717,6 +5731,7 @@
             "UniqueBloodwellFlask",
             "UniqueNoManaRecovery1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "No Mana Recovery"
           ],
@@ -5728,6 +5743,7 @@
             "UniqueBloodwellFlask",
             "UniqueFlaskUsesNoCharges1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Requires no charge to use"
           ],
@@ -8923,6 +8939,7 @@
             "UniqueMutatedVaalVivisectionPriceSpirit",
             "UniqueVivisectionPriceSpirit1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "10% less Spirit"
           ],
@@ -8934,6 +8951,7 @@
             "UniqueMutatedVaalVivisectionPriceLife",
             "UniqueVivisectionPriceLife1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "10% less maximum Life"
           ],
@@ -8942,6 +8960,7 @@
         {
           "text": "Chaos Inoculation",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Chaos Inoculation"
           ],
@@ -8950,6 +8969,7 @@
         {
           "text": "Mind Over Matter",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Mind Over Matter"
           ],
@@ -9294,6 +9314,7 @@
         {
           "text": "without being connected to your tree",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "without being connected to your tree"
           ],
@@ -9302,6 +9323,7 @@
         {
           "text": "Passives in Radius of Heartstopper can be Allocated",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Passives in Radius of Heartstopper can be Allocated"
           ],
@@ -9310,6 +9332,7 @@
         {
           "text": "Passives in Radius of Blackflame Covenant can be Allocated",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Passives in Radius of Blackflame Covenant can be Allocated"
           ],
@@ -10247,45 +10270,48 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "(4-6)% increased Attack Speed",
+          "text": "(10-14)% increased Attack Speed",
           "mod_ids": [
-            "UniqueDomhanArbiterOfAsh3",
-            "UniqueDomhanArbiterOfDivinity2",
-            "UniqueDomhanDruid3",
-            "UniqueDomhanDuelist2",
-            "UniqueDomhanGeonor4",
-            "UniqueDomhanGeonorEndgame4"
+            "UniqueDomhanGeonorEndgame4",
+            "UniqueIncreasedAttackSpeed10",
+            "UniqueIncreasedAttackSpeed11",
+            "UniqueIncreasedAttackSpeed12",
+            "UniqueIncreasedAttackSpeed13",
+            "UniqueIncreasedAttackSpeed15"
           ],
+          "range_matches": true,
           "observed_examples": [
             "10% increased Attack Speed"
           ],
           "seen": 15
         },
         {
-          "text": "+(30-50) to Dexterity",
+          "text": "+(10-20) to Dexterity",
           "mod_ids": [
-            "UniqueDexterity1",
             "UniqueDexterity10",
-            "UniqueDexterity11",
             "UniqueDexterity12",
             "UniqueDexterity13",
-            "UniqueDexterity14"
+            "UniqueDexterity16",
+            "UniqueDexterity19",
+            "UniqueDexterity2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+12 to Dexterity"
           ],
           "seen": 15
         },
         {
-          "text": "Adds (4-6) to (7-10) Physical Damage",
+          "text": "Adds (6-10) to (13-19) Physical Damage",
           "mod_ids": [
+            "UniqueDomhanLocalAddedPhysicalDamage1",
+            "UniqueLocalAddedPhysicalDamage35",
             "UniqueDomhanBodach1",
             "UniqueDomhanDruid1",
             "UniqueDomhanDuelist1",
-            "UniqueDomhanExecutioner1",
-            "UniqueDomhanExecutionerEndgame1",
-            "UniqueDomhanHuntress1"
+            "UniqueDomhanExecutioner1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Adds 10 to 15 Physical Damage"
           ],
@@ -10294,6 +10320,7 @@
         {
           "text": "All Hits count as Consuming the Parried Debuff while in your Main Hand",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "All Hits count as Consuming the Parried Debuff while in your Main Hand"
           ],
@@ -10302,6 +10329,7 @@
         {
           "text": "Engage applies Parried on Hit while in Off-hand",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Engage applies Parried on Hit while in Off-hand"
           ],
@@ -10310,6 +10338,7 @@
         {
           "text": "Hits do not remove the Parried Debuff while in your Main Hand",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Hits do not remove the Parried Debuff while in your Main Hand"
           ],
@@ -10318,6 +10347,7 @@
         {
           "text": "Parried lasts for an additional +2 seconds",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Parried lasts for an additional +2 seconds"
           ],
@@ -10328,6 +10358,7 @@
           "mod_ids": [
             "UniqueAdditionalParryDebuffDurationSeconds1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Parried lasts for an additional +1 second"
           ],
@@ -10453,19 +10484,36 @@
           "text": "(20-30)% increased Critical Hit Chance",
           "mod_ids": [
             "UniqueCriticalStrikeChance1",
-            "UniqueCriticalStrikeChance10",
             "UniqueCriticalStrikeChance11",
             "UniqueCriticalStrikeChance12",
-            "UniqueCriticalStrikeChance13",
-            "UniqueCriticalStrikeChance14"
+            "UniqueCriticalStrikeChance14",
+            "UniqueCriticalStrikeChance16",
+            "UniqueCriticalStrikeChance2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "30% increased Critical Hit Chance"
           ],
           "seen": 2
         },
         {
-          "text": "25% reduced Light Radius",
+          "text": "(20-40)% reduced Presence Area of Effect",
+          "mod_ids": [
+            "UniquePresenceRadius6",
+            "UniqueMutatedVaalPresenceRadius",
+            "UniqueMutatedVaalPresenceRadius1",
+            "UniqueMutatedVaalPresenceRadius2",
+            "UniquePresenceRadius1",
+            "UniquePresenceRadius2"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "22% reduced Presence Area of Effect"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "22% reduced Light Radius",
           "mod_ids": [
             "UniqueLightRadius1",
             "UniqueLightRadius10",
@@ -10474,23 +10522,9 @@
             "UniqueLightRadius13",
             "UniqueLightRadius14"
           ],
+          "range_matches": false,
           "observed_examples": [
             "22% reduced Light Radius"
-          ],
-          "seen": 2
-        },
-        {
-          "text": "50% reduced Presence Area of Effect",
-          "mod_ids": [
-            "UniqueMutatedVaalPresenceRadius",
-            "UniqueMutatedVaalPresenceRadius1",
-            "UniqueMutatedVaalPresenceRadius2",
-            "UniquePresenceRadius1",
-            "UniquePresenceRadius2",
-            "UniquePresenceRadius3"
-          ],
-          "observed_examples": [
-            "22% reduced Presence Area of Effect"
           ],
           "seen": 2
         },
@@ -10499,19 +10533,21 @@
           "mod_ids": [
             "UniqueLoreweaveKulemak1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Inflict Abyssal Wasting on Hit"
           ],
           "seen": 2
         },
         {
-          "text": "(2-3)% increased Intelligence",
+          "text": "(5-15)% increased Intelligence",
           "mod_ids": [
-            "UniqueJewelRadiusPercentIntelligence",
             "UniquePercentageIntelligence1",
-            "UniquePercentageIntelligence2",
-            "UniquePercentageIntelligence3"
+            "UniquePercentageIntelligence3",
+            "UniqueJewelRadiusPercentIntelligence",
+            "UniquePercentageIntelligence2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "7% increased Intelligence"
           ],
@@ -10522,6 +10558,7 @@
           "mod_ids": [
             "UniqueMaximumFrenzyCharges1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+1 to Maximum Frenzy Charges"
           ],
@@ -10531,9 +10568,10 @@
           "text": "+1 to Maximum Power Charges",
           "mod_ids": [
             "UniqueMaximumPowerCharges1",
-            "UniqueMaximumPowerCharges2",
-            "UniqueMaximumPowerChargesWand_1"
+            "UniqueMaximumPowerChargesWand_1",
+            "UniqueMaximumPowerCharges2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+1 to Maximum Power Charges"
           ],
@@ -10542,6 +10580,7 @@
         {
           "text": "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "24% increased amount of Life Leeched if you've consumed a Frenzy Charge Recently"
           ],
@@ -10550,21 +10589,23 @@
         {
           "text": "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Abyssal Wasting you inflict also prevents targets from inflicting Elemental Ailments"
           ],
           "seen": 1
         },
         {
-          "text": "Gain (2-4)% of Damage as Extra Cold Damage",
+          "text": "Gain (10-20)% of Damage as Extra Cold Damage",
           "mod_ids": [
-            "UniqueDamageGainedAsCold1",
             "UniqueDamageGainedAsCold2",
+            "UniqueHeartPrefixDamageGainedAsLightning",
+            "UniqueDamageGainedAsCold1",
             "UniqueDamageGainedAsCold3",
             "UniqueDamageGainedAsCold4",
-            "UniqueDomhanGeonor2",
-            "UniqueDomhanGeonorEndgame2"
+            "UniqueDomhanGeonor2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 13% of Damage as Extra Cold Damage"
           ],
@@ -10573,6 +10614,7 @@
         {
           "text": "Spell Skills have 17% increased Area of Effect",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Spell Skills have 17% increased Area of Effect"
           ],
@@ -11110,71 +11152,76 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "Gain (2-4)% of Damage as Extra Lightning Damage",
+          "text": "Gain (9-15)% of Damage as Extra Lightning Damage",
           "mod_ids": [
+            "UniqueHeartPrefixDamageGainedAsChaos",
+            "UniqueMutatedVaalDamageAsExtraLightning",
             "UniqueDamageGainedAsLightning1",
             "UniqueDamageGainedAsLightning2",
             "UniqueDomhanJamanra2",
-            "UniqueDomhanJamanraEndgame2",
-            "UniqueHeartPrefixDamageGainedAsChaos",
-            "UniqueJewelRadiusDamageAsLightning"
+            "UniqueDomhanJamanraEndgame2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 10% of Damage as Extra Lightning Damage"
           ],
           "seen": 20
         },
         {
-          "text": "Recover (2-4)% of maximum Life on Kill",
+          "text": "Recover (1-2)% of maximum Life on Kill",
           "mod_ids": [
             "UniqueHeartSuffixMaximumLifeOnKillPercent",
             "UniqueMaximumLifeOnKillPercent3"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Recover 1% of maximum Life on Kill"
           ],
           "seen": 12
         },
         {
-          "text": "Gain (2-4)% of Damage as Extra Chaos Damage",
+          "text": "Gain (7-13)% of Damage as Extra Chaos Damage",
           "mod_ids": [
-            "UniqueDamageAddedAsChaos1",
-            "UniqueDamageGainedAsChaos1",
+            "UniqueHeartPrefixDamageGainedAsCold",
+            "UniqueLoreweaveMingsHeart1",
+            "UniqueLoreweaveMingsHeart1BigRange",
             "UniqueDomhanQueenOfFilth2",
             "UniqueDomhanQueenOfFilthEndgame2",
-            "UniqueHeartPrefixDamageGainedAsCold",
-            "UniqueJewelRadiusDamageAsChaos"
+            "UniqueDamageAddedAsChaos1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 10% of Damage as Extra Chaos Damage"
           ],
           "seen": 11
         },
         {
-          "text": "Gain (2-4)% of Damage as Extra Fire Damage",
+          "text": "Gain (9-15)% of Damage as Extra Fire Damage",
           "mod_ids": [
+            "UniqueHeartPrefixDamageGainedAsFire",
             "UniqueDamageGainedAsFire1",
             "UniqueDamageGainedAsFire2",
             "UniqueDamageGainedAsFire3",
             "UniqueDamageGainedAsFire4",
-            "UniqueDamageGainedAsFire5",
-            "UniqueDomhanArbiterOfAsh2"
+            "UniqueDamageGainedAsFire5"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 10% of Damage as Extra Fire Damage"
           ],
           "seen": 10
         },
         {
-          "text": "Gain (2-4)% of Damage as Extra Cold Damage",
+          "text": "Gain (9-15)% of Damage as Extra Cold Damage",
           "mod_ids": [
-            "UniqueDamageGainedAsCold1",
+            "UniqueHeartPrefixDamageGainedAsLightning",
             "UniqueDamageGainedAsCold2",
+            "UniqueDamageGainedAsCold1",
             "UniqueDamageGainedAsCold3",
             "UniqueDamageGainedAsCold4",
-            "UniqueDomhanGeonor2",
-            "UniqueDomhanGeonorEndgame2"
+            "UniqueDomhanGeonor2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 10% of Damage as Extra Cold Damage"
           ],
@@ -11186,79 +11233,85 @@
             "UniqueHeartSuffixManaGainedOnKillPercentage",
             "UniqueMutatedVaalMaximumManaOnKillPercent"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Recover 1% of maximum Mana on Kill"
           ],
           "seen": 8
         },
         {
-          "text": "(10-15)% increased Critical Damage Bonus",
+          "text": "(10-15)% increased Skill Effect Duration",
           "mod_ids": [
-            "UniqueCriticalMultiplier1",
-            "UniqueCriticalMultiplier2",
-            "UniqueCriticalMultiplier3",
-            "UniqueHeartSuffixCritMultiplierForJewel"
-          ],
-          "observed_examples": [
-            "10% increased Critical Damage Bonus"
-          ],
-          "seen": 6
-        },
-        {
-          "text": "(30-50)% increased Skill Effect Duration",
-          "mod_ids": [
-            "UniqueDomhanRanger3",
             "UniqueHeartPrefixSkillEffectDuration",
             "UniqueHeartSuffixSkillEffectDuration",
-            "UniqueSkillEffectDuration1",
-            "UniqueSkillEffectDuration2"
+            "UniqueSkillEffectDuration2",
+            "UniqueDomhanRanger3",
+            "UniqueSkillEffectDuration1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "14% increased Skill Effect Duration"
           ],
           "seen": 6
         },
         {
-          "text": "(4-6)% increased Attack Speed",
+          "text": "(2-3)% increased Attack Speed",
           "mod_ids": [
+            "UniqueHeartSuffixIncreasedAttackSpeed",
+            "UniqueIncreasedAttackSpeed13",
             "UniqueDomhanArbiterOfAsh3",
             "UniqueDomhanArbiterOfDivinity2",
             "UniqueDomhanDruid3",
-            "UniqueDomhanDuelist2",
-            "UniqueDomhanGeonor4",
-            "UniqueDomhanGeonorEndgame4"
+            "UniqueDomhanDuelist2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "2% increased Attack Speed"
           ],
           "seen": 6
         },
         {
-          "text": "(20-40)% increased Critical Hit Chance for Spells",
+          "text": "(6-12)% increased Critical Damage Bonus",
+          "mod_ids": [
+            "UniqueHeartSuffixCritMultiplierForJewel",
+            "UniqueCriticalMultiplier1",
+            "UniqueCriticalMultiplier2",
+            "UniqueCriticalMultiplier3"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "10% increased Critical Damage Bonus"
+          ],
+          "seen": 6
+        },
+        {
+          "text": "(4-8)% increased Critical Hit Chance for Spells",
           "mod_ids": [
             "UniqueHeartSuffixSpellCriticalStrikeChance",
             "UniqueSpellCriticalStrikeChance1",
             "UniqueSpellCriticalStrikeChance2",
             "UniqueSpellCriticalStrikeChance3"
           ],
+          "range_matches": true,
           "observed_examples": [
             "5% increased Critical Hit Chance for Spells"
           ],
           "seen": 5
         },
         {
-          "text": "(10-50)% increased speed of Recoup Effects",
+          "text": "(8-14)% increased speed of Recoup Effects",
           "mod_ids": [
             "UniqueHeartPrefixRecoupSpeed",
             "UniqueRecoupSpeed1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "12% increased speed of Recoup Effects"
           ],
           "seen": 4
         },
         {
-          "text": "(5-10)% increased Cast Speed",
+          "text": "(2-3)% increased Cast Speed",
           "mod_ids": [
             "UniqueHeartSuffixIncreasedCastSpeedForJewel",
             "UniqueIncreasedCastSpeed1",
@@ -11267,6 +11320,7 @@
             "UniqueIncreasedCastSpeed12",
             "UniqueIncreasedCastSpeed13"
           ],
+          "range_matches": true,
           "observed_examples": [
             "3% increased Cast Speed"
           ],
@@ -11277,27 +11331,58 @@
           "mod_ids": [
             "UniqueHeartSuffixStunThresholdfromEnergyShield"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Add 5% of maximum Energy Shield to your Stun Threshold"
           ],
           "seen": 3
         },
         {
+          "text": "(1-2)% increased Movement Speed",
+          "mod_ids": [
+            "UniqueHeartSuffixMovementVelocity",
+            "UniqueMovementVelocity1",
+            "UniqueMovementVelocity10",
+            "UniqueMovementVelocity11",
+            "UniqueMovementVelocity12",
+            "UniqueMovementVelocity13"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "1% increased Movement Speed"
+          ],
+          "seen": 2
+        },
+        {
           "text": "(15-25)% chance for Lightning Damage with Hits to be Lucky",
           "mod_ids": [
             "UniqueHeartPrefixLuckyLightningDamageChancePercent"
           ],
+          "range_matches": true,
           "observed_examples": [
             "18% chance for Lightning Damage with Hits to be Lucky"
           ],
           "seen": 2
         },
         {
-          "text": "(30-40)% reduced Flask Effect Duration",
+          "text": "(2-3)% of Skill Mana Costs Converted to Life Costs",
           "mod_ids": [
-            "UniqueBeltFlaskDuration1",
-            "UniqueHeartSuffixFlaskDuration"
+            "UniqueHeartSuffixLifeCost",
+            "UniqueLifeCost2"
           ],
+          "range_matches": true,
+          "observed_examples": [
+            "2% of Skill Mana Costs Converted to Life Costs"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(4-8)% increased Flask Effect Duration",
+          "mod_ids": [
+            "UniqueHeartSuffixFlaskDuration",
+            "UniqueBeltFlaskDuration1"
+          ],
+          "range_matches": true,
           "observed_examples": [
             "6% increased Flask Effect Duration"
           ],
@@ -11308,6 +11393,7 @@
           "mod_ids": [
             "UniqueHeartPrefixMaximumEnergyShieldFromBodyArmour"
           ],
+          "range_matches": true,
           "observed_examples": [
             "52% increased Energy Shield from Equipped Body Armour"
           ],
@@ -11318,17 +11404,19 @@
           "mod_ids": [
             "UniqueHeartPrefixAttackSpeedPercentIfRareOrUniqueEnemyNearby"
           ],
+          "range_matches": true,
           "observed_examples": [
             "6% increased Attack Speed while a Rare or Unique Enemy is in your Presence"
           ],
           "seen": 2
         },
         {
-          "text": "+(15-25)% Surpassing chance to Pierce a target",
+          "text": "+(30-50)% Surpassing chance to Pierce a target",
           "mod_ids": [
-            "UniqueArrowPierceChance1",
-            "UniqueHeartPrefixChanceToPierce"
+            "UniqueHeartPrefixChanceToPierce",
+            "UniqueArrowPierceChance1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+47% Surpassing chance to Pierce a target"
           ],
@@ -11339,11 +11427,12 @@
           "mod_ids": [
             "UniqueHeartSuffixMaximumColdResist",
             "UniqueJewelRadiusMaxColdResistance",
+            "UniqueMaximumElementalResistances3",
+            "UniqueMaximumElementalResistances5",
             "UniqueMaximumColdResist1",
-            "UniqueMaximumColdResist2",
-            "UniqueMaximumElementalResistances1",
-            "UniqueMaximumElementalResistances2"
+            "UniqueMaximumColdResist2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+1% to Maximum Cold Resistance"
           ],
@@ -11354,39 +11443,14 @@
           "mod_ids": [
             "UniqueHeartSuffixMaximumLightningResist",
             "UniqueJewelRadiusMaxLightningResistance",
+            "UniqueMaximumElementalResistances4",
+            "UniqueMaximumElementalResistances6",
             "UniqueMaximumElementalResistances1",
-            "UniqueMaximumElementalResistances2",
-            "UniqueMaximumElementalResistances3",
-            "UniqueMaximumElementalResistances4"
+            "UniqueMaximumElementalResistances2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+1% to Maximum Lightning Resistance"
-          ],
-          "seen": 2
-        },
-        {
-          "text": "10% increased Movement Speed",
-          "mod_ids": [
-            "UniqueHeartSuffixMovementVelocity",
-            "UniqueMovementVelocity1",
-            "UniqueMovementVelocity10",
-            "UniqueMovementVelocity11",
-            "UniqueMovementVelocity12",
-            "UniqueMovementVelocity13"
-          ],
-          "observed_examples": [
-            "1% increased Movement Speed"
-          ],
-          "seen": 2
-        },
-        {
-          "text": "10% of Skill Mana Costs Converted to Life Costs",
-          "mod_ids": [
-            "UniqueHeartSuffixLifeCost",
-            "UniqueLifeCost2"
-          ],
-          "observed_examples": [
-            "2% of Skill Mana Costs Converted to Life Costs"
           ],
           "seen": 2
         },
@@ -11395,8 +11459,21 @@
           "mod_ids": [
             "UniqueHeartSuffixFasterAilmentDamageForJewel"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Damaging Ailments deal damage 4% faster"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "Gain (1-2) Rage when Hit by an Enemy",
+          "mod_ids": [
+            "UniqueHeartSuffixGainRageWhenHit",
+            "UniqueGainRageWhenHit1"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "Gain 1 Rage when Hit by an Enemy"
           ],
           "seen": 2
         },
@@ -11406,49 +11483,97 @@
             "UniqueHeartSuffixRageOnHit",
             "UniqueRageOnHit1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 1 Rage on Melee Hit"
           ],
           "seen": 2
         },
         {
-          "text": "Gain 5 Rage when Hit by an Enemy",
+          "text": "(15-25)% increased Culling Strike Threshold",
           "mod_ids": [
-            "UniqueGainRageWhenHit1",
-            "UniqueHeartSuffixGainRageWhenHit"
+            "UniqueHeartPrefixCullingStrikeThreshold",
+            "UniqueCullingStrikeThreshold1"
           ],
+          "range_matches": true,
           "observed_examples": [
-            "Gain 1 Rage when Hit by an Enemy"
+            "17% increased Culling Strike Threshold"
           ],
-          "seen": 2
+          "seen": 1
         },
         {
-          "text": "(10-15)% increased Skill Speed",
+          "text": "(2-3)% of Damage is taken from Mana before Life",
+          "mod_ids": [
+            "UniqueHeartSuffixDamageRemovedFromManaBeforeLife",
+            "UniqueDamageRemovedFromManaBeforeLife1",
+            "UniqueDamageRemovedFromManaBeforeLife2",
+            "UniqueDamageRemovedFromManaBeforeLife3",
+            "UniqueMutatedVaalDamageRemovedFromManaBeforeLife"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "3% of Damage is taken from Mana before Life"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(2-3)% of Damage taken Recouped as Life",
+          "mod_ids": [
+            "UniqueHeartSuffixLifeRecoupForJewel",
+            "UniqueDamageTakenGainedAsLife1",
+            "UniqueDamageTakenGainedAsLife2",
+            "UniqueDamageTakenGainedAsLife3",
+            "UniqueMutatedVaalDamageLifeRecoup",
+            "UniqueMutatedVaalDamageTakenGainedAsLife"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "2% of Damage taken Recouped as Life"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(4-8)% increased Flask Charges gained",
+          "mod_ids": [
+            "UniqueHeartSuffixIncreasedFlaskChargesGained",
+            "UniqueIncreasedFlaskChargesGained1",
+            "UniqueIncreasedFlaskChargesGained2",
+            "UniqueIncreasedFlaskChargesGained3",
+            "UniqueIncreasedFlaskChargesGained4",
+            "UniqueMutatedVaalBeltIncreasedFlaskChargesGained"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "8% increased Flask Charges gained"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(4-8)% increased Skill Speed",
           "mod_ids": [
             "UniqueHeartPrefixIncreasedSkillSpeed",
+            "UniqueIncreasedSkillSpeed3",
             "UniqueIncreasedSkillSpeed1",
             "UniqueIncreasedSkillSpeed2",
-            "UniqueIncreasedSkillSpeed3",
             "UniqueIncreasedSkillSpeed4",
             "UniqueIncreasedSkillSpeed5"
           ],
+          "range_matches": true,
           "observed_examples": [
             "7% increased Skill Speed"
           ],
           "seen": 1
         },
         {
-          "text": "(30-50)% increased Stun Buildup",
+          "text": "(4-8)% increased chance to inflict Ailments",
           "mod_ids": [
-            "UniqueHeartSuffixStunDamageIncrease",
-            "UniqueStunDamageIncrease1",
-            "UniqueStunDamageIncrease2",
-            "UniqueStunDamageIncrease3",
-            "UniqueStunDamageIncrease4",
-            "UniqueStunDamageIncrease5"
+            "UniqueHeartSuffixAilmentChance",
+            "UniqueDomhanXesht4",
+            "UniqueMutatedVaalAilmentChance"
           ],
+          "range_matches": true,
           "observed_examples": [
-            "12% increased Stun Buildup"
+            "5% increased chance to inflict Ailments"
           ],
           "seen": 1
         },
@@ -11457,6 +11582,7 @@
           "mod_ids": [
             "UniqueHeartPrefixBodyArmourFromBodyArmour"
           ],
+          "range_matches": true,
           "observed_examples": [
             "56% increased Armour from Equipped Body Armour"
           ],
@@ -11467,6 +11593,7 @@
           "mod_ids": [
             "UniqueHeartPrefixEvasionRatingFromBodyArmour"
           ],
+          "range_matches": true,
           "observed_examples": [
             "49% increased Evasion Rating from Equipped Body Armour"
           ],
@@ -11477,23 +11604,9 @@
           "mod_ids": [
             "UniqueHeartPrefixAggravateBleedOnAttackHitChance"
           ],
+          "range_matches": true,
           "observed_examples": [
             "6% chance to Aggravate Bleeding on targets you Hit with Attacks"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "(5-30)% of Damage taken Recouped as Life",
-          "mod_ids": [
-            "UniqueDamageTakenGainedAsLife1",
-            "UniqueDamageTakenGainedAsLife2",
-            "UniqueDamageTakenGainedAsLife3",
-            "UniqueHeartSuffixLifeRecoupForJewel",
-            "UniqueMutatedVaalDamageLifeRecoup",
-            "UniqueMutatedVaalDamageTakenGainedAsLife"
-          ],
-          "observed_examples": [
-            "2% of Damage taken Recouped as Life"
           ],
           "seen": 1
         },
@@ -11502,20 +11615,37 @@
           "mod_ids": [
             "UniqueHeartSuffixIncreasedAilmentThreshold"
           ],
+          "range_matches": true,
           "observed_examples": [
             "7% increased Elemental Ailment Threshold"
           ],
           "seen": 1
         },
         {
-          "text": "(67-91)% increased chance to inflict Ailments",
+          "text": "(6-12)% increased Life Regeneration rate",
           "mod_ids": [
-            "UniqueDomhanXesht4",
-            "UniqueHeartSuffixAilmentChance",
-            "UniqueMutatedVaalAilmentChance"
+            "UniqueHeartSuffixLifeRegenerationRate",
+            "UniqueLifeRegenerationRate1"
           ],
+          "range_matches": true,
           "observed_examples": [
-            "5% increased chance to inflict Ailments"
+            "8% increased Life Regeneration rate"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "(6-12)% increased Stun Buildup",
+          "mod_ids": [
+            "UniqueHeartSuffixStunDamageIncrease",
+            "UniqueStunDamageIncrease1",
+            "UniqueStunDamageIncrease2",
+            "UniqueStunDamageIncrease3",
+            "UniqueStunDamageIncrease4",
+            "UniqueStunDamageIncrease5"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "12% increased Stun Buildup"
           ],
           "seen": 1
         },
@@ -11529,70 +11659,21 @@
             "UniqueMaximumElementalResistances3",
             "UniqueMaximumElementalResistances4"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+1% to Maximum Fire Resistance"
           ],
           "seen": 1
         },
         {
-          "text": "-(10-5)% to all Maximum Elemental Resistances",
+          "text": "+1% to all Maximum Elemental Resistances",
           "mod_ids": [
             "UniqueHeartPrefixMaximumElementalResistance",
             "UniqueMaximumElementalResistance1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+1% to all Maximum Elemental Resistances"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "100% increased Culling Strike Threshold",
-          "mod_ids": [
-            "UniqueCullingStrikeThreshold1",
-            "UniqueHeartPrefixCullingStrikeThreshold"
-          ],
-          "observed_examples": [
-            "17% increased Culling Strike Threshold"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "100% increased Flask Charges gained",
-          "mod_ids": [
-            "UniqueHeartSuffixIncreasedFlaskChargesGained",
-            "UniqueIncreasedFlaskChargesGained1",
-            "UniqueIncreasedFlaskChargesGained2",
-            "UniqueIncreasedFlaskChargesGained3",
-            "UniqueIncreasedFlaskChargesGained4",
-            "UniqueMutatedVaalBeltIncreasedFlaskChargesGained"
-          ],
-          "observed_examples": [
-            "8% increased Flask Charges gained"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "50% increased Life Regeneration rate",
-          "mod_ids": [
-            "UniqueHeartSuffixLifeRegenerationRate",
-            "UniqueLifeRegenerationRate1"
-          ],
-          "observed_examples": [
-            "8% increased Life Regeneration rate"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "50% of Damage is taken from Mana before Life",
-          "mod_ids": [
-            "UniqueDamageRemovedFromManaBeforeLife1",
-            "UniqueDamageRemovedFromManaBeforeLife2",
-            "UniqueDamageRemovedFromManaBeforeLife3",
-            "UniqueHeartSuffixDamageRemovedFromManaBeforeLife",
-            "UniqueMutatedVaalDamageRemovedFromManaBeforeLife"
-          ],
-          "observed_examples": [
-            "3% of Damage is taken from Mana before Life"
           ],
           "seen": 1
         },
@@ -11601,6 +11682,7 @@
           "mod_ids": [
             "UniqueHeartPrefixCharmEffect"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Charms applied to you have 21% increased Effect"
           ],
@@ -11611,13 +11693,14 @@
           "mod_ids": [
             "UniqueHeartSuffixDebuffTimePassed"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Debuffs on you expire 7% faster"
           ],
           "seen": 1
         },
         {
-          "text": "Minions Revive (10-15)% faster",
+          "text": "Minions Revive (5-10)% faster",
           "mod_ids": [
             "UniqueHeartPrefixMinionReviveSpeed",
             "UniqueLoreweaveHeartbound2",
@@ -11626,6 +11709,7 @@
             "UniqueMinionReviveSpeed4",
             "UniqueMinionReviveSpeed6"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Minions Revive 5% faster"
           ],
@@ -11636,6 +11720,7 @@
           "mod_ids": [
             "UniqueHeartPrefixFlaskLifeRegenForXSeconds"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Regenerate 1.2% of maximum Life per Second if you've used a Life Flask in the past 10 seconds"
           ],
@@ -13271,15 +13356,16 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "+8 to maximum Life",
+          "text": "+(200-350) to maximum Life",
           "mod_ids": [
+            "UniqueIncreasedLife60",
             "UniqueDomhanPaleAngel2",
             "UniqueDomhanQueenOfFilth3",
             "UniqueDomhanQueenOfFilthEndgame3",
             "UniqueIncreasedLife1",
-            "UniqueIncreasedLife10",
-            "UniqueIncreasedLife11"
+            "UniqueIncreasedLife10"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+282 to maximum Life"
           ],
@@ -13290,6 +13376,7 @@
           "mod_ids": [
             "UniqueCannotBeKnockedBack1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Cannot be Knocked Back"
           ],
@@ -13302,6 +13389,7 @@
             "UniqueCannotBeLightStunned2",
             "UniqueCannotBeLightStunned3"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Cannot be Light Stunned"
           ],
@@ -13312,6 +13400,7 @@
           "mod_ids": [
             "UniqueMountainsWake1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Consume 1 Crushing Pressure to Trigger Mountain's Wake every 0.20 seconds while moving"
           ],
@@ -13322,6 +13411,7 @@
           "mod_ids": [
             "UniqueMountainsWake1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Gain 1 Crushing Pressure every 0.25 seconds while stationary, up to a maximum of 15"
           ],
@@ -13330,6 +13420,7 @@
         {
           "text": "Grants Skill: Level 14 Mountain's Wake",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Skill: Level 14 Mountain's Wake"
           ],
@@ -13341,6 +13432,7 @@
             "UniqueNoSlowPotency1",
             "UniqueNoSlowPotency2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Your speed is unaffected by Slows"
           ],
@@ -16325,6 +16417,7 @@
         {
           "text": "Grants Moderate Enhancement Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Enhancement Affinity"
           ],
@@ -16333,6 +16426,7 @@
         {
           "text": "Grants Greater Assault Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Assault Affinity"
           ],
@@ -16341,6 +16435,7 @@
         {
           "text": "Grants Greater Bewitchment Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Bewitchment Affinity"
           ],
@@ -16349,6 +16444,7 @@
         {
           "text": "Grants Lesser Defiance Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Defiance Affinity"
           ],
@@ -16357,6 +16453,7 @@
         {
           "text": "Grants Lesser Impact Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Impact Affinity"
           ],
@@ -16365,6 +16462,7 @@
         {
           "text": "Grants Lesser Molten Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Molten Affinity"
           ],
@@ -16373,6 +16471,7 @@
         {
           "text": "Grants Lesser Vitae Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Vitae Affinity"
           ],
@@ -16381,6 +16480,7 @@
         {
           "text": "Grants Moderate Fulmination Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Fulmination Affinity"
           ],
@@ -16389,6 +16489,7 @@
         {
           "text": "Grants Greater Anima Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Anima Affinity"
           ],
@@ -16397,6 +16498,7 @@
         {
           "text": "Grants Greater Arcana Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Arcana Affinity"
           ],
@@ -16405,6 +16507,7 @@
         {
           "text": "Grants Greater Entropy Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Entropy Affinity"
           ],
@@ -16413,6 +16516,7 @@
         {
           "text": "Grants Greater Impact Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Impact Affinity"
           ],
@@ -16421,6 +16525,7 @@
         {
           "text": "Grants Greater Influence Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Influence Affinity"
           ],
@@ -16429,6 +16534,7 @@
         {
           "text": "Grants Greater Vitae Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Greater Vitae Affinity"
           ],
@@ -16437,6 +16543,7 @@
         {
           "text": "Grants Lesser Anima Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Anima Affinity"
           ],
@@ -16445,6 +16552,7 @@
         {
           "text": "Grants Lesser Bewitchment Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Bewitchment Affinity"
           ],
@@ -16453,6 +16561,7 @@
         {
           "text": "Grants Lesser Fulmination Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Fulmination Affinity"
           ],
@@ -16461,6 +16570,7 @@
         {
           "text": "Grants Lesser Glacial Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Lesser Glacial Affinity"
           ],
@@ -16469,6 +16579,7 @@
         {
           "text": "Grants Moderate Bewitchment Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Bewitchment Affinity"
           ],
@@ -16477,6 +16588,7 @@
         {
           "text": "Grants Moderate Crushing Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Crushing Affinity"
           ],
@@ -16485,6 +16597,7 @@
         {
           "text": "Grants Moderate Entropy Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Entropy Affinity"
           ],
@@ -16493,6 +16606,7 @@
         {
           "text": "Grants Moderate Insulation Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Insulation Affinity"
           ],
@@ -16501,6 +16615,7 @@
         {
           "text": "Grants Moderate Leadership Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Leadership Affinity"
           ],
@@ -16509,6 +16624,7 @@
         {
           "text": "Grants Moderate Liturgy Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Liturgy Affinity"
           ],
@@ -16517,6 +16633,7 @@
         {
           "text": "Grants Moderate Sanguimancy Affinity",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Moderate Sanguimancy Affinity"
           ],
@@ -17333,11 +17450,12 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "+(1-3) to Level of all 0 Skills",
+          "text": "+(1-3) to Level of all <name> Skills",
           "mod_ids": [
             "UniqueJewelSpecificSkillLevelBonus1",
             "UniqueJewelSpecificSkillLevelBonus2"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+2 to Level of all Arc Skills",
             "+2 to Level of all Bonestorm Skills",
@@ -18306,43 +18424,46 @@
           "mod_ids": [
             "UniqueFreezeBuildupAgainstParriedEnemies1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "282% increased Freeze Buildup inflicted on Parried targets"
           ],
           "seen": 1
         },
         {
-          "text": "+(30-50) to Dexterity",
+          "text": "+(20-30) to Dexterity",
           "mod_ids": [
-            "UniqueDexterity1",
-            "UniqueDexterity10",
             "UniqueDexterity11",
-            "UniqueDexterity12",
-            "UniqueDexterity13",
-            "UniqueDexterity14"
+            "UniqueDexterity15",
+            "UniqueDexterity18",
+            "UniqueDexterity23",
+            "UniqueDexterity24",
+            "UniqueDexterity26"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+28 to Dexterity"
           ],
           "seen": 1
         },
         {
-          "text": "+15% to Critical Hit Chance",
+          "text": "+(5-7)% to Critical Hit Chance",
           "mod_ids": [
             "UniqueDomhanAberration3",
-            "UniqueDomhanExecutioner2",
-            "UniqueDomhanExecutionerEndgame2",
-            "UniqueDomhanGeonor3",
-            "UniqueDomhanGeonorEndgame3",
-            "UniqueDomhanLocalCriticalStrikeChance1"
+            "UniqueDomhanOlroth2",
+            "UniqueLocalCriticalStrikeChance10",
+            "UniqueLocalCriticalStrikeChance11",
+            "UniqueLocalCriticalStrikeChance14",
+            "UniqueLocalCriticalStrikeChance17"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+6.02% to Critical Hit Chance"
           ],
           "seen": 1
         },
         {
-          "text": "Adds (8-10) to (15-18) Cold Damage",
+          "text": "Adds 142 to 276 Cold Damage",
           "mod_ids": [
             "UniqueDomhanAberration1",
             "UniqueDomhanGeonor1",
@@ -18351,16 +18472,18 @@
             "UniqueDomhanSirenEndgame1",
             "UniqueDomhanXyclucian2"
           ],
+          "range_matches": false,
           "observed_examples": [
             "Adds 142 to 276 Cold Damage"
           ],
           "seen": 1
         },
         {
-          "text": "Gain (15-25)% of Damage as Extra Cold Damage against Frozen targets",
+          "text": "Gain 28% of Damage as Extra Cold Damage against Frozen targets",
           "mod_ids": [
             "UniqueDamageAsExtraColdAgainstFrozenEnemies1"
           ],
+          "range_matches": false,
           "observed_examples": [
             "Gain 28% of Damage as Extra Cold Damage against Frozen targets"
           ],
@@ -19767,15 +19890,16 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "10% increased Movement Speed",
+          "text": "40% increased Movement Speed",
           "mod_ids": [
+            "UniqueMovementVelocity32",
             "UniqueHeartSuffixMovementVelocity",
             "UniqueMovementVelocity1",
             "UniqueMovementVelocity10",
             "UniqueMovementVelocity11",
-            "UniqueMovementVelocity12",
-            "UniqueMovementVelocity13"
+            "UniqueMovementVelocity12"
           ],
+          "range_matches": true,
           "observed_examples": [
             "40% increased Movement Speed"
           ],
@@ -20658,53 +20782,57 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "+(100-150) to Armour",
+          "text": "(15-25)% increased Light Radius",
           "mod_ids": [
-            "UniqueGlobalFlatPhysicalDamageReductionRating1",
-            "UniqueIncreasedPhysicalDamageReductionRating1",
-            "UniqueIncreasedPhysicalDamageReductionRating2",
-            "UniqueIncreasedPhysicalDamageReductionRating3",
-            "UniqueIncreasedPhysicalDamageReductionRating4",
-            "UniqueLocalIncreasedPhysicalDamageReductionRating1"
-          ],
-          "observed_examples": [
-            "+170 to Armour"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "+(2-4)% to Fire Resistance",
-          "mod_ids": [
-            "UniqueFireResist1",
-            "UniqueFireResist10",
-            "UniqueFireResist11",
-            "UniqueFireResist12",
-            "UniqueFireResist13",
-            "UniqueFireResist14"
-          ],
-          "observed_examples": [
-            "+36% to Fire Resistance"
-          ],
-          "seen": 1
-        },
-        {
-          "text": "25% reduced Light Radius",
-          "mod_ids": [
+            "UniqueLightRadius17",
+            "UniqueLightRadius24",
             "UniqueLightRadius1",
             "UniqueLightRadius10",
             "UniqueLightRadius11",
-            "UniqueLightRadius12",
-            "UniqueLightRadius13",
-            "UniqueLightRadius14"
+            "UniqueLightRadius12"
           ],
+          "range_matches": true,
           "observed_examples": [
             "15% increased Light Radius"
           ],
           "seen": 1
         },
         {
+          "text": "+(150-200) to Armour",
+          "mod_ids": [
+            "UniqueIncreasedPhysicalDamageReductionRating4",
+            "UniqueMutatedVaalAtziriSplendourArmour1",
+            "UniqueGlobalFlatPhysicalDamageReductionRating1",
+            "UniqueIncreasedPhysicalDamageReductionRating1",
+            "UniqueIncreasedPhysicalDamageReductionRating2",
+            "UniqueIncreasedPhysicalDamageReductionRating3"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "+170 to Armour"
+          ],
+          "seen": 1
+        },
+        {
+          "text": "+(30-50)% to Fire Resistance",
+          "mod_ids": [
+            "UniqueFireResist1",
+            "UniqueFireResist2",
+            "UniqueFireResist3",
+            "UniqueFireResist31",
+            "UniqueFireResist36",
+            "UniqueFireResist37"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "+36% to Fire Resistance"
+          ],
+          "seen": 1
+        },
+        {
           "text": "Grants Skill: Level 13 Blazing Glare",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Skill: Level 13 Blazing Glare"
           ],
@@ -20713,6 +20841,7 @@
         {
           "text": "Ignites you inflict on Blinded targets deal Damage 98% faster",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Ignites you inflict on Blinded targets deal Damage 98% faster"
           ],
@@ -20723,6 +20852,7 @@
           "mod_ids": [
             "UniqueBlindedEnemiesCannotInflictDamagingAilments1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Targets Blinded by you cannot inflict Damaging Ailments"
           ],
@@ -23260,30 +23390,32 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "(4-6)% increased Attack Speed",
+          "text": "(12-20)% increased Attack Speed",
           "mod_ids": [
             "UniqueDomhanArbiterOfAsh3",
             "UniqueDomhanArbiterOfDivinity2",
-            "UniqueDomhanDruid3",
             "UniqueDomhanDuelist2",
-            "UniqueDomhanGeonor4",
-            "UniqueDomhanGeonorEndgame4"
+            "UniqueDomhanHuntress2",
+            "UniqueDomhanOlroth3",
+            "UniqueDomhanPaleAngel3"
           ],
+          "range_matches": true,
           "observed_examples": [
             "15% increased Attack Speed"
           ],
           "seen": 1
         },
         {
-          "text": "Adds (33-41) to (47-53) Fire Damage",
+          "text": "Adds (152-195) to (449-517) Fire Damage",
           "mod_ids": [
+            "UniqueLocalAddedFireDamage12",
             "UniqueDomhanArbiterOfAsh1",
             "UniqueDomhanHartlin1",
             "UniqueDomhanHartlinEndgame1",
             "UniqueDomhanXyclucian1",
-            "UniqueDomhanXyclucianEndgame1",
-            "UniqueDomhanZalmarath2"
+            "UniqueDomhanXyclucianEndgame1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Adds 176 to 501 Fire Damage"
           ],
@@ -23296,6 +23428,7 @@
             "UniqueAvatarOfFire2",
             "UniqueDomhanHartlinEndgame7"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Avatar of Fire"
           ],
@@ -23306,6 +23439,7 @@
           "mod_ids": [
             "UniqueBowAttackIgniteProliferation1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Enemies that stay within 2 metres for 0.5 seconds"
           ],
@@ -23314,6 +23448,7 @@
         {
           "text": "Grants Skill: Level 18 Blazing Vortex",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Skill: Level 18 Blazing Vortex"
           ],
@@ -23324,6 +23459,7 @@
           "mod_ids": [
             "UniqueBowAttackIgniteProliferation1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Ignites inflicted with this Weapon Spread to other"
           ],
@@ -23334,6 +23470,7 @@
           "mod_ids": [
             "UniqueFasterIgnite1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Ignites you inflict deal Damage 85% faster"
           ],
@@ -23342,6 +23479,7 @@
         {
           "text": "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Modifiers which make Ignite deal damage faster also affect how quickly it Spreads"
           ],
@@ -23350,12 +23488,13 @@
         {
           "text": "Targets can be affected by +1 of your Poisons at the same time",
           "mod_ids": [
-            "UniqueDomhanShadow5",
             "UniqueDomhanViper5",
-            "UniqueDomhanViperEndgame6",
             "UniqueMutatedVaalPoisonStackCount",
-            "UniquePoisonStackCount1"
+            "UniquePoisonStackCount1",
+            "UniqueDomhanShadow5",
+            "UniqueDomhanViperEndgame6"
           ],
+          "range_matches": true,
           "observed_examples": [
             "Targets can be affected by +1 of your Poisons at the same time"
           ],
@@ -23535,17 +23674,34 @@
       "base_source": "live_item_observation",
       "observed_mod_pool": [
         {
-          "text": "(30-60)% increased Armour and Energy Shield",
+          "text": "(120-180)% increased Armour and Energy Shield",
           "mod_ids": [
             "UniqueAtziriSplendourArmourAndEnergyShield1",
-            "UniqueLocalIncreasedArmourAndEnergyShield1",
-            "UniqueLocalIncreasedArmourAndEnergyShield10",
-            "UniqueLocalIncreasedArmourAndEnergyShield11",
-            "UniqueLocalIncreasedArmourAndEnergyShield12",
-            "UniqueLocalIncreasedArmourAndEnergyShield13"
+            "UniqueLocalIncreasedArmourAndEnergyShield22",
+            "UniqueLocalIncreasedArmourAndEnergyShield24",
+            "UniqueLocalIncreasedArmourAndEnergyShield26",
+            "UniqueLocalIncreasedArmourAndEnergyShield27",
+            "UniqueLocalIncreasedArmourAndEnergyShield28"
           ],
+          "range_matches": true,
           "observed_examples": [
             "176% increased Armour and Energy Shield"
+          ],
+          "seen": 2
+        },
+        {
+          "text": "(30-50)% increased Light Radius",
+          "mod_ids": [
+            "UniqueLightRadius21",
+            "UniqueLightRadius1",
+            "UniqueLightRadius10",
+            "UniqueLightRadius11",
+            "UniqueLightRadius12",
+            "UniqueLightRadius13"
+          ],
+          "range_matches": true,
+          "observed_examples": [
+            "41% increased Light Radius"
           ],
           "seen": 2
         },
@@ -23559,38 +23715,25 @@
             "UniqueAllAttributes13",
             "UniqueAllAttributes14"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+11 to all Attributes"
           ],
           "seen": 2
         },
         {
-          "text": "+(25-35)% to all Elemental Resistances",
+          "text": "+(10-20)% to all Elemental Resistances",
           "mod_ids": [
-            "UniqueAllResistances1",
             "UniqueAllResistances10",
-            "UniqueAllResistances11",
             "UniqueAllResistances12",
             "UniqueAllResistances13",
-            "UniqueAllResistances14"
+            "UniqueAllResistances14",
+            "UniqueAllResistances15",
+            "UniqueAllResistances16"
           ],
+          "range_matches": true,
           "observed_examples": [
             "+11% to all Elemental Resistances"
-          ],
-          "seen": 2
-        },
-        {
-          "text": "25% reduced Light Radius",
-          "mod_ids": [
-            "UniqueLightRadius1",
-            "UniqueLightRadius10",
-            "UniqueLightRadius11",
-            "UniqueLightRadius12",
-            "UniqueLightRadius13",
-            "UniqueLightRadius14"
-          ],
-          "observed_examples": [
-            "41% increased Light Radius"
           ],
           "seen": 2
         },
@@ -23599,6 +23742,7 @@
           "mod_ids": [
             "UniqueLinkedMinionsGainRareMonsterModsOnKill1"
           ],
+          "range_matches": true,
           "observed_examples": [
             "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
           ],
@@ -23607,6 +23751,7 @@
         {
           "text": "Grants Skill: Level 18 Holyflame Link",
           "mod_ids": [],
+          "range_matches": false,
           "observed_examples": [
             "Grants Skill: Level 18 Holyflame Link"
           ],

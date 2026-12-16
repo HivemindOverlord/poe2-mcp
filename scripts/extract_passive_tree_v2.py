@@ -256,19 +256,24 @@ def strip_bullet(line: str) -> str:
     return BULLET.sub("", line)
 
 
-def stats_source_of(stats: List[str], options: List[Any], undescribed: List[str]) -> str:
+def stats_source_of(
+    stats: List[str], options: List[Any], undescribed: List[str], is_choice_option: bool = False
+) -> str:
     """Where a node's text came from.
 
     datc64+csd      own stats rendered from the game's stat descriptions
     choice_options  no own stats; the player picks one of `options`
-    data_gap        the row has stats but none has a description we can render
+    data_gap        the row has stats but none has a description we can render, or
+                    it is a choice option with no stats at all (its effect is not
+                    in the row: The Grand Heist's Maligaro's Perfection grants an
+                    item, which passiveskills does not link)
     none            the row has no stats at all (e.g. ascendancy start nodes)
     """
     if stats:
         return "datc64+csd"
     if options:
         return "choice_options"
-    if undescribed:
+    if undescribed or is_choice_option:
         return "data_gap"
     return "none"
 
@@ -465,6 +470,7 @@ def main() -> int:
                 rendered["stats"],
                 options_by_row.get(r["row_index"], []),
                 rendered["undescribed_stats"],
+                is_choice_option=r["row_index"] in choice_parent,
             ),
         }
         if r["row_index"] in options_by_row:

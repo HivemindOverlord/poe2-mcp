@@ -7924,7 +7924,8 @@ Could not extract account and character from URL.
                     "not a complete pool)"
                 )
                 for g in pool[:25]:
-                    ids = f" (game mod: {g['mod_ids'][0]})" if g.get("mod_ids") else ""
+                    label = "game mod" if g.get("range_matches", True) else "closest game mod"
+                    ids = f" ({label}: {g['mod_ids'][0]})" if g.get("mod_ids") else ""
                     example = g["observed_examples"][0] if g.get("observed_examples") else ""
                     shown = g["text"] if g.get("mod_ids") else example
                     extra = f"; e.g. {example}" if g.get("mod_ids") and example != shown else ""
@@ -8040,7 +8041,10 @@ Could not extract account and character from URL.
             text += f"\n## Choose one ({len(options)} options)\n"
             for opt in options:
                 text += f"\n### {opt.get('name', '?')} (node {opt.get('node_id', '?')})\n"
-                text += "".join(f"- {stat}\n" for stat in opt.get("stats", [])) or "- *No stats*\n"
+                text += "".join(f"- {stat}\n" for stat in opt.get("stats", [])) or (
+                    "- *Stats not extracted (data gap): the game row does not carry "
+                    "this option's effect.*\n"
+                )
         overrides = getattr(node, "ascendancy_overrides", {}) or {}
         for asc_name, ovr in sorted(overrides.items()):
             text += (

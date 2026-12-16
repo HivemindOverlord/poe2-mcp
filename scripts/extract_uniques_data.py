@@ -939,23 +939,85 @@ class UniqueModIndex:
         return [(mid, line) for pat, mid, line in self.entries if pat.match(text)]
 
 
-def describe_mod_pool(observed: List[Dict], index: Optional[UniqueModIndex]) -> List[Dict]:
+_RANGE_TOK = re.compile(r"(-)?\((-?[\d.]+)-(-?[\d.]+)\)|(?<![\w.])(-?[\d.]+)(?![\w.])")
+# Indexable placeholder (skill/name stat) that renders as a bare 0 before a word.
+_PLACEHOLDER_0 = re.compile(r"(?<= )0(?= [A-Z])")
+
+
+def _line_ranges(line: str) -> List[Tuple[float, float]]:
+    """Numeric (lo, hi) spans of a rendered line, by magnitude; placeholders skipped."""
+    out = []
+    for m in _RANGE_TOK.finditer(_PLACEHOLDER_0.sub("", line)):
+        try:
+            if m.group(2) is not None:
+                a, b = abs(float(m.group(2))), abs(float(m.group(3)))
+            else:
+                a = b = abs(float(m.group(4)))
+        except ValueError:
+            continue
+        out.append((min(a, b), max(a, b)))
+    return out
+
+
+def _range_holds(line: str, observed_text: str) -> bool:
+    """Does the game line's roll range (and increased/reduced wording) cover the
+    observed tooltip line? '(30-40)% reduced X' does not cover '6% increased X'."""
+    for word in ("increased", "reduced", "more", "less"):
+        if (word in line.split()) != (word in observed_text.split()):
+            return False
+    spans = _line_ranges(line)
+    vals = [v for v, _ in _line_ranges(observed_text)]
+    if len(spans) != len(vals):
+        return False
+    return all(lo - 1e-9 <= v <= hi + 1e-9 for (lo, hi), v in zip(spans, vals))
+
+
+def _name_tokens(unique_name: str) -> List[str]:
+    return [w for w in re.findall(r"[a-z]+", unique_name.lower()) if len(w) >= 4]
+
+
+def describe_mod_pool(
+    observed: List[Dict], index: Optional[UniqueModIndex], unique_name: str = ""
+) -> List[Dict]:
     """Group live lines of a membership-less unique by the game mod they match.
 
-    -> [{text (game render), mod_ids, observed_examples, seen}] plus unmatched
-    lines as {text: observed, mod_ids: [], ...}. Families of equal text collapse.
+    -> [{text (game render), mod_ids, observed_examples, seen, range_matches}] plus
+    unmatched lines as {text: observed, mod_ids: [], ...}. Families of equal text
+    collapse. Text matching ignores numbers, so many unrelated Unique* mods match a
+    line; candidates are ranked by (mod id names this unique, e.g. UniqueHeart* for
+    Heart of the Well) then (roll range covers the observed value). When no
+    candidate's range covers the value, ``text`` is the observed line, not a
+    misleading game range.
     """
     if index is None:
         return []
+    tokens = _name_tokens(unique_name)
     groups: Dict[str, Dict] = {}
     for o in observed:
         hits = index.match(o["text"])
-        key = hits[0][1] if hits else o["text"]
+        ranked = sorted(
+            hits,
+            key=lambda h: (
+                -sum(t in h[0].lower() for t in tokens),
+                not _range_holds(h[1], o["text"]),
+                h[0],
+            ),
+        )
+        holds = bool(ranked) and _range_holds(ranked[0][1], o["text"])
+        if holds:
+            key = _PLACEHOLDER_0.sub("<name>", ranked[0][1])
+        else:
+            key = o["text"]
+        ids: List[str] = []
+        for mid, _ in ranked:
+            if mid not in ids:
+                ids.append(mid)
         g = groups.setdefault(
             key,
             {
                 "text": key,
-                "mod_ids": sorted({mid for mid, _ in hits})[:6],
+                "mod_ids": ids[:6],
+                "range_matches": holds,
                 "observed_examples": [],
                 "seen": 0,
             },
@@ -990,7 +1052,7 @@ def apply_live_check(
     if not rec["mods"] and not rec.get("variant_mods"):
         check["status"] = "no_membership"
         check["observed_lines"] = [{"text": o["text"], "seen": o["seen"]} for o in observed]
-        pool = describe_mod_pool(observed, pool_index)
+        pool = describe_mod_pool(observed, pool_index, rec.get("name", ""))
         if pool:
             # Lines seen live, matched to 1.0 game mods where possible. Not membership:
             # the client does not say which of these a unique rolls, or how many.

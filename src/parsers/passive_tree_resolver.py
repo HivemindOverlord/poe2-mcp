@@ -481,14 +481,20 @@ class PassiveTreeResolver:
         node_asc = node_data.get("ascendancy", "") or ""
         overridden_from = None
         if ascendancy:
-            if ascendancy in overrides:
-                ovr = overrides[ascendancy]
+            # Callers pass display names from several sources ("Abyssal Lich",
+            # "abyssal lich"); match case- and whitespace-insensitively.
+            want = " ".join(ascendancy.split()).lower()
+            ovr_key = next((k for k in overrides if k.lower() == want), None)
+            shared = node_data.get("shared_with_ascendancies") or []
+            shared_key = next((a for a in shared if a.lower() == want), None)
+            if ovr_key:
+                ovr = overrides[ovr_key]
                 overridden_from = name
                 name = ovr.get("name") or name
                 stats = ovr.get("stats", [])
-                node_asc = ascendancy
-            elif ascendancy in (node_data.get("shared_with_ascendancies") or []):
-                node_asc = ascendancy
+                node_asc = ovr_key
+            elif shared_key:
+                node_asc = shared_key
 
         return ResolvedNode(
             node_id=node_id,
