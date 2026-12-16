@@ -1,5 +1,5 @@
 {
-  "_note": "Synthetic charModel fixture for the calc reconciliation harness (#139). Hand-built to a self-consistent shape - NOT a real captured character. The defensiveStats values are constructed so our local EHP calc lands inside the default 15% tolerance band on every reconciled stat. Replace with a real captured charModel.json (license-clean: it's character data, allowed by policy) once HivemindOverlord has a recent fetch.",
+  "_note": "Synthetic charModel fixture for the calc reconciliation harness (#139). Hand-built to a self-consistent shape - NOT a real captured character. The max-hit values follow PoB's model (pool through resistances and armour, no evasion or block): physical 7422 = 6700 pool vs 8000 armour, elemental 6700/0.25, chaos 5500 + 1200/2. Replace with a real captured charModel.json (license-clean: it's character data, allowed by policy) once HivemindOverlord has a recent fetch.",
   "name": "ReconcileTestChar_Synthetic",
   "level": 90,
   "class": "Witch",
@@ -16,7 +16,7 @@
     "lightningResistance": 75,
     "chaosResistance": 0,
     "effectiveHealthPool": 12060,
-    "physicalMaximumHitTaken": 12060,
+    "physicalMaximumHitTaken": 7422,
     "fireMaximumHitTaken": 26800,
     "coldMaximumHitTaken": 26800,
     "lightningMaximumHitTaken": 26800,

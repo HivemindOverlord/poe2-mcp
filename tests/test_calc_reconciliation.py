@@ -87,14 +87,16 @@ def test_adapter_accepts_inner_dict_shape():
 
 
 def test_reconcile_produces_one_delta_per_oracle_stat():
-    """A clean fixture should yield 6 deltas (effective_hp + 5 per-type maxes)."""
+    """A clean fixture yields 5 deltas (one max hit per damage type). The
+    composite effectiveHealthPool is noted, never compared (no like-for-like
+    local value)."""
     from src.calculator.reconcile_poe_ninja import reconcile_defensive_stats
 
     char = _load_fixture()
     report = reconcile_defensive_stats(char)
     stat_names = {d.stat for d in report.deltas}
+    assert any("effectiveHealthPool" in n for n in report.notes)
     expected = {
-        "effective_hp",
         "physical_max_hit",
         "fire_max_hit",
         "cold_max_hit",
@@ -134,17 +136,17 @@ def test_missing_oracle_field_is_skipped_not_crashed():
 
 
 def test_bad_oracle_trips_all_within_tolerance():
-    """Move the oracle's effectiveHealthPool to a value we can't reach
+    """Move the oracle's fire max hit to a value we can't reach
     (1.0) - the report must flip to FAIL."""
     from src.calculator.reconcile_poe_ninja import reconcile_defensive_stats
 
     char = _load_fixture()
     sabotaged = copy.deepcopy(char)
-    sabotaged["defensiveStats"]["effectiveHealthPool"] = 1.0
+    sabotaged["defensiveStats"]["fireMaximumHitTaken"] = 1.0
     report = reconcile_defensive_stats(sabotaged)
     assert not report.all_within_tolerance
-    ehp_row = next(d for d in report.deltas if d.stat == "effective_hp")
-    assert not ehp_row.within_tolerance
+    fire_row = next(d for d in report.deltas if d.stat == "fire_max_hit")
+    assert not fire_row.within_tolerance
 
 
 def test_format_report_renders_a_table():
@@ -169,6 +171,6 @@ def test_format_report_handles_empty():
         format_report,
     )
 
-    r = ReconciliationReport(char_name="empty", skipped=["effective_hp"])
+    r = ReconciliationReport(char_name="empty", skipped=["fire_max_hit"])
     text = format_report(r)
     assert "no deltas computed" in text
