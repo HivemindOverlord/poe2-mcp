@@ -211,6 +211,13 @@ def test_export_roundtrip_skills_config_main(build):
     assert again["notes"] == "synthetic notes"
 
 
+def test_export_keeps_empty_pob_notes(build):
+    """A PoB build without notes must not gain generated notes on export."""
+    blank = {**build, "notes": "\n\t\t\n\t"}
+    again = _roundtrip(blank)
+    assert again["notes"].strip() == ""
+
+
 def test_export_writes_typed_config_inputs(build):
     xml = PoBXMLGenerator().generate(build)
     assert '<Input name="multiplierRage" number="30"' in xml
@@ -325,3 +332,17 @@ async def test_reconcile_handler_reads_import_output(build):
         )
     )[0].text
     assert "OUTSIDE tolerance" in text
+
+
+def test_reconcile_uses_es_recovery_cap():
+    """PoB adds EnergyShieldRecoveryCap (not EnergyShield) to the hit pool."""
+    player = {
+        "LifeRecoverable": 1000,
+        "EnergyShield": 3000,
+        "EnergyShieldRecoveryCap": 2000,
+        "FireResist": 75,
+        "FireMaximumHitTaken": 12000,
+    }
+    report = reconcile_pob_stats(player)
+    fire = next(d for d in report.deltas if d.stat == "fire_max_hit")
+    assert fire.our_value == 12000

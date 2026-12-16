@@ -600,7 +600,9 @@ class PoBXMLGenerator:
     def _add_notes_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Notes element with build description."""
         notes = ET.SubElement(root, "Notes")
-        if isinstance(data.get("notes"), str) and data["notes"].strip():
+        # A PoB import (config_types present) keeps its own notes, even empty
+        # ones, instead of gaining generated "Account: Unknown" text.
+        if isinstance(data.get("notes"), str) and (data["notes"].strip() or "config_types" in data):
             notes.text = data["notes"]
             return
 

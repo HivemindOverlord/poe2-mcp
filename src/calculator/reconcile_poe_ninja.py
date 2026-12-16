@@ -293,7 +293,7 @@ def reconcile_pob_stats(
     ``stats.player``): <Type>MaximumHitTaken per damage type.
 
     Inputs are PoB's own pools: LifeRecoverable (falls back to
-    LifeUnreserved/Life), EnergyShield, Ward, ManaUnreserved, Armour and the
+    LifeUnreserved/Life), EnergyShieldRecoveryCap (falls back to EnergyShield), Ward, ManaUnreserved, Armour and the
     capped resistances. ``mom_percent`` is the share of damage taken from
     mana before life (Mind Over Matter).
     """
@@ -310,7 +310,8 @@ def reconcile_pob_stats(
     life = stat("LifeRecoverable", "LifeUnreserved", "Life")
     ours = local_max_hits(
         life=life,
-        energy_shield=stat("EnergyShield"),
+        # PoB's hit pool adds EnergyShieldRecoveryCap, not EnergyShield
+        energy_shield=stat("EnergyShieldRecoveryCap", "EnergyShield"),
         armour=stat("Armour"),
         resists={
             "fire": stat("FireResist"),
