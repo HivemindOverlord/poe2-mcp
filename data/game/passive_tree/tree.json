@@ -5287,8 +5287,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "+1% to all Maximum Elemental Resistances if you have at",
-        "least 5 Red, Green and Blue Support Gems Socketed"
+        "+1% to all Maximum Elemental Resistances if you have at least 5 Red, Green and Blue Support Gems Socketed"
       ],
       "stat_values": {
         "additional_maximum_all_elemental_resistances_%_if_at_least_5_red_green_blue_supports_socketed": 1
@@ -33640,8 +33639,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Arrows gain Critical Damage Bonus as they travel farther, up to",
-        "50% increased Critical Damage Bonus after 7 metres"
+        "Arrows gain Critical Damage Bonus as they travel farther, up to 50% increased Critical Damage Bonus after 7 metres"
       ],
       "stat_values": {
         "arrow_critical_strike_damage_+%_max_as_distance_travelled_increases": 50
@@ -37213,8 +37211,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Bolts fired by Crossbow Attacks have 30% chance to not",
-        "expend Ammunition if you've Reloaded Recently"
+        "Bolts fired by Crossbow Attacks have 30% chance to not expend Ammunition if you've Reloaded Recently"
       ],
       "stat_values": {
         "crossbow_attack_%_chance_to_not_consume_ammo_if_reloaded_recently": 30
@@ -37487,8 +37484,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Bolts fired by Crossbow Attacks have 30% chance to not",
-        "expend Ammunition if you've Reloaded Recently"
+        "Bolts fired by Crossbow Attacks have 30% chance to not expend Ammunition if you've Reloaded Recently"
       ],
       "stat_values": {
         "crossbow_attack_%_chance_to_not_consume_ammo_if_reloaded_recently": 30
@@ -63276,8 +63272,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "30% increased Mana Cost Efficiency of Attacks if you've",
-        "used a Mana Flask in the past 8 seconds"
+        "30% increased Mana Cost Efficiency of Attacks if you've used a Mana Flask in the past 8 seconds"
       ],
       "stat_values": {
         "attack_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds": 30
@@ -93996,8 +93991,7 @@
       "in_tree_graph": true,
       "stats": [
         "15% increased Area of Effect",
-        "Burning Enemies you kill have a 5% chance to Explode, dealing a",
-        "tenth of their maximum Life as Fire Damage"
+        "Burning Enemies you kill have a 5% chance to Explode, dealing a tenth of their maximum Life as Fire Damage"
       ],
       "stat_values": {
         "explode_burning_enemies_for_10%_life_as_fire_on_kill_chance_%": 5,
@@ -110034,8 +110028,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Increases and Reductions to Mana Regeneration Rate also",
-        "apply to amount of Mana Recovered by Flasks"
+        "Increases and Reductions to Mana Regeneration Rate also apply to amount of Mana Recovered by Flasks"
       ],
       "stat_values": {
         "additive_modifiers_to_mana_regeneration_also_apply_to_mana_flask_recovery_amount": 1
@@ -110168,8 +110161,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "20% of Damage is taken from Mana before Life if you've",
-        "used a Mana Flask in the past 8 seconds"
+        "20% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
       ],
       "stat_values": {
         "damage_removed_from_mana_before_life_%_if_used_mana_flask_in_past_8_seconds": 20
@@ -110195,8 +110187,7 @@
       "in_tree_graph": true,
       "stats": [
         "20% increased Mana Recovery from Flasks",
-        "2% of Damage is taken from Mana before Life if you've",
-        "used a Mana Flask in the past 8 seconds"
+        "2% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
       ],
       "stat_values": {
         "flask_mana_to_recover_+%": 20,
@@ -110223,8 +110214,7 @@
       "in_tree_graph": true,
       "stats": [
         "20% increased Mana Recovery from Flasks",
-        "2% of Damage is taken from Mana before Life if you've",
-        "used a Mana Flask in the past 8 seconds"
+        "2% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
       ],
       "stat_values": {
         "flask_mana_to_recover_+%": 20,
@@ -110251,8 +110241,7 @@
       "in_tree_graph": true,
       "stats": [
         "20% increased Mana Recovery from Flasks",
-        "2% of Damage is taken from Mana before Life if you've",
-        "used a Mana Flask in the past 8 seconds"
+        "2% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
       ],
       "stat_values": {
         "flask_mana_to_recover_+%": 20,
@@ -118333,8 +118322,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Gain Arcane Surge when you Shapeshift to Human form after",
-        "being Shapeshifted for at least 8 seconds"
+        "Gain Arcane Surge when you Shapeshift to Human form after being Shapeshifted for at least 8 seconds"
       ],
       "stat_values": {
         "gain_arcane_surge_on_reverting_if_you_were_shapeshifted_x_seconds": 8
@@ -119376,7 +119364,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Critical Damage Bonus vs full life enemies@15%"
+        "15% increased Critical Damage Bonus against Enemies that are on Full Life"
       ],
       "stat_values": {
         "critical_strike_multiplier_vs_enemies_on_full_life_+": 15
@@ -119503,7 +119491,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Critical Damage Bonus vs full life enemies@50%"
+        "50% increased Critical Damage Bonus against Enemies that are on Full Life"
       ],
       "stat_values": {
         "critical_strike_multiplier_vs_enemies_on_full_life_+": 50
@@ -153406,8 +153394,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Gain 4% of Damage as Extra Fire Damage for",
-        "every different Grenade fired in the past 8 seconds"
+        "Gain 4% of Damage as Extra Fire Damage for every different Grenade fired in the past 8 seconds"
       ],
       "stat_values": {
         "non_skill_base_all_damage_%_to_gain_as_fire_per_different_grenade_type_fired_in_past_8_seconds": 4
@@ -157290,8 +157277,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "10% chance when collecting an Elemental Infusion to gain an",
-        "additional Elemental Infusion of the same type"
+        "10% chance when collecting an Elemental Infusion to gain an additional Elemental Infusion of the same type"
       ],
       "stat_values": {
         "additional_infusion_gain_chance_%": 10
@@ -157391,8 +157377,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "5% chance when collecting an Elemental Infusion to gain an",
-        "additional Elemental Infusion of the same type"
+        "5% chance when collecting an Elemental Infusion to gain an additional Elemental Infusion of the same type"
       ],
       "stat_values": {
         "additional_infusion_gain_chance_%": 5
@@ -157417,8 +157402,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "5% chance when collecting an Elemental Infusion to gain an",
-        "additional Elemental Infusion of the same type"
+        "5% chance when collecting an Elemental Infusion to gain an additional Elemental Infusion of the same type"
       ],
       "stat_values": {
         "additional_infusion_gain_chance_%": 5
@@ -164459,8 +164443,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "25% increased Mana Cost Efficiency of Attacks if you've",
-        "used a Mana Flask in the past 8 seconds",
+        "25% increased Mana Cost Efficiency of Attacks if you've used a Mana Flask in the past 8 seconds",
         "+10 to Intelligence"
       ],
       "stat_values": {
@@ -176875,8 +176858,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "2% chance that if you would gain Power Charges, you instead gain up to",
-        "your maximum number of Power Charges"
+        "2% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
       ],
       "stat_values": {
         "gain_maximum_power_charges_on_power_charge_gained_%_chance": 2
@@ -176901,8 +176883,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "2% chance that if you would gain Power Charges, you instead gain up to",
-        "your maximum number of Power Charges"
+        "2% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
       ],
       "stat_values": {
         "gain_maximum_power_charges_on_power_charge_gained_%_chance": 2
@@ -176927,8 +176908,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "2% chance that if you would gain Power Charges, you instead gain up to",
-        "your maximum number of Power Charges"
+        "2% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
       ],
       "stat_values": {
         "gain_maximum_power_charges_on_power_charge_gained_%_chance": 2
@@ -176953,8 +176933,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "10% chance that if you would gain Power Charges, you instead gain up to",
-        "your maximum number of Power Charges"
+        "10% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
       ],
       "stat_values": {
         "gain_maximum_power_charges_on_power_charge_gained_%_chance": 10
@@ -191240,8 +191219,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "60% of your current Energy Shield is added to your Armour for",
-        "determining your Physical Damage Reduction from Armour"
+        "60% of your current Energy Shield is added to your Armour for determining your Physical Damage Reduction from Armour"
       ],
       "stat_values": {
         "current_energy_shield_%_as_physical_damage_reduction": 60
@@ -192000,8 +191978,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
-        "that much Life over 4 seconds",
+        "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds",
         "30% less effects of Rage"
       ],
       "stat_values": {
@@ -192679,8 +192656,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Ignites you inflict spread to other Enemies that",
-        "stay within 1.5 metres for 0.5 seconds"
+        "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds"
       ],
       "stat_values": {
         "ignite_proliferation_radius_15": 1
@@ -193587,8 +193563,7 @@
           "node_id": 60964,
           "name": "Restraint",
           "stats": [
-            "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
-            "that much Life over 4 seconds",
+            "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds",
             "30% less effects of Rage"
           ],
           "granted_skill": null
@@ -195416,8 +195391,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Allies in your Presence gain added Attack Damage equal",
-        "to 25% of your main hand Weapon's damage"
+        "Allies in your Presence gain added Attack Damage equal to 25% of your main hand Weapon's damage"
       ],
       "stat_values": {
         "aura_grant_%_base_main_hand_attack_damage_to_nearby_allies": 25
@@ -196013,8 +195987,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "10% chance for Enemies you Kill to Explode, dealing 100%",
-        "of their maximum Life as Physical Damage",
+        "10% chance for Enemies you Kill to Explode, dealing 100% of their maximum Life as Physical Damage",
         "Chance is doubled against Undead and Demons"
       ],
       "stat_values": {
@@ -200652,8 +200625,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Can tattoo Runes onto your body, gaining",
-        "additional Rune-only sockets:",
+        "Can tattoo Runes onto your body, gaining additional Rune-only sockets:",
         "1 Helmet socket",
         "2 Body Armour sockets",
         "1 Gloves socket",
@@ -200737,8 +200709,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and",
-        "their Explicit Modifiers are transformed into more powerful related Modifiers",
+        "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers",
         "Ignore Attribute Requirements to equip Gloves"
       ],
       "stat_values": {
@@ -202668,8 +202639,7 @@
       "in_tree_graph": true,
       "stats": [
         "All Damage is taken from Mana before Life while on Low Life",
-        "Mana that would be lost by taking Damage is instead Reserved",
-        "until you take no Damage to Mana for 8 seconds"
+        "Mana that would be lost by taking Damage is instead Reserved until you take no Damage to Mana for 8 seconds"
       ],
       "stat_values": {
         "damage_taken_from_mana_while_on_low_life": 1,
@@ -203855,8 +203825,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Attacks using your Weapons have Added Physical Damage equal",
-        "to 25% of the Accuracy Rating on the Weapon"
+        "Attacks using your Weapons have Added Physical Damage equal to 25% of the Accuracy Rating on the Weapon"
       ],
       "stat_values": {
         "real_weapon_attack_added_physical_damage_%_of_weapon_item_accuracy": 25
@@ -204307,8 +204276,8 @@
       "in_tree_graph": true,
       "stats": [
         "Gain a Vivid Wisp when Vivid Stampede ends",
-        "More damage per leap@20%",
-        "More Shock Magnitude per leap@20%"
+        "Stags deal 20% more damage per leap",
+        "Stags have 20% more Shock Magnitude per leap"
       ],
       "stat_values": {
         "ascendancy_vivid_stag_gain_wisps_on_end": 1,
@@ -204410,8 +204379,7 @@
       "class_start": [],
       "in_tree_graph": true,
       "stats": [
-        "Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more",
-        "Empowerment effect per additional Feather expended",
+        "Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended",
         "Gain Owl Feathers 50% faster"
       ],
       "stat_values": {
@@ -232307,8 +232275,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Killing Vruun will allow you to return his Head to The Genesis Tree",
-        "to unlock the Grasping Orchid"
+        "Killing Vruun will allow you to return his Head to The Genesis Tree to unlock the Grasping Orchid"
       ],
       "stat_values": {
         "dummy_display_head_of_vruun_can_drop": 1
@@ -235442,8 +235409,7 @@
           "node_id": 44681,
           "name": "Invigorated Sacrifices: Attrition",
           "stats": [
-            "Revived monsters from Rituals have 20% increased Toughness",
-            "and 10% increased Damage for each time they have been Revived",
+            "Revived monsters from Rituals have 20% increased Toughness and 10% increased Damage for each time they have been Revived",
             "Revived monsters from Rituals have 50% reduced penalty to Tribute granted"
           ],
           "granted_skill": null
@@ -235520,8 +235486,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Revived monsters from Rituals have 20% increased Toughness",
-        "and 10% increased Damage for each time they have been Revived",
+        "Revived monsters from Rituals have 20% increased Toughness and 10% increased Damage for each time they have been Revived",
         "Revived monsters from Rituals have 50% reduced penalty to Tribute granted"
       ],
       "stat_values": {
@@ -243477,8 +243442,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Summoning Circle Bosses in Cleansed Areas have a 25% chance to",
-        "have an additional Monster Modifier",
+        "Summoning Circle Bosses in Cleansed Areas have a 25% chance to have an additional Monster Modifier",
         "Summoning Circle Bosses with additional Monster Modifiers in Cleansed Areas have a 5% chance to drop a Fracturing Orb"
       ],
       "stat_values": {
@@ -246290,8 +246254,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Summoning Circles in Non-City Areas have 5% chance to instead",
-        "summon a random Deadly Map Boss"
+        "Summoning Circles in Non-City Areas have 5% chance to instead summon a random Deadly Map Boss"
       ],
       "stat_values": {
         "map_stone_circle_non_city_deadly_boss_chance_%": 5
@@ -248236,8 +248199,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Essence Monsters have 10% Surpassing chance to have an",
-        "additional Essence per Explicit Modifier on the Map"
+        "Essence Monsters have 10% Surpassing chance to have an additional Essence per Explicit Modifier on the Map"
       ],
       "stat_values": {
         "map_essence_monsters_have_an_additional_essence_%_chance_per_explicit_map_mod_affecting_area": 10
@@ -249622,8 +249584,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Tablets also provide 10% increased Rarity of Items Dropped by",
-        "Monsters from their mechanic"
+        "Tablets also provide 10% increased Rarity of Items Dropped by Monsters from their mechanic"
       ],
       "stat_values": {
         "map_monster_dropped_item_rarity_+%_per_tablet_type_affecting_area": 10
@@ -254287,8 +254248,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Essence Monsters in the Silent Cave Unique Maps have 20% Surpassing",
-        "chance to have an additional Essence"
+        "Essence Monsters in the Silent Cave Unique Maps have 20% Surpassing chance to have an additional Essence"
       ],
       "stat_values": {
         "map_unique_selenite_essence_monsters_have_an_additional_essence_%_chance": 20
@@ -257739,8 +257699,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "30% Surpassing chance to Birth an additional Catalyst of the same type",
-        "when Birthing Catalysts"
+        "30% Surpassing chance to Birth an additional Catalyst of the same type when Birthing Catalysts"
       ],
       "stat_values": {
         "brequel_reward_additional_catalyst_same_type_chance_%": 30,
@@ -257929,8 +257888,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "30% Surpassing chance to Birth an additional Catalyst of the same type",
-        "when Birthing Catalysts"
+        "30% Surpassing chance to Birth an additional Catalyst of the same type when Birthing Catalysts"
       ],
       "stat_values": {
         "brequel_reward_additional_catalyst_same_type_chance_%": 30,
@@ -258153,8 +258111,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "30% Surpassing chance to Birth an additional Catalyst of the same type",
-        "when Birthing Catalysts"
+        "30% Surpassing chance to Birth an additional Catalyst of the same type when Birthing Catalysts"
       ],
       "stat_values": {
         "brequel_reward_additional_catalyst_same_type_chance_%": 30,
@@ -258445,8 +258402,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "30% Surpassing chance to Birth an additional Catalyst of the same type",
-        "when Birthing Catalysts"
+        "30% Surpassing chance to Birth an additional Catalyst of the same type when Birthing Catalysts"
       ],
       "stat_values": {
         "brequel_reward_additional_catalyst_same_type_chance_%": 30,
@@ -258522,8 +258478,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "30% Surpassing chance to Birth an additional Catalyst of the same type",
-        "when Birthing Catalysts"
+        "30% Surpassing chance to Birth an additional Catalyst of the same type when Birthing Catalysts"
       ],
       "stat_values": {
         "brequel_reward_additional_catalyst_same_type_chance_%": 30,
@@ -259524,8 +259479,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Suffix Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Suffix Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_suffix_modifier_value_lucky_rolls_+": 2
@@ -259725,8 +259679,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Suffix Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Suffix Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_suffix_modifier_value_lucky_rolls_+": 2
@@ -259776,8 +259729,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Suffix Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Suffix Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_suffix_modifier_value_lucky_rolls_+": 2
@@ -260285,8 +260237,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Prefix Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Prefix Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_prefix_modifier_value_lucky_rolls_+": 2
@@ -260336,8 +260287,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Prefix Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Prefix Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_prefix_modifier_value_lucky_rolls_+": 2
@@ -261641,8 +261591,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Prefix Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Prefix Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_prefix_modifier_value_lucky_rolls_+": 2
@@ -261871,8 +261820,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Armour, Evasion and Energy Shield Modifiers on Birthed Items",
-        "have Minimum Modifier Level 40"
+        "Armour, Evasion and Energy Shield Modifiers on Birthed Items have Minimum Modifier Level 40"
       ],
       "stat_values": {
         "brequel_reward_minimum_defence_modifier_levela": 40
@@ -263003,8 +262951,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Minion Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Minion Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_minion_modifier_value_lucky_rolls_+": 2
@@ -264005,8 +263952,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Caster Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Caster Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_caster_modifier_value_lucky_rolls_+": 2
@@ -265381,8 +265327,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Minion Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Minion Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_minion_modifier_value_lucky_rolls_+": 2
@@ -266035,8 +265980,7 @@
       "class_start": [],
       "in_tree_graph": false,
       "stats": [
-        "Caster Modifiers on Birthed Items roll their values an additional 2 times,",
-        "keeping the highest value"
+        "Caster Modifiers on Birthed Items roll their values an additional 2 times, keeping the highest value"
       ],
       "stat_values": {
         "brequel_reward_caster_modifier_value_lucky_rolls_+": 2
@@ -281080,8 +281024,7 @@
       "stats": [
         "Vaal Cities contain an additional Essence",
         "37% chance when Corrupting Essences to Corrupt them an additional time",
-        "Essence Monsters have 10% Surpassing chance to have an",
-        "additional Essence per Explicit Modifier on the Map",
+        "Essence Monsters have 10% Surpassing chance to have an additional Essence per Explicit Modifier on the Map",
         "Possessed Essence Monsters have 0.5% chance per empowerment to Release Spirits on death"
       ],
       "stat_values": {
@@ -282063,8 +282006,7 @@
           "name": "Gift of the Cleansed: Summoning Stones",
           "stats": [
             "Cleansed Areas have 100% increased chance of Summoning Circles",
-            "Summoning Circle Bosses in Cleansed Areas have a 25% chance to",
-            "have an additional Monster Modifier",
+            "Summoning Circle Bosses in Cleansed Areas have a 25% chance to have an additional Monster Modifier",
             "Summoning Circle Bosses with additional Monster Modifiers in Cleansed Areas have a 5% chance to drop a Fracturing Orb"
           ],
           "granted_skill": null
@@ -282129,8 +282071,7 @@
       "in_tree_graph": false,
       "stats": [
         "Cleansed Areas have 100% increased chance of Summoning Circles",
-        "Summoning Circle Bosses in Cleansed Areas have a 25% chance to",
-        "have an additional Monster Modifier",
+        "Summoning Circle Bosses in Cleansed Areas have a 25% chance to have an additional Monster Modifier",
         "Summoning Circle Bosses with additional Monster Modifiers in Cleansed Areas have a 5% chance to drop a Fracturing Orb"
       ],
       "stat_values": {
@@ -283579,8 +283520,7 @@
       "stats": [
         "Summoning Circles have a 10% chance to be encrusted with Essences, adding multiple Essences to the boss",
         "Overseer Tablets also provide 20% increased Effectiveness to Summoning Circle Bosses",
-        "Summoning Circles in Non-City Areas have 5% chance to instead",
-        "summon a random Deadly Map Boss"
+        "Summoning Circles in Non-City Areas have 5% chance to instead summon a random Deadly Map Boss"
       ],
       "stat_values": {
         "map_stone_circle_monster_potency_+%_per_tablet_type_affecting_area_mapboss": 20,
@@ -285080,8 +285020,7 @@
       "stats": [
         "Duplicate 1 Rare Monsters",
         "10% increased Quantity of Waystones dropped by Map Bosses",
-        "Tablets also provide 10% increased Rarity of Items Dropped by",
-        "Monsters from their mechanic",
+        "Tablets also provide 10% increased Rarity of Items Dropped by Monsters from their mechanic",
         "75% increased Rare Monsters"
       ],
       "stat_values": {

@@ -20,9 +20,14 @@ Data flow:
     1. load scope file + its ``include`` parents (child scope wins)
     2. pick the description blocks that mention any non-zero stat
     3. order: parent scope first, then file order (game tooltip order)
-    4. per block: first English variant whose ranges match -> apply value
-       handlers (negate, divide_by_*, ms->s, ...) -> substitute placeholders
+    4. per block: first English tooltip variant whose ranges match (a
+       ``table_only`` character-panel phrasing such as "More damage per
+       leap@{0}%" only stands in when no tooltip variant matches) -> apply
+       value handlers (negate, divide_by_*, ms->s, ...) -> substitute
+       placeholders
     5. strip [Keyword|Display] hyperlink markup, split on \\n
+       (``join_wrapped=True``: a \\n that GGG put mid-sentence to wrap a long
+       line is joined back, see ``split_description_lines``)
 
 The handler semantics mirror the documented csd grammar (also implemented by
 PoB's StatDescriber, which served as the reconciliation oracle — see
@@ -50,6 +55,9 @@ class _Variant:
     limits: List[Tuple[object, object]]
     text: str
     handlers: List[Tuple[str, int]]
+    # `table_only` = character-panel phrasing ("More damage per leap@{0}%"),
+    # not tooltip text; render() prefers unqualified variants over it.
+    table_only: bool = False
 
 
 @dataclass
@@ -128,6 +136,7 @@ def _parse_csd(text: str, name: str) -> _Scope:
                     limits=[_parse_limit(tok) for tok in rv.limits],
                     text=clean_markup(rv.template),
                     handlers=_handler_pairs(rv.handlers),
+                    table_only=bool(rv.qualifier and "table_only" in rv.qualifier),
                 )
             )
 
@@ -263,6 +272,53 @@ def _matches(variant: _Variant, values: List[int]) -> bool:
     return True
 
 
+# A line ending in one of these words cannot end a sentence, so a \\n after it
+# is GGG wrapping one long sentence ("... travel farther, up to\\n50% increased
+# Critical Damage Bonus after 7 metres").
+_CONTINUATION_TAIL_WORDS = frozenset(
+    "a an the to of for and or with more if that at by equal after".split()
+)
+
+
+def _continues_sentence(prev: str, nxt: str) -> bool:
+    """True when the \\n between ``prev`` and ``nxt`` wraps one sentence."""
+    if not prev or not nxt:
+        return False
+    if nxt[0].islower():
+        return True
+    words = prev.rstrip().split()
+    return bool(words) and words[-1].lower() in _CONTINUATION_TAIL_WORDS
+
+
+def split_description_lines(text: str, join_wrapped: bool = False) -> List[str]:
+    """Split one rendered description on its \\n breaks.
+
+    The game shows every \\n as a new tooltip line, but GGG uses it for two
+    different things: separate statements ("Cannot use Charms\\n30% more
+    Recovery from Flasks") and hard-wrapping ONE long sentence ("... if
+    you've\\nused a Mana Flask in the past 8 seconds"). With ``join_wrapped``
+    the second kind is joined back with a space so each output line is one
+    whole statement. Once a segment ends in ":" the rest of the description is
+    a list ("Red: Ignite", "deal 50% more damage", ...) and stays one item per
+    line.
+    """
+    parts = text.split("\\n")
+    if not join_wrapped:
+        return [part for part in parts if part]
+    lines: List[str] = []
+    in_list = False
+    for part in parts:
+        if not part.strip():
+            continue
+        if lines and not in_list and _continues_sentence(lines[-1], part.strip()):
+            lines[-1] = f"{lines[-1].rstrip()} {part.strip()}"
+        else:
+            lines.append(part)
+        if lines[-1].rstrip().endswith(":"):
+            in_list = True
+    return lines
+
+
 class CsdRenderer:
     """Renders stat dicts to English tooltip lines using raw .csd files."""
 
@@ -293,9 +349,16 @@ class CsdRenderer:
         return chain
 
     def render(
-        self, stats: Dict[str, int], scope: str = "passive_skill_stat_descriptions"
+        self,
+        stats: Dict[str, int],
+        scope: str = "passive_skill_stat_descriptions",
+        join_wrapped: bool = False,
     ) -> Tuple[List[str], List[str]]:
-        """Render stats -> (lines, undescribed_stat_ids)."""
+        """Render stats -> (lines, undescribed_stat_ids).
+
+        ``join_wrapped`` joins a description's mid-sentence \\n wraps so every
+        line is one whole statement (see ``split_description_lines``).
+        """
         chain = self._chain(scope)
         picked: Dict[Tuple[int, int], _Block] = {}
         undescribed: List[str] = []
@@ -316,7 +379,10 @@ class CsdRenderer:
         # Parent scope (greater depth) first, then file order — tooltip order.
         for (_depth, _bi), block in sorted(picked.items(), key=lambda kv: (-kv[0][0], kv[0][1])):
             raw_vals = [int(stats.get(s, 0)) for s in block.stats]
-            variant = next((v for v in block.variants if _matches(v, raw_vals)), None)
+            # Tooltip phrasing first; table_only only if nothing else matches.
+            variant = next(
+                (v for v in block.variants if not v.table_only and _matches(v, raw_vals)), None
+            ) or next((v for v in block.variants if _matches(v, raw_vals)), None)
             if variant is None:
                 continue
             vals = [{"v": rv, "fmt": "d"} for rv in raw_vals]
@@ -337,5 +403,5 @@ class CsdRenderer:
                 text,
             )
             text = text.replace("%%", "%")
-            lines.extend(part for part in text.split("\\n") if part)
+            lines.extend(split_description_lines(text, join_wrapped))
         return lines, undescribed

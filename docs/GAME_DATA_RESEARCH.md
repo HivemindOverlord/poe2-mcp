@@ -228,8 +228,14 @@ producing silently-wrong data.
   `scripts/extract_passive_tree_v2.py` joins psg + datc64. 100% of graph nodes
   join to a datc64 row.
 - **Node stat text** is rendered from the game's own `.csd` stat descriptions
-  by `src/parsers/csd_renderer.py`, not copied from PoB. It matches PoB 1.0 on
-  99.83% of nodes; the deltas are places where PoB is stale.
+  by `src/parsers/csd_renderer.py`, not copied from PoB. The tree extractor
+  renders with `join_wrapped=True`: a `\n` GGG uses to hard-wrap one sentence
+  is joined back, while separate statements and `:` lists stay one per line
+  (PoB keeps a whole multi-statement description as one `\n` string instead).
+  `table_only` panel phrasings ("...@20%") never win over tooltip text.
+  Measured 2026-12-16 against PoB 1.0's `tree.lua` (4,881 nodes with stats):
+  4,818 identical, 55 identical once PoB's multi-statement strings are split,
+  8 differ where PoB is stale (Pierce wording, two typos/missing clauses).
 - **Ascendancy nodes** (`data/game/ascendancies/nodes.json`, 1.0: 27 active
   ascendancies, 512 allocatable + 108 off-graph nodes) are now
   **datc64-sourced** (`node_source: datc64_1_0`). The only remaining PoB-derived

@@ -4,7 +4,7 @@
   "patch_version": "1.0",
   "patch_name": "1.0 Full Release",
   "patch_released": "2026-12-11",
-  "extracted_at": "2026-12-16T03:28:31Z",
+  "extracted_at": "2026-12-16T07:44:43Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_files": [
     "Data/balance/passiveskills.datc64",
@@ -30,8 +30,8 @@
   "ascendancy_classes_iterated": 37,
   "ascendancy_nodes": 519,
   "mastery_effects": 326,
-  "sha256": "261d68de6c51165e031b758cf15815d51e76bfeacd6341c09e0ca923f212cb55",
-  "bytes": 8656481,
+  "sha256": "14bcfb5ade5bcaeb752140f5d098a1cf714dfb3f6f1ff6ee65e208140cf20500",
+  "bytes": 8655813,
   "schema_notes": [
     "Top-level keys: metadata, ascendancy_classes, nodes (dict keyed by string Id), mastery_effects.",
     "node_id is PassiveSkillNodeId (@48) - the poe.ninja / PSG / PoB node id. The pre-1.0 'graph_id' field was the Stats list COUNT misread as an id and has been removed.",

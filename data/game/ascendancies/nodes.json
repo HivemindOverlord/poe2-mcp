@@ -6,7 +6,7 @@
     "cut_content_count": 2,
     "extractor": "scripts/extract_passive_tree_v2.py",
     "patch_version": "1.0",
-    "generated_at": "2026-12-16T03:28:31Z",
+    "generated_at": "2026-12-16T07:44:43Z",
     "ascendancy_count": 27,
     "node_count": 519,
     "off_graph_node_count": 110
@@ -523,8 +523,7 @@
         "name": "Penetrate",
         "kind": "notable",
         "stats": [
-          "Attacks using your Weapons have Added Physical Damage equal",
-          "to 25% of the Accuracy Rating on the Weapon"
+          "Attacks using your Weapons have Added Physical Damage equal to 25% of the Accuracy Rating on the Weapon"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true
@@ -1469,8 +1468,7 @@
         "name": "Sacred Rituals",
         "kind": "notable",
         "stats": [
-          "60% of your current Energy Shield is added to your Armour for",
-          "determining your Physical Damage Reduction from Armour"
+          "60% of your current Energy Shield is added to your Armour for determining your Physical Damage Reduction from Armour"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true
@@ -3006,8 +3004,7 @@
         "name": "Runic Meridians",
         "kind": "notable",
         "stats": [
-          "Can tattoo Runes onto your body, gaining",
-          "additional Rune-only sockets:",
+          "Can tattoo Runes onto your body, gaining additional Rune-only sockets:",
           "1 Helmet socket",
           "2 Body Armour sockets",
           "1 Gloves socket",
@@ -3020,8 +3017,7 @@
         "name": "Way of the Stonefist",
         "kind": "notable",
         "stats": [
-          "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and",
-          "their Explicit Modifiers are transformed into more powerful related Modifiers",
+          "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers",
           "Ignore Attribute Requirements to equip Gloves"
         ],
         "stats_source": "datc64+csd",
@@ -3286,8 +3282,7 @@
         "name": "From the Ashes",
         "kind": "notable",
         "stats": [
-          "Ignites you inflict spread to other Enemies that",
-          "stay within 1.5 metres for 0.5 seconds"
+          "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true
@@ -3485,8 +3480,7 @@
             "node_id": 60964,
             "name": "Restraint",
             "stats": [
-              "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
-              "that much Life over 4 seconds",
+              "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds",
               "30% less effects of Rage"
             ],
             "granted_skill": null
@@ -4483,8 +4477,7 @@
         "name": "The Mhacha's Gift",
         "kind": "notable",
         "stats": [
-          "Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more",
-          "Empowerment effect per additional Feather expended",
+          "Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended",
           "Gain Owl Feathers 50% faster"
         ],
         "stats_source": "datc64+csd",
@@ -4523,8 +4516,8 @@
         "kind": "notable",
         "stats": [
           "Gain a Vivid Wisp when Vivid Stampede ends",
-          "More damage per leap@20%",
-          "More Shock Magnitude per leap@20%"
+          "Stags deal 20% more damage per leap",
+          "Stags have 20% more Shock Magnitude per leap"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true
@@ -4913,8 +4906,7 @@
         "name": "Watch How I Do It",
         "kind": "notable",
         "stats": [
-          "Allies in your Presence gain added Attack Damage equal",
-          "to 25% of your main hand Weapon's damage"
+          "Allies in your Presence gain added Attack Damage equal to 25% of your main hand Weapon's damage"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true
@@ -5441,8 +5433,7 @@
         "name": "Zealous Inquisition",
         "kind": "notable",
         "stats": [
-          "10% chance for Enemies you Kill to Explode, dealing 100%",
-          "of their maximum Life as Physical Damage",
+          "10% chance for Enemies you Kill to Explode, dealing 100% of their maximum Life as Physical Damage",
           "Chance is doubled against Undead and Demons"
         ],
         "stats_source": "datc64+csd",
@@ -6433,8 +6424,7 @@
         "name": "Restraint",
         "kind": "small",
         "stats": [
-          "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
-          "that much Life over 4 seconds",
+          "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds",
           "30% less effects of Rage"
         ],
         "stats_source": "datc64+csd",
