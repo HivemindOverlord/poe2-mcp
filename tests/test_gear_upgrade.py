@@ -1132,6 +1132,136 @@ def test_corruption_floor_uses_start_build(data, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# slot "all" (runes / corruption sweep + combination)
+# ---------------------------------------------------------------------------
+
+
+def test_corruption_all_slots_skips_and_combines(data):
+    """Two rings improve (+20% spell each), the corrupted focus and the helmet with no
+    corruption pool are skipped with their reasons, and both rings combine."""
+    xml = build_xml(
+        {"Weapon 2": FOCUS_ITEM, "Helmet": HELMET_ITEM, "Ring 1": RING_ITEM, "Ring 2": RING_ITEM}
+    )
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(
+        client, "all", "corruption", data=data, measurer=make_measurer(client)
+    )
+    by_slot = {s["slot"]: s for s in rep["slots"]}
+    assert len(rep["slots"]) == len(gu.GEAR_SLOTS)
+    assert by_slot["Weapon 2"]["skip"] == "already corrupted (or mirrored)"
+    assert "no corruption implicits" in by_slot["Helmet"]["skip"]
+    assert by_slot["Belt"]["skip"] == "empty"
+    for ring in ("Ring 1", "Ring 2"):
+        r = by_slot[ring]
+        assert r["improves"] and r["valid"] and r["change"] == "(15-20)% increased Spell Damage"
+        assert r["text"].endswith("Corrupted")
+    base = rep["base"]["dps"]
+    # spell damage 84 (focus) + 520 (helmet runes) = 604%; each ring corruption adds 20
+    assert by_slot["Ring 1"]["dps"] == round(base * 7.24 / 7.04)
+    combined = rep["combined"]
+    assert combined["slots"] == ["Ring 1", "Ring 2"]
+    assert combined["dps"] == round(base * 7.44 / 7.04)
+    assert combined["reload_dps"] == combined["dps"]
+    assert rep["subsets_measured"] == 3 and rep["dropped_slots"] == []
+    assert rep["tried"] == 4 and rep["current_item"] is None
+    assert client.loaded == xml  # original build restored
+    md = gu.format_gear_report(rep)
+    assert "Gear upgrade search: all (corruption)" in md
+    assert "Skipped Weapon 2 (Damnation Star): already corrupted" in md
+    assert "- Empty:" in md and "Best combination**: Ring 1, Ring 2" in md
+    assert md.count("Items > Create custom") == 2
+
+
+def test_runes_all_slots_respects_limit_across_items(data):
+    """Without Glass Rune: the helmet takes Solo Core (limit 1) + Big Spell Rune, the
+    gloves take Solo Core. Each is legal on its own; together Solo Core would sit in two
+    items, so that subset is skipped and the helmet alone is the best combination."""
+    glass = _rune(
+        "Glass Rune", ["helmet"], "60% increased Spell Damage", "canSocketInUniqueItems = true"
+    )
+    assert glass in MOD_RUNES
+    (data.data_dir / "ModRunes.lua").write_text(MOD_RUNES.replace(glass, ""), encoding="utf-8")
+    fresh = gu.PoBItemData(data.data_dir)
+    gloves = "\nRarity: RARE\nGrip\nIron Hat\nSockets: S\nRune: Spell Rune\nImplicits: 0\n"
+    xml = build_xml({"Helmet": HELMET_ITEM, "Gloves": gloves, "Ring 1": RING_ITEM})
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(client, "all", "runes", data=fresh, measurer=make_measurer(client))
+    by_slot = {s["slot"]: s for s in rep["slots"]}
+    assert by_slot["Ring 1"]["skip"] == "no rune sockets"
+    assert (
+        "Solo Core" in by_slot["Helmet"]["change"]
+        and "Big Spell Rune" in by_slot["Helmet"]["change"]
+    )
+    assert by_slot["Gloves"]["change"] == "socket 1: Spell Rune -> Solo Core"
+    assert rep["subsets_over_rune_limit"] == 1 and rep["subsets_measured"] == 2
+    # base spell 530 (10 + 500 + 10 + 10): helmet +50 -> 580, gloves +30 -> 560
+    assert rep["base"]["dps"] == 6300
+    assert by_slot["Helmet"]["dps"] == 6800 and by_slot["Gloves"]["dps"] == 6600
+    assert rep["combined"]["slots"] == ["Helmet"] and rep["combined"]["dps"] == 6800
+    assert client.loaded == xml
+    md = gu.format_gear_report(rep)
+    assert "1 skipped for breaking a rune's 'Limited to'" in md
+
+
+def test_all_slots_caps_combination_at_six(data):
+    """Seven slots improve: the six rings (+20% spell on 184%) beat the focus (+9% cast on
+    126%), so the focus is left out of the combination and the report says so."""
+    focus = FOCUS_ITEM.replace("Corrupted\n", "")
+    slots = {k: RING_ITEM for k in ("Ring 1", "Ring 2", "Ring 3", "Amulet", "Belt", "Helmet")}
+    xml = build_xml({"Weapon 2": focus, **slots})
+    client = FakeClient(open_xml=xml)
+    rep = gu.find_gear_upgrade(
+        client, "all", "corruption", data=data, measurer=make_measurer(client)
+    )
+    assert sum(s.get("improves", False) for s in rep["slots"]) == 7
+    assert rep["dropped_slots"] == ["Weapon 2"]
+    assert len(rep["combined_slots"]) == 6 and rep["subsets_measured"] == 63
+    assert sorted(rep["combined"]["slots"]) == sorted(slots)
+    assert "only the top 6 by single-slot gain" in gu.format_gear_report(rep)
+
+
+def test_all_slots_only_for_sweep_modes(data):
+    client = FakeClient(open_xml=build_xml({"Ring 1": RING_ITEM}))
+    with pytest.raises(gu.GearSearchError, match="works only with modes runes, corruption"):
+        gu.find_gear_upgrade(client, "all", "unique", data=data)
+
+
+def test_all_slots_no_improvement(data):
+    big = RING_ITEM.replace("+10 to maximum Life", "+10 to maximum Life\n900% increased Cast Speed")
+    life_only = MOD_CORRUPTED.replace("Spell Damage", "Rarity of Gold")
+    (data.data_dir / "ModCorrupted.lua").write_text(life_only, encoding="utf-8")
+    client = FakeClient(open_xml=build_xml({"Ring 1": big}))
+    rep = gu.find_gear_upgrade(
+        client,
+        "all",
+        "corruption",
+        data=gu.PoBItemData(data.data_dir),
+        measurer=make_measurer(client),
+    )
+    assert rep["combined"] is None and rep["combined_slots"] == []
+    assert "nothing to combine" in gu.format_gear_report(rep)
+
+
+def test_all_slots_circuit_breaker_still_aborts(data):
+    xml = build_xml({"Ring 1": RING_ITEM, "Ring 2": RING_ITEM, "Ring 3": RING_ITEM})
+    client = FakeClient(open_xml=xml)
+    m = make_measurer(client)
+    calls = {"n": 0}
+    real = m.measure
+
+    def flaky(xml_text):
+        calls["n"] += 1
+        if calls["n"] > 2:  # base measurements succeed, every candidate fails
+            raise ConnectionError("bridge gone")
+        return real(xml_text)
+
+    m.measure = flaky
+    with pytest.raises(gu.MeasureFailure, match="in a row"):
+        gu.find_gear_upgrade(client, "all", "corruption", data=data, measurer=m)
+    assert client.loaded == xml  # restore still runs
+
+
+# ---------------------------------------------------------------------------
 # MCP handler (no PoB)
 # ---------------------------------------------------------------------------
 
@@ -1158,6 +1288,14 @@ def test_tool_schema_lists_new_modes():
     from src import mcp_server
 
     assert {"jewel_ceiling", "runes", "corruption"} <= set(mcp_server.GEAR_UPGRADE_MODES)
+
+
+def test_tool_schema_accepts_all_slots():
+    from src import mcp_server
+
+    src = Path(mcp_server.__file__).read_text(encoding="utf-8")
+    assert 'list(GEAR_UPGRADE_SLOTS) + ["all"]' in src
+    assert gu.ALL_SLOTS == "all" and set(gu.SWEEP_MODES) == {"runes", "corruption"}
 
 
 # ---------------------------------------------------------------------------
