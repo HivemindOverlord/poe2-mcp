@@ -1,6 +1,14 @@
 """
-Calculator reconciliation harness — validate our EHP / defense / resource
-calcs against poe.ninja's ``charModel.defensiveStats`` oracle (issue #139).
+Calculator reconciliation harness — validate our max-hit calc against
+Path of Building's own saved results (import_pob ``stats.player``) or, for
+older callers, poe.ninja's ``charModel.defensiveStats`` (issue #139).
+
+Max hit is like-for-like with PoB's ``<Type>MaximumHitTaken``: the hit pool
+(unreserved life, energy shield, ward, mana under Mind Over Matter) run back
+through resistances and armour, with NO evasion or block (PoB's max hit
+excludes avoidance). The previous version folded evasion/block into max hit
+(2-3x too high) and compared physical EHP to PoB's composite TotalEHP; both
+were measured wrong on 36/37 live 1.0 builds (2026-12-15 sweep).
 
 poe.ninja's ``charModel`` payload ships its OWN computed defensive numbers
 for the exact character build it returns. Since that's *character data*
@@ -10,7 +18,7 @@ regression oracle for our local calculators.
 This module is intentionally a light helper with no SQLAlchemy / no async /
 no MCP-server imports — pure stat-shaping + delta math. Callers feed in a
 ``charModel`` dict (loaded from a fixture or returned by the character
-fetcher) and a ``ThreatProfile``; the harness produces a per-stat report
+fetcher) or import_pob ``stats.player``; the harness produces a per-stat report
 with our value, poe.ninja's value, the delta, and a within-tolerance flag.
 
 Acceptance criteria for #139:
@@ -24,21 +32,18 @@ Acceptance criteria for #139:
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 try:
     from .ehp_calculator import (
-        DamageType,
         DefensiveStats,
-        EHPCalculator,
         ThreatProfile,
     )
 except ImportError:
     from src.calculator.ehp_calculator import (
-        DamageType,
         DefensiveStats,
-        EHPCalculator,
         ThreatProfile,
     )
 
@@ -50,7 +55,6 @@ logger = logging.getLogger(__name__)
 # whatever shortcut poe.ninja uses), but tight enough that a real bug
 # in our calc moves a stat outside the band.
 DEFAULT_TOLERANCE_PCT: Dict[str, float] = {
-    "effective_hp": 15.0,
     "physical_max_hit": 15.0,
     "fire_max_hit": 15.0,
     "cold_max_hit": 15.0,
@@ -98,6 +102,84 @@ class ReconciliationReport:
     deltas: List[StatDelta] = field(default_factory=list)
     all_within_tolerance: bool = True
     skipped: List[str] = field(default_factory=list)
+    notes: List[str] = field(default_factory=list)
+
+
+# PoB constants, per PoB2 src/Modules/Data.lua (commit 76a451c47):
+# data.misc.ArmourRatio = 10; DamageReductionCap reads the game's
+# characterConstants "maximum_physical_damage_reduction_%" (90).
+ARMOUR_RATIO = 10.0
+MAX_PHYSICAL_DR_PCT = 90.0
+
+# Composite EHP is reported by both oracles but has no like-for-like local value.
+TOTAL_EHP_NOTE = (
+    "TotalEHP / effectiveHealthPool is PoB's composite over all damage types "
+    "including evasion, block and other avoidance; there is no like-for-like "
+    "local value, so it is shown but not compared."
+)
+
+
+def hit_pool(
+    life: float,
+    energy_shield: float = 0.0,
+    ward: float = 0.0,
+    mana: float = 0.0,
+    mom_percent: float = 0.0,
+    chaos: bool = False,
+) -> float:
+    """Total pool a single hit must get through, per PoB's maximum-hit model.
+
+    Per PoB2 src/Modules/CalcDefence.lua (commit 76a451c47):
+    - Mind Over Matter (``sharedMoMHitPool``): with M% of damage taken from
+      mana before life, life covers ``min(life, protected)/(1-M)`` where
+      ``protected = mana/M*(1-M)``; at M >= 100 the pool is life + mana.
+    - Energy shield is added on top; chaos damage removes ES at double rate
+      (``chaosESMultiplier = 2``), so it counts half against chaos.
+    - Ward is added last ("maximum hit taken" block).
+    ``life`` and ``mana`` should be the unreserved amounts (PoB uses
+    LifeRecoverable and ManaUnreserved).
+    """
+    life = max(life, 0.0)
+    mana = max(mana, 0.0)
+    mom = min(max(mom_percent, 0.0), 100.0) / 100.0
+    if mom >= 1.0:
+        pool = life + mana
+    elif mom > 0.0:
+        protected = mana / mom * (1.0 - mom)
+        pool = max(life - protected, 0.0) + min(life, protected) / (1.0 - mom)
+    else:
+        pool = life
+    pool += max(energy_shield, 0.0) / (2.0 if chaos else 1.0)
+    return pool + max(ward, 0.0)
+
+
+def max_hit_taken(
+    pool: float,
+    resist_pct: float = 0.0,
+    armour: float = 0.0,
+    max_dr_pct: float = MAX_PHYSICAL_DR_PCT,
+) -> float:
+    """Largest raw hit the pool survives, ignoring avoidance.
+
+    Per PoB2 src/Modules/CalcDefence.lua "maximum hit taken" (commit 76a451c47),
+    with no conversion, flat reduction, overwhelm or damage-taken multipliers:
+    solve ``RAW * (1 - armour/(armour + ArmourRatio*RAW)) * (1 - res) = pool``
+    as the quadratic PoB uses, then clamp between the no-armour hit and the
+    hit at the damage-reduction cap. Armour is 0 for non-physical damage.
+    """
+    resist_mult = 1.0 - resist_pct / 100.0
+    if pool <= 0 or resist_mult <= 0:
+        return float("inf") if pool > 0 else 0.0
+    effective_pool = pool / resist_mult
+    no_dr_max_hit = effective_pool
+    if armour <= 0:
+        return math.floor(no_dr_max_hit)
+    a = ARMOUR_RATIO
+    b = -effective_pool * ARMOUR_RATIO
+    c = -effective_pool * armour
+    raw = (math.sqrt(max(b * b - 4 * a * c, 0.0)) - b) / (2 * a)
+    max_dr_max_hit = no_dr_max_hit / (1.0 - max_dr_pct / 100.0)
+    return math.floor(max(min(raw, max_dr_max_hit), no_dr_max_hit))
 
 
 def build_defensive_stats_from_charmodel(char_model: Dict[str, Any]) -> DefensiveStats:
@@ -137,48 +219,38 @@ def build_defensive_stats_from_charmodel(char_model: Dict[str, Any]) -> Defensiv
     )
 
 
-def reconcile_defensive_stats(
-    char_model: Dict[str, Any],
-    threat: Optional[ThreatProfile] = None,
-    tolerance_pct: Optional[Dict[str, float]] = None,
-) -> ReconciliationReport:
-    """Run our EHP / defense calculators on the build poe.ninja describes,
-    then diff each headline number against poe.ninja's own value.
+def _finite(value: Any) -> Optional[float]:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
 
-    Args:
-        char_model: A full ``charModel`` dict, or just its ``defensiveStats``
-            sub-dict. Both shapes are accepted.
-        threat: Optional threat profile (hit size, accuracy). Defaults to
-            ``ThreatProfile()``.
-        tolerance_pct: Per-stat tolerance overrides. Falls back to
-            ``DEFAULT_TOLERANCE_PCT`` for unset entries.
 
-    Returns:
-        A populated ``ReconciliationReport``.
-    """
-    oracle = char_model.get("defensiveStats", char_model)
-    tolerances = {**DEFAULT_TOLERANCE_PCT, **(tolerance_pct or {})}
-    threat = threat or ThreatProfile()
-    calc = EHPCalculator()
-
-    stats = build_defensive_stats_from_charmodel(char_model)
-    name = char_model.get("name") if isinstance(char_model.get("name"), str) else None
-    report = ReconciliationReport(char_name=name)
-
-    def _add_delta(stat: str, ours: float, oracle_key: str):
-        if oracle_key not in oracle:
+def _compare_max_hits(
+    report: ReconciliationReport,
+    ours: Dict[str, float],
+    oracle: Dict[str, Any],
+    tolerances: Dict[str, float],
+) -> None:
+    """Add one StatDelta per damage type the oracle reports as a finite number."""
+    for stat, our_value in ours.items():
+        if stat not in oracle or oracle[stat] is None:
             report.skipped.append(stat)
-            return
-        oracle_val = float(oracle[oracle_key])
-        abs_d = abs(ours - oracle_val)
-        denom = max(abs(oracle_val), 1.0)
-        pct = abs_d / denom * 100.0
+            continue
+        oracle_val = _finite(oracle[stat])
+        if oracle_val is None:
+            report.skipped.append(stat)
+            report.notes.append(f"{stat}: oracle value is {oracle[stat]!r} (e.g. immunity)")
+            continue
+        abs_d = abs(our_value - oracle_val)
+        pct = abs_d / max(abs(oracle_val), 1.0) * 100.0
         tol = tolerances.get(stat, 15.0)
         within = pct <= tol
         report.deltas.append(
             StatDelta(
                 stat=stat,
-                our_value=ours,
+                our_value=our_value,
                 oracle_value=oracle_val,
                 abs_delta=abs_d,
                 pct_delta=pct,
@@ -189,31 +261,126 @@ def reconcile_defensive_stats(
         if not within:
             report.all_within_tolerance = False
 
-    # effective_hp: poe.ninja reports a single composite "effectiveHealthPool".
-    # We approximate by computing physical EHP and treating it as the
-    # representative number for now (poe.ninja's exact damage-type weighting
-    # is opaque). Tolerance bands above account for the model difference.
-    try:
-        ehp_phys = calc.calculate_ehp(stats, DamageType.PHYSICAL, threat)
-        _add_delta("effective_hp", ehp_phys.effective_hp, "effectiveHealthPool")
-        _add_delta("physical_max_hit", ehp_phys.effective_hp, "physicalMaximumHitTaken")
-    except Exception as e:
-        logger.warning(f"Physical EHP calc failed during reconcile: {e}")
-        report.skipped.extend(["effective_hp", "physical_max_hit"])
 
-    for dt, oracle_key, stat_name in [
-        (DamageType.FIRE, "fireMaximumHitTaken", "fire_max_hit"),
-        (DamageType.COLD, "coldMaximumHitTaken", "cold_max_hit"),
-        (DamageType.LIGHTNING, "lightningMaximumHitTaken", "lightning_max_hit"),
-        (DamageType.CHAOS, "chaosMaximumHitTaken", "chaos_max_hit"),
-    ]:
-        try:
-            ehp = calc.calculate_ehp(stats, dt, threat)
-            _add_delta(stat_name, ehp.effective_hp, oracle_key)
-        except Exception as e:
-            logger.warning(f"{dt.value} EHP calc failed during reconcile: {e}")
-            report.skipped.append(stat_name)
+def local_max_hits(
+    life: float,
+    energy_shield: float,
+    armour: float,
+    resists: Dict[str, float],
+    ward: float = 0.0,
+    mana: float = 0.0,
+    mom_percent: float = 0.0,
+) -> Dict[str, float]:
+    """Our max hit per damage type, keyed like DEFAULT_TOLERANCE_PCT."""
+    pool = hit_pool(life, energy_shield, ward, mana, mom_percent)
+    chaos_pool = hit_pool(life, energy_shield, ward, mana, mom_percent, chaos=True)
+    return {
+        "physical_max_hit": max_hit_taken(pool, 0.0, armour),
+        "fire_max_hit": max_hit_taken(pool, resists.get("fire", 0.0)),
+        "cold_max_hit": max_hit_taken(pool, resists.get("cold", 0.0)),
+        "lightning_max_hit": max_hit_taken(pool, resists.get("lightning", 0.0)),
+        "chaos_max_hit": max_hit_taken(chaos_pool, resists.get("chaos", 0.0)),
+    }
 
+
+def reconcile_pob_stats(
+    player: Dict[str, Any],
+    mom_percent: float = 0.0,
+    tolerance_pct: Optional[Dict[str, float]] = None,
+    name: Optional[str] = None,
+) -> ReconciliationReport:
+    """Reconcile our max-hit model against PoB's saved stats (import_pob
+    ``stats.player``): <Type>MaximumHitTaken per damage type.
+
+    Inputs are PoB's own pools: LifeRecoverable (falls back to
+    LifeUnreserved/Life), EnergyShield, Ward, ManaUnreserved, Armour and the
+    capped resistances. ``mom_percent`` is the share of damage taken from
+    mana before life (Mind Over Matter).
+    """
+    tolerances = {**DEFAULT_TOLERANCE_PCT, **(tolerance_pct or {})}
+    report = ReconciliationReport(char_name=name)
+
+    def stat(*keys: str) -> float:
+        for key in keys:
+            value = _finite(player.get(key))
+            if value is not None:
+                return value
+        return 0.0
+
+    life = stat("LifeRecoverable", "LifeUnreserved", "Life")
+    ours = local_max_hits(
+        life=life,
+        energy_shield=stat("EnergyShield"),
+        armour=stat("Armour"),
+        resists={
+            "fire": stat("FireResist"),
+            "cold": stat("ColdResist"),
+            "lightning": stat("LightningResist"),
+            "chaos": stat("ChaosResist"),
+        },
+        ward=stat("Ward"),
+        mana=stat("ManaUnreserved", "Mana"),
+        mom_percent=mom_percent,
+    )
+    oracle = {
+        f"{dmg.lower()}_max_hit": player.get(f"{dmg}MaximumHitTaken")
+        for dmg in ("Physical", "Fire", "Cold", "Lightning", "Chaos")
+    }
+    _compare_max_hits(report, ours, oracle, tolerances)
+    if mom_percent:
+        report.notes.append(f"Mind Over Matter: {mom_percent:g}% of damage taken from mana")
+    if player.get("TotalEHP") is not None:
+        report.notes.append(f"PoB TotalEHP {player['TotalEHP']}: {TOTAL_EHP_NOTE}")
+    report.notes.append(
+        "Not modelled: damage-taken multipliers, guard/aegis, damage taken as "
+        "another type and non-armour physical reduction; builds that rely on "
+        "them fall outside tolerance."
+    )
+    return report
+
+
+def reconcile_defensive_stats(
+    char_model: Dict[str, Any],
+    threat: Optional[ThreatProfile] = None,
+    tolerance_pct: Optional[Dict[str, float]] = None,
+) -> ReconciliationReport:
+    """Legacy poe.ninja path: reconcile our max hits against a charModel's
+    ``defensiveStats`` (or that sub-dict directly).
+
+    ``threat`` is accepted for backward compatibility and ignored: max hit
+    does not depend on attacker accuracy, and evasion/block are not part of it.
+    poe.ninja's ``effectiveHealthPool`` is PoB's composite TotalEHP, so it is
+    noted, not compared. poe.ninja supplies no mana, so Mind Over Matter
+    cannot be modelled on this path.
+    """
+    oracle = char_model.get("defensiveStats", char_model)
+    tolerances = {**DEFAULT_TOLERANCE_PCT, **(tolerance_pct or {})}
+    stats = build_defensive_stats_from_charmodel(char_model)
+    name = char_model.get("name") if isinstance(char_model.get("name"), str) else None
+    report = ReconciliationReport(char_name=name)
+
+    ours = local_max_hits(
+        life=stats.life,
+        energy_shield=stats.energy_shield,
+        armour=stats.armor,
+        resists={
+            "fire": stats.fire_res,
+            "cold": stats.cold_res,
+            "lightning": stats.lightning_res,
+            "chaos": stats.chaos_res,
+        },
+        ward=stats.runic_ward,
+    )
+    keyed_oracle = {
+        f"{dmg}_max_hit": oracle.get(f"{dmg}MaximumHitTaken")
+        for dmg in ("physical", "fire", "cold", "lightning", "chaos")
+        if f"{dmg}MaximumHitTaken" in oracle
+    }
+    _compare_max_hits(report, ours, keyed_oracle, tolerances)
+    if "effectiveHealthPool" in oracle:
+        report.notes.append(
+            f"effectiveHealthPool {oracle['effectiveHealthPool']}: {TOTAL_EHP_NOTE}"
+        )
     return report
 
 
@@ -236,6 +403,8 @@ def format_report(report: ReconciliationReport) -> str:
         )
     if report.skipped:
         lines.append(f"Skipped (not in oracle): {', '.join(report.skipped)}")
+    for note in report.notes:
+        lines.append(f"Note: {note}")
     status = "PASS" if report.all_within_tolerance else "FAIL"
     lines.append(f"Overall: {status}")
     return "\n".join(lines)

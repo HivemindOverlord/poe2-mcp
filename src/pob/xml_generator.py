@@ -185,23 +185,46 @@ class PoBXMLGenerator:
         return base, ascendancy
 
     @staticmethod
-    def _passive_hashes(data: Dict[str, Any]) -> List[int]:
-        """Allocated node ids from {"passives": {"hashes": [...]}} or a normalised
-        character's "passive_tree" (a plain id list or a dict with nodes/hashes)."""
+    def _pob_tree(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """The import_pob ``tree`` dict (allocated_nodes + ascendancy_nodes + ...),
+        whether under "tree" (import_pob output) or "passive_tree" (a
+        character normalised from a PoB export)."""
+        for key in ("tree", "passive_tree"):
+            tree = data.get(key)
+            if isinstance(tree, dict) and ("allocated_nodes" in tree or "ascendancy_nodes" in tree):
+                return tree
+        return None
+
+    @classmethod
+    def _passive_hashes(cls, data: Dict[str, Any]) -> List[int]:
+        """Allocated node ids from {"passives": {"hashes": [...]}}, import_pob's
+        "tree" (main + ascendancy nodes), or a normalised character's
+        "passive_tree" (a plain id list or a dict with nodes/hashes)."""
         passives = data.get("passives")
         if isinstance(passives, dict):
             return list(passives.get("hashes", []))
         if isinstance(passives, list):
             return list(passives)
+        pob_tree = cls._pob_tree(data)
+        if pob_tree is not None:
+            nodes = list(pob_tree.get("allocated_nodes") or [])
+            nodes += [n for n in pob_tree.get("ascendancy_nodes") or [] if n not in nodes]
+            return nodes
         tree = data.get("passive_tree")
         if isinstance(tree, dict):
-            return list(
-                tree.get("hashes") or tree.get("allocated_nodes") or tree.get("nodes") or []
-            )
+            return list(tree.get("hashes") or tree.get("nodes") or [])
         if isinstance(tree, list):
             return [n for n in tree if isinstance(n, int) or str(n).isdigit()]
         return []
-        pass
+
+    @staticmethod
+    def _is_pob_item_list(items: Any) -> bool:
+        """import_pob items carry PoB's own item text under "raw_text"."""
+        return (
+            isinstance(items, list)
+            and bool(items)
+            and all(isinstance(i, dict) and "raw_text" in i for i in items)
+        )
 
     def generate(self, character_data: Dict[str, Any]) -> str:
         """
@@ -241,9 +264,11 @@ class PoBXMLGenerator:
         # Tree section (wrapper for multiple specs)
         self._add_tree_section(root, character_data)
 
-        # Items section
+        # Items section: poe.ninja "equipment", or import_pob "items" (PoB text)
         if "equipment" in character_data:
             self._add_items_section(root, character_data)
+        elif self._is_pob_item_list(character_data.get("items")):
+            self._add_pob_items_section(root, character_data)
 
         # Skills section
         if "skills" in character_data:
@@ -267,7 +292,8 @@ class PoBXMLGenerator:
         # PoB writes "None" for an unascended character (PassiveTree.lua classes[0]).
         build.set("ascendClassName", data.get("ascendancy") or "None")
 
-        build.set("mainSocketGroup", "1")
+        main_group = data.get("main_socket_group")
+        build.set("mainSocketGroup", str(main_group) if main_group else "1")
         build.set("viewMode", "TREE")
 
     def _add_import_section(self, root: ET.Element, data: Dict[str, Any]):
@@ -326,6 +352,48 @@ class PoBXMLGenerator:
         spec = ET.SubElement(tree, "Spec")
         spec.set("title", "Main")
         self._set_spec_identity(spec, data)
+        self._add_pob_spec_details(spec, data)
+
+    def _add_pob_spec_details(self, spec: ET.Element, data: Dict[str, Any]):
+        """Write back what import_pob kept from the PoB Spec: mastery effects,
+        weapon-set nodes, socketed jewels and attribute/variant overrides.
+        Without these PoB reloads a different tree (no jewels, every
+        attribute node on its default choice)."""
+        pob_tree = self._pob_tree(data)
+        if pob_tree is None:
+            return
+        if pob_tree.get("mastery_effects"):
+            spec.set("masteryEffects", str(pob_tree["mastery_effects"]))
+        for set_id, nodes in sorted((pob_tree.get("weapon_set_nodes") or {}).items()):
+            ws = ET.SubElement(spec, f"WeaponSet{set_id}")
+            ws.set("nodes", ",".join(str(n) for n in nodes))
+
+        sockets: Dict[str, Any] = dict(pob_tree.get("jewel_sockets") or {})
+        for item in data.get("items") or []:
+            if isinstance(item, dict) and item.get("socket_node_id") and item.get("id"):
+                sockets.setdefault(str(item["socket_node_id"]), item["id"])
+        if sockets:
+            sockets_elem = ET.SubElement(spec, "Sockets")
+            for node_id, item_id in sockets.items():
+                socket_elem = ET.SubElement(sockets_elem, "Socket")
+                socket_elem.set("nodeId", str(node_id))
+                socket_elem.set("itemId", str(item_id))
+
+        attribute_overrides = pob_tree.get("attribute_overrides") or {}
+        variant_overrides = pob_tree.get("variant_overrides") or []
+        if attribute_overrides or variant_overrides:
+            overrides = ET.SubElement(spec, "Overrides")
+            for vo in variant_overrides:
+                elem = ET.SubElement(overrides, "VariantOverride")
+                elem.set("nodeId", str(vo["node_id"]))
+                elem.set("effectId", str(vo["effect_id"]))
+            if attribute_overrides:
+                elem = ET.SubElement(overrides, "AttributeOverride")
+                for key in ("str", "dex", "int"):
+                    elem.set(
+                        f"{key}Nodes",
+                        ",".join(str(n) for n in attribute_overrides.get(key, [])),
+                    )
 
     def _add_items_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Items element with equipment."""
@@ -354,6 +422,46 @@ class PoBXMLGenerator:
                 slot = ET.SubElement(item_set, "Slot")
                 slot.set("name", pob_slot)
                 slot.set("itemId", str(idx))
+
+    def _add_pob_items_section(self, root: ET.Element, data: Dict[str, Any]):
+        """Write import_pob items back: PoB item text, ids, gear slots (swap
+        weapons included). Items are written before the ItemSet, as PoB does;
+        jewels are placed through the Spec's <Sockets>, not a Slot."""
+        items_elem = ET.SubElement(root, "Items")
+        items_elem.set("activeItemSet", "1")
+        weapon_set = data.get("active_weapon_set")
+        if weapon_set:
+            items_elem.set("weaponSet", str(weapon_set))
+
+        slots = []
+        for idx, item in enumerate(data.get("items") or [], 1):
+            item_id = str(item.get("id") or idx)
+            item_elem = ET.SubElement(items_elem, "Item")
+            item_elem.set("id", item_id)
+            for key, value in (item.get("pob_attributes") or {}).items():
+                if value is not None:
+                    item_elem.set(key, str(value))
+            lines = [ln.strip() for ln in str(item.get("raw_text") or "").splitlines()]
+            item_elem.text = "\n".join(ln for ln in lines if ln)
+            for mod_range in item.get("mod_ranges") or []:
+                mr = ET.SubElement(item_elem, "ModRange")
+                mr.set("id", str(mod_range["id"]))
+                mr.set("range", str(mod_range["range"]))
+            slot = item.get("slot")
+            if slot and not str(slot).startswith("Jewel "):
+                slots.append((slot, item_id, item.get("slot_active")))
+
+        item_set = ET.SubElement(items_elem, "ItemSet")
+        item_set.set("id", "1")
+        item_set.set("title", "Default")
+        if weapon_set:
+            item_set.set("weaponSet", str(weapon_set))
+        for slot_name, item_id, active in slots:
+            slot_elem = ET.SubElement(item_set, "Slot")
+            slot_elem.set("name", str(slot_name))
+            slot_elem.set("itemId", item_id)
+            if active:
+                slot_elem.set("active", "true")
 
     def _format_item_text(self, item: Dict[str, Any]) -> str:
         """Format item data as PoB item text block."""
@@ -418,47 +526,83 @@ class PoBXMLGenerator:
 
         skills = data.get("skills", [])
 
-        for group_idx, skill_group in enumerate(skills, 1):
+        for skill_group in skills:
+            # import_pob keeps every SkillSet; only the active one is exported
+            if skill_group.get("in_active_skill_set") is False:
+                continue
             skill = ET.SubElement(skill_set, "Skill")
-            skill.set("slot", skill_group.get("slot", ""))
-            skill.set("enabled", "true")
-            skill.set("mainActiveSkill", "1")
+            # Optional attributes are omitted when absent: ElementTree cannot
+            # serialise None (export_pob crashed on every import_pob build).
+            for attr, key in (("slot", "slot"), ("source", "source"), ("label", "label")):
+                if skill_group.get(key):
+                    skill.set(attr, str(skill_group[key]))
+            skill.set("enabled", "false" if skill_group.get("enabled") is False else "true")
+            # PoB saves Lua nil as "nil" for groups whose main skill was never chosen
+            main_active = skill_group.get("main_active_skill", 1)
+            skill.set("mainActiveSkill", str(main_active) if main_active else "nil")
+            if skill_group.get("include_in_full_dps"):
+                skill.set("includeInFullDPS", "true")
 
             gems = skill_group.get("gems", [])
             for gem_data in gems:
                 gem = ET.SubElement(skill, "Gem")
-                gem.set("nameSpec", gem_data.get("name", ""))
-                gem.set("level", str(gem_data.get("level", 20)))
-                gem.set("quality", str(gem_data.get("quality", 0)))
-                gem.set("enabled", "true")
+                gem.set("nameSpec", str(gem_data.get("name") or ""))
+                gem.set("level", str(gem_data.get("level") or 20))
+                gem.set("quality", str(gem_data.get("quality") or 0))
+                gem.set("enabled", "false" if gem_data.get("enabled") is False else "true")
 
-                if gem_data.get("skillId"):
-                    gem.set("skillId", gem_data["skillId"])
+                skill_id = gem_data.get("skillId") or gem_data.get("skill_id")
+                if skill_id:
+                    gem.set("skillId", str(skill_id))
+                if gem_data.get("gem_id"):
+                    gem.set("gemId", str(gem_data["gem_id"]))
 
     def _add_config_section(self, root: ET.Element, data: Dict[str, Any]):
-        """Add Config element with build configuration."""
+        """Add Config element with build configuration.
+
+        import_pob returns every config value as a string plus its PoB type in
+        "config_types"; each Input is written back with that attribute
+        (boolean/number/string). Without a type, bools and numbers are
+        inferred. The Pinnacle boss default applies only when the build sets
+        no boss itself.
+        """
         config = ET.SubElement(root, "Config")
+        config_data = data.get("config") or {}
+        config_types = data.get("config_types") or {}
 
-        # Default boss setting
-        input_elem = ET.SubElement(config, "Input")
-        input_elem.set("name", "enemyIsBoss")
-        input_elem.set("string", "Pinnacle")
+        # A PoB import (config_types present) keeps PoB's own default boss
+        if "enemyIsBoss" not in config_data and "config_types" not in data:
+            input_elem = ET.SubElement(config, "Input")
+            input_elem.set("name", "enemyIsBoss")
+            input_elem.set("string", "Pinnacle")
 
-        # Add any custom config from data
-        config_data = data.get("config", {})
         for key, value in config_data.items():
+            if value is None:
+                continue
             inp = ET.SubElement(config, "Input")
             inp.set("name", key)
-            if isinstance(value, bool):
+            kind = config_types.get(key) or self._infer_config_type(value)
+            if kind == "boolean":
                 inp.set("boolean", str(value).lower())
-            elif isinstance(value, (int, float)):
+            elif kind == "number":
                 inp.set("number", str(value))
             else:
                 inp.set("string", str(value))
 
+    @staticmethod
+    def _infer_config_type(value: Any) -> str:
+        if isinstance(value, bool) or str(value).lower() in ("true", "false"):
+            return "boolean"
+        if isinstance(value, (int, float)):
+            return "number"
+        return "string"
+
     def _add_notes_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Notes element with build description."""
         notes = ET.SubElement(root, "Notes")
+        if isinstance(data.get("notes"), str) and data["notes"].strip():
+            notes.text = data["notes"]
+            return
 
         account = data.get("account", "Unknown")
         name = data.get("name", "Unknown")

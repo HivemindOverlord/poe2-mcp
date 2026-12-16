@@ -15,6 +15,14 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Update `calculate_character_dps` to read spell base damage from the game files, summing every hit damage type, and falls back to the PoB snapshot only for skills without it
 * Fix the live PoB bridge timing out whenever PoB was in the background or minimized: PoB only runs `OnFrame`, where the bridge reads requests, while its render window gets messages. `PoBClient` now posts `WM_MOUSEMOVE` to that window during each command and for 1.5 s after it (Windows only, no focus change, works minimized), so PoB no longer has to be the active window
 * Fix `find_stat_sources` finding no ascendancy nodes in a normal checkout: it now reads the git-tracked 1.0 `data/game/ascendancies/nodes.json` (27 ascendancies, notables, smalls and off-graph choice options) and keeps the untracked pre-0.5 `all_ascendancies.json` only as a fallback
+* Update `import_pob` to keep Path of Building's own results: every `<PlayerStat>`/`<MinionStat>` (CombinedDPS, TotalEHP, max hits, resistances, Spirit...) under `stats.player`, labelled "as last calculated by PoB at export"; it returned a placeholder note before
+* Update `import_pob` to mark PoB's main skill (`main_socket_group`, each group's `is_main`, `main_active_skill`, `main_skill` summary) and record jewel socket placement (`slot` "Jewel <node>", `socket_node_id`), the active item set and weapon set, flask/charm active flags, weapon-set tree nodes and attribute/variant overrides
+* Add item- and jewel-granted keystones to `import_pob` (`keystones.from_items`, e.g. Whispers of Doom on Windscream, a mutated Chaos Inoculation) next to the tree keystones
+* Add a quest-reward warning to `import_pob`: when PoB's config saves quest rewards as off, its stats leave out up to +100 Spirit, +10% to each elemental resistance, +20 Life and 5% increased Life and Mana (rewards per PoB `Data/QuestRewards.lua`)
+* Update `validate_build_constraints` to take `import_pob` output directly and a `quests_completed` option; Spirit or resistance gaps that the unconfigured quest rewards would close are MEDIUM instead of CRITICAL/HIGH, and a run where nothing could be checked says "Nothing validated"
+* Remove the `validate_build_constraints` "300 + 50 x level" Life+ES rule (no game source; it flagged 32/37 measured endgame builds); Life/ES, PoB max hits and TotalEHP are now reported without a threshold
+* Update `reconcile_defensive_stats` to take `import_pob` output (`pob_build`) and compare max hit per damage type like-for-like with PoB: no evasion or block, unreserved life, ES (half against chaos), Ward, and mana under Mind Over Matter; PoB's composite TotalEHP is shown, not compared. Fix its stale poe.ninja/analyze_character description
+* Fix `export_pob` crashing on `import_pob` output ("cannot serialize None") and dropping every tree node, ascendancy node and item; import -> export -> import now keeps the tree, jewel sockets, weapon-set nodes, attribute choices, items and slots, skill groups and gems, the main skill, typed config inputs and notes
 
 --- Docker ---
 * Add a `Dockerfile` and `.dockerignore` to run the MCP server in a container over stdio (`docker run -i --rm poe2-mcp`), as a non-root user, with the latest game-data bundle built in (`--build-arg FETCH_DATA=0` to skip)
@@ -46,6 +54,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Count Runic Ward in the EHP raw pool and the low-pool gap check, and pass it through from character data
 * Fix penetration discarding negative resistance: spell and DoT DPS clamped `(resistance - exposure) - penetration` at 0%, so Exposure that took an enemy below 0% added no damage. Penetration now floors only itself at 0% and leaves a resistance already at or below 0% unchanged (game definition; ported from PoB `calcPenResist`)
 * Fix `dot_calculator` applying Penetration to Ignite and skill damage over time: Penetration only affects Hits (game definition)
+* Add a max-hit model to `reconcile_poe_ninja.py` ported from PoB `CalcDefence.lua` (commit 76a451c47): the armour quadratic clamped at the 90% reduction cap, and the Mind Over Matter hit pool. On 80 live 1.0 builds the median gap to PoB's own max hit is under 1% for elemental hits; the old model was 2-3x high with evasion/block folded in
 
 --- Bug Fixes ---
 * Fix `import_pob` missing config inputs (quest rewards) stored inside the active `<ConfigSet>` (#230)

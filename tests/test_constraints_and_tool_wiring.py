@@ -139,11 +139,14 @@ async def test_spirit_overflow_still_detected(mcp):
 
 @pytest.mark.asyncio
 async def test_life_plus_es_combined_field(mcp):
-    """#152 repro used life_plus_es — must feed the survivability check."""
+    """#152 repro used life_plus_es — it is read and reported. The old
+    unsourced "300 + 50 x level" threshold is gone (it flagged 32/37 measured
+    endgame builds), so no value is graded "below recommended"."""
     low = await _validate(mcp, {"life_plus_es": 500, "level": 59})
-    assert "below recommended" in low
-    fine = await _validate(mcp, {"life_plus_es": 5000, "level": 59})
-    assert "below recommended" not in fine
+    assert "Life + Energy Shield: 500" in low
+    assert "below recommended" not in low
+    # Life/ES alone is not a validated check
+    assert "Nothing validated" in low
 
 
 @pytest.mark.asyncio

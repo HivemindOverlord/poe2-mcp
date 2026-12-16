@@ -785,7 +785,7 @@ class PoE2BuildOptimizerMCP:
                 # Path of Building Integration
                 types.Tool(
                     name="import_pob",
-                    description="Import a Path of Building build. Accepts a local file path (most reliable — a saved .xml build or a .txt containing the share code, auto-detected), raw uncompressed PoB XML, or an inline base64 share code. Provide exactly one of the three inputs. Returns parsed build data.",
+                    description="Import a Path of Building build. Accepts a local file path (most reliable — a saved .xml build or a .txt containing the share code, auto-detected), raw uncompressed PoB XML, or an inline base64 share code. Provide exactly one of the three inputs. Returns parsed build data: class/ascendancy, tree (with jewel sockets and weapon-set nodes), items with their slots (swap weapons and jewel sockets included), skill groups with PoB's main skill marked, keystones (tree and item-granted), config, and PoB's own saved stats (stats.player: CombinedDPS, TotalEHP, max hits, resistances, Spirit...) as last calculated by PoB at export. Warns when the config leaves quest rewards off. The output can be passed to export_pob, validate_build_constraints and reconcile_defensive_stats.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -807,13 +807,13 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="export_pob",
-                    description="Export character data to Path of Building format.",
+                    description="Export a build to a Path of Building share code. Accepts import_pob output (round-trips tree and ascendancy nodes, jewel sockets, weapon-set nodes, attribute choices, items and their slots, skill groups and gems, main skill and config) or poe.ninja-style character data.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "character_data": {
                                 "type": "object",
-                                "description": "Character data to export",
+                                "description": "import_pob output, or character data with class/ascendancy/level/passives/equipment/skills",
                             }
                         },
                         "required": ["character_data"],
@@ -1273,10 +1273,15 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="validate_build_constraints",
                     description=(
-                        "Validate build against game constraints (resistances, "
-                        "spirit, survivability baseline). Fields not provided "
-                        "are SKIPPED and reported as such — never validated as "
-                        "zero. Explicit null values are treated as absent."
+                        "Validate a build against game constraints (resistance caps "
+                        "and floors, Spirit reservation). Pass import_pob output "
+                        "directly to check Path of Building's own saved stats. PoB "
+                        "builds whose config leaves quest rewards off are not marked "
+                        "CRITICAL for Spirit that the missing quest Spirit would cover. "
+                        "Life/ES, max hit and EHP are reported without a pass/fail "
+                        "threshold. Fields not provided are SKIPPED and reported as "
+                        "such — never validated as zero; if nothing could be checked "
+                        "the result says 'Nothing validated'."
                     ),
                     inputSchema={
                         "type": "object",
@@ -1284,17 +1289,28 @@ class PoE2BuildOptimizerMCP:
                             "character_data": {
                                 "type": "object",
                                 "description": (
-                                    "Character stats to validate. Accepted shapes: "
-                                    "resistances as flat {fire_resistance, "
-                                    "cold_resistance, lightning_resistance, "
-                                    "chaos_resistance}, legacy {fire_res, ...}, or "
-                                    "nested {resistances: {fire, cold, lightning, "
-                                    "chaos}}; survivability as {life, energy_shield} "
-                                    "or combined {life_plus_es}; plus {spirit, "
-                                    "spirit_reserved, level}. All numeric; null = "
-                                    "not provided."
+                                    "Either import_pob output (its stats.player values "
+                                    "are used), or stats: resistances as flat "
+                                    "{fire_resistance, cold_resistance, "
+                                    "lightning_resistance, chaos_resistance}, legacy "
+                                    "{fire_res, ...}, or nested {resistances: {fire, "
+                                    "cold, lightning, chaos}}; {spirit, spirit_reserved, "
+                                    "level}; optional {life, energy_shield} or "
+                                    "{life_plus_es} (reported only). All numeric; "
+                                    "null = not provided."
                                 ),
-                            }
+                            },
+                            "quests_completed": {
+                                "type": "boolean",
+                                "description": (
+                                    "For import_pob output whose PoB config has quest "
+                                    "rewards switched off: true adds the missing quest "
+                                    "Spirit and resistances before checking; false "
+                                    "checks PoB's numbers as they are. Omit to warn "
+                                    "instead of failing where the quest rewards would "
+                                    "close the gap."
+                                ),
+                            },
                         },
                         "required": ["character_data"],
                     },
@@ -1302,37 +1318,51 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="reconcile_defensive_stats",
                     description=(
-                        "Run the local EHP/defense calculators on a poe.ninja "
-                        "charModel and diff each headline stat (effective HP, "
-                        "per-element max hits) against poe.ninja's own computed "
-                        "defensiveStats — a per-stat delta table with tolerance "
-                        "flags. Use to detect drift/bugs in the local calculators "
-                        "against a live oracle (issue #139 harness; was never "
-                        "registered as a tool until #154)."
+                        "Run the local max-hit calculator on a build and diff it "
+                        "against Path of Building's own maximum hit taken per damage "
+                        "type (fire, cold, lightning, chaos, physical), with tolerance "
+                        "flags. Pass `pob_build` = import_pob output (preferred) or a "
+                        "legacy poe.ninja `char_model`. Max hit is computed the way "
+                        "PoB does: pools (unreserved life, energy shield, ward, mana "
+                        "under Mind Over Matter) through resistances and armour, with "
+                        "no evasion or block. PoB's TotalEHP is a composite of all "
+                        "damage types with avoidance and is shown, not compared."
                     ),
                     inputSchema={
                         "type": "object",
                         "properties": {
+                            "pob_build": {
+                                "type": "object",
+                                "description": (
+                                    "import_pob output (uses stats.player and keystones)."
+                                ),
+                            },
                             "char_model": {
                                 "type": "object",
                                 "description": (
-                                    "A poe.ninja charModel dict (or just its "
-                                    "defensiveStats sub-dict). Obtain via "
-                                    "analyze_character's raw data or the profile API."
+                                    "Legacy: a poe.ninja charModel dict or its "
+                                    "defensiveStats sub-dict."
+                                ),
+                            },
+                            "mind_over_matter_percent": {
+                                "type": "number",
+                                "description": (
+                                    "Override the share of damage taken from mana "
+                                    "before life. Default: 100 when the build has the "
+                                    "Mind Over Matter keystone (1.0 text: 'All Damage "
+                                    "is taken from Mana before Life'), else 0."
                                 ),
                             },
                             "tolerance_pct": {
                                 "type": "object",
                                 "description": (
                                     "Optional per-stat tolerance overrides in percent, "
-                                    'e.g. {"effective_hp": 10}. Default 15% per stat.'
+                                    'e.g. {"fire_max_hit": 10}. Default 15% per stat.'
                                 ),
                             },
                         },
-                        "required": ["char_model"],
                     },
                 ),
-                # Passive Tree Analysis Tool
                 types.Tool(
                     name="analyze_passive_tree",
                     description="Analyze passive tree allocation, find paths to notables, and get recommendations. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
@@ -2225,10 +2255,14 @@ class PoE2BuildOptimizerMCP:
                 build_data = await self.pob_importer.import_build(pob_code)
                 source = "share code"
 
+            header = f"Successfully imported build from {source}"
+            warnings = build_data.get("warnings") or []
+            if warnings:
+                header += "\n\nWarnings:\n" + "\n".join(f"- {w}" for w in warnings)
             return [
                 types.TextContent(
                     type="text",
-                    text=f"Successfully imported build from {source}:\n{json.dumps(build_data, indent=2)}",
+                    text=f"{header}\n\n{json.dumps(build_data, indent=2)}",
                 )
             ]
 
@@ -6626,13 +6660,64 @@ Consider:
                 return num
         return None
 
+    @staticmethod
+    def _pob_player_stats(data: dict) -> Optional[Dict[str, Any]]:
+        """PoB's saved <PlayerStat> values from import_pob output ("stats":
+        {"player": ...}) or a character normalised from a PoB export
+        ("pob_stats"). None when the data carries no PoB stats."""
+        for key in ("stats", "pob_stats"):
+            block = data.get(key)
+            if isinstance(block, dict) and isinstance(block.get("player"), dict):
+                if block["player"]:
+                    return block["player"]
+        return None
+
+    def _constraints_from_pob_import(self, data: dict) -> Optional[Dict[str, Any]]:
+        """Flatten import_pob output into the fields validate_build_constraints
+        reads. Values are PoB's own (as last calculated at export)."""
+        player = self._pob_player_stats(data)
+        if player is None:
+            return None
+        num = self._coerce_optional_number
+        flat: Dict[str, Any] = {
+            "fire_resistance": num(player.get("FireResist")),
+            "cold_resistance": num(player.get("ColdResist")),
+            "lightning_resistance": num(player.get("LightningResist")),
+            "chaos_resistance": num(player.get("ChaosResist")),
+            "life": num(player.get("Life")),
+            "energy_shield": num(player.get("EnergyShield")),
+            "spirit": num(player.get("Spirit")),
+            "level": num(data.get("level")),
+            "total_ehp": num(player.get("TotalEHP")),
+        }
+        spirit_unreserved = num(player.get("SpiritUnreserved"))
+        if flat["spirit"] is not None and spirit_unreserved is not None:
+            flat["spirit_reserved"] = flat["spirit"] - spirit_unreserved
+        for element in ("Fire", "Cold", "Lightning", "Chaos"):
+            flat[f"{element.lower()}_overcap"] = num(player.get(f"{element}ResistOverCap"))
+        flat["max_hits"] = {
+            dmg: num(player.get(f"{dmg}MaximumHitTaken"))
+            for dmg in ("Physical", "Fire", "Cold", "Lightning", "Chaos")
+            if player.get(f"{dmg}MaximumHitTaken") is not None
+        }
+        quests = data.get("quest_rewards")
+        if not isinstance(quests, dict) and isinstance(data.get("config"), dict):
+            try:
+                from .pob.importer import PoBImporter as _Importer
+            except ImportError:
+                from src.pob.importer import PoBImporter as _Importer
+            quests = _Importer._quest_reward_status(data["config"])
+        flat["quest_missing_bonus"] = (quests or {}).get("missing_bonus") or {}
+        return flat
+
     async def _handle_validate_build_constraints(self, args: dict) -> List[types.TextContent]:
         """Comprehensive build validation.
 
         #152: resistances accepted under flat/legacy/nested key shapes;
         fields that are absent are reported as SKIPPED, never validated
         as silent zeros. #153: explicit nulls are treated as absent —
-        no TypeError on comparisons.
+        no TypeError on comparisons. import_pob output is read through
+        PoB's own saved stats, with quest rewards PoB left out accounted for.
         """
         try:
             character_data = args.get("character_data", {})
@@ -6640,16 +6725,36 @@ Consider:
             if not character_data:
                 return [types.TextContent(type="text", text="Error: character_data is required")]
 
+            quests_completed = args.get("quests_completed")
+            if quests_completed is None:
+                quests_completed = character_data.get("quests_completed")
+            pob_flat = self._constraints_from_pob_import(character_data)
+            data = pob_flat if pob_flat is not None else character_data
+            quest_bonus = (pob_flat or {}).get("quest_missing_bonus") or {}
+            if quests_completed is False:
+                quest_bonus = {}
+
             violations = []
             skipped = []
+            notes = []
+            checked = 0
 
             # ---- Resistances (#152: three accepted shapes; absent = skipped) ----
             for element in ("fire", "cold", "lightning"):
-                res_value = self._resolve_resistance(character_data, element)
+                res_value = self._resolve_resistance(data, element)
                 label = f"{element.title()} Res"
                 if res_value is None:
                     skipped.append(f"{label} (not provided)")
                     continue
+                checked += 1
+                bonus = quest_bonus.get(f"{element}_res", 0)
+                overcap = self._coerce_optional_number(data.get(f"{element}_overcap")) or 0
+                if bonus and quests_completed and overcap <= 0 and res_value < 75:
+                    notes.append(
+                        f"{label}: {res_value:g}% + {bonus:g}% quest reward PoB left out "
+                        f"(quests_completed=true) = {min(res_value + bonus, 75):g}%"
+                    )
+                    res_value = min(res_value + bonus, 75)
                 if res_value < -60:
                     violations.append(
                         {
@@ -6659,13 +6764,26 @@ Consider:
                         }
                     )
                 elif res_value < 75:
-                    violations.append(
-                        {
-                            "severity": "HIGH",
-                            "category": "Resistances",
-                            "message": f"{label} is below cap (75%): {res_value:g}%",
-                        }
-                    )
+                    if bonus and quests_completed is None and res_value + bonus >= 75:
+                        violations.append(
+                            {
+                                "severity": "MEDIUM",
+                                "category": "Resistances",
+                                "message": (
+                                    f"{label} is {res_value:g}% in PoB, below cap (75%), but "
+                                    f"the +{bonus:g}% quest reward this build's config leaves "
+                                    "out would cap it"
+                                ),
+                            }
+                        )
+                    else:
+                        violations.append(
+                            {
+                                "severity": "HIGH",
+                                "category": "Resistances",
+                                "message": f"{label} is below cap (75%): {res_value:g}%",
+                            }
+                        )
                 elif res_value > 90:
                     violations.append(
                         {
@@ -6677,90 +6795,92 @@ Consider:
 
             # Chaos res: floor check only — PoE2 builds commonly run low/negative
             # chaos res by choice; only the -60% floor is a hard violation.
-            chaos_res = self._resolve_resistance(character_data, "chaos")
+            chaos_res = self._resolve_resistance(data, "chaos")
             if chaos_res is None:
                 skipped.append("Chaos Res (not provided)")
-            elif chaos_res < -60:
-                violations.append(
-                    {
-                        "severity": "CRITICAL",
-                        "category": "Resistances",
-                        "message": f"Chaos Res is below minimum (-60%): {chaos_res:g}%",
-                    }
-                )
+            else:
+                checked += 1
+                if chaos_res < -60:
+                    violations.append(
+                        {
+                            "severity": "CRITICAL",
+                            "category": "Resistances",
+                            "message": f"Chaos Res is below minimum (-60%): {chaos_res:g}%",
+                        }
+                    )
 
             # ---- Spirit (#153: null-tolerant) ----
-            spirit = self._coerce_optional_number(character_data.get("spirit"))
-            spirit_reserved = self._coerce_optional_number(character_data.get("spirit_reserved"))
+            spirit = self._coerce_optional_number(data.get("spirit"))
+            spirit_reserved = self._coerce_optional_number(data.get("spirit_reserved"))
+            quest_spirit = quest_bonus.get("spirit", 0)
             if spirit is None or spirit_reserved is None:
                 skipped.append("Spirit allocation (spirit/spirit_reserved not provided)")
-            elif spirit_reserved > spirit:
-                violations.append(
-                    {
-                        "severity": "CRITICAL",
-                        "category": "Spirit",
-                        "message": f"Spirit overflow: {spirit_reserved:g} reserved > {spirit:g} available",
-                    }
-                )
+            else:
+                checked += 1
+                if quests_completed and quest_spirit:
+                    notes.append(
+                        f"Spirit: {spirit:g} + {quest_spirit:g} quest Spirit PoB left out "
+                        f"(quests_completed=true) = {spirit + quest_spirit:g}"
+                    )
+                    spirit += quest_spirit
+                if spirit_reserved > spirit:
+                    overflow = spirit_reserved - spirit
+                    if quest_spirit and quests_completed is None and overflow <= quest_spirit:
+                        violations.append(
+                            {
+                                "severity": "MEDIUM",
+                                "category": "Spirit",
+                                "message": (
+                                    f"Spirit overflow of {overflow:g} in PoB ({spirit_reserved:g} "
+                                    f"reserved > {spirit:g}), but this build's config leaves out "
+                                    f"{quest_spirit:g} quest Spirit, which covers it. Pass "
+                                    "quests_completed=true if the character has done them."
+                                ),
+                            }
+                        )
+                    else:
+                        violations.append(
+                            {
+                                "severity": "CRITICAL",
+                                "category": "Spirit",
+                                "message": (
+                                    f"Spirit overflow: {spirit_reserved:g} reserved > "
+                                    f"{spirit:g} available"
+                                ),
+                            }
+                        )
 
             # NOTE: PoE2 uses Spirit system, not mana reservation
             # Mana reservation validation removed - it's a PoE1 mechanic
 
-            # ---- Life/ES survivability baseline (absent = skipped, not zero) ----
-            life = self._coerce_optional_number(character_data.get("life"))
-            es = self._coerce_optional_number(character_data.get("energy_shield"))
-            combined_direct = self._coerce_optional_number(character_data.get("life_plus_es"))
-            level = self._coerce_optional_number(character_data.get("level")) or 1
+            # ---- Survivability: reported, not graded ----
+            # The old "300 + 50 x level" Life+ES rule had no game source and
+            # flagged 32/37 measured endgame builds, so no threshold is applied.
+            info = self._survivability_info(data)
 
-            if life is None and es is None and combined_direct is None:
-                skipped.append(
-                    "Survivability baseline (life/energy_shield/life_plus_es not provided)"
-                )
-            else:
-                combined = (
-                    combined_direct if combined_direct is not None else (life or 0.0) + (es or 0.0)
-                )
-                expected_min_life = 300 + (level * 50)  # Rough guideline
-                if combined < expected_min_life:
-                    violations.append(
-                        {
-                            "severity": "HIGH",
-                            "category": "Survivability",
-                            "message": f"Combined Life+ES ({combined:g}) below recommended for level {level:g} ({expected_min_life:g})",
-                        }
-                    )
-
-            # Format response
             response = "# Build Constraint Validation\n\n"
+            if pob_flat is not None:
+                response += (
+                    "Source: Path of Building's own stats, as last calculated by PoB "
+                    "at export (import_pob output).\n\n"
+                )
 
-            if not violations:
-                response += "✓ **All provided constraints satisfied**\n\n"
-                response += "No issues detected in the checks that ran.\n"
+            if checked == 0:
+                response += (
+                    "**Nothing validated**: none of the checked fields (resistances, "
+                    "spirit + spirit_reserved) were provided.\n\n"
+                )
+            elif not violations:
+                response += f"✓ **All {checked} checks that ran passed**\n\n"
             else:
-                # Group by severity
-                critical = [v for v in violations if v["severity"] == "CRITICAL"]
-                high = [v for v in violations if v["severity"] == "HIGH"]
-                medium = [v for v in violations if v["severity"] == "MEDIUM"]
+                response += self._format_violations(violations)
 
-                response += f"**Found {len(violations)} constraint violations**\n\n"
-
-                if critical:
-                    response += "## X CRITICAL Issues\n"
-                    for v in critical:
-                        response += f"- [{v['category']}] {v['message']}\n"
-                    response += "\n"
-
-                if high:
-                    response += "## Warning HIGH Priority Issues\n"
-                    for v in high:
-                        response += f"- [{v['category']}] {v['message']}\n"
-                    response += "\n"
-
-                if medium:
-                    response += "## Info MEDIUM Priority Issues\n"
-                    for v in medium:
-                        response += f"- [{v['category']}] {v['message']}\n"
-                    response += "\n"
+            if notes:
+                response += "## Assumptions applied\n" + "".join(f"- {n}\n" for n in notes)
+                response += "\n"
+            if info:
+                response += "## Survivability (reported, no threshold applied)\n"
+                response += "".join(f"- {line}\n" for line in info) + "\n"
 
             # #152: never silently ignore fields — say exactly what was skipped
             if skipped:
@@ -6768,10 +6888,11 @@ Consider:
                 for s in skipped:
                     response += f"- {s}\n"
                 response += (
-                    "\nAccepted field shapes: flat (`fire_resistance`), legacy "
-                    "(`fire_res`), or nested (`resistances.fire`); `life` + "
-                    "`energy_shield` or combined `life_plus_es`; `spirit` + "
-                    "`spirit_reserved`; `level`. Explicit `null` = not provided.\n"
+                    "\nAccepted field shapes: import_pob output (uses PoB's saved "
+                    "stats); flat (`fire_resistance`), legacy (`fire_res`), or nested "
+                    "(`resistances.fire`); `spirit` + `spirit_reserved`; `life` + "
+                    "`energy_shield` or `life_plus_es` (reported only); `level`. "
+                    "Explicit `null` = not provided.\n"
                 )
 
             return [types.TextContent(type="text", text=response)]
@@ -6780,55 +6901,121 @@ Consider:
             logger.error(f"Error validating build constraints: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    def _survivability_info(self, data: dict) -> List[str]:
+        """Life/ES and (from PoB) max hit / EHP lines, without a pass/fail grade."""
+        num = self._coerce_optional_number
+        lines = []
+        life, es = num(data.get("life")), num(data.get("energy_shield"))
+        combined = num(data.get("life_plus_es"))
+        if combined is None and (life is not None or es is not None):
+            combined = (life or 0.0) + (es or 0.0)
+        if combined is not None:
+            lines.append(f"Life + Energy Shield: {combined:,.0f}")
+        max_hits = {k: v for k, v in (data.get("max_hits") or {}).items() if v is not None}
+        if max_hits:
+            parts = ", ".join(f"{k} {v:,.0f}" for k, v in max_hits.items())
+            weakest = min(max_hits, key=max_hits.get)
+            lines.append(f"PoB maximum hit taken: {parts} (lowest: {weakest})")
+        if num(data.get("total_ehp")) is not None:
+            lines.append(f"PoB TotalEHP: {num(data.get('total_ehp')):,.0f}")
+        return lines
+
+    @staticmethod
+    def _format_violations(violations: List[Dict[str, str]]) -> str:
+        text = f"**Found {len(violations)} constraint violations**\n\n"
+        for severity, heading in (
+            ("CRITICAL", "## X CRITICAL Issues"),
+            ("HIGH", "## Warning HIGH Priority Issues"),
+            ("MEDIUM", "## Info MEDIUM Priority Issues"),
+        ):
+            group = [v for v in violations if v["severity"] == severity]
+            if group:
+                text += heading + "\n"
+                text += "".join(f"- [{v['category']}] {v['message']}\n" for v in group)
+                text += "\n"
+        return text
+
     async def _handle_reconcile_defensive_stats(self, args: dict) -> List[types.TextContent]:
-        """Reconcile local EHP/defense calcs against poe.ninja's defensiveStats
-        oracle. The harness shipped in PR #144 but was never registered as an
-        MCP tool (#154) — this is the wiring."""
+        """Reconcile the local max-hit model against Path of Building's own
+        saved max hits (import_pob output), or a legacy poe.ninja charModel."""
         try:
             try:
                 from .calculator.reconcile_poe_ninja import (
                     format_report,
                     reconcile_defensive_stats,
+                    reconcile_pob_stats,
                 )
             except ImportError:
                 from src.calculator.reconcile_poe_ninja import (
                     format_report,
                     reconcile_defensive_stats,
+                    reconcile_pob_stats,
                 )
 
+            tolerance_pct = args.get("tolerance_pct") or None
+            pob_build = args.get("pob_build")
             char_model = args.get("char_model")
-            if not char_model or not isinstance(char_model, dict):
+            # import_pob output passed under the legacy argument still works
+            if not pob_build and isinstance(char_model, dict):
+                if self._pob_player_stats(char_model) is not None:
+                    pob_build, char_model = char_model, None
+
+            if isinstance(pob_build, dict):
+                player = self._pob_player_stats(pob_build)
+                if player is None:
+                    return [
+                        types.TextContent(
+                            type="text",
+                            text=(
+                                "Error: pob_build has no PoB stats (stats.player is "
+                                "empty). Re-export the build from Path of Building "
+                                "and pass the import_pob output."
+                            ),
+                        )
+                    ]
+                mom = self._coerce_optional_number(args.get("mind_over_matter_percent"))
+                if mom is None:
+                    keystones = (pob_build.get("keystones") or {}).get("all") or []
+                    mom = 100.0 if "Mind Over Matter" in keystones else 0.0
+                report = reconcile_pob_stats(player, mom_percent=mom, tolerance_pct=tolerance_pct)
+                source = (
+                    "Oracle: Path of Building's own <Type>MaximumHitTaken, as last "
+                    "calculated by PoB at export (import_pob stats.player)."
+                )
+            elif isinstance(char_model, dict) and char_model:
+                report = reconcile_defensive_stats(char_model, tolerance_pct=tolerance_pct)
+                source = "Oracle: poe.ninja defensiveStats (legacy charModel input)."
+            else:
                 return [
                     types.TextContent(
                         type="text",
                         text=(
-                            "Error: char_model (object) is required — a poe.ninja "
-                            "charModel dict or its defensiveStats sub-dict."
+                            "Error: pob_build (import_pob output) is required — or a "
+                            "legacy poe.ninja char_model dict."
                         ),
                     )
                 ]
 
-            tolerance_pct = args.get("tolerance_pct") or None
-            report = reconcile_defensive_stats(char_model, tolerance_pct=tolerance_pct)
-
-            lines = ["# Defensive Stats Reconciliation", ""]
-            lines.append("```")
+            lines = ["# Defensive Stats Reconciliation", "", "```"]
             lines.append(format_report(report))
             lines.append("```")
             lines.append("")
-            verdict = (
-                "✓ All stats within tolerance"
-                if report.all_within_tolerance
-                else "✗ One or more stats OUTSIDE tolerance — local calculator drift suspected"
-            )
+            if not report.deltas:
+                verdict = "Nothing compared — the oracle has no finite max-hit values"
+            elif report.all_within_tolerance:
+                verdict = "✓ All compared max hits within tolerance"
+            else:
+                verdict = (
+                    "✗ One or more max hits OUTSIDE tolerance — an unmodelled mechanic "
+                    "(damage-taken modifiers, guard, loss prevention) or calculator drift"
+                )
             lines.append(f"**Verdict**: {verdict}")
             if report.skipped:
-                lines.append(f"**Skipped** (absent from oracle): {', '.join(report.skipped)}")
+                lines.append(f"**Skipped**: {', '.join(report.skipped)}")
             lines.append("")
             lines.append(
-                "**Source**: src/calculator/reconcile_poe_ninja.py (#139 harness) — "
-                "oracle values come from poe.ninja's own computed defensiveStats "
-                "for this exact build (character data, policy-compliant)."
+                f"**Source**: {source} Local model: src/calculator/reconcile_poe_ninja.py "
+                "(max hit per PoB CalcDefence.lua, no evasion or block)."
             )
             return [types.TextContent(type="text", text="\n".join(lines))]
 

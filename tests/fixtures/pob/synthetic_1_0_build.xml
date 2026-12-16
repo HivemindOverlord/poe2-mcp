@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic PoB 1.0 build for import/export tests. Hand-written: not a real
+     character. Node ids are real 1.0 tree ids so the tree split resolves. -->
+<PathOfBuilding2>
+	<Build ascendClassName="Master at Arms" className="Duelist" level="90" mainSocketGroup="2" targetVersion="0_1" viewMode="TREE">
+		<PlayerStat stat="CombinedDPS" value="123456.5"/>
+		<PlayerStat stat="TotalDPS" value="23456"/>
+		<PlayerStat stat="TotalEHP" value="25000.25"/>
+		<PlayerStat stat="Life" value="3000"/>
+		<PlayerStat stat="LifeUnreserved" value="3000"/>
+		<PlayerStat stat="LifeRecoverable" value="3000"/>
+		<PlayerStat stat="EnergyShield" value="1000"/>
+		<PlayerStat stat="Mana" value="1000"/>
+		<PlayerStat stat="ManaUnreserved" value="1000"/>
+		<PlayerStat stat="Ward" value="0"/>
+		<PlayerStat stat="Armour" value="5000"/>
+		<PlayerStat stat="Spirit" value="60"/>
+		<PlayerStat stat="SpiritUnreserved" value="-40"/>
+		<PlayerStat stat="FireResist" value="70"/>
+		<PlayerStat stat="FireResistOverCap" value="0"/>
+		<PlayerStat stat="ColdResist" value="75"/>
+		<PlayerStat stat="ColdResistOverCap" value="0"/>
+		<PlayerStat stat="LightningResist" value="75"/>
+		<PlayerStat stat="LightningResistOverCap" value="5"/>
+		<PlayerStat stat="ChaosResist" value="-10"/>
+		<PlayerStat stat="ChaosResistOverCap" value="0"/>
+		<PlayerStat stat="PhysicalMaximumHitTaken" value="5600"/>
+		<PlayerStat stat="FireMaximumHitTaken" value="16666"/>
+		<PlayerStat stat="ColdMaximumHitTaken" value="20000"/>
+		<PlayerStat stat="LightningMaximumHitTaken" value="20000"/>
+		<PlayerStat stat="ChaosMaximumHitTaken" value="inf"/>
+		<MinionStat stat="CombinedDPS" value="1500"/>
+	</Build>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1">
+			<Input boolean="true" name="conditionEnemyBleeding"/>
+			<Input name="multiplierRage" number="30"/>
+			<Input name="enemyIsBoss" string="Boss"/>
+			<Input boolean="false" name="questAct 1ClearfellBeira"/>
+			<Input boolean="false" name="questAct 1FreythornKing In The Mists"/>
+			<Input boolean="false" name="questAct 1Ogham ManorCandlemass"/>
+			<Input boolean="false" name="questAct 2Spires of DesharSisters of Garukhan Shrine"/>
+			<Input boolean="false" name="questAct 3Azak BogIgnagduk"/>
+			<Input boolean="false" name="questAct 3Jiquani&apos;s MachinariumBlackjaw"/>
+			<Input boolean="false" name="questAct 4Eye of HinekoraSilent Hall"/>
+			<Input boolean="false" name="questInterlude 2Khari CrossingMolten Shrine"/>
+			<Input boolean="false" name="questInterlude 3Kriar VillageLythara"/>
+		</ConfigSet>
+	</Config>
+	<Items activeItemSet="1" weaponSet="1">
+		<Item id="1">
+			Rarity: UNIQUE
+Test Keystone Jewel
+Time-Lost Diamond
+Item Level: 80
+LevelReq: 0
+Implicits: 0
+{mutated}Resolute Technique
+10% increased Global Physical Damage
+			<ModRange id="1" range="0.5"/>
+		</Item>
+		<Item id="2" variant="2">
+			Rarity: RARE
+Synthetic Edge
+Corsair Sword
+Item Level: 82
+LevelReq: 65
+Implicits: 0
+Adds 6 to 13 Physical Damage
+20% increased Attack Speed
+		</Item>
+		<Item id="3">
+			Rarity: RARE
+Synthetic Swap
+Corsair Sword
+Item Level: 82
+LevelReq: 65
+Implicits: 0
++3 to Level of all Melee Skills
+		</Item>
+		<Item id="4">
+			Rarity: RARE
+Synthetic Shell
+Hermit Garb
+Item Level: 81
+LevelReq: 60
+Implicits: 0
++100 to maximum Life
++30% to Fire Resistance
+		</Item>
+		<Item id="5">
+			Rarity: MAGIC
+Ultimate Life Flask of the Test
+Item Level: 80
+LevelReq: 60
+Implicits: 0
+50% increased Recovery rate
+		</Item>
+		<Item id="6">
+			Rarity: RARE
+Spare Hoop
+Gold Ring
+Item Level: 75
+LevelReq: 50
+Implicits: 0
++20% to Cold Resistance
+		</Item>
+		<ItemSet id="1" title="Default" weaponSet="1">
+			<Slot itemId="2" itemPbURL="" name="Weapon 1"/>
+			<Slot itemId="3" itemPbURL="" name="Weapon 1 Swap"/>
+			<Slot itemId="0" itemPbURL="" name="Weapon 1 Set 3"/>
+			<Slot itemId="4" itemPbURL="" name="Body Armour"/>
+			<Slot active="true" itemId="5" itemPbURL="" name="Flask 1"/>
+			<SocketIdURL itemPbURL="" name="Jewel 11184" nodeId="11184"/>
+		</ItemSet>
+	</Items>
+	<Notes>synthetic notes</Notes>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill enabled="true" label="" mainActiveSkill="nil" slot="Weapon 1" source="Default Attack">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemParrySword" level="20" nameSpec="Parry" quality="0" skillId="ParrySwordPlayer"/>
+			</Skill>
+			<Skill enabled="true" includeInFullDPS="true" label="" mainActiveSkill="1">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemGuillotineDrop" level="20" nameSpec="Guillotine" quality="20" skillId="GuillotineDropPlayer"/>
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SupportGemDeepCutsTwo" level="1" nameSpec="Deep Cuts II" quality="0" skillId="SupportDeepCutsPlayerTwo"/>
+				<Gem enabled="false" gemId="Metadata/Items/Gem/SupportGemHeft" level="1" nameSpec="Heft" quality="0" skillId="SupportHeftPlayer"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Tree activeSpec="1">
+		<Spec ascendClassId="1" ascendancyInternalId="Duelist1" classId="3" classInternalId="3" masteryEffects="" nodes="50986,3251,3041,4140,45918,11184,62386,37,635" treeVersion="1_0">
+			<WeaponSet1 nodes="3251"/>
+			<WeaponSet2 nodes="3041"/>
+			<Sockets>
+				<Socket itemId="1" nodeId="11184"/>
+			</Sockets>
+			<Overrides>
+				<VariantOverride effectId="49529" nodeId="635"/>
+				<AttributeOverride dexNodes="4140" intNodes="" strNodes="3251,3041"/>
+			</Overrides>
+		</Spec>
+	</Tree>
+</PathOfBuilding2>
