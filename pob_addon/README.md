@@ -88,7 +88,8 @@ The bridge accepts JSON-RPC commands on port `49085`.
 | `get_skills` / `get_skill_parts` | List socket groups / a group's active skills + parts (`group_index` is PoB's live index; omit it for the main group) |
 | `get_main_skill` | PoB's calculated main skill: live socket-group index, skill name, part, and whether PoB shows an average hit instead of DPS (1.2.0) |
 | `set_skill_group` | Add/replace a socket group (paste format) |
-| `set_group_gems` | Replace a group's gems **in place** |
+| `set_group_gems` | Replace a group's gems **in place**; gems already in the group keep their stat set, skill part and corruption (`keep_state: false` resets them) (1.3.0) |
+| `set_group_supports` | Replace only a group's **supports**, keeping its active and item-granted skills (e.g. a weapon's Dagger Stab) (1.3.0) |
 | `set_main_skill_group` | Set which group is the main skill |
 | `set_displayed_skill` | Set the displayed active skill + part (trigger/DoT skills) |
 
