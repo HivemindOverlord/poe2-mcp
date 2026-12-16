@@ -10,6 +10,7 @@ Key PoE2 Mechanics:
 1. Defense Layer Order (CRITICAL - different from PoE1):
    - Evasion (chance to avoid hit entirely)
    - Block (chance to completely block hit)
+   - Deflection (chance to Deflect a hit, preventing 40% of its damage; 1.0)
    - Armor (reduces physical damage BEFORE resistances - reversed from PoE1!)
    - Resistances (elemental/chaos damage reduction)
    - Hit taken on Life/ES pool
@@ -33,9 +34,9 @@ Date: 2025-10-22
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 # Import existing calculators
 from .defense_calculator import DefenseCalculator, DefenseConstants
@@ -67,6 +68,11 @@ class DefensiveStats:
         armor: Armor rating (for physical damage reduction)
         evasion: Evasion rating (for hit avoidance)
         block_chance: Block chance % (capped at 50% in PoE2)
+        deflection_rating: Deflection Rating. Gives a chance to Deflect hits, which
+            prevents 40% of their damage (keywordpopups.datc64 "Deflect", 1.0).
+        deflect_is_lucky: Chance to Deflect is Lucky (Glancing Blows)
+        deflect_damage_prevented: % of a deflected hit's damage prevented. Base 40
+            (gameconstants.datc64 BasePercentDamageDeflected); Tailwind etc. add to it.
         fire_res: Fire resistance %
         cold_res: Cold resistance %
         lightning_res: Lightning resistance %
@@ -80,6 +86,9 @@ class DefensiveStats:
     armor: float = 0.0
     evasion: float = 0.0
     block_chance: float = 0.0
+    deflection_rating: float = 0.0
+    deflect_is_lucky: bool = False
+    deflect_damage_prevented: float = DefenseConstants.DEFLECT_BASE_DAMAGE_PREVENTED
     fire_res: float = 0.0
     cold_res: float = 0.0
     lightning_res: float = 0.0
@@ -94,6 +103,8 @@ class DefensiveStats:
             raise ValueError("Energy Shield cannot be negative")
         if self.runic_ward < 0:
             raise ValueError("Runic Ward cannot be negative")
+        if self.deflection_rating < 0:
+            raise ValueError("Deflection Rating cannot be negative")
         if self.life + self.energy_shield == 0:
             raise ValueError("Must have some life or energy shield")
 
@@ -108,7 +119,7 @@ class ThreatProfile:
 
     Attributes:
         expected_hit_size: Expected raw damage per hit (for armor calculation)
-        attacker_accuracy: Attacker accuracy (for evasion calculation)
+        attacker_accuracy: Attacker accuracy (for evasion and deflect chance)
     """
 
     expected_hit_size: float = 1000.0  # Default: moderate hit
@@ -125,6 +136,7 @@ class EHPResult:
         raw_hp: Total Life + ES + Runic Ward pool
         evade_mitigation: Mitigation from evasion (0-1)
         block_mitigation: Mitigation from block (0-1)
+        deflect_mitigation: Expected share of hit damage prevented by deflection (0-1)
         armor_dr: Damage reduction from armor % (physical only)
         resistance_dr: Damage reduction from resistance %
         total_mitigation: Combined mitigation from all layers (0-1)
@@ -141,6 +153,7 @@ class EHPResult:
     total_mitigation: float
     effective_hp: float
     layers_breakdown: Dict[str, Any] = field(default_factory=dict)
+    deflect_mitigation: float = 0.0
 
 
 @dataclass
@@ -196,6 +209,7 @@ class EHPCalculator:
         Layer Order (PoE2):
         1. Evasion (avoidance)
         2. Block (avoidance)
+        2b. Deflection (partial avoidance: deflected hits lose 40% of damage)
         3. Armor (physical DR) - BEFORE resistances in PoE2!
         4. Resistances (elemental/chaos DR)
         5. Damage taken from Life/ES pool
@@ -227,6 +241,9 @@ class EHPCalculator:
         # Step 3: Calculate block mitigation (applies to all damage)
         block_mitigation = self._calculate_block_mitigation(stats)
 
+        # Step 3b: Calculate deflection (applies to hits of every damage type)
+        deflect_chance, deflect_mitigation = self._calculate_deflect_mitigation(stats, threat)
+
         # Step 4: Calculate armor DR (physical only, BEFORE resistances)
         armor_dr = 0.0
         if damage_type == DamageType.PHYSICAL:
@@ -236,8 +253,12 @@ class EHPCalculator:
         resistance_dr = self._calculate_resistance_dr(stats, damage_type)
 
         # Step 6: Layer all defenses multiplicatively
-        # Formula: Total_Mitigation = 1 - (1 - evade) × (1 - block) × (1 - armor) × (1 - res)
-        hit_multiplier = (1 - evade_mitigation) * (1 - block_mitigation)
+        # Formula: Total_Mitigation =
+        #   1 - (1 - evade) × (1 - block) × (1 - deflect) × (1 - armor) × (1 - res)
+        # Deflection multiplies after armour (per PoB, CalcDefence.lua
+        # buildDefenceEstimations effectiveDeflectMulti, commit 76a451c47); armour
+        # here is computed from the raw expected hit size, so order is commutative.
+        hit_multiplier = (1 - evade_mitigation) * (1 - block_mitigation) * (1 - deflect_mitigation)
 
         # For physical: armor applies before resistance
         if damage_type == DamageType.PHYSICAL:
@@ -268,6 +289,16 @@ class EHPCalculator:
                 "mitigation_percent": block_mitigation * 100,
                 "multiplier": 1 / (1 - block_mitigation) if block_mitigation < 1 else float("inf"),
             },
+            "deflection": {
+                "rating": stats.deflection_rating,
+                "chance_percent": deflect_chance,
+                "damage_prevented_percent": stats.deflect_damage_prevented,
+                "is_lucky": stats.deflect_is_lucky,
+                "mitigation_percent": deflect_mitigation * 100,
+                "multiplier": (
+                    1 / (1 - deflect_mitigation) if deflect_mitigation < 1 else float("inf")
+                ),
+            },
             "armor": (
                 {
                     "rating": stats.armor,
@@ -294,6 +325,7 @@ class EHPCalculator:
             raw_hp=raw_hp,
             evade_mitigation=evade_mitigation,
             block_mitigation=block_mitigation,
+            deflect_mitigation=deflect_mitigation,
             armor_dr=armor_dr,
             resistance_dr=resistance_dr,
             total_mitigation=total_mitigation,
@@ -525,8 +557,10 @@ class EHPCalculator:
         has_evasion = stats.evasion >= 3000
         has_block = stats.block_chance >= 20
         has_es = stats.energy_shield >= 500
+        # Deflection counts as a layer on the same 20% bar as block
+        has_deflection = self._calculate_deflect_mitigation(stats, threat)[0] >= 20
 
-        defense_layers = sum([has_armor, has_evasion, has_block, has_es])
+        defense_layers = sum([has_armor, has_evasion, has_block, has_es, has_deflection])
 
         if defense_layers == 0:
             gaps.append(
@@ -534,7 +568,7 @@ class EHPCalculator:
                     gap_type="no_layered_defenses",
                     severity=8.0,
                     description="No meaningful layered defenses (only relying on resistances and HP)",
-                    recommendation="Invest in at least one additional defense layer: armor, evasion, block, or ES",
+                    recommendation="Invest in at least one additional defense layer: armor, evasion, block, deflection, or ES",
                     current_value=0,
                     recommended_value=1,
                 )
@@ -726,17 +760,8 @@ class EHPCalculator:
             >>> print(f"+2000 armor = +{value['physical_ehp_gain']:.0f} physical EHP")
         """
         # Create upgraded stats
-        upgraded = DefensiveStats(
-            life=stats.life,
-            energy_shield=stats.energy_shield,
-            armor=stats.armor,
-            evasion=stats.evasion,
-            block_chance=stats.block_chance,
-            fire_res=stats.fire_res,
-            cold_res=stats.cold_res,
-            lightning_res=stats.lightning_res,
-            chaos_res=stats.chaos_res,
-        )
+        # Copy every field (runic ward, deflection, ...) so the upgrade is the only delta
+        upgraded = replace(stats)
 
         # Apply increase
         if defense_type == "life":
@@ -749,6 +774,8 @@ class EHPCalculator:
             upgraded.evasion += increase_amount
         elif defense_type == "block_chance":
             upgraded.block_chance += increase_amount
+        elif defense_type == "deflection_rating":
+            upgraded.deflection_rating += increase_amount
         elif defense_type == "fire_res":
             upgraded.fire_res += increase_amount
         elif defense_type == "cold_res":
@@ -825,6 +852,24 @@ class EHPCalculator:
 
         block_result = self.defense_calc.calculate_block_chance(stats.block_chance)
         return block_result.block_chance_percent / 100.0
+
+    def _calculate_deflect_mitigation(
+        self, stats: DefensiveStats, threat: ThreatProfile
+    ) -> Tuple[float, float]:
+        """Return (deflect chance %, expected share of hit damage prevented 0-1)."""
+        if stats.deflection_rating <= 0:
+            return 0.0, 0.0
+
+        deflect_result = self.defense_calc.calculate_deflect_chance(
+            stats.deflection_rating,
+            threat.attacker_accuracy,
+            is_lucky=stats.deflect_is_lucky,
+            damage_prevented_percent=stats.deflect_damage_prevented,
+        )
+        return (
+            deflect_result.deflect_chance_percent,
+            1.0 - deflect_result.expected_damage_multiplier,
+        )
 
     def _calculate_armor_dr(self, stats: DefensiveStats, threat: ThreatProfile) -> float:
         """Calculate damage reduction from armor (physical only)."""

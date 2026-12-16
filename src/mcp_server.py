@@ -2104,6 +2104,10 @@ class PoE2BuildOptimizerMCP:
                         armor=armor,
                         evasion=evasion,
                         block_chance=block_chance,
+                        deflection_rating=stats.get(
+                            "deflectionRating", stats.get("deflection_rating", 0)
+                        )
+                        or 0,
                         fire_res=fire_res,
                         cold_res=cold_res,
                         lightning_res=lightning_res,
@@ -3233,6 +3237,11 @@ Consider:
                 armor=character_data.get("armor", 0),
                 evasion=character_data.get("evasion", 0),
                 block_chance=character_data.get("block_chance", 0),
+                deflection_rating=character_data.get(
+                    "deflection_rating", character_data.get("deflectionRating", 0)
+                )
+                or 0,
+                deflect_is_lucky=bool(character_data.get("deflect_is_lucky", False)),
                 phys_taken_as_elemental=character_data.get("phys_taken_as_elemental", 0),
             )
 

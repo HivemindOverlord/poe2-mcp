@@ -7,6 +7,7 @@ This module provides comprehensive defense calculations including:
 - Energy Shield recharge mechanics (PoE2: 12.5%/sec, 4s delay)
 - Resistance damage reduction
 - Block chance calculations (PoE2: 50% cap)
+- Deflection: deflect chance from Deflection Rating vs accuracy (PoE2 1.0)
 
 All formulas are specific to Path of Exile 2 and differ from PoE1 in key areas.
 """
@@ -46,6 +47,21 @@ class DefenseConstants:
     # Block
     BLOCK_MAX_CHANCE = 50.0  # Maximum block chance (%) - PoE2 specific (not 75% like PoE1)
     BLOCK_MIN_CHANCE = 0.0  # Minimum block chance (%)
+
+    # Deflection (PoE2 1.0)
+    # Game text (keywordpopups.datc64, "Deflect"): "Deflection Rating provides a
+    # chance to Deflect damage from Hits, preventing 40% of the damage from those
+    # Hits. Exact chance to Deflect also depends on the attacker's Accuracy."
+    # 40% corroborated by gameconstants.datc64 BasePercentDamageDeflected = 40.
+    DEFLECT_BASE_DAMAGE_PREVENTED = 40.0  # % of a deflected hit's damage prevented
+    # The game files do not ship the chance formula or a cap. Both are per PoB:
+    # src/Modules/CalcDefence.lua calcs.deflectChance (commit 76a451c47) and
+    # src/Modules/Data.lua data.misc.DeflectionChanceCap = 95 (PoB marks the cap
+    # "maybe a gameConstant?", i.e. unverified).
+    DEFLECT_RATING_SCALE = 0.12  # Deflection Rating weight vs accuracy (per PoB)
+    DEFLECT_NOT_DEFLECT_SCALE = 150.0  # per PoB
+    DEFLECT_NOT_DEFLECT_OFFSET = 50.0  # per PoB
+    DEFLECT_MAX_CHANCE = 95.0  # per PoB, unverified against game files
 
 
 @dataclass
@@ -97,6 +113,19 @@ class BlockResult:
     """Result of block chance calculation."""
 
     block_chance_percent: float
+    is_capped: bool
+
+
+@dataclass
+class DeflectResult:
+    """Result of deflect chance calculation."""
+
+    deflection_rating: float
+    accuracy: float
+    deflect_chance_percent: float
+    damage_prevented_percent: float
+    # Expected share of hit damage still taken once deflection is averaged in
+    expected_damage_multiplier: float
     is_capped: bool
 
 
@@ -563,6 +592,92 @@ class DefenseCalculator:
         return results
 
     # ============================================================================
+    # DEFLECTION CALCULATIONS (PoE2 1.0)
+    # ============================================================================
+
+    def calculate_deflect_chance(
+        self,
+        deflection_rating: float,
+        attacker_accuracy: float,
+        is_lucky: bool = False,
+        damage_prevented_percent: float = DefenseConstants.DEFLECT_BASE_DAMAGE_PREVENTED,
+    ) -> DeflectResult:
+        """
+        Calculate chance to Deflect a hit and the expected damage it prevents.
+
+        Formula (per PoB, src/Modules/CalcDefence.lua calcs.deflectChance,
+        commit 76a451c47; the game files give no formula):
+            Not_Deflect = Accuracy / (Accuracy + Deflection × 0.12) × 150 − 50
+            Deflect_Chance = clamp(100 − Not_Deflect, 0, 95)
+        Lucky deflect (Glancing Blows, keywordpopups.datc64: "Chance to Deflect
+        is Lucky") rolls twice: 1 − (1 − p)².
+
+        A deflected hit loses ``damage_prevented_percent`` of its damage (40% by
+        game text; Tailwind etc. add to it), so the expected damage multiplier
+        is 1 − p × prevented. Unlike PoB this keeps the chance unrounded, as
+        ``calculate_evasion_chance`` does.
+
+        Args:
+            deflection_rating: Total Deflection Rating
+            attacker_accuracy: Attacker's accuracy rating
+            is_lucky: Chance to Deflect is Lucky (Glancing Blows)
+            damage_prevented_percent: % of a deflected hit's damage prevented
+
+        Returns:
+            DeflectResult
+
+        Example:
+            >>> calc = DefenseCalculator()
+            >>> calc.calculate_deflect_chance(5000, 1200).deflect_chance_percent
+            50.0
+        """
+        if deflection_rating < 0:
+            logger.warning(f"Negative deflection rating: {deflection_rating}, treating as 0")
+            deflection_rating = 0.0
+        if attacker_accuracy < 0:
+            logger.warning(f"Negative accuracy value: {attacker_accuracy}, treating as 0")
+            attacker_accuracy = 0.0
+        prevented = min(max(damage_prevented_percent, 0.0), 100.0)
+
+        is_capped = False
+        if deflection_rating < 1:
+            # PoB: no deflection below 1 rating
+            chance = 0.0
+        else:
+            weighted = deflection_rating * DefenseConstants.DEFLECT_RATING_SCALE
+            not_deflect = (
+                (attacker_accuracy / (attacker_accuracy + weighted))
+                * DefenseConstants.DEFLECT_NOT_DEFLECT_SCALE
+                - DefenseConstants.DEFLECT_NOT_DEFLECT_OFFSET
+            )
+            chance = 100.0 - not_deflect
+            if chance > DefenseConstants.DEFLECT_MAX_CHANCE:
+                chance = DefenseConstants.DEFLECT_MAX_CHANCE
+                is_capped = True
+            chance = max(chance, 0.0)
+
+        if is_lucky and chance > 0:
+            # Lucky: roll twice, keep the better result (cap applies before luck, per PoB)
+            miss = 1.0 - chance / 100.0
+            chance = (1.0 - miss * miss) * 100.0
+
+        multiplier = 1.0 - chance * prevented / 10000.0
+
+        logger.debug(
+            f"Deflection: {deflection_rating} vs {attacker_accuracy} accuracy = "
+            f"{chance:.2f}% deflect chance ({prevented:.0f}% prevented)"
+        )
+
+        return DeflectResult(
+            deflection_rating=deflection_rating,
+            accuracy=attacker_accuracy,
+            deflect_chance_percent=chance,
+            damage_prevented_percent=prevented,
+            expected_damage_multiplier=multiplier,
+            is_capped=is_capped,
+        )
+
+    # ============================================================================
     # BLOCK CALCULATIONS (PoE2)
     # ============================================================================
 
@@ -610,6 +725,8 @@ class DefenseCalculator:
         armor_dr_percent: float = 0.0,
         resistance_percent: float = 0.0,
         block_chance_percent: float = 0.0,
+        deflect_chance_percent: float = 0.0,
+        deflect_damage_prevented_percent: float = DefenseConstants.DEFLECT_BASE_DAMAGE_PREVENTED,
     ) -> Dict[str, Any]:
         """
         Calculate effective HP considering all defense layers.
@@ -620,6 +737,9 @@ class DefenseCalculator:
             armor_dr_percent: Damage reduction from armor (%)
             resistance_percent: Resistance (%)
             block_chance_percent: Block chance (%)
+            deflect_chance_percent: Deflect chance (%), e.g. from
+                ``calculate_deflect_chance``
+            deflect_damage_prevented_percent: % of a deflected hit prevented (40 base)
 
         Returns:
             Dictionary containing effective HP calculations
@@ -650,7 +770,13 @@ class DefenseCalculator:
         # Apply block (expected value)
         block_result = self.calculate_block_chance(block_chance_percent)
         block_multiplier = 1 / (1 - block_result.block_chance_percent / 100)
-        effective_hp = hp_after_armor * block_multiplier
+        hp_after_block = hp_after_armor * block_multiplier
+
+        # Apply deflection (expected value: deflected hits lose a share of damage)
+        deflect_multiplier = self._deflect_ehp_multiplier(
+            deflect_chance_percent, deflect_damage_prevented_percent
+        )
+        effective_hp = hp_after_block * deflect_multiplier
 
         result = {
             "life": life,
@@ -663,6 +789,7 @@ class DefenseCalculator:
             ),
             "armor_multiplier": armor_multiplier,
             "block_multiplier": block_multiplier,
+            "deflect_multiplier": deflect_multiplier,
             "effective_hp": effective_hp,
         }
 
@@ -681,6 +808,8 @@ class DefenseCalculator:
         resistance_percent: float = 0.0,
         block_chance_percent: float = 0.0,
         damage_type: str = "physical",
+        deflect_chance_percent: float = 0.0,
+        deflect_damage_prevented_percent: float = DefenseConstants.DEFLECT_BASE_DAMAGE_PREVENTED,
     ) -> Dict[str, Any]:
         """
         Calculate actual damage taken after all mitigation.
@@ -690,6 +819,8 @@ class DefenseCalculator:
             armor: Armor value (only for physical damage)
             resistance_percent: Resistance (%)
             block_chance_percent: Block chance (%)
+            deflect_chance_percent: Deflect chance (%); applies to hits of any type
+            deflect_damage_prevented_percent: % of a deflected hit prevented (40 base)
             damage_type: Type of damage ('physical', 'elemental', etc.)
 
         Returns:
@@ -718,7 +849,13 @@ class DefenseCalculator:
 
         # Calculate expected damage with block
         block_result = self.calculate_block_chance(block_chance_percent)
-        expected_damage = damage_after_res * (1 - block_result.block_chance_percent / 100)
+        damage_after_block = damage_after_res * (1 - block_result.block_chance_percent / 100)
+
+        # Deflection scales hit damage after armour (per PoB, CalcDefence.lua
+        # calcs.buildDefenceEstimations: effectiveDeflectMulti, commit 76a451c47)
+        prevented = min(max(deflect_damage_prevented_percent, 0.0), 100.0)
+        deflect_chance = min(max(deflect_chance_percent, 0.0), 100.0)
+        expected_damage = damage_after_block * (1 - deflect_chance * prevented / 10000)
 
         result = {
             "raw_damage": raw_damage,
@@ -727,6 +864,7 @@ class DefenseCalculator:
             "resistance_percent": res_result.resistance_percent,
             "damage_after_resistance": damage_after_res,
             "block_chance_percent": block_result.block_chance_percent,
+            "deflect_chance_percent": deflect_chance,
             "expected_damage": expected_damage,
             "damage_reduction_total_percent": (
                 (1 - expected_damage / raw_damage) * 100 if raw_damage > 0 else 0
@@ -739,6 +877,14 @@ class DefenseCalculator:
         )
 
         return result
+
+    @staticmethod
+    def _deflect_ehp_multiplier(deflect_chance_percent: float, prevented_percent: float) -> float:
+        """EHP multiplier from deflection: 1 / (1 − chance × prevented)."""
+        chance = min(max(deflect_chance_percent, 0.0), 100.0)
+        prevented = min(max(prevented_percent, 0.0), 100.0)
+        taken = 1 - chance * prevented / 10000
+        return 1 / taken if taken > 0 else float("inf")
 
 
 # Convenience functions for quick calculations
@@ -756,6 +902,13 @@ def evasion_chance(evasion: float, accuracy: float) -> float:
     calc = DefenseCalculator()
     result = calc.calculate_evasion_chance(evasion, accuracy)
     return result.evade_chance_percent
+
+
+def deflect_chance(deflection_rating: float, accuracy: float, is_lucky: bool = False) -> float:
+    """Quick deflect chance calculation (per PoB formula, game-text 40% effect)."""
+    calc = DefenseCalculator()
+    result = calc.calculate_deflect_chance(deflection_rating, accuracy, is_lucky=is_lucky)
+    return result.deflect_chance_percent
 
 
 def resistance_dr(resistance: float, cap: float = DefenseConstants.RESISTANCE_DEFAULT_CAP) -> float:
