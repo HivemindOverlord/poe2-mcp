@@ -52,7 +52,8 @@ PSG_NODES = DATA / "psg_passive_nodes.json"
 TREE_JSON = DATA / "game" / "passive_tree" / "tree.json"
 STATS_JSON = DATA / "game" / "stats" / "stats.json"
 MODS_JSON = DATA / "game" / "mods" / "mods.json"
-ALT_PASSIVES = DATA / "extracted" / "Data" / "balance" / "alternatepassiveskills.datc64"
+ALT_PASSIVES_REL = "Data/balance/alternatepassiveskills.datc64"
+ALT_PASSIVES = DATA / "extracted" / ALT_PASSIVES_REL  # --extracted overrides the root
 
 OUT_TREE = ROOT / "web" / "static" / "data" / "passive_tree.json"
 OUT_WEIGHTS_WEB = ROOT / "web" / "static" / "data" / "abyss_spawn_weights.json"
@@ -260,7 +261,7 @@ def build_spawn_weights() -> Dict[str, Any]:
     radius = mod_stats.get("local_jewel_effect_base_radius", (None, None))[0]
     return {
         "metadata": {
-            "source_file": ALT_PASSIVES.relative_to(ROOT).as_posix(),
+            "source_file": f"data/extracted/{ALT_PASSIVES_REL}",
             "patch_version": "1.0",
             "tree_version": ABYSS_TREE_VERSION,
             "faction": "Abyss",
@@ -314,7 +315,16 @@ def report_tree(tree: Dict[str, Dict[str, Any]]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--dry-run", action="store_true", help="validate and report, write nothing")
+    parser.add_argument(
+        "--extracted",
+        type=Path,
+        default=None,
+        help="extraction root holding Data/balance (default: data/extracted)",
+    )
     args = parser.parse_args()
+    if args.extracted:
+        global ALT_PASSIVES
+        ALT_PASSIVES = args.extracted / ALT_PASSIVES_REL
 
     try:
         tree = build_tree()

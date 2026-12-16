@@ -10820,8 +10820,7 @@
     "id": "AscendancyHuntress2Notable6",
     "name": "The Mhacha's Gift",
     "stats": [
-      "Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more",
-      "Empowerment effect per additional Feather expended",
+      "Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended",
       "Gain Owl Feathers 50% faster"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeatherHigherCritDmg.dds",
@@ -11272,8 +11271,7 @@
     "id": "azmerianimals66",
     "name": "Distilled Power",
     "stats": [
-      "25% increased Mana Cost Efficiency of Attacks if you've",
-      "used a Mana Flask in the past 8 seconds",
+      "25% increased Mana Cost Efficiency of Attacks if you've used a Mana Flask in the past 8 seconds",
       "+10 to Intelligence"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
@@ -15964,8 +15962,7 @@
     "name": "Mana Flask Recovery and Damage from Mana",
     "stats": [
       "20% increased Mana Recovery from Flasks",
-      "2% of Damage is taken from Mana before Life if you've",
-      "used a Mana Flask in the past 8 seconds"
+      "2% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
     "is_notable": false,
@@ -16931,8 +16928,7 @@
     "id": "crossbow14",
     "name": "Reusable Ammunition",
     "stats": [
-      "Bolts fired by Crossbow Attacks have 30% chance to not",
-      "expend Ammunition if you've Reloaded Recently"
+      "Bolts fired by Crossbow Attacks have 30% chance to not expend Ammunition if you've Reloaded Recently"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/CrossbowNotable.dds",
     "is_notable": true,
@@ -20341,8 +20337,7 @@
     "id": "life_flasks42",
     "name": "Lavianga's Brew",
     "stats": [
-      "30% increased Mana Cost Efficiency of Attacks if you've",
-      "used a Mana Flask in the past 8 seconds"
+      "30% increased Mana Cost Efficiency of Attacks if you've used a Mana Flask in the past 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
     "is_notable": true,
@@ -27924,8 +27919,7 @@
     "id": "bow14",
     "name": "Sniper",
     "stats": [
-      "Arrows gain Critical Damage Bonus as they travel farther, up to",
-      "50% increased Critical Damage Bonus after 7 metres"
+      "Arrows gain Critical Damage Bonus as they travel farther, up to 50% increased Critical Damage Bonus after 7 metres"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/BowDamage.dds",
     "is_notable": true,
@@ -30110,8 +30104,7 @@
     "id": "infusion6",
     "name": "Infusion Chance",
     "stats": [
-      "5% chance when collecting an Elemental Infusion to gain an",
-      "additional Elemental Infusion of the same type"
+      "5% chance when collecting an Elemental Infusion to gain an additional Elemental Infusion of the same type"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/InstillationsNode1.dds",
     "is_notable": false,
@@ -31831,8 +31824,7 @@
     "id": "oracle_power_charge3",
     "name": "Gain Maximum Power Charges on Gaining Power Charge",
     "stats": [
-      "2% chance that if you would gain Power Charges, you instead gain up to",
-      "your maximum number of Power Charges"
+      "2% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/chargeint.dds",
     "is_notable": false,
@@ -39440,8 +39432,7 @@
     "id": "AscendancyMercenary1Notable2",
     "name": "Watch How I Do It",
     "stats": [
-      "Allies in your Presence gain added Attack Damage equal",
-      "to 25% of your main hand Weapon's damage"
+      "Allies in your Presence gain added Attack Damage equal to 25% of your main hand Weapon's damage"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/Tactician/TacticianAlliesGainAttack.dds",
     "is_notable": true,
@@ -51179,8 +51170,7 @@
     "name": "Explosive Impact",
     "stats": [
       "15% increased Area of Effect",
-      "Burning Enemies you kill have a 5% chance to Explode, dealing a",
-      "tenth of their maximum Life as Fire Damage"
+      "Burning Enemies you kill have a 5% chance to Explode, dealing a tenth of their maximum Life as Fire Damage"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/firedamageint.dds",
     "is_notable": true,
@@ -59417,8 +59407,7 @@
     "id": "infusion2",
     "name": "Infusing Power",
     "stats": [
-      "10% chance when collecting an Elemental Infusion to gain an",
-      "additional Elemental Infusion of the same type"
+      "10% chance when collecting an Elemental Infusion to gain an additional Elemental Infusion of the same type"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/InstillationsNotable1.dds",
     "is_notable": true,
@@ -66618,8 +66607,8 @@
     "name": "The Catha's Guidance",
     "stats": [
       "Gain a Vivid Wisp when Vivid Stampede ends",
-      "More damage per leap@20%",
-      "More Shock Magnitude per leap@20%"
+      "Stags deal 20% more damage per leap",
+      "Stags have 20% more Shock Magnitude per leap"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividWisps.dds",
     "is_notable": true,
@@ -69941,8 +69930,7 @@
     "id": "AscendancyDuelist1Style2Choice1Notable3",
     "name": "From the Ashes",
     "stats": [
-      "Ignites you inflict spread to other Enemies that",
-      "stay within 1.5 metres for 0.5 seconds"
+      "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade2.dds",
     "is_notable": true,
@@ -71702,8 +71690,7 @@
     "id": "mana_flasks23",
     "name": "Fortified Flask",
     "stats": [
-      "20% of Damage is taken from Mana before Life if you've",
-      "used a Mana Flask in the past 8 seconds"
+      "20% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
     "is_notable": true,
@@ -71730,8 +71717,7 @@
     "id": "wyvern17",
     "name": "Surging Beast",
     "stats": [
-      "Gain Arcane Surge when you Shapeshift to Human form after",
-      "being Shapeshifted for at least 8 seconds"
+      "Gain Arcane Surge when you Shapeshift to Human form after being Shapeshifted for at least 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNotable.dds",
     "is_notable": true,
@@ -74466,8 +74452,7 @@
     "id": "infusion7",
     "name": "Infusion Chance",
     "stats": [
-      "5% chance when collecting an Elemental Infusion to gain an",
-      "additional Elemental Infusion of the same type"
+      "5% chance when collecting an Elemental Infusion to gain an additional Elemental Infusion of the same type"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/InstillationsNode1.dds",
     "is_notable": false,
@@ -77318,8 +77303,7 @@
     "id": "attributes99",
     "name": "Crystalline Resistance",
     "stats": [
-      "+1% to all Maximum Elemental Resistances if you have at",
-      "least 5 Red, Green and Blue Support Gems Socketed"
+      "+1% to all Maximum Elemental Resistances if you have at least 5 Red, Green and Blue Support Gems Socketed"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/Gemling/GemlingNode.dds",
     "is_notable": true,
@@ -90720,8 +90704,7 @@
     "id": "AscendancyMercenary2Notable7",
     "name": "Zealous Inquisition",
     "stats": [
-      "10% chance for Enemies you Kill to Explode, dealing 100%",
-      "of their maximum Life as Physical Damage",
+      "10% chance for Enemies you Kill to Explode, dealing 100% of their maximum Life as Physical Damage",
       "Chance is doubled against Undead and Demons"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterMonsterHolyExplosion.dds",
@@ -92551,8 +92534,7 @@
     "name": "Mana Flask Recovery and Damage from Mana",
     "stats": [
       "20% increased Mana Recovery from Flasks",
-      "2% of Damage is taken from Mana before Life if you've",
-      "used a Mana Flask in the past 8 seconds"
+      "2% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
     "is_notable": false,
@@ -94653,8 +94635,7 @@
     "name": "Mana Flask Recovery and Damage from Mana",
     "stats": [
       "20% increased Mana Recovery from Flasks",
-      "2% of Damage is taken from Mana before Life if you've",
-      "used a Mana Flask in the past 8 seconds"
+      "2% of Damage is taken from Mana before Life if you've used a Mana Flask in the past 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
     "is_notable": false,
@@ -94732,8 +94713,7 @@
     "id": "grenades28",
     "name": "Demolitionist",
     "stats": [
-      "Gain 4% of Damage as Extra Fire Damage for",
-      "every different Grenade fired in the past 8 seconds"
+      "Gain 4% of Damage as Extra Fire Damage for every different Grenade fired in the past 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/GrenadeNotable.dds",
     "is_notable": true,
@@ -96261,8 +96241,7 @@
     "id": "oracle_power_charge1",
     "name": "Gain Maximum Power Charges on Gaining Power Charge",
     "stats": [
-      "2% chance that if you would gain Power Charges, you instead gain up to",
-      "your maximum number of Power Charges"
+      "2% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/chargeint.dds",
     "is_notable": false,
@@ -97188,8 +97167,7 @@
     "id": "AscendancyMonk1Notable5",
     "name": "Runic Meridians",
     "stats": [
-      "Can tattoo Runes onto your body, gaining",
-      "additional Rune-only sockets:",
+      "Can tattoo Runes onto your body, gaining additional Rune-only sockets:",
       "1 Helmet socket",
       "2 Body Armour sockets",
       "1 Gloves socket",
@@ -97408,8 +97386,7 @@
     "id": "AscendancyMonk1Notable8",
     "name": "Way of the Stonefist",
     "stats": [
-      "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and",
-      "their Explicit Modifiers are transformed into more powerful related Modifiers",
+      "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and their Explicit Modifiers are transformed into more powerful related Modifiers",
       "Ignore Attribute Requirements to equip Gloves"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistHandWraps.dds",
@@ -100120,8 +100097,7 @@
     "id": "AscendancyHuntress1Notable2",
     "name": "Penetrate",
     "stats": [
-      "Attacks using your Weapons have Added Physical Damage equal",
-      "to 25% of the Accuracy Rating on the Weapon"
+      "Attacks using your Weapons have Added Physical Damage equal to 25% of the Accuracy Rating on the Weapon"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/Amazon/AmazonGainPhysicalDamageWeaponsAccuracy.dds",
     "is_notable": true,
@@ -106372,8 +106348,7 @@
     "id": "oracle_power_charge2",
     "name": "Gain Maximum Power Charges on Gaining Power Charge",
     "stats": [
-      "2% chance that if you would gain Power Charges, you instead gain up to",
-      "your maximum number of Power Charges"
+      "2% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/chargeint.dds",
     "is_notable": false,
@@ -125001,8 +124976,7 @@
     "name": "AscendancyRanger2Notable2",
     "stats": [
       "All Damage is taken from Mana before Life while on Low Life",
-      "Mana that would be lost by taking Damage is instead Reserved",
-      "until you take no Damage to Mana for 8 seconds"
+      "Mana that would be lost by taking Damage is instead Reserved until you take no Damage to Mana for 8 seconds"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/plusdexterity.dds",
     "is_notable": true,
@@ -133425,8 +133399,7 @@
     "id": "oracle_power_charge4",
     "name": "Gift of the Plains",
     "stats": [
-      "10% chance that if you would gain Power Charges, you instead gain up to",
-      "your maximum number of Power Charges"
+      "10% chance that if you would gain Power Charges, you instead gain up to your maximum number of Power Charges"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/chargeint.dds",
     "is_notable": true,
@@ -133710,8 +133683,7 @@
     "id": "mana_flasks18",
     "name": "Celestial Concoction",
     "stats": [
-      "Increases and Reductions to Mana Regeneration Rate also",
-      "apply to amount of Mana Recovered by Flasks"
+      "Increases and Reductions to Mana Regeneration Rate also apply to amount of Mana Recovered by Flasks"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/flaskint.dds",
     "is_notable": true,
@@ -140053,8 +140025,7 @@
     "id": "AscendancySorceress3Notable1",
     "name": "Sacred Rituals",
     "stats": [
-      "60% of your current Energy Shield is added to your Armour for",
-      "determining your Physical Damage Reduction from Armour"
+      "60% of your current Energy Shield is added to your Armour for determining your Physical Damage Reduction from Armour"
     ],
     "icon": "Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/EnergyShieldPhyDmgReduction.dds",
     "is_notable": true,
@@ -140710,8 +140681,7 @@
         "node_id": 60964,
         "name": "Restraint",
         "stats": [
-          "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
-          "that much Life over 4 seconds",
+          "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds",
           "30% less effects of Rage"
         ],
         "granted_skill": null

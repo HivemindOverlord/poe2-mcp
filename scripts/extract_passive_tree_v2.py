@@ -286,13 +286,16 @@ def render_stats(
     for key, value in zip(row["stat_keys"], row["stat_values"]):
         sid = stat_ids[key] if key < len(stat_ids) else f"stat_row_{key}"
         stat_map[sid] = stat_map.get(sid, 0) + value
-    lines, undescribed = renderer.render(stat_map)
+    # join_wrapped: one line per whole statement (GGG hard-wraps long sentences).
+    lines, undescribed = renderer.render(stat_map, join_wrapped=True)
     # Non-player-tree rows (atlas / map-device / league trees) describe their
     # stats in other .csd scopes; retry only what the passive chain couldn't.
     for scope in FALLBACK_SCOPES:
         if not undescribed:
             break
-        extra, undescribed = renderer.render({k: stat_map[k] for k in undescribed}, scope)
+        extra, undescribed = renderer.render(
+            {k: stat_map[k] for k in undescribed}, scope, join_wrapped=True
+        )
         lines += extra
     lines = [strip_bullet(ln.strip()) for ln in lines if ln.strip()]
     lines = [ln for ln in lines if ln]
