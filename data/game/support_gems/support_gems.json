@@ -1,7 +1,7 @@
 {
   "metadata": {
     "source": "Fresh extraction from game .datc64 files",
-    "extraction_date": "2026-12-15",
+    "extraction_date": "2026-12-16",
     "total_support_gems": 706,
     "patch_version": "1.0",
     "patch_name": "1.0 Full Release",
@@ -49,7 +49,8 @@
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_fire": 25,
         "support_cold_and_lightning_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportRapidAttacksPlayer": {
       "row_index": 857,
@@ -94,7 +95,8 @@
       ],
       "effects": {
         "attack_speed_+%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportRapidAttacksPlayerTwo": {
       "row_index": 858,
@@ -139,7 +141,8 @@
       ],
       "effects": {
         "attack_speed_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportRapidAttacksPlayerThree": {
       "row_index": 859,
@@ -185,7 +188,8 @@
       "effects": {
         "attack_speed_+%": 35,
         "support_faster_attacks_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportMultishotPlayer": {
       "row_index": 860,
@@ -234,7 +238,8 @@
         "support_multiple_damage_+%_final": -35,
         "terrain_arrow_attachment_chance_reduction_+%": 200,
         "support_scattershot_skill_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportMultishotPlayerTwo": {
       "row_index": 861,
@@ -283,7 +288,8 @@
         "support_multiple_damage_+%_final": -25,
         "terrain_arrow_attachment_chance_reduction_+%": 200,
         "support_scattershot_skill_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportNovaProjectilesPlayer": {
       "row_index": 863,
@@ -330,7 +336,8 @@
         "Projectile",
         "ProjectileNumber"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportProjectileAccelerationPlayer": {
       "row_index": 865,
@@ -376,7 +383,8 @@
       ],
       "effects": {
         "base_projectile_speed_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportProjectileAccelerationPlayerTwo": {
       "row_index": 866,
@@ -423,7 +431,8 @@
       "effects": {
         "base_projectile_speed_+%": 40,
         "enemies_within_x_units_avoid_your_projectiles": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportProjectileAccelerationPlayerThree": {
       "row_index": 867,
@@ -469,7 +478,8 @@
       ],
       "effects": {
         "base_projectile_speed_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportAddedColdDamagePlayer": {
       "row_index": 868,
@@ -512,7 +522,8 @@
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_cold": 25,
         "support_fire_and_lightning_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportHeightenedAccuracyPlayer": {
       "row_index": 869,
@@ -557,7 +568,8 @@
       ],
       "effects": {
         "support_additional_accurary_rating_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportHeightenedAccuracyPlayerTwo": {
       "row_index": 870,
@@ -602,7 +614,8 @@
       ],
       "effects": {
         "support_additional_accurary_rating_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportMagnifiedAreaPlayer": {
       "row_index": 871,
@@ -646,7 +659,8 @@
       ],
       "effects": {
         "base_skill_area_of_effect_+%": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportMagnifiedAreaPlayerTwo": {
       "row_index": 872,
@@ -690,7 +704,8 @@
       ],
       "effects": {
         "base_skill_area_of_effect_+%": 45
-      }
+      },
+      "grants_skills": []
     },
     "SupportAddedLightningDamagePlayer": {
       "row_index": 873,
@@ -733,7 +748,8 @@
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_lightning": 25,
         "support_cold_and_fire_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportEfficiencyPlayer": {
       "row_index": 874,
@@ -771,7 +787,8 @@
       "compatible_with": [],
       "effects": {
         "support_inspiration_cost_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportEfficiencyPlayerTwo": {
       "row_index": 875,
@@ -809,7 +826,8 @@
       "compatible_with": [],
       "effects": {
         "support_inspiration_cost_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportIncreasedCriticalDamagePlayer": {
       "row_index": 876,
@@ -850,7 +868,8 @@
       "effects": {
         "base_critical_strike_multiplier_+": 75,
         "support_critical_damage_critical_strike_chance_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportKnockbackPlayer": {
       "row_index": 877,
@@ -891,7 +910,8 @@
       "effects": {
         "generic_knockback_distance_limit": 30,
         "support_arms_length_knockback_distance_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportLifeLeechPlayer": {
       "row_index": 878,
@@ -938,7 +958,8 @@
       ],
       "effects": {
         "base_life_leech_from_physical_attack_damage_permyriad": 1200
-      }
+      },
+      "grants_skills": []
     },
     "SupportLifeLeechPlayerTwo": {
       "row_index": 879,
@@ -985,7 +1006,8 @@
       ],
       "effects": {
         "base_life_leech_from_physical_attack_damage_permyriad": 1600
-      }
+      },
+      "grants_skills": []
     },
     "SupportLifeLeechPlayerThree": {
       "row_index": 880,
@@ -1032,7 +1054,8 @@
       ],
       "effects": {
         "base_life_leech_from_physical_attack_damage_permyriad": 1600
-      }
+      },
+      "grants_skills": []
     },
     "SupportManaLeechPlayer": {
       "row_index": 881,
@@ -1079,7 +1102,8 @@
       ],
       "effects": {
         "base_mana_leech_from_physical_attack_damage_permyriad": 800
-      }
+      },
+      "grants_skills": []
     },
     "SupportOisinsOathPlayer": {
       "row_index": 882,
@@ -1119,7 +1143,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportAddedChaosDamagePlayer": {
       "row_index": 883,
@@ -1161,7 +1186,8 @@
       ],
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_chaos": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportPiercePlayer": {
       "row_index": 884,
@@ -1206,7 +1232,8 @@
       "effects": {
         "base_chance_to_pierce_%": 100,
         "support_pierce_projectile_damage_+%_final_if_pierced_enemy": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportPiercePlayerTwo": {
       "row_index": 885,
@@ -1250,7 +1277,8 @@
       ],
       "effects": {
         "base_chance_to_pierce_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportPiercePlayerThree": {
       "row_index": 886,
@@ -1294,7 +1322,8 @@
       ],
       "effects": {
         "support_pierce_damage_+%_final_per_pierced_target": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportMeleePhysicalDamagePlayer": {
       "row_index": 887,
@@ -1341,7 +1370,8 @@
       "effects": {
         "support_melee_physical_damage_+%_final": 35,
         "support_melee_physical_damage_attack_speed_+%_final": -10
-      }
+      },
+      "grants_skills": []
     },
     "SupportRapidCastingPlayer": {
       "row_index": 888,
@@ -1387,7 +1417,8 @@
       ],
       "effects": {
         "base_cast_speed_+%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportRapidCastingPlayerTwo": {
       "row_index": 889,
@@ -1433,7 +1464,8 @@
       ],
       "effects": {
         "base_cast_speed_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportRapidCastingPlayerThree": {
       "row_index": 890,
@@ -1479,7 +1511,8 @@
       ],
       "effects": {
         "support_cast_speed_+%_per_num_unique_spells_cast_in_last_8_seconds": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportConcentratedAreaPlayer": {
       "row_index": 891,
@@ -1524,7 +1557,8 @@
       "effects": {
         "support_concentrated_effect_skill_area_of_effect_+%_final": -50,
         "support_area_concentrate_area_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBloodlustPlayer": {
       "row_index": 910,
@@ -1573,7 +1607,8 @@
       ],
       "effects": {
         "support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBlindPlayer": {
       "row_index": 892,
@@ -1611,7 +1646,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportBlindPlayerTwo": {
       "row_index": 893,
@@ -1651,7 +1687,8 @@
       ],
       "effects": {
         "blind_effect_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalPenetrationPlayer": {
       "row_index": 1461,
@@ -1697,7 +1734,8 @@
       ],
       "effects": {
         "base_penetrate_elemental_resistances_%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportFirePenetrationPlayerTwo": {
       "row_index": 895,
@@ -1737,7 +1775,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportChainPlayer": {
       "row_index": 898,
@@ -1787,7 +1826,8 @@
       "effects": {
         "number_of_chains": 1,
         "support_chain_hit_damage_+%_final_after_chaining": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportChainPlayerTwo": {
       "row_index": 899,
@@ -1837,7 +1877,8 @@
       "effects": {
         "number_of_chains": 2,
         "support_chain_hit_damage_+%_final_after_chaining": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportChainPlayerThree": {
       "row_index": 900,
@@ -1887,7 +1928,8 @@
       "effects": {
         "number_of_chains": 2,
         "support_chain_hit_damage_+%_final_after_chaining": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportForkPlayer": {
       "row_index": 901,
@@ -1932,7 +1974,8 @@
       "effects": {
         "terrain_arrow_attachment_chance_reduction_+%": 100,
         "support_fork_forked_projectile_damage_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportSpellEchoPlayer": {
       "row_index": 902,
@@ -1982,7 +2025,8 @@
         "support_multicast_cast_speed_+%_final": -30,
         "support_spell_echo_number_of_echo_cascades": 1,
         "echoed_spell_area_of_effect_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalArmyPlayer": {
       "row_index": 903,
@@ -2026,7 +2070,8 @@
       ],
       "effects": {
         "minion_elemental_resistance_%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportProjectileDecelerationPlayer": {
       "row_index": 904,
@@ -2073,7 +2118,8 @@
       "effects": {
         "support_slower_projectiles_projectile_speed_+%_final": -25,
         "support_deceleration_projectile_damage_+%_final": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportProjectileDecelerationPlayerTwo": {
       "row_index": 905,
@@ -2120,7 +2166,8 @@
       "effects": {
         "support_slower_projectiles_projectile_speed_+%_final": -30,
         "support_deceleration_projectile_damage_+%_final": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportVilentasPropulsionPlayer": {
       "row_index": 906,
@@ -2171,7 +2218,8 @@
       ],
       "effects": {
         "cast_speed_additive_modifiers_also_apply_to_projectile_speed_at_%_value": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportIceBitePlayer": {
       "row_index": 911,
@@ -2229,7 +2277,8 @@
         "support_ice_bite_buff_grant_%_added_cold_attack_damage": 25,
         "support_ice_bite_base_buff_duration": 6000,
         "support_ice_bite_vs_unique_buff_duration_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportIceBitePlayerTwo": {
       "row_index": 912,
@@ -2287,7 +2336,8 @@
         "support_ice_bite_buff_grant_%_added_cold_attack_damage": 30,
         "support_ice_bite_base_buff_duration": 6000,
         "support_ice_bite_vs_unique_buff_duration_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportBhatairsVengeancePlayer": {
       "row_index": 913,
@@ -2346,7 +2396,8 @@
       ],
       "effects": {
         "supported_skill_grants_shatter_fang_to_you_and_allies_in_presence_for_base_X_ms_on_freeze": 15000
-      }
+      },
+      "grants_skills": []
     },
     "SupportFreezePlayer": {
       "row_index": 914,
@@ -2388,7 +2439,8 @@
       ],
       "effects": {
         "support_hypothermia_hit_damage_freeze_multiplier_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportShockPlayer": {
       "row_index": 915,
@@ -2430,7 +2482,8 @@
       ],
       "effects": {
         "support_conduction_chance_to_shock_+%_final": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportControlledDestructionPlayer": {
       "row_index": 916,
@@ -2475,7 +2528,8 @@
       ],
       "effects": {
         "support_controlled_destruction_spell_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalFocusPlayer": {
       "row_index": 917,
@@ -2515,7 +2569,8 @@
       ],
       "effects": {
         "support_gem_elemental_damage_+%_final": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportWildfirePlayer": {
       "row_index": 918,
@@ -2561,7 +2616,8 @@
       ],
       "effects": {
         "support_ignite_proliferation_radius": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportBleedPlayer": {
       "row_index": 919,
@@ -2603,7 +2659,8 @@
       ],
       "effects": {
         "base_chance_to_inflict_bleeding_%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportBleedPlayerTwo": {
       "row_index": 920,
@@ -2645,7 +2702,8 @@
       ],
       "effects": {
         "base_chance_to_inflict_bleeding_%": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportBleedPlayerThree": {
       "row_index": 921,
@@ -2687,7 +2745,8 @@
       ],
       "effects": {
         "base_chance_to_inflict_bleeding_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportBleedPlayerFour": {
       "row_index": 922,
@@ -2730,7 +2789,8 @@
       "effects": {
         "apply_X_incision_on_hit": 1,
         "support_bloodlust_melee_physical_damage_+%_final_vs_bleeding_enemies": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPoisonPlayer": {
       "row_index": 923,
@@ -2772,7 +2832,8 @@
       ],
       "effects": {
         "base_chance_to_poison_on_hit_%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportPoisonPlayerTwo": {
       "row_index": 924,
@@ -2814,7 +2875,8 @@
       ],
       "effects": {
         "base_chance_to_poison_on_hit_%": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportPoisonPlayerThree": {
       "row_index": 925,
@@ -2857,7 +2919,8 @@
       "effects": {
         "base_chance_to_poison_on_hit_%": 60,
         "mixed_maladies_poison_effect_+%_final_vs_bleeding": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportMaimPlayer": {
       "row_index": 926,
@@ -2904,7 +2967,8 @@
       ],
       "effects": {
         "maim_on_hit_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportImmolatePlayer": {
       "row_index": 927,
@@ -2954,7 +3018,8 @@
       ],
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks_vs_burning_enemies": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportLastingShockPlayer": {
       "row_index": 928,
@@ -2997,7 +3062,8 @@
       "effects": {
         "shock_duration_+%": 100,
         "support_lasting_shock_chance_to_shock_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrutalityPlayer": {
       "row_index": 929,
@@ -3042,7 +3108,8 @@
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_physical": 25,
         "support_steel_infusion_elemental_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrutalityPlayerTwo": {
       "row_index": 930,
@@ -3087,7 +3154,8 @@
       "effects": {
         "non_skill_base_all_damage_%_to_gain_as_physical": 30,
         "support_steel_infusion_elemental_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrutalityPlayerThree": {
       "row_index": 931,
@@ -3131,7 +3199,8 @@
       ],
       "effects": {
         "support_brutality_physical_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportMomentumPlayer": {
       "row_index": 1000,
@@ -3176,7 +3245,8 @@
       "effects": {
         "support_momentum_distance_travelled_to_gain_momentum": 20,
         "support_momnetum_damage_+%_final_with_momentum": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportArcaneSurgePlayer": {
       "row_index": 933,
@@ -3228,7 +3298,8 @@
       "effects": {
         "support_arcane_surge_base_duration_ms": 8000,
         "support_arcane_surge_gain_buff_on_%_of_maximum_mana_use_threshold": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportWitheringTouchPlayer": {
       "row_index": 934,
@@ -3275,7 +3346,8 @@
       "effects": {
         "support_withered_base_duration_ms": 4000,
         "withered_on_hit_chance_%_for_every_100%_target_ailment_threshold_dealt_as_chaos_damage": 175
-      }
+      },
+      "grants_skills": []
     },
     "SupportExpandPlayer": {
       "row_index": 935,
@@ -3340,7 +3412,8 @@
         "base_maximum_seals_for_skill": 3,
         "support_%_of_total_cast_time_as_base_skill_seal_gain_interval": 200,
         "skill_area_of_effect_+%_per_broken_seal": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportUnleashPlayer": {
       "row_index": 936,
@@ -3403,7 +3476,8 @@
         "support_%_of_total_cast_time_as_base_skill_seal_gain_interval": 200,
         "base_maximum_seals_for_skill": 2,
         "skill_rapid_fire_repeats_per_broken_seal": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportZarokhsRevoltPlayer": {
       "row_index": 937,
@@ -3467,7 +3541,8 @@
         "support_%_of_total_cast_time_as_base_skill_seal_gain_interval": 50,
         "base_maximum_seals_for_skill": 5,
         "skill_rapid_fire_repeats_per_broken_seal": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportCloseCombatPlayer": {
       "row_index": 938,
@@ -3512,7 +3587,8 @@
       ],
       "effects": {
         "support_close_combat_attack_damage_+%_final_from_distance": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportCloseCombatPlayerTwo": {
       "row_index": 939,
@@ -3557,7 +3633,8 @@
       ],
       "effects": {
         "support_close_combat_attack_damage_+%_final_from_distance": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportRagePlayer": {
       "row_index": 940,
@@ -3605,7 +3682,8 @@
       "effects": {
         "gain_x_rage_on_melee_hit": 3,
         "support_rage_attack_damage_+%_final": 0
-      }
+      },
+      "grants_skills": []
     },
     "SupportRagePlayerTwo": {
       "row_index": 941,
@@ -3653,7 +3731,8 @@
       "effects": {
         "gain_x_rage_on_melee_hit": 5,
         "support_rage_attack_damage_+%_final": 0
-      }
+      },
+      "grants_skills": []
     },
     "SupportRagePlayerThree": {
       "row_index": 942,
@@ -3699,7 +3778,8 @@
         "gain_x_rage_on_melee_hit": 5,
         "support_rage_attack_damage_+%_final": 0,
         "support_rage_attack_speed_+%_while_not_at_maximum_rage": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportFeedingFrenzyPlayer": {
       "row_index": 943,
@@ -3744,7 +3824,8 @@
       "effects": {
         "feeding_frenzy_minion_damage_taken_+%_final": 20,
         "feeding_frenzy_minion_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportFeedingFrenzyPlayerTwo": {
       "row_index": 944,
@@ -3789,7 +3870,8 @@
       "effects": {
         "feeding_frenzy_minion_damage_taken_+%_final": 30,
         "feeding_frenzy_minion_damage_+%_final": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportMeatShieldPlayer": {
       "row_index": 945,
@@ -3834,7 +3916,8 @@
       "effects": {
         "support_minion_defensive_stance_minion_damage_taken_+%_final": -35,
         "support_meat_shield_minion_damage_+%_final": -35
-      }
+      },
+      "grants_skills": []
     },
     "SupportMeatShieldPlayerTwo": {
       "row_index": 946,
@@ -3879,7 +3962,8 @@
       "effects": {
         "support_minion_defensive_stance_minion_damage_taken_+%_final": -40,
         "support_meat_shield_minion_damage_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrutusBrainPlayer": {
       "row_index": 947,
@@ -3929,7 +4013,8 @@
       "compatible_with": [
         "CreatesMinion"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportInfernalLegionPlayer": {
       "row_index": 948,
@@ -3981,7 +4066,8 @@
         "minion_fire_damage_%_of_maximum_life_taken_per_minute": 600,
         "support_minions_ignite_for_%_max_life": 10,
         "infernal_legion_minion_burning_effect_radius": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportInfernalLegionPlayerTwo": {
       "row_index": 949,
@@ -4034,7 +4120,8 @@
         "support_minions_ignite_for_%_max_life": 10,
         "infernal_legion_minion_burning_effect_radius": 20,
         "minion_fire_damage_resistance_%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportInfernalLegionPlayerThree": {
       "row_index": 950,
@@ -4086,7 +4173,8 @@
         "minion_fire_damage_%_of_maximum_life_taken_per_minute": 1200,
         "support_minions_ignite_for_%_max_life": 15,
         "infernal_legion_minion_burning_effect_radius": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportSecondWindPlayer": {
       "row_index": 951,
@@ -4132,7 +4220,8 @@
       ],
       "effects": {
         "base_cooldown_speed_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportSecondWindPlayerTwo": {
       "row_index": 952,
@@ -4178,7 +4267,8 @@
       ],
       "effects": {
         "base_cooldown_speed_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportSecondWindPlayerThree": {
       "row_index": 953,
@@ -4225,7 +4315,8 @@
       "effects": {
         "base_cooldown_speed_+%_final": -40,
         "restore_%_life_on_skill_use_per_1000_ms_cooldown": 1
-      }
+      },
+      "grants_skills": []
     },
     "ViciousHexSupportPlayer": {
       "row_index": 957,
@@ -4277,7 +4368,13 @@
       "compatible_with": [
         "AppliesCurse"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "DoomBlastPlayer",
+          "name": "Doom Blast"
+        }
+      ]
     },
     "SupportBloodMagicPlayer": {
       "row_index": 958,
@@ -4317,7 +4414,8 @@
       "effects": {
         "blood_magic_skill_life_cost_+%_final": 0,
         "base_skill_cost_life_instead_of_mana_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportAtaluiBloodlettingPlayer": {
       "row_index": 959,
@@ -4362,7 +4460,8 @@
         "blood_magic_skill_life_cost_+%_final": 0,
         "base_skill_cost_life_instead_of_mana_%": 100,
         "gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportBeheadPlayer": {
       "row_index": 960,
@@ -4408,7 +4507,8 @@
       ],
       "effects": {
         "support_executioner_gain_one_rare_monster_mod_on_kill_ms": 30000
-      }
+      },
+      "grants_skills": []
     },
     "SupportBeheadPlayerTwo": {
       "row_index": 961,
@@ -4454,7 +4554,8 @@
       ],
       "effects": {
         "support_executioner_gain_two_rare_monster_mod_on_kill_ms": 20000
-      }
+      },
+      "grants_skills": []
     },
     "SupportEinharsBeastritePlayer": {
       "row_index": 962,
@@ -4502,7 +4603,8 @@
       ],
       "effects": {
         "support_executioner_gain_two_rare_monster_mod_on_kill_ms": 300000
-      }
+      },
+      "grants_skills": []
     },
     "SupportExecutePlayer": {
       "row_index": 963,
@@ -4542,7 +4644,8 @@
       ],
       "effects": {
         "support_executioner_damage_vs_enemies_on_low_life_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportExecutePlayerTwo": {
       "row_index": 964,
@@ -4582,7 +4685,8 @@
       ],
       "effects": {
         "support_executioner_damage_vs_enemies_on_low_life_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportExecutePlayerThree": {
       "row_index": 965,
@@ -4623,7 +4727,8 @@
       "effects": {
         "support_executioner_damage_vs_enemies_on_low_life_+%_final": 30,
         "support_executioner_damage_+%_final_while_on_low_life": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportOverchargePlayer": {
       "row_index": 966,
@@ -4665,7 +4770,8 @@
       ],
       "effects": {
         "shock_effect_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportJaggedGroundPlayer": {
       "row_index": 968,
@@ -4730,7 +4836,8 @@
         "support_consume_X_endurance_charges_on_use": 1,
         "support_jagged_ground_base_duration_ms": 8000,
         "support_create_jagged_ground_if_consumed_endurance_charge": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportJaggedGroundPlayerTwo": {
       "row_index": 969,
@@ -4786,7 +4893,8 @@
       ],
       "effects": {
         "support_jagged_ground_base_duration_ms": 4000
-      }
+      },
+      "grants_skills": []
     },
     "SupportInevitableCriticalsPlayer": {
       "row_index": 970,
@@ -4831,7 +4939,8 @@
       "effects": {
         "support_inevitable_criticals_critical_strike_chance_+%_per_second": 10,
         "support_inevitable_criticals_critical_strike_chance_+%_cap": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportInevitableCriticalsPlayerTwo": {
       "row_index": 971,
@@ -4878,7 +4987,8 @@
         "support_inevitable_criticals_critical_strike_chance_+%_cap": 200,
         "support_inevitable_criticals_critical_strike_multiplier_+%_final_per_second": -10,
         "support_inevitable_criticals_critical_strike_multiplier_+%_final_cap": -50
-      }
+      },
+      "grants_skills": []
     },
     "RuthlessSupportPlayer": {
       "row_index": 932,
@@ -4922,7 +5032,8 @@
       "effects": {
         "support_ruthless_big_hit_max_count": 5,
         "support_ruthless_big_hit_stun_damage_+%_final": 500
-      }
+      },
+      "grants_skills": []
     },
     "CompressedDurationSupportPlayer": {
       "row_index": 907,
@@ -4965,7 +5076,8 @@
       "effects": {
         "support_reduced_duration_skill_effect_duration_+%_final": -30,
         "support_reduced_duration_damage_+%_final": 0
-      }
+      },
+      "grants_skills": []
     },
     "CompressedDurationSupportPlayerTwo": {
       "row_index": 908,
@@ -5008,7 +5120,8 @@
       "effects": {
         "support_reduced_duration_skill_effect_duration_+%_final": -35,
         "support_reduced_duration_damage_+%_final": 0
-      }
+      },
+      "grants_skills": []
     },
     "FistOfWarSupportPlayer": {
       "row_index": 954,
@@ -5059,7 +5172,8 @@
       "effects": {
         "support_ancestral_slam_big_hit_max_count": 1,
         "ancestral_slam_interval_duration": 6000
-      }
+      },
+      "grants_skills": []
     },
     "FistOfWarSupportPlayerTwo": {
       "row_index": 955,
@@ -5110,7 +5224,8 @@
       "effects": {
         "support_ancestral_slam_big_hit_max_count": 1,
         "ancestral_slam_interval_duration": 4000
-      }
+      },
+      "grants_skills": []
     },
     "FistOfWarSupportPlayerThree": {
       "row_index": 956,
@@ -5161,7 +5276,8 @@
       "effects": {
         "support_ancestral_slam_big_hit_max_count": 1,
         "ancestral_slam_interval_duration": 10000
-      }
+      },
+      "grants_skills": []
     },
     "UnbreakableSupportPlayer": {
       "row_index": 972,
@@ -5201,7 +5317,8 @@
       "effects": {
         "support_unbreakable_light_stun_threshold_+%_final_while_performing_action": 200,
         "support_stability_heavy_stun_threshold_+%_final_while_performing_action": 30
-      }
+      },
+      "grants_skills": []
     },
     "ProlongedDurationSupportPlayer": {
       "row_index": 973,
@@ -5243,7 +5360,8 @@
       ],
       "effects": {
         "support_more_duration_skill_effect_duration_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "ProlongedDurationSupportPlayerTwo": {
       "row_index": 974,
@@ -5285,7 +5403,8 @@
       ],
       "effects": {
         "support_more_duration_skill_effect_duration_+%_final": 35
-      }
+      },
+      "grants_skills": []
     },
     "ProlongedDurationSupportPlayerThree": {
       "row_index": 975,
@@ -5340,7 +5459,8 @@
       ],
       "effects": {
         "support_more_duration_skill_effect_duration_+%_final": 60
-      }
+      },
+      "grants_skills": []
     },
     "ImpactShockwaveSupportPlayer": {
       "row_index": 976,
@@ -5399,7 +5519,8 @@
       ],
       "effects": {
         "support_impact_shockwave_base_non_slam_aftershock_on_heavy_stun_radius": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportHexBloomPlayer": {
       "row_index": 977,
@@ -5445,7 +5566,8 @@
       ],
       "effects": {
         "transfer_hexes_to_X_nearby_enemies_on_kill": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportChillingIcePlayer": {
       "row_index": 978,
@@ -5492,7 +5614,8 @@
       "effects": {
         "chilling_ice_freezing_area_base_radius": 30,
         "chilling_ice_create_chilled_ground_on_freeze_base_duration_ms": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportFrozenVortexPlayer": {
       "row_index": 979,
@@ -5543,7 +5666,13 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFrozenVortexPlayer",
+          "name": "[DNT-UNUSED] Frozen Vortex"
+        }
+      ]
     },
     "SupportShockManaRegenerationPlayer": {
       "row_index": 981,
@@ -5581,7 +5710,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportEnergyShieldOnShockKillPlayer": {
       "row_index": 982,
@@ -5623,7 +5753,8 @@
       ],
       "effects": {
         "support_recover_%_maximum_energy_shield_killing_shocked_enemies": 4
-      }
+      },
+      "grants_skills": []
     },
     "SupportShockConductionPlayer": {
       "row_index": 983,
@@ -5668,7 +5799,8 @@
       "effects": {
         "support_%_chance_to_shock_nearby_enemy_on_shock": 50,
         "shock_nearby_enemy_base_area_of_effect_radius": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportShockConductionPlayerTwo": {
       "row_index": 984,
@@ -5713,7 +5845,8 @@
       "effects": {
         "support_%_chance_to_shock_nearby_enemy_on_shock": 50,
         "shock_nearby_enemy_base_area_of_effect_radius": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportLastingFrostPlayer": {
       "row_index": 985,
@@ -5755,7 +5888,8 @@
       ],
       "effects": {
         "freeze_duration_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportChanceToFreezePlayer": {
       "row_index": 986,
@@ -5789,7 +5923,8 @@
       "compatible_with": [],
       "effects": {
         "base_chance_to_freeze_%": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportIgnitePlayer": {
       "row_index": 987,
@@ -5832,7 +5967,8 @@
       "effects": {
         "support_ignition_chance_to_ignite_+%_final": 30,
         "faster_burn_%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportIgnitePlayerTwo": {
       "row_index": 988,
@@ -5875,7 +6011,8 @@
       "effects": {
         "support_ignition_chance_to_ignite_+%_final": 40,
         "faster_burn_%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportIgnitePlayerThree": {
       "row_index": 989,
@@ -5918,7 +6055,8 @@
       "effects": {
         "support_ignition_chance_to_ignite_+%_final": 50,
         "faster_burn_%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeadlyIgnitesPlayer": {
       "row_index": 990,
@@ -5961,7 +6099,8 @@
       "effects": {
         "support_stronger_ignites_hit_damage_+%_final": -10,
         "support_stronger_ignites_ignite_effect_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeadlyIgnitesPlayerTwo": {
       "row_index": 991,
@@ -6004,7 +6143,8 @@
       "effects": {
         "support_stronger_ignites_hit_damage_+%_final": -20,
         "support_stronger_ignites_ignite_effect_+%_final": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeadlyIgnitesPlayerThree": {
       "row_index": 992,
@@ -6047,7 +6187,8 @@
       "effects": {
         "support_stronger_ignites_hit_damage_+%_final": -40,
         "support_stronger_ignites_ignite_effect_+%_final": 150
-      }
+      },
+      "grants_skills": []
     },
     "SupportIgniteDurationPlayer": {
       "row_index": 993,
@@ -6089,7 +6230,8 @@
       ],
       "effects": {
         "ignite_duration_+%": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportIgniteDurationPlayerTwo": {
       "row_index": 994,
@@ -6131,7 +6273,8 @@
       ],
       "effects": {
         "ignite_duration_+%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportIgniteDurationPlayerThree": {
       "row_index": 995,
@@ -6173,7 +6316,8 @@
       ],
       "effects": {
         "refresh_ignite_duration_on_critical_strike_chance_%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportEssenceHarvestPlayer": {
       "row_index": 996,
@@ -6224,7 +6368,8 @@
       ],
       "effects": {
         "recoup_mana_%_on_minion_death": 8
-      }
+      },
+      "grants_skills": []
     },
     "SupportInvocationPlayer": {
       "row_index": 997,
@@ -6272,7 +6417,8 @@
       "compatible_with": [
         "Spell"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportExploitWeaknessPlayer": {
       "row_index": 284,
@@ -6322,7 +6468,8 @@
       ],
       "effects": {
         "support_gem_consume_enemy_fully_broken_armour_to_gain_damage_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportDevastatePlayer": {
       "row_index": 285,
@@ -6360,7 +6507,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "DoLiterallyNothingPlayer": {
       "row_index": 8142,
@@ -6390,7 +6538,8 @@
       "add_skill_types": [],
       "exclude_skill_types": [],
       "compatible_with": [],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportEnragedWarcryPlayer": {
       "row_index": 998,
@@ -6434,7 +6583,8 @@
       ],
       "effects": {
         "warcry_bypass_cooldown_spending_X_rage_instead_of_endurance_charge": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportEnragedWarcryPlayerTwo": {
       "row_index": 999,
@@ -6476,7 +6626,8 @@
       ],
       "effects": {
         "warcry_bypass_cooldown_spending_X_rage_instead_of_endurance_charge": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportSpreadingFrostPlayer": {
       "row_index": 1001,
@@ -6516,7 +6667,8 @@
       ],
       "effects": {
         "base_freezing_enemy_chills_enemies_in_radius": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportNeuralOverloadPlayer": {
       "row_index": 1002,
@@ -6556,7 +6708,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportPinpointCriticalPlayer": {
       "row_index": 1003,
@@ -6597,7 +6750,8 @@
       "effects": {
         "support_pinpoint_critical_strike_chance_+%_final": 60,
         "support_pinpoint_critical_strike_multiplier_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPerpetualChargePlayer": {
       "row_index": 1004,
@@ -6637,7 +6791,8 @@
       ],
       "effects": {
         "charge_skip_consume_chance_%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportCorrosionPlayer": {
       "row_index": 1005,
@@ -6683,7 +6838,8 @@
       ],
       "effects": {
         "armour_break_for_%_of_poison_damage_over_poison_duration": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBurstingPlaguePlayer": {
       "row_index": 1006,
@@ -6735,7 +6891,13 @@
       "effects": {
         "support_bursting_plague_store_%_poison_applied_magnitude_towards_burst": 100,
         "support_bursting_plague_max_value_%_of_max_life": 20
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "PlagueBurstPlayer",
+          "name": "Plague Burst"
+        }
+      ]
     },
     "SupportWallFortressPlayer": {
       "row_index": 1008,
@@ -6776,7 +6938,8 @@
       "effects": {
         "wall_maximum_length_+%": 100,
         "support_wall_fortress_hit_damage_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportWallFortressPlayerTwo": {
       "row_index": 1009,
@@ -6817,7 +6980,8 @@
       "effects": {
         "wall_maximum_length_+%": 100,
         "support_wall_fortress_hit_damage_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportAhnsCitadelPlayer": {
       "row_index": 1010,
@@ -6861,7 +7025,8 @@
       ],
       "effects": {
         "wall_maximum_length_+%": 65
-      }
+      },
+      "grants_skills": []
     },
     "SupportFrostfirePlayer": {
       "row_index": 8917,
@@ -6917,7 +7082,8 @@
       "effects": {
         "ignite_effect_+%_final_against_frozen_enemies": 25,
         "support_frostfire_ignite_effect_+%_final_per_freeze_consumption": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportStormfirePlayer": {
       "row_index": 8918,
@@ -6961,7 +7127,8 @@
       ],
       "effects": {
         "support_stormfire_targets_shocked_by_this_take_%_of_damage_from_ignite_as_lightning_damage": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportIncreaseLimitPlayer": {
       "row_index": 8919,
@@ -7002,7 +7169,8 @@
       "effects": {
         "base_limit_+": 1,
         "support_limit_skill_effect_duration_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportIncreaseLimitPlayerTwo": {
       "row_index": 8920,
@@ -7043,7 +7211,8 @@
       "effects": {
         "base_limit_+": 1,
         "support_limit_skill_effect_duration_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportIncreaseLimitPlayerThree": {
       "row_index": 8921,
@@ -7083,7 +7252,8 @@
       "compatible_with": [
         "Limit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportElectrocutePlayer": {
       "row_index": 8922,
@@ -7123,7 +7293,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportEonyrsThunderPlayer": {
       "row_index": 8923,
@@ -7172,7 +7343,13 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredLightningDetonateDeadPlayer",
+          "name": "Voltaic Fulmination"
+        }
+      ]
     },
     "SupportEnergyBarrierPlayer": {
       "row_index": 8947,
@@ -7211,7 +7388,8 @@
       "compatible_with": [],
       "effects": {
         "support_no_energy_shield_recharge_delay_for_duration_ms_on_stunned": 2000
-      }
+      },
+      "grants_skills": []
     },
     "SupportKnockbackWavePlayer": {
       "row_index": 8948,
@@ -7253,7 +7431,13 @@
         "Persistent"
       ],
       "compatible_with": [],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "KnockbackWavePlayer",
+          "name": "Wind Wave"
+        }
+      ]
     },
     "SupportBitingFrostPlayer": {
       "row_index": 8949,
@@ -7305,7 +7489,8 @@
       ],
       "effects": {
         "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBitingFrostPlayerTwo": {
       "row_index": 8950,
@@ -7357,7 +7542,8 @@
       ],
       "effects": {
         "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalDischargePlayer": {
       "row_index": 1011,
@@ -7427,7 +7613,13 @@
         "Spell",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredElementalDischargePlayer",
+          "name": "Elemental Discharge"
+        }
+      ]
     },
     "SupportHourglassPlayer": {
       "row_index": 1013,
@@ -7482,7 +7674,8 @@
       "effects": {
         "support_hourglass_damage_+%_final": 30,
         "support_hourglass_display_cooldown_time_ms": 10000
-      }
+      },
+      "grants_skills": []
     },
     "SupportFieryDeathPlayer": {
       "row_index": 1014,
@@ -7533,7 +7726,13 @@
       ],
       "effects": {
         "chance_to_trigger_fiery_death_on_ignited_enemy_death_%": 60
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFieryDeathPlayer",
+          "name": "Fiery Death"
+        }
+      ]
     },
     "SupportCombustionPlayer": {
       "row_index": 1016,
@@ -7579,7 +7778,8 @@
       ],
       "effects": {
         "support_fiery_demise_base_buff_duration": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeadlyHeraldsPlayer": {
       "row_index": 1017,
@@ -7621,7 +7821,8 @@
       ],
       "effects": {
         "support_deadly_heralds_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBuffedHeraldPlayer": {
       "row_index": 1018,
@@ -7661,7 +7862,8 @@
       ],
       "effects": {
         "support_buffed_heralds_buff_effect_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportManaFlarePlayer": {
       "row_index": 1019,
@@ -7715,7 +7917,17 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredManaFlarePlayer",
+          "name": "Mana Flare (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredManaFlareAttackPlayer",
+          "name": "Mana Flare(<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportManaFlareTwoPlayer": {
       "row_index": 1022,
@@ -7766,7 +7978,17 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredManaFlareTwoPlayer",
+          "name": "Mana Flare (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredManaFlareTwoAttackPlayer",
+          "name": "Mana Flare(<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportLockdownPlayer": {
       "row_index": 1025,
@@ -7806,7 +8028,8 @@
       ],
       "effects": {
         "support_lockdown_distance_based_pin_damage_+%_final": 120
-      }
+      },
+      "grants_skills": []
     },
     "SupportStunPlayer": {
       "row_index": 8959,
@@ -7846,7 +8069,8 @@
       ],
       "effects": {
         "support_overpower_hit_damage_stun_multiplier_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportStunPlayerTwo": {
       "row_index": 8960,
@@ -7886,7 +8110,8 @@
       ],
       "effects": {
         "support_overpower_hit_damage_stun_multiplier_+%_final": 70
-      }
+      },
+      "grants_skills": []
     },
     "SupportStunPlayerThree": {
       "row_index": 8961,
@@ -7927,7 +8152,8 @@
       "effects": {
         "support_overpower_hit_damage_stun_multiplier_+%_final": 300,
         "support_overpower_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportMobilityPlayer": {
       "row_index": 8962,
@@ -7968,7 +8194,8 @@
       "effects": {
         "support_mobility_damage_+%_final": 0,
         "support_mobility_movement_speed_penalty_+%_final_while_performing_action": -25
-      }
+      },
+      "grants_skills": []
     },
     "SupportPinPlayer": {
       "row_index": 1026,
@@ -8010,7 +8237,8 @@
       ],
       "effects": {
         "support_pin_spell_pinned_art_variation": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportPinPlayerTwo": {
       "row_index": 1027,
@@ -8053,7 +8281,8 @@
       "effects": {
         "support_pin_spell_pinned_art_variation": 1,
         "pinned_enemies_have_enemy_critical_strike_chance_+%_against_self": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPinPlayerThree": {
       "row_index": 1028,
@@ -8097,7 +8326,8 @@
         "support_pin_spell_pinned_art_variation": 1,
         "support_pin_pin_buildup_+%_final": -60,
         "support_pin_pin_duration_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmbushPlayer": {
       "row_index": 1029,
@@ -8137,7 +8367,8 @@
       ],
       "effects": {
         "apply_X_stacks_of_critical_weakness_on_hit_vs_enemies_on_full_life": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportBountyPlayer": {
       "row_index": 8964,
@@ -8178,7 +8409,8 @@
       "effects": {
         "gain_X_flask_and_charm_charges_on_kill": 5,
         "gain_X_flask_and_charm_charges_after_4_seconds_after_on_kill": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportBountyPlayerTwo": {
       "row_index": 8965,
@@ -8220,7 +8452,8 @@
         "support_mana_flask_charges_gained_+%_final_from_killing_blow": 100,
         "support_life_flask_charges_gained_+%_final_from_killing_blow": 100,
         "support_charm_charges_gained_+%_final_from_killing_blow": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportManaFlaskPlayer": {
       "row_index": 8966,
@@ -8260,7 +8493,8 @@
       ],
       "effects": {
         "support_mana_flask_charges_gained_+%_final_from_killing_blow": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportLifeFlaskPlayer": {
       "row_index": 8967,
@@ -8300,7 +8534,8 @@
       ],
       "effects": {
         "support_life_flask_charges_gained_+%_final_from_killing_blow": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportMinionInstabilityPlayer": {
       "row_index": 397,
@@ -8346,7 +8581,8 @@
       ],
       "effects": {
         "explode_on_low_life_%_maximum_life_to_deal": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportEnduranceChargeOnArmourBreak": {
       "row_index": 8975,
@@ -8388,7 +8624,8 @@
       ],
       "effects": {
         "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportCurseEffectPlayer": {
       "row_index": 8977,
@@ -8432,7 +8669,8 @@
       ],
       "effects": {
         "curse_effect_+%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportCorpseConservationPlayer": {
       "row_index": 8978,
@@ -8474,7 +8712,8 @@
       ],
       "effects": {
         "base_chance_to_not_consume_corpse_%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportDecayingHexPlayer": {
       "row_index": 8982,
@@ -8526,7 +8765,13 @@
       "compatible_with": [
         "AppliesCurse"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredDecayingHexPlayer",
+          "name": "Profane Decay"
+        }
+      ]
     },
     "SupportWastingHexPlayer": {
       "row_index": 8984,
@@ -8578,7 +8823,13 @@
       "compatible_with": [
         "AppliesCurse"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredWastingHexPlayer",
+          "name": "Wasting Torment"
+        }
+      ]
     },
     "SupportFocusedCursePlayer": {
       "row_index": 398,
@@ -8620,7 +8871,8 @@
       ],
       "effects": {
         "support_focus_curse_curse_delay_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportRitualisticCursePlayer": {
       "row_index": 399,
@@ -8665,7 +8917,8 @@
       "effects": {
         "support_ritual_curse_curse_delay_+%_final": 30,
         "curse_area_of_effect_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportMinionPactPlayer": {
       "row_index": 1030,
@@ -8714,7 +8967,8 @@
       "effects": {
         "support_minion_pact_user_life_%_removed_from_nearby_minion": 100,
         "support_minion_pact_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportMinionPactPlayerTwo": {
       "row_index": 1031,
@@ -8763,7 +9017,8 @@
       "effects": {
         "support_minion_pact_user_life_%_removed_from_nearby_minion": 150,
         "support_minion_pact_damage_+%_final": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportLastGaspPlayer": {
       "row_index": 1032,
@@ -8816,7 +9071,8 @@
       ],
       "effects": {
         "support_last_gasp_duration_ms": 4000
-      }
+      },
+      "grants_skills": []
     },
     "SupportTecrodsRevengePlayer": {
       "row_index": 1033,
@@ -8872,7 +9128,8 @@
       "effects": {
         "support_last_gasp_duration_ms": 20000,
         "support_last_gasp_attack_and_cast_speed_+%_while_undying": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportLifeOnCullPlayer": {
       "row_index": 1034,
@@ -8912,7 +9169,8 @@
       ],
       "effects": {
         "recover_%_maximum_life_on_cull": 12
-      }
+      },
+      "grants_skills": []
     },
     "SupportManaOnCullPlayer": {
       "row_index": 1035,
@@ -8952,7 +9210,8 @@
       ],
       "effects": {
         "recover_%_maximum_mana_on_cull": 12
-      }
+      },
+      "grants_skills": []
     },
     "SupportInnervatePlayer": {
       "row_index": 1036,
@@ -9003,7 +9262,8 @@
         "support_innervate_buff_grant_%_added_lightning_attack_damage": 25,
         "support_innervate_buff_base_duration_ms": 5000,
         "support_innervate_chance_to_shock_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportEscalatingPoisonPlayer": {
       "row_index": 1037,
@@ -9046,7 +9306,8 @@
       "effects": {
         "number_of_additional_poison_stacks": 1,
         "support_multi_poison_poison_duration_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportChargeProfusionPlayer": {
       "row_index": 1038,
@@ -9086,7 +9347,8 @@
       ],
       "effects": {
         "chance_to_gain_1_more_charge_%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportChargeProfusionPlayerTwo": {
       "row_index": 1039,
@@ -9127,7 +9389,8 @@
       "effects": {
         "chance_to_gain_1_more_charge_%": 30,
         "chance_to_gain_1_more_random_charge_%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportEmpoweredDamagePlayer": {
       "row_index": 1040,
@@ -9167,7 +9430,8 @@
       ],
       "effects": {
         "support_empowered_damage_+%_final": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportEmpoweredCullPlayer": {
       "row_index": 1041,
@@ -9205,7 +9469,8 @@
       "compatible_with": [
         "EmpowersOtherSkill"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportRagingCryPlayer": {
       "row_index": 1043,
@@ -9247,7 +9512,8 @@
       ],
       "effects": {
         "warcry_grant_X_rage_per_5_power": 4
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmourDemolisherPlayer": {
       "row_index": 1044,
@@ -9287,7 +9553,8 @@
       ],
       "effects": {
         "support_increased_armour_break_armour_break_amount_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmourDemolisherPlayerTwo": {
       "row_index": 1045,
@@ -9327,7 +9594,8 @@
       ],
       "effects": {
         "support_increased_armour_break_armour_break_amount_+%_final": 70
-      }
+      },
+      "grants_skills": []
     },
     "SupportUruksSmeltingPlayer": {
       "row_index": 1046,
@@ -9368,7 +9636,8 @@
       "effects": {
         "support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%": 5,
         "support_increased_armour_break_armour_break_amount_+%_final": 70
-      }
+      },
+      "grants_skills": []
     },
     "SupportRageforgedPlayer": {
       "row_index": 1047,
@@ -9416,7 +9685,8 @@
       "effects": {
         "support_rageforged_consumes_X_rage_to_enrage_skill_use": 10,
         "support_rageforged_enraged_damage_+%_final": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportRageforgedPlayerTwo": {
       "row_index": 1048,
@@ -9465,7 +9735,8 @@
         "support_rageforged_consumes_X_rage_to_enrage_skill_use": 10,
         "support_rageforged_enraged_damage_+%_final": 35,
         "rage_skip_consume_chance_%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmourExplosionPlayer": {
       "row_index": 1049,
@@ -9522,7 +9793,13 @@
         "Warcry",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredArmourExplosionPlayer",
+          "name": "Fiery Explosion"
+        }
+      ]
     },
     "SupportArmourImplosionPlayer": {
       "row_index": 1050,
@@ -9585,7 +9862,13 @@
         "Warcry",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredArmourImplosionPlayer",
+          "name": "Implosion"
+        }
+      ]
     },
     "SupportStompingGroundPlayer": {
       "row_index": 1051,
@@ -9630,7 +9913,13 @@
       "compatible_with": [
         "Travel"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "StompingGroundShockwavePlayer",
+          "name": "Stomping Ground Shockwave"
+        }
+      ]
     },
     "SupportCrescendoPlayer": {
       "row_index": 9021,
@@ -9674,7 +9963,8 @@
       "compatible_with": [
         "PerformsFinalStrike"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportCrescendoPlayerTwo": {
       "row_index": 9022,
@@ -9720,7 +10010,8 @@
       ],
       "effects": {
         "support_crescendo_non_final_strike_attack_speed_+%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportCrescendoPlayerThree": {
       "row_index": 9023,
@@ -9764,7 +10055,8 @@
       "compatible_with": [
         "PerformsFinalStrike"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportFireExposurePlayer": {
       "row_index": 9024,
@@ -9810,7 +10102,8 @@
       ],
       "effects": {
         "inflict_exposure_for_x_ms_on_ignite": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportLightningExposurePlayer": {
       "row_index": 9025,
@@ -9856,7 +10149,8 @@
       ],
       "effects": {
         "inflict_exposure_for_x_ms_on_shock": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportColdExposurePlayer": {
       "row_index": 9026,
@@ -9902,7 +10196,8 @@
       ],
       "effects": {
         "support_apply_exposure_for_X_ms_on_freeze": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeadlyPoisonPlayer": {
       "row_index": 9028,
@@ -9945,7 +10240,8 @@
       "effects": {
         "support_deadly_poison_hit_damage_+%_final": -25,
         "support_deadly_poison_poison_effect_+%_final": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeadlyPoisonPlayerTwo": {
       "row_index": 9029,
@@ -9988,7 +10284,8 @@
       "effects": {
         "support_deadly_poison_hit_damage_+%_final": -30,
         "support_deadly_poison_poison_effect_+%_final": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeepCutsPlayer": {
       "row_index": 9030,
@@ -10031,7 +10328,8 @@
       "effects": {
         "support_deep_cuts_hit_damage_+%_final": -25,
         "support_deep_cuts_bleeding_effect_+%_final": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeepCutsPlayerTwo": {
       "row_index": 9031,
@@ -10074,7 +10372,8 @@
       "effects": {
         "support_deep_cuts_hit_damage_+%_final": -30,
         "support_deep_cuts_bleeding_effect_+%_final": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportCorruptingCryPlayer": {
       "row_index": 9032,
@@ -10124,7 +10423,13 @@
       ],
       "effects": {
         "support_corrupting_cry_area_of_effect_+%_final": -30
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCorruptingCryPlayer",
+          "name": "Corrupted Cry"
+        }
+      ]
     },
     "SupportCorruptingCryPlayerTwo": {
       "row_index": 9033,
@@ -10172,7 +10477,13 @@
       "compatible_with": [
         "Warcry"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCorruptingCryTwoPlayer",
+          "name": "Corrupted Cry"
+        }
+      ]
     },
     "SupportCorruptingCryPlayerThree": {
       "row_index": 9034,
@@ -10224,7 +10535,13 @@
       ],
       "effects": {
         "support_corrupting_cry_%_life_cost_per_supported_skill_trigger_or_use_recently_up_to_30%": 10
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCorruptingCryThreePlayer",
+          "name": "Twisted Pact"
+        }
+      ]
     },
     "SupportWindowOfOpportunityPlayer": {
       "row_index": 9035,
@@ -10267,7 +10584,8 @@
       "effects": {
         "perfect_timing_window_ms_+%": -35,
         "support_window_of_opportunity_perfect_timing_damage_+%_final": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportWindowOfOpportunityPlayerTwo": {
       "row_index": 9036,
@@ -10310,7 +10628,8 @@
       "effects": {
         "perfect_timing_window_ms_+%": -35,
         "support_window_of_opportunity_perfect_timing_damage_+%_final": 45
-      }
+      },
+      "grants_skills": []
     },
     "SupportFireMasteryPlayer": {
       "row_index": 9037,
@@ -10354,7 +10673,8 @@
       ],
       "effects": {
         "supported_fire_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportColdMasteryPlayer": {
       "row_index": 9038,
@@ -10398,7 +10718,8 @@
       ],
       "effects": {
         "supported_cold_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportLightningMasteryPlayer": {
       "row_index": 9039,
@@ -10442,7 +10763,8 @@
       ],
       "effects": {
         "supported_lightning_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportChaosMasteryPlayer": {
       "row_index": 9040,
@@ -10486,7 +10808,8 @@
       ],
       "effects": {
         "supported_chaos_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportPhysicalMasteryPlayer": {
       "row_index": 9041,
@@ -10530,7 +10853,8 @@
       ],
       "effects": {
         "supported_physical_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportMinionMasteryPlayer": {
       "row_index": 9042,
@@ -10574,7 +10898,8 @@
       ],
       "effects": {
         "supported_minion_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportSwiftAfflictionPlayer": {
       "row_index": 1052,
@@ -10620,7 +10945,8 @@
         "support_rapid_decay_damage_over_time_+%_final": 30,
         "support_swift_affliction_damaging_ailment_effect_+%_final": 30,
         "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportSwiftAfflictionPlayerTwo": {
       "row_index": 1053,
@@ -10666,7 +10992,8 @@
         "support_rapid_decay_damage_over_time_+%_final": 30,
         "support_swift_affliction_damaging_ailment_effect_+%_final": 30,
         "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final": -10
-      }
+      },
+      "grants_skills": []
     },
     "SupportSwiftAfflictionPlayerThree": {
       "row_index": 1054,
@@ -10711,7 +11038,8 @@
       "effects": {
         "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final": -30,
         "support_swift_affliction_non_ailment_damage_over_time_+%_final_if_duration_below_1_second": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportIntenseAgonyPlayer": {
       "row_index": 1055,
@@ -10759,7 +11087,8 @@
       "effects": {
         "support_chaotic_assassination_damage_over_time_+%_final_against_full_life_enemies": 50,
         "support_chaotic_assassination_skill_effect_duration_+%_final": -25
-      }
+      },
+      "grants_skills": []
     },
     "SupportDrainedAilmentPlayer": {
       "row_index": 1056,
@@ -10824,7 +11153,8 @@
       ],
       "effects": {
         "support_drained_ailment_damage_over_time_+%_final_if_ailment_consumed": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportChaoticFreezePlayer": {
       "row_index": 1057,
@@ -10872,7 +11202,8 @@
         "DamageOverTime",
         "Chaos"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportHinderPlayer": {
       "row_index": 1058,
@@ -10920,7 +11251,8 @@
         "DamageOverTime",
         "Chaos"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportFusilladePlayer": {
       "row_index": 1059,
@@ -10986,7 +11318,8 @@
       "effects": {
         "number_of_additional_projectiles": 4,
         "support_fusillade_skill_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportComboFinisherPlayer": {
       "row_index": 1060,
@@ -11049,7 +11382,8 @@
       "effects": {
         "support_combo_finisher_required_number_of_combo_stacks": 6,
         "support_combo_finisher_damage_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportComboFinisherPlayerTwo": {
       "row_index": 1061,
@@ -11112,7 +11446,8 @@
       "effects": {
         "support_combo_finisher_required_number_of_combo_stacks": 8,
         "support_combo_finisher_damage_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportAilithLineagePlayer": {
       "row_index": 1062,
@@ -11156,7 +11491,8 @@
       ],
       "effects": {
         "chance_%_to_gain_a_power_charge_per_combo_spent": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportSlowPotencyPlayer": {
       "row_index": 1063,
@@ -11204,7 +11540,8 @@
       ],
       "effects": {
         "base_debuff_slow_magnitude_+%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportPrecisionPlayer": {
       "row_index": 1064,
@@ -11251,7 +11588,8 @@
       ],
       "effects": {
         "support_precision_accuracy_rating_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPrecisionPlayerTwo": {
       "row_index": 1065,
@@ -11298,7 +11636,8 @@
       ],
       "effects": {
         "support_precision_accuracy_rating_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportClarityPlayer": {
       "row_index": 1066,
@@ -11345,7 +11684,8 @@
       ],
       "effects": {
         "support_clarity_mana_regeneration_rate_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportClarityPlayerTwo": {
       "row_index": 1067,
@@ -11392,7 +11732,8 @@
       ],
       "effects": {
         "support_clarity_mana_regeneration_rate_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportVitalityPlayer": {
       "row_index": 1068,
@@ -11439,7 +11780,8 @@
       ],
       "effects": {
         "support_vitality_life_regeneration_rate_per_minute_%": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportVitalityPlayerTwo": {
       "row_index": 1069,
@@ -11486,7 +11828,8 @@
       ],
       "effects": {
         "support_vitality_life_regeneration_rate_per_minute_%": 120
-      }
+      },
+      "grants_skills": []
     },
     "SupportHerbalismPlayer": {
       "row_index": 1070,
@@ -11533,7 +11876,8 @@
       ],
       "effects": {
         "support_herbalism_life_recovery_+%_from_life_flasks": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportHerbalismPlayerTwo": {
       "row_index": 1071,
@@ -11580,7 +11924,8 @@
       ],
       "effects": {
         "support_herbalism_life_recovery_+%_from_life_flasks": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportCannibalismPlayer": {
       "row_index": 1072,
@@ -11627,7 +11972,8 @@
       ],
       "effects": {
         "support_cannibalism_recover_%_maximum_life_on_kill": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportCannibalismPlayerTwo": {
       "row_index": 1073,
@@ -11674,7 +12020,8 @@
       ],
       "effects": {
         "support_cannibalism_recover_%_maximum_life_on_kill": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportSoulbreakerPlayer": {
       "row_index": 1074,
@@ -11717,7 +12064,13 @@
         "Persistent"
       ],
       "compatible_with": [],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSoulbreakerPlayer",
+          "name": "Soulbreaker"
+        }
+      ]
     },
     "SupportRupturePlayer": {
       "row_index": 1075,
@@ -11757,7 +12110,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportCullingStrikePlayer": {
       "row_index": 1076,
@@ -11800,7 +12154,8 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportCullingStrikePlayerTwo": {
       "row_index": 1077,
@@ -11845,7 +12200,8 @@
       ],
       "effects": {
         "support_culling_strike_threshold_+%_on_cull_for_seconds_from_code": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportSpellCascadePlayer": {
       "row_index": 1078,
@@ -11890,7 +12246,8 @@
         "support_spell_cascade_area_of_effect_+%_for_cascade": -20,
         "support_spell_cascade_area_of_effect_+%_final": -20,
         "support_spell_cascade_damage_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmourBreakPlayer": {
       "row_index": 1079,
@@ -11934,7 +12291,8 @@
       ],
       "effects": {
         "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmourBreakPlayerTwo": {
       "row_index": 1080,
@@ -11978,7 +12336,8 @@
       ],
       "effects": {
         "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmourBreakPlayerThree": {
       "row_index": 1081,
@@ -12022,7 +12381,8 @@
       ],
       "effects": {
         "surpassing_chance_%_to_gain_endurance_charge_per_monster_power_on_full_armour_break": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportFarCombatPlayer": {
       "row_index": 1082,
@@ -12067,7 +12427,8 @@
       ],
       "effects": {
         "support_far_combat_attack_damage_+%_final_from_distance": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportFarCombatPlayerTwo": {
       "row_index": 1083,
@@ -12112,7 +12473,8 @@
       ],
       "effects": {
         "support_far_combat_attack_damage_+%_final_from_distance": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportDazePlayer": {
       "row_index": 1084,
@@ -12157,7 +12519,8 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportDazedBreakPlayer": {
       "row_index": 1085,
@@ -12202,7 +12565,8 @@
       ],
       "effects": {
         "support_daze_break_duration_ms": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportDazingCryPlayer": {
       "row_index": 1086,
@@ -12244,7 +12608,8 @@
       ],
       "effects": {
         "support_dazed_cry_duration_ms": 4000
-      }
+      },
+      "grants_skills": []
     },
     "SupportCursedGroundPlayer": {
       "row_index": 1087,
@@ -12288,7 +12653,8 @@
       ],
       "effects": {
         "maximum_curse_zones_allowed": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportDoedresUndoingPlayer": {
       "row_index": 1088,
@@ -12345,7 +12711,13 @@
         "maximum_curse_zones_allowed": 2,
         "max_toads_per_doedre_cursed_ground": 4,
         "doedre_cursed_ground_toad_spawn_interval_ms": 250
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "ChaosFrogExplosionPlayer",
+          "name": "Dark Consequences"
+        }
+      ]
     },
     "SupportHayoxisBindingPlayer": {
       "row_index": 9416,
@@ -12422,7 +12794,13 @@
       "effects": {
         "maximum_curse_zones_allowed": 2,
         "trigger_from_hayhoxis_binding_after_x_ms": 7000
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "SupportTriggeredAnnihilationPlayer",
+          "name": "Annihilation"
+        }
+      ]
     },
     "SupportZerphisLegacyPlayer": {
       "row_index": 9418,
@@ -12477,7 +12855,8 @@
         "active_skill_generates_%_of_life_spent_as_glory": 5,
         "support_zerphis_legacy_area_of_effect_+%": 50,
         "support_zerphis_legacy_damage_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportMeginordsPridePlayer": {
       "row_index": 9419,
@@ -12539,7 +12918,8 @@
         "active_skill_requires_X_glory": 30,
         "active_skill_generates_mp_%_glory_per_attack_hit": 50,
         "support_meginord_damage_+%_final": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportHelbrymsHidePlayer": {
       "row_index": 9420,
@@ -12588,7 +12968,8 @@
         "support_hide_of_helbrym_guard_duration_ms": 4000,
         "support_hide_of_helbrym_gain_guard_from_%_of_damage_taken": 50,
         "support_hide_of_helbrym_gain_rage_from_%_of_damage_taken": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalArmamentPlayer": {
       "row_index": 1089,
@@ -12633,7 +13014,8 @@
       ],
       "effects": {
         "support_attack_skills_elemental_damage_+%_final": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalArmamentPlayerTwo": {
       "row_index": 1090,
@@ -12678,7 +13060,8 @@
       ],
       "effects": {
         "support_attack_skills_elemental_damage_+%_final": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportElementalArmamentPlayerThree": {
       "row_index": 1091,
@@ -12724,7 +13107,8 @@
       "effects": {
         "support_attack_skills_elemental_damage_+%_final": 20,
         "support_elemental_armament_attack_damage_+%_final_per_elemental_ailment_on_target": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportCooldownRecoveryPlayer": {
       "row_index": 1092,
@@ -12766,7 +13150,8 @@
       ],
       "effects": {
         "support_cooldown_reduction_cooldown_recovery_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportCooldownRecoveryPlayerTwo": {
       "row_index": 1093,
@@ -12808,7 +13193,8 @@
       ],
       "effects": {
         "support_cooldown_reduction_cooldown_recovery_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBloodFountainPlayer": {
       "row_index": 1094,
@@ -12855,7 +13241,8 @@
       "effects": {
         "allies_in_font_of_blood_radius_leech_%_of_my_physical_damage_as_life": 12,
         "font_of_blood_radius": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportManaFountainPlayer": {
       "row_index": 1095,
@@ -12902,7 +13289,8 @@
       "effects": {
         "allies_in_font_of_mana_radius_leech_%_of_my_physical_damage_as_mana": 12,
         "font_of_mana_radius": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportRageFountainPlayer": {
       "row_index": 1096,
@@ -12948,7 +13336,8 @@
       ],
       "effects": {
         "font_of_rage_radius": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportAftershockChancePlayer": {
       "row_index": 1120,
@@ -12998,7 +13387,8 @@
       ],
       "effects": {
         "slam_aftershock_chance_%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportAftershockChancePlayerTwo": {
       "row_index": 1121,
@@ -13048,7 +13438,8 @@
       ],
       "effects": {
         "slam_aftershock_chance_%": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportAftershockChancePlayerThree": {
       "row_index": 1122,
@@ -13099,7 +13490,8 @@
       "effects": {
         "chance_to_aftershock_+%_per_250_ms_attack_time": 15,
         "slam_aftershock_chance_%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportSlamAftershocksPlayer": {
       "row_index": 1123,
@@ -13153,7 +13545,8 @@
         "aftershock_damage_+%_final_from_support_dual_cascade_aftershocks": -35,
         "aftershock_area_of_effect_+%_final_from_support_dual_cascade_aftershocks": -30,
         "support_dual_cascade_aftershocks_attack_speed_+%_final": -15
-      }
+      },
+      "grants_skills": []
     },
     "SupportHolyDescentPlayer": {
       "row_index": 1097,
@@ -13206,7 +13599,8 @@
       "effects": {
         "support_holy_descent_consecrated_ground_base_duration_ms": 8000,
         "support_holy_descent_consecrated_ground_on_landing_radius": 22
-      }
+      },
+      "grants_skills": []
     },
     "SupportBurningRunesPlayer": {
       "row_index": 1098,
@@ -13255,7 +13649,13 @@
         "AppliesCurse",
         "CreatesGroundRune"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBurningRunesPlayer",
+          "name": "Burning Inscription"
+        }
+      ]
     },
     "SupportDoubleBarrelPlayer": {
       "row_index": 1099,
@@ -13302,7 +13702,8 @@
       "effects": {
         "support_double_barrel_number_of_crossbow_bolts_+": 1,
         "support_double_barrel_crossbow_reload_speed_-%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportDoubleBarrelPlayerTwo": {
       "row_index": 1100,
@@ -13349,7 +13750,8 @@
       "effects": {
         "support_double_barrel_number_of_crossbow_bolts_+": 1,
         "support_double_barrel_crossbow_reload_speed_-%_final": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportDoubleBarrelPlayerThree": {
       "row_index": 1101,
@@ -13395,7 +13797,8 @@
       ],
       "effects": {
         "support_double_barrel_number_of_crossbow_bolts_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportCombatReloadPlayer": {
       "row_index": 1102,
@@ -13444,7 +13847,8 @@
       "effects": {
         "crossbow_load_x_bolts_on_dodge": 4,
         "support_double_barrel_number_of_crossbow_bolts_+": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportAutoReloadPlayer": {
       "row_index": 1103,
@@ -13488,7 +13892,8 @@
         "CrossbowAmmoSkill",
         "CrossbowSkill"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportAmmoConservationPlayer": {
       "row_index": 1104,
@@ -13534,7 +13939,8 @@
       ],
       "effects": {
         "crossbow_attack_%_chance_to_not_consume_ammo": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmmoConservationPlayerTwo": {
       "row_index": 1105,
@@ -13580,7 +13986,8 @@
       ],
       "effects": {
         "crossbow_attack_%_chance_to_not_consume_ammo": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmmoConservationPlayerThree": {
       "row_index": 1106,
@@ -13627,7 +14034,8 @@
       "effects": {
         "crossbow_attack_%_chance_to_not_consume_ammo": 35,
         "support_ammo_conservation_crossbow_reload_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmmoConservationPlayerFour": {
       "row_index": 1107,
@@ -13675,7 +14083,8 @@
       ],
       "effects": {
         "chance_to_load_a_bolt_on_killing_an_enemy_%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportNimbleReloadPlayer": {
       "row_index": 1108,
@@ -13721,7 +14130,8 @@
       ],
       "effects": {
         "reload_speed_+%": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportFreshClipPlayer": {
       "row_index": 1109,
@@ -13763,7 +14173,8 @@
       ],
       "effects": {
         "support_damage_+%_final_per_crossbow_bolt_reloaded_in_past_8_seconds": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportFreshClipPlayerTwo": {
       "row_index": 1110,
@@ -13805,7 +14216,8 @@
       ],
       "effects": {
         "support_damage_+%_final_per_crossbow_bolt_reloaded_in_past_4_seconds": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportSacrificialLambPlayer": {
       "row_index": 1111,
@@ -13847,7 +14259,8 @@
       ],
       "effects": {
         "support_sacrificial_lamb_base_radius": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportSacrificialLambPlayerTwo": {
       "row_index": 1112,
@@ -13889,7 +14302,8 @@
       ],
       "effects": {
         "support_sacrificial_lamb_base_radius": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportBranchingFissuresPlayer": {
       "row_index": 1115,
@@ -13931,7 +14345,8 @@
         "number_of_branching_fissures": 2,
         "branching_fissure_area_of_effect_+%_final": -35,
         "branching_fissure_damage_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBranchingFissuresPlayerTwo": {
       "row_index": 1116,
@@ -13973,7 +14388,8 @@
         "number_of_branching_fissures": 2,
         "branching_fissure_area_of_effect_+%_final": -35,
         "branching_fissure_damage_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportUpheavalPlayer": {
       "row_index": 1117,
@@ -14015,7 +14431,8 @@
         "base_number_of_additional_fissures": 1,
         "support_additional_fissures_damage_+%_final": -20,
         "support_additional_fissures_skill_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportUpheavalPlayerTwo": {
       "row_index": 1118,
@@ -14057,7 +14474,8 @@
         "base_number_of_additional_fissures": 2,
         "support_additional_fissures_damage_+%_final": -40,
         "support_additional_fissures_skill_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportKaomsMadnessPlayer": {
       "row_index": 1119,
@@ -14106,7 +14524,8 @@
         "support_additional_fissures_damage_+%_final": -20,
         "support_additional_fissures_skill_speed_+%_final": -20,
         "support_upheaval_area_of_effect_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportLastingGroundPlayer": {
       "row_index": 1124,
@@ -14146,7 +14565,8 @@
       ],
       "effects": {
         "ground_effect_duration_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportRicochetPlayer": {
       "row_index": 1125,
@@ -14191,7 +14611,8 @@
       ],
       "effects": {
         "projectile_chance_to_chain_1_extra_time_from_terrain_%": 75
-      }
+      },
+      "grants_skills": []
     },
     "SupportRicochetPlayerTwo": {
       "row_index": 1126,
@@ -14236,7 +14657,8 @@
       ],
       "effects": {
         "projectile_chance_to_chain_1_extra_time_from_terrain_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportRicochetPlayerThree": {
       "row_index": 1127,
@@ -14279,7 +14701,8 @@
       "compatible_with": [
         "Projectile"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportUrgentTotemsPlayer": {
       "row_index": 1128,
@@ -14323,7 +14746,8 @@
       ],
       "effects": {
         "summon_totem_cast_speed_+%": 80
-      }
+      },
+      "grants_skills": []
     },
     "SupportUrgentTotemsPlayerTwo": {
       "row_index": 1129,
@@ -14367,7 +14791,8 @@
       ],
       "effects": {
         "summon_totem_cast_speed_+%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportUrgentTotemsPlayerThree": {
       "row_index": 1130,
@@ -14413,7 +14838,8 @@
         "summon_totem_cast_speed_+%": 100,
         "totem_skill_cast_speed_+%": 20,
         "totem_skill_attack_speed_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportLongFusePlayer": {
       "row_index": 1131,
@@ -14454,7 +14880,8 @@
       "effects": {
         "support_long_fuse_detonation_damage_+%_final": 30,
         "skill_detonation_time_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportLongFusePlayerTwo": {
       "row_index": 1132,
@@ -14495,7 +14922,8 @@
       "effects": {
         "support_long_fuse_detonation_damage_+%_final": 35,
         "skill_detonation_time_+%": 70
-      }
+      },
+      "grants_skills": []
     },
     "SupportPayloadPlayer": {
       "row_index": 1133,
@@ -14538,7 +14966,8 @@
       "effects": {
         "grenade_skill_%_chance_to_explode_twice": 50,
         "base_cooldown_speed_+%": -70
-      }
+      },
+      "grants_skills": []
     },
     "SupportPotentExposurePlayer": {
       "row_index": 1134,
@@ -14586,7 +15015,8 @@
       ],
       "effects": {
         "exposure_effect_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportReinforcedTotemsPlayer": {
       "row_index": 1135,
@@ -14629,7 +15059,8 @@
       "effects": {
         "totem_elemental_resistance_%": 40,
         "totem_maximum_all_elemental_resistances_%": 0
-      }
+      },
+      "grants_skills": []
     },
     "SupportReinforcedTotemsPlayerTwo": {
       "row_index": 1136,
@@ -14672,7 +15103,8 @@
       "effects": {
         "totem_elemental_resistance_%": 40,
         "totem_maximum_all_elemental_resistances_%": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportConsideredCastingPlayer": {
       "row_index": 1137,
@@ -14721,7 +15153,8 @@
       "effects": {
         "support_slow_cast_cast_speed_+%_final": -15,
         "support_slow_cast_spell_damage_+%_final": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportWildshardsPlayer": {
       "row_index": 1138,
@@ -14770,7 +15203,8 @@
       ],
       "effects": {
         "spell_skill_%_chance_to_fire_8_additional_projectiles_in_nova": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportWildshardsPlayerTwo": {
       "row_index": 1139,
@@ -14819,7 +15253,8 @@
       ],
       "effects": {
         "spell_skill_%_chance_to_fire_8_additional_projectiles_in_nova": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportWildshardsPlayerThree": {
       "row_index": 1140,
@@ -14871,7 +15306,8 @@
       "effects": {
         "gain_X_wildshard_stacks_on_cast": 1,
         "spell_skill_%_chance_to_fire_8_additional_projectiles_in_nova_per_wildshard_stack": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportIciclePlayer": {
       "row_index": 1141,
@@ -14911,7 +15347,8 @@
       ],
       "effects": {
         "support_icicle_ice_crystal_maximum_life_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportGlacierPlayer": {
       "row_index": 1142,
@@ -14951,7 +15388,8 @@
       ],
       "effects": {
         "support_glacier_ice_crystal_maximum_life_+%_final": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportHeftPlayer": {
       "row_index": 1143,
@@ -14993,7 +15431,8 @@
       ],
       "effects": {
         "support_heft_maximum_physical_damage_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportTempestuousTempoPlayer": {
       "row_index": 1144,
@@ -15033,7 +15472,8 @@
       ],
       "effects": {
         "support_elemental_damage_+%_final_per_different_elemental_skill_used_in_the_past_8_seconds": 12
-      }
+      },
+      "grants_skills": []
     },
     "SupportExtractionPlayer": {
       "row_index": 1145,
@@ -15085,7 +15525,8 @@
       "effects": {
         "sacrifice_%_life_on_skill_use": 10,
         "non_skill_base_all_damage_%_to_gain_as_chaos": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportAstralProjectionPlayer": {
       "row_index": 1146,
@@ -15123,7 +15564,8 @@
       "compatible_with": [
         "Nova"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportPracticedComboPlayer": {
       "row_index": 1147,
@@ -15174,7 +15616,8 @@
       ],
       "effects": {
         "additional_combo_gain_chance_%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportLeveragePlayer": {
       "row_index": 1148,
@@ -15214,7 +15657,8 @@
       ],
       "effects": {
         "critical_strike_chance_+%_vs_immobilised_enemies": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportCulminationPlayer": {
       "row_index": 1149,
@@ -15275,7 +15719,8 @@
       "effects": {
         "support_culmination_damage_+%_final_per_combo_stack": 3,
         "skill_maximum_number_of_combo_stacks": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportCulminationPlayerTwo": {
       "row_index": 1150,
@@ -15336,7 +15781,8 @@
       "effects": {
         "support_culmination_damage_+%_final_per_combo_stack": 4,
         "skill_maximum_number_of_combo_stacks": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportPotentialPlayer": {
       "row_index": 1151,
@@ -15388,7 +15834,8 @@
       ],
       "effects": {
         "skill_consume_power_charge_to_gain_critical_strike_chance_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportExpansePlayer": {
       "row_index": 1152,
@@ -15446,7 +15893,8 @@
       "effects": {
         "support_hourglass_display_cooldown_time_ms": 8000,
         "base_skill_area_of_effect_+%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportExcisePlayer": {
       "row_index": 1153,
@@ -15499,7 +15947,8 @@
       "effects": {
         "support_hourglass_display_cooldown_time_ms": 8000,
         "support_crit_cooldown_crit_chance_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportExecratePlayer": {
       "row_index": 1154,
@@ -15552,7 +16001,8 @@
       "effects": {
         "support_hourglass_display_cooldown_time_ms": 8000,
         "support_ailment_cooldown_ailment_chance_+%_final": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportEnergyRetentionPlayer": {
       "row_index": 1155,
@@ -15594,7 +16044,8 @@
       ],
       "effects": {
         "trigger_skills_refund_half_energy_spent_chance_%": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportFerocityPlayer": {
       "row_index": 1156,
@@ -15646,7 +16097,8 @@
       ],
       "effects": {
         "skill_consume_frenzy_charge_to_gain_skill_speed_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportSacrificalOfferingPlayer": {
       "row_index": 1157,
@@ -15688,7 +16140,8 @@
         "support_ablation_offering_skill_damage_+%_final": 30,
         "offering_spells_effect_+%": 30,
         "sacrifice_%_life_on_skill_use": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportGuatelitzisAblationPlayer": {
       "row_index": 1158,
@@ -15734,7 +16187,8 @@
         "sacrifice_%_life_on_skill_use": 25,
         "recover_%_life_and_mana_per_minute_for_supported_offering_lifetime": 300,
         "supported_offerings_grant_you_a_powercharge_every_x_ms": 4000
-      }
+      },
+      "grants_skills": []
     },
     "SupportDanseMacabrePlayer": {
       "row_index": 1159,
@@ -15775,7 +16229,8 @@
       "effects": {
         "support_danse_macabre_offering_skill_damage_+%_final_if_consumed_additional_skeleton": 30,
         "offering_spells_effect_+%_if_consumed_additional_skeleton": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportEnergyCapacitorPlayer": {
       "row_index": 1160,
@@ -15815,7 +16270,8 @@
       ],
       "effects": {
         "skill_maximum_energy_+%": 80
-      }
+      },
+      "grants_skills": []
     },
     "SupportBoundlessEnergyPlayer": {
       "row_index": 1161,
@@ -15855,7 +16311,8 @@
       ],
       "effects": {
         "energy_generated_+%": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportBoundlessEnergyPlayerTwo": {
       "row_index": 1162,
@@ -15895,7 +16352,8 @@
       ],
       "effects": {
         "energy_generated_+%": 45
-      }
+      },
+      "grants_skills": []
     },
     "SupportFleetingRemnantsPlayer": {
       "row_index": 1163,
@@ -15937,7 +16395,8 @@
       ],
       "effects": {
         "remnant_pickup_range_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportFleetingRemnantsPlayerTwo": {
       "row_index": 1164,
@@ -15979,7 +16438,8 @@
       ],
       "effects": {
         "remnant_pickup_range_+%": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportFlukePlayer": {
       "row_index": 1165,
@@ -16024,7 +16484,8 @@
         "support_randomise_higher_recover_%_cost_on_use": 20,
         "support_randomise_lower_damage_+%_final": -40,
         "support_randomise_higher_damage_+%_final": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportFlukePlayerTwo": {
       "row_index": 1166,
@@ -16075,7 +16536,8 @@
         "support_randomise_lower_aoe_+%_final": -40,
         "support_randomise_higher_projectile_speed_+%_final": 50,
         "support_randomise_lower_projectile_speed_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportZenithPlayer": {
       "row_index": 1167,
@@ -16122,7 +16584,8 @@
       ],
       "effects": {
         "support_spell_damage_+%_final_while_above_90%_maximum_mana": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportZenithPlayerTwo": {
       "row_index": 1168,
@@ -16170,7 +16633,8 @@
       "effects": {
         "support_spell_damage_+%_final_while_above_90%_maximum_mana": 30,
         "base_mana_cost_efficiency_+%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportBiddingPlayer": {
       "row_index": 1169,
@@ -16217,7 +16681,8 @@
       "effects": {
         "support_command_skill_damage_+%_final": 20,
         "minion_command_skill_cooldown_speed_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportBiddingPlayerTwo": {
       "row_index": 1170,
@@ -16264,7 +16729,8 @@
       "effects": {
         "support_command_skill_damage_+%_final": 30,
         "minion_command_skill_cooldown_speed_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBiddingPlayerThree": {
       "row_index": 1171,
@@ -16310,7 +16776,8 @@
       ],
       "effects": {
         "minion_command_skill_cooldown_speed_+%": 80
-      }
+      },
+      "grants_skills": []
     },
     "SupportCommandment": {
       "row_index": 1172,
@@ -16355,7 +16822,8 @@
       "effects": {
         "support_minion_damage_with_non_command_skills_+%_final": -100,
         "minion_command_skill_cooldown_speed_+%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportFlowPlayer": {
       "row_index": 1173,
@@ -16395,7 +16863,8 @@
       ],
       "effects": {
         "combo_falloff_speed_+%": -60
-      }
+      },
+      "grants_skills": []
     },
     "SupportAdhesiveGrenadesPlayer": {
       "row_index": 1174,
@@ -16435,7 +16904,8 @@
       "compatible_with": [
         "Grenade"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportAdhesiveGrenadesPlayerTwo": {
       "row_index": 1175,
@@ -16478,7 +16948,8 @@
       "effects": {
         "grenade_hit_damage_+%_final_per_500_ms_stopped_cap": 40,
         "grenade_hit_damage_+%_final_per_500_ms_stopped_up_to_cap": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportAdhesiveGrenadesPlayerThree": {
       "row_index": 1176,
@@ -16521,7 +16992,8 @@
       "effects": {
         "grenade_skill_%_chance_to_explode_twice": 35,
         "grenade_skill_cooldown_speed_+%": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportRetaliatePlayer": {
       "row_index": 1177,
@@ -16572,7 +17044,8 @@
       ],
       "effects": {
         "support_max_attack_damage_+%_final_if_current_poise_is_nonzero": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportRetaliatePlayerTwo": {
       "row_index": 1178,
@@ -16624,7 +17097,8 @@
       "effects": {
         "support_max_attack_damage_+%_final_if_current_poise_is_nonzero": 40,
         "support_hit_damage_stun_multiplier_+%_final_from_current_poise": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportTremorsPlayer": {
       "row_index": 1179,
@@ -16677,7 +17151,8 @@
         "support_slam_chance_for_two_additional_aftershocks_%": 15,
         "support_slam_chance_for_three_additional_aftershocks_%": 10,
         "support_unstable_earth_damage_+%_final": -35
-      }
+      },
+      "grants_skills": []
     },
     "SupportSalvoPlayer": {
       "row_index": 1180,
@@ -16740,7 +17215,8 @@
         "base_skill_seal_gain_interval_ms": 1000,
         "skill_additional_projectiles_per_seal_broken": 1,
         "base_maximum_seals_for_skill": 6
-      }
+      },
+      "grants_skills": []
     },
     "SupportCadencePlayer": {
       "row_index": 1181,
@@ -16789,7 +17265,8 @@
         "support_measured_speed_attack_speed_+%_final_per_stack": 8,
         "support_measured_speed_maximum_stacks": 6,
         "support_measured_speed_disabled_ms": 10000
-      }
+      },
+      "grants_skills": []
     },
     "SupportVoltPlayer": {
       "row_index": 1182,
@@ -16848,7 +17325,8 @@
         "support_static_charge_%_damage_gained_as_lightning_per_10_charge": 10,
         "support_static_charge_maximum_charge": 40,
         "support_static_charge_X_chains_per_40_charge": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportBoneShrapnelPlayer": {
       "row_index": 1183,
@@ -16897,7 +17375,13 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBoneShrapnelPlayer",
+          "name": "Bone Shrapnel Explosion"
+        }
+      ]
     },
     "SupportAlignmentPlayer": {
       "row_index": 1184,
@@ -16951,7 +17435,8 @@
         "support_called_shots_projectile_damage_+%_final_when_matching_direction": 30,
         "called_shot_aiming_delay_ms": 1000,
         "called_shot_angle_allowance_degs": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportAlignmentPlayerTwo": {
       "row_index": 1185,
@@ -17005,7 +17490,8 @@
         "support_called_shots_projectile_damage_+%_final_when_matching_direction": 40,
         "called_shot_aiming_delay_ms": 1000,
         "called_shot_angle_allowance_degs": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportAlignmentPlayerThree": {
       "row_index": 1186,
@@ -17057,7 +17543,8 @@
         "called_shot_aiming_delay_ms": 1000,
         "called_shot_angle_allowance_degs": 40,
         "support_called_shots_additional_projectiles_when_matching_indicated_direction": 4
-      }
+      },
+      "grants_skills": []
     },
     "SupportDerangePlayer": {
       "row_index": 1187,
@@ -17110,7 +17597,8 @@
       "effects": {
         "base_skill_gain_es_cost_%_of_mana_cost": 100,
         "support_derange_damage_over_time_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportChargedShotsPlayer": {
       "row_index": 1188,
@@ -17162,7 +17650,8 @@
         "support_charged_shots_applies_every_X_shots": 3,
         "support_charged_shots_recover_%_mana_cost_on_use": 100,
         "support_charged_shots_%_damage_to_gain_as_lightning": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportChargedShotsPlayerTwo": {
       "row_index": 1189,
@@ -17213,7 +17702,8 @@
       "effects": {
         "support_charged_shots_applies_every_X_shots": 3,
         "support_charged_shots_%_damage_to_gain_as_lightning": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportProfanityPlayer": {
       "row_index": 1190,
@@ -17258,7 +17748,8 @@
         "support_chaos_damage_+%_final_if_corpse_consumed_on_use": 30,
         "skill_consume_corpse_within_X_units_on_use": 50,
         "skill_consume_up_to_X_corpses_on_use": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportProfanityPlayerTwo": {
       "row_index": 1191,
@@ -17303,7 +17794,8 @@
         "skill_consume_corpse_within_X_units_on_use": 50,
         "skill_consume_up_to_X_corpses_on_use": 10,
         "support_chaos_damage_+%_final_per_corpse_consumed_on_use": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportBurgeonPlayer": {
       "row_index": 1192,
@@ -17350,7 +17842,8 @@
       "effects": {
         "support_chanelling_damage_+%_final_per_second_channelling": 10,
         "support_channelling_damage_cap": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBurgeonPlayerTwo": {
       "row_index": 1193,
@@ -17397,7 +17890,8 @@
       "effects": {
         "support_chanelling_damage_+%_final_per_second_channelling": 20,
         "support_channelling_damage_cap": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportSteadfastPlayer": {
       "row_index": 1194,
@@ -17443,7 +17937,8 @@
       ],
       "effects": {
         "support_steadfast_stun_threshold_+%_final_while_channelling": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportSteadfastPlayerTwo": {
       "row_index": 1195,
@@ -17490,7 +17985,8 @@
       "effects": {
         "support_steadfast_ailment_threshold_+%_final_while_channelling": 100,
         "support_steadfast_stun_threshold_+%_final_while_channelling": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportFlamepiercePlayer": {
       "row_index": 1196,
@@ -17541,7 +18037,8 @@
       "effects": {
         "flamepierce_minimum_added_fire_damage_if_pierced_ignited_enemy": 20,
         "flamepierce_maximum_added_fire_damage_if_pierced_ignited_enemy": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportFreezeforkPlayer": {
       "row_index": 1197,
@@ -17592,7 +18089,8 @@
       "effects": {
         "freezefork_minimum_added_cold_damage_if_forked_from_frozen_enemy": 40,
         "freezefork_maximum_added_cold_damage_if_forked_from_frozen_enemy": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportStormchainPlayer": {
       "row_index": 1198,
@@ -17643,7 +18141,8 @@
         "Chains",
         "Projectile"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportVerglasPlayer": {
       "row_index": 1199,
@@ -17690,7 +18189,8 @@
       "effects": {
         "support_crystalshatter_buff_damage_%_gained_as_extra_cold_per_2000_crystal_life": 1,
         "support_crystalshatter_buff_duration": 6000
-      }
+      },
+      "grants_skills": []
     },
     "SupportEmbitterPlayer": {
       "row_index": 1200,
@@ -17732,7 +18232,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportBattershoutPlayer": {
       "row_index": 1201,
@@ -17789,7 +18290,13 @@
       "compatible_with": [
         "Warcry"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBattershoutExplosionPlayer",
+          "name": "Battershout"
+        }
+      ]
     },
     "SupportNadirPlayer": {
       "row_index": 1203,
@@ -17834,7 +18341,8 @@
       "effects": {
         "skill_X_fewer_maximum_stages": 1,
         "skill_X_minimum_stages": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportAbidingHexPlayer": {
       "row_index": 1204,
@@ -17889,7 +18397,8 @@
       ],
       "effects": {
         "support_consume_power_charge_to_gain_curse_duration_+%_final": 80
-      }
+      },
+      "grants_skills": []
     },
     "SupportRustedSpikesPlayer": {
       "row_index": 1205,
@@ -17931,7 +18440,8 @@
       ],
       "effects": {
         "aggravate_bleeding_on_pin_chance_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportCrazedMinionsPlayer": {
       "row_index": 1206,
@@ -17980,7 +18490,8 @@
       ],
       "effects": {
         "support_crazed_minions_minion_damage_+%_final_if_revived_recently": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportCrazedMinionsTwoPlayer": {
       "row_index": 1207,
@@ -18031,7 +18542,8 @@
         "support_crazed_minions_non_skill_base_all_damage_%_to_gain_as_cold_if_revived_recently": 40,
         "support_crazed_minions_minion_hit_damage_freeze_multiplier_+%_final_if_revived_recently": 200,
         "support_crazed_minions_minion_non_skill_base_physical_damage_%_to_convert_to_cold_if_revived_recently": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportSpectralVolleyPlayer": {
       "row_index": 1208,
@@ -18098,7 +18610,8 @@
         "support_spectral_arrows_base_duration_ms": 3000,
         "support_spectral_arrows_delay_between_projectiles_ms": 100,
         "support_spectral_arrows_maximum_spectral_arrows": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportRallyPlayer": {
       "row_index": 1209,
@@ -18154,7 +18667,8 @@
       ],
       "effects": {
         "consume_endurance_charges_on_use_to_recover_%_maximum_life_per_charge": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportHoarfrostPlayer": {
       "row_index": 1210,
@@ -18210,7 +18724,13 @@
       ],
       "effects": {
         "hoarfrost_cold_damage_to_deal_per_minute_per_1000_ice_crystal_life": 500
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredHoarfrostPlayer",
+          "name": "[DNT-UNUSED] triggered_hoarfrost"
+        }
+      ]
     },
     "SupportDeathmarchPlayer": {
       "row_index": 1211,
@@ -18260,7 +18780,8 @@
       "effects": {
         "minion_on_death_heal_radius": 30,
         "minion_on_death_heal_nearby_minions_for_%_of_life_and_remove_ailments": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportAcrimonyPlayer": {
       "row_index": 1212,
@@ -18303,7 +18824,8 @@
       "effects": {
         "skill_enemies_affected_by_non_ailment_damage_over_time_life_regeneration_rate_+%": -100,
         "support_acrimony_damage_over_time_+%_final": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportConcoctPlayer": {
       "row_index": 1213,
@@ -18348,7 +18870,8 @@
       "effects": {
         "consume_%_of_maximum_life_flask_charges_on_skill_use": 20,
         "support_concoct_bleed_effect_+%_final_per_life_flask_charge_consumed": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportConcoctPlayerTwo": {
       "row_index": 1214,
@@ -18393,7 +18916,8 @@
       "effects": {
         "consume_%_of_maximum_life_flask_charges_on_skill_use": 30,
         "support_concoct_bleed_effect_+%_final_per_life_flask_charge_consumed": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmbrosiaPlayer": {
       "row_index": 1215,
@@ -18438,7 +18962,8 @@
       "effects": {
         "consume_%_of_maximum_mana_flask_charges_on_skill_use": 14,
         "gain_%_damage_as_lighting_per_mana_flask_charge_consumed": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmbrosiaPlayerTwo": {
       "row_index": 1216,
@@ -18483,7 +19008,8 @@
       "effects": {
         "consume_%_of_maximum_mana_flask_charges_on_skill_use": 35,
         "gain_%_damage_as_lighting_per_mana_flask_charge_consumed": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportPersistentGroundPlayer": {
       "row_index": 1217,
@@ -18523,7 +19049,8 @@
       ],
       "effects": {
         "ground_effect_duration_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportPersistentGroundPlayerTwo": {
       "row_index": 1218,
@@ -18563,7 +19090,8 @@
       ],
       "effects": {
         "ground_effect_duration_+%": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportPersistentGroundPlayerThree": {
       "row_index": 1219,
@@ -18604,7 +19132,8 @@
       "effects": {
         "ground_effect_duration_+%": 50,
         "ground_effects_apply_cooldown_speed_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportSelflessRemnantsPlayer": {
       "row_index": 1220,
@@ -18646,7 +19175,8 @@
       "compatible_with": [
         "GeneratesRemnants"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportInterludePlayer": {
       "row_index": 1221,
@@ -18688,7 +19218,8 @@
       ],
       "effects": {
         "remnant_effect_+%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportInterludePlayerTwo": {
       "row_index": 1222,
@@ -18731,7 +19262,8 @@
       "effects": {
         "remnant_effect_+%": 40,
         "remnant_delay_X_ms": 5000
-      }
+      },
+      "grants_skills": []
     },
     "SupportInterludePlayerThree": {
       "row_index": 1223,
@@ -18774,7 +19306,8 @@
       "effects": {
         "remnant_effect_+%": 40,
         "remnant_delay_X_ms": 3000
-      }
+      },
+      "grants_skills": []
     },
     "SupportReveberatePlayer": {
       "row_index": 1224,
@@ -18820,7 +19353,8 @@
       ],
       "effects": {
         "chance_to_aftershock_+%_per_250_ms_attack_time": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportClashPlayer": {
       "row_index": 1225,
@@ -18872,7 +19406,8 @@
       "effects": {
         "support_melee_damage_+%_final_vs_higher_percent_life_target": 40,
         "support_melee_damage_+%_final_vs_lower_percent_life_target": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportMaladyPlayer": {
       "row_index": 1226,
@@ -18910,7 +19445,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportDazzlePlayer": {
       "row_index": 1227,
@@ -18961,7 +19497,8 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportSyzygyPlayer": {
       "row_index": 1228,
@@ -19011,7 +19548,8 @@
       "compatible_with": [
         "Slam"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportUnyieldingPlayer": {
       "row_index": 1229,
@@ -19059,7 +19597,8 @@
       ],
       "effects": {
         "damage_taken_%_recouped_as_life_while_performing_attack_per_250_ms_attack_time": 8
-      }
+      },
+      "grants_skills": []
     },
     "SupportDesperationPlayer": {
       "row_index": 1230,
@@ -19105,7 +19644,8 @@
       "compatible_with": [
         "Melee"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportOverextendPlayer": {
       "row_index": 1231,
@@ -19155,7 +19695,8 @@
       "effects": {
         "support_overextend_critical_strike_multiplier_+%_final": 30,
         "daze_self_on_critical_hit_for_X_ms": 5000
-      }
+      },
+      "grants_skills": []
     },
     "SupportExcoriatePlayer": {
       "row_index": 1232,
@@ -19202,7 +19743,8 @@
       ],
       "effects": {
         "support_elemental_assault_melee_damage_+%_final_per_elemental_ailment_on_target": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportUnbendingPlayer": {
       "row_index": 1233,
@@ -19248,7 +19790,8 @@
       ],
       "effects": {
         "damage_taken_%_recouped_as_mana_while_performing_spell_per_250_ms_cast_time": 8
-      }
+      },
+      "grants_skills": []
     },
     "SupportRetreatPlayer": {
       "row_index": 1234,
@@ -19291,7 +19834,8 @@
       "effects": {
         "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds": 20,
         "support_retreating_assault_melee_damage_+%_final": -100
-      }
+      },
+      "grants_skills": []
     },
     "SupportRetreatPlayerTwo": {
       "row_index": 1235,
@@ -19334,7 +19878,8 @@
       "effects": {
         "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds": 25,
         "support_retreating_assault_melee_damage_+%_final": -100
-      }
+      },
+      "grants_skills": []
     },
     "SupportRetreatPlayerThree": {
       "row_index": 1236,
@@ -19377,7 +19922,8 @@
       "effects": {
         "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_4_seconds": 35,
         "support_retreating_assault_melee_damage_+%_final": -100
-      }
+      },
+      "grants_skills": []
     },
     "SupportPursuitPlayer": {
       "row_index": 1237,
@@ -19425,7 +19971,8 @@
       "effects": {
         "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds": 20,
         "support_advancing_assault_projectile_damage_+%_final": -100
-      }
+      },
+      "grants_skills": []
     },
     "SupportPursuitPlayerTwo": {
       "row_index": 1238,
@@ -19473,7 +20020,8 @@
       "effects": {
         "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds": 25,
         "support_advancing_assault_projectile_damage_+%_final": -100
-      }
+      },
+      "grants_skills": []
     },
     "SupportPursuitPlayerThree": {
       "row_index": 1239,
@@ -19521,7 +20069,8 @@
       "effects": {
         "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_4_seconds": 35,
         "support_advancing_assault_projectile_damage_+%_final": -100
-      }
+      },
+      "grants_skills": []
     },
     "SupportOverreachPlayer": {
       "row_index": 1240,
@@ -19569,7 +20118,8 @@
       "effects": {
         "base_skill_area_of_effect_+%": 40,
         "support_reach_accuracy_within_2m_+%_final": -80
-      }
+      },
+      "grants_skills": []
     },
     "SupportCommiseratePlayer": {
       "row_index": 1241,
@@ -19612,7 +20162,8 @@
       ],
       "effects": {
         "support_ailment_effect_+%_final_while_afflicted_by_relevant_ailment": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBlindsidePlayer": {
       "row_index": 1242,
@@ -19655,7 +20206,8 @@
       "effects": {
         "support_unseen_critical_damage_multiplier_+%_final_vs_blinded_enemies": 15,
         "support_unseen_critical_strike_chance_+%_final_vs_blinded_enemies": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportHitAndRunPlayer": {
       "row_index": 1243,
@@ -19714,7 +20266,8 @@
       "effects": {
         "support_mobile_assault_skill_speed_+%_final": 40,
         "skill_unusable_until_moved_X_distance": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportCracklingBarrierPlayer": {
       "row_index": 1244,
@@ -19761,7 +20314,8 @@
       ],
       "effects": {
         "return_%_of_maximum_mana_as_lightning_damage_to_attacker_while_channelling": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportDefyPlayer": {
       "row_index": 1245,
@@ -19808,7 +20362,8 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportDefyPlayerTwo": {
       "row_index": 1246,
@@ -19852,7 +20407,8 @@
       "compatible_with": [
         "Attack"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportVolatilityPlayer": {
       "row_index": 1247,
@@ -19900,7 +20456,8 @@
       ],
       "effects": {
         "instability_on_critical_%_chance": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportMusterPlayer": {
       "row_index": 1248,
@@ -19940,7 +20497,8 @@
       ],
       "effects": {
         "support_undead_minion_damage_+%_final_per_different_persistent_undead_minion": 7
-      }
+      },
+      "grants_skills": []
     },
     "SupportHulkingMinionsPlayer": {
       "row_index": 1249,
@@ -19985,7 +20543,8 @@
         "Minion",
         "Persistent"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportCaltropsPlayer": {
       "row_index": 1250,
@@ -20044,7 +20603,13 @@
         "RangedAttack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCaltropsPlayer",
+          "name": "Caltrops"
+        }
+      ]
     },
     "SupportHaemocrystalsPlayer": {
       "row_index": 1251,
@@ -20104,7 +20669,13 @@
       ],
       "effects": {
         "haemocrystals_X_additional_crystals_on_consuming_aggravated_bleed": 2
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredHaemocrystalsPlayer",
+          "name": "Haemocrystals"
+        }
+      ]
     },
     "SupportSparPlayer": {
       "row_index": 1252,
@@ -20151,7 +20722,8 @@
       ],
       "effects": {
         "support_hit_damage_stun_multiplier_+%_final_from_current_poise": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportDauntlessPlayer": {
       "row_index": 1253,
@@ -20207,7 +20779,8 @@
         "skill_cannot_be_used_unless_stationary_for_X_ms": 1500,
         "support_unmoving_damage_+%_final_per_250_ms_stationary": 3,
         "support_unmoving_damage_multiplier_cap": 45
-      }
+      },
+      "grants_skills": []
     },
     "SupportMagneticRemnantsPlayer": {
       "row_index": 1254,
@@ -20247,7 +20820,8 @@
       ],
       "effects": {
         "remnant_pickup_range_+%": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportAncestralCallPlayer": {
       "row_index": 1255,
@@ -20304,7 +20878,8 @@
       ],
       "effects": {
         "ancestral_call_spirit_strike_interval_ms": 5000
-      }
+      },
+      "grants_skills": []
     },
     "SupportAncestralCallPlayerTwo": {
       "row_index": 1256,
@@ -20361,7 +20936,8 @@
       ],
       "effects": {
         "ancestral_call_spirit_strike_interval_ms": 3000
-      }
+      },
+      "grants_skills": []
     },
     "SupportAncestralCallPlayerThree": {
       "row_index": 1257,
@@ -20418,7 +20994,8 @@
       ],
       "effects": {
         "support_ancestral_call_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportQuillburstPlayer": {
       "row_index": 1258,
@@ -20474,7 +21051,13 @@
       ],
       "effects": {
         "trigger_spiked_gauntlets_for_X_hits_after_thorns_trigger": 3
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredQuillburstPlayer",
+          "name": "Quill Burst"
+        }
+      ]
     },
     "SupportUnsteadyTempoPlayer": {
       "row_index": 1259,
@@ -20521,7 +21104,8 @@
       "compatible_with": [
         "Melee"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportAncestralAidPlayer": {
       "row_index": 1260,
@@ -20582,7 +21166,8 @@
       ],
       "effects": {
         "ancestral_aid_required_count_of_recent_blocks": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportShockingLeapPlayer": {
       "row_index": 1262,
@@ -20635,7 +21220,8 @@
       "effects": {
         "support_shocking_leap_shocked_ground_duration_ms": 4000,
         "support_shocking_leap_shocked_ground_radius": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportBarbsPlayer": {
       "row_index": 1263,
@@ -20681,7 +21267,8 @@
       ],
       "effects": {
         "deal_thorns_damage_on_hit_for_X_hits_after_thorns_trigger": 4
-      }
+      },
+      "grants_skills": []
     },
     "SupportBarbsPlayerTwo": {
       "row_index": 1264,
@@ -20727,7 +21314,8 @@
       ],
       "effects": {
         "deal_thorns_damage_on_hit_for_X_hits_after_thorns_trigger": 6
-      }
+      },
+      "grants_skills": []
     },
     "SupportBarbsPlayerThree": {
       "row_index": 1265,
@@ -20773,7 +21361,8 @@
       ],
       "effects": {
         "deal_thorns_damage_twice_on_hit_for_X_hits_after_thorns_trigger": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportRimePlayer": {
       "row_index": 1266,
@@ -20816,7 +21405,8 @@
       "effects": {
         "chilled_ground_applies_%_freeze_multiplier_taken": -20,
         "support_winterblast_chill_effect_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportArmsLengthPlayer": {
       "row_index": 1267,
@@ -20858,7 +21448,8 @@
       ],
       "effects": {
         "support_arms_length_knockback_distance_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportCharmBountyPlayer": {
       "row_index": 1268,
@@ -20898,7 +21489,8 @@
       ],
       "effects": {
         "support_charm_charges_gained_+%_final_from_killing_blow": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportThornskinPlayer": {
       "row_index": 1269,
@@ -20945,7 +21537,8 @@
       ],
       "effects": {
         "support_thorns_spirit_cost_thorns_damage_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportThornskinPlayerTwo": {
       "row_index": 1270,
@@ -20992,7 +21585,8 @@
       ],
       "effects": {
         "support_thorns_spirit_cost_thorns_damage_+%": 70
-      }
+      },
+      "grants_skills": []
     },
     "SupportMysticismPlayer": {
       "row_index": 1271,
@@ -21039,7 +21633,8 @@
       ],
       "effects": {
         "skill_mysticism_lingers_x_ms": 250
-      }
+      },
+      "grants_skills": []
     },
     "SupportMysticismPlayerTwo": {
       "row_index": 1272,
@@ -21087,7 +21682,8 @@
       "effects": {
         "skill_mysticism_effect_+%": 35,
         "skill_mysticism_lingers_x_ms": 250
-      }
+      },
+      "grants_skills": []
     },
     "SupportDirestrikePlayer": {
       "row_index": 1273,
@@ -21134,7 +21730,8 @@
       ],
       "effects": {
         "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportDirestrikePlayerTwo": {
       "row_index": 1274,
@@ -21181,7 +21778,8 @@
       ],
       "effects": {
         "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life": 70
-      }
+      },
+      "grants_skills": []
     },
     "SupportUpwellingPlayer": {
       "row_index": 1275,
@@ -21228,7 +21826,8 @@
       ],
       "effects": {
         "support_minion_damage_spirit_cost_minion_damage_+%_while_missing_mana": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportUpwellingPlayerTwo": {
       "row_index": 1276,
@@ -21275,7 +21874,8 @@
       ],
       "effects": {
         "support_minion_damage_spirit_cost_minion_damage_+%_while_missing_mana": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportWarmbloodedPlayer": {
       "row_index": 1277,
@@ -21322,7 +21922,8 @@
       ],
       "effects": {
         "support_freeze_protection_spirit_cost_freeze_duration_on_self_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportCoolheadedPlayer": {
       "row_index": 1278,
@@ -21369,7 +21970,8 @@
       ],
       "effects": {
         "support_ignite_protection_spirit_cost_ignite_duration_on_self_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportStrongHeartedPlayer": {
       "row_index": 1279,
@@ -21416,7 +22018,8 @@
       ],
       "effects": {
         "support_shock_protection_spirit_cost_shock_duration_on_self_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportUntouchablePlayer": {
       "row_index": 1280,
@@ -21463,7 +22066,8 @@
       ],
       "effects": {
         "evasion_+%_while_performing_action_per_250_ms_attack_time": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportRefractionPlayer": {
       "row_index": 1281,
@@ -21514,7 +22118,8 @@
       "effects": {
         "support_tempered_valour_%_armour_to_apply_to_elemental_damage": 20,
         "support_tempered_valour_deflection_rating_%_of_evasion_rating": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportRefractionPlayerTwo": {
       "row_index": 1282,
@@ -21565,7 +22170,8 @@
       "effects": {
         "support_tempered_valour_%_armour_to_apply_to_elemental_damage": 30,
         "support_tempered_valour_deflection_rating_%_of_evasion_rating": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportRefractionPlayerThree": {
       "row_index": 1283,
@@ -21615,7 +22221,8 @@
       ],
       "effects": {
         "support_tempered_valour_banner_applies_%_elemental_exposure_per_1000_armour": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportCirelsCultivationPlayer": {
       "row_index": 1284,
@@ -21667,7 +22274,8 @@
         "support_greatwood_life_regeneration_rate_per_minute_%_per_totem_in_radius": 60,
         "damage_+%_final_per_totem_in_radius_from_support_greatwood": 10,
         "area_of_effect_+%_per_totem_in_radius_from_support_greatwood": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportGreatwoodPlayerTwo": {
       "row_index": 1285,
@@ -21718,7 +22326,8 @@
         "support_greatwood_life_regeneration_rate_per_minute_%_per_totem_in_radius": 50,
         "damage_+%_final_per_totem_in_radius_from_support_greatwood": 6,
         "area_of_effect_+%_per_totem_in_radius_from_support_greatwood": 6
-      }
+      },
+      "grants_skills": []
     },
     "SupportSplinteringTotemPlayer": {
       "row_index": 1286,
@@ -21767,7 +22376,8 @@
         "support_splinter_totem_splinter_after_X_actions": 1,
         "support_splinter_totem_damage_+%_final_each_splinter": -20,
         "support_splinter_totem_area_of_effect_+%_final_each_splinter": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportSplinteringTotemPlayerTwo": {
       "row_index": 1287,
@@ -21816,7 +22426,8 @@
         "support_splinter_totem_splinter_after_X_actions": 1,
         "support_splinter_totem_damage_+%_final_each_splinter": -15,
         "support_splinter_totem_area_of_effect_+%_final_each_splinter": -15
-      }
+      },
+      "grants_skills": []
     },
     "SupportUnabatingPlayer": {
       "row_index": 1288,
@@ -21863,7 +22474,8 @@
       ],
       "effects": {
         "armour_+%_while_performing_action_per_250_ms_attack_time": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportPunchThroughPlayer": {
       "row_index": 1290,
@@ -21910,7 +22522,8 @@
       ],
       "effects": {
         "apply_attack_projectile_weakness_%_on_knockback": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportRipPlayer": {
       "row_index": 1291,
@@ -21973,7 +22586,8 @@
         "base_remnant_duration_ms": 8000,
         "rip_support_buff_base_duration": 8000,
         "rip_support_life_regeneration_rate_+%": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportTearPlayer": {
       "row_index": 1292,
@@ -22025,7 +22639,8 @@
       ],
       "effects": {
         "on_kill_effect_occur_twice_chance_%_vs_bleeding_enemies": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrinkPlayer": {
       "row_index": 1293,
@@ -22072,7 +22687,8 @@
       ],
       "effects": {
         "support_brink_hit_damage_stun_multiplier_+%_final": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrinkPlayerTwo": {
       "row_index": 1294,
@@ -22119,7 +22735,8 @@
       ],
       "effects": {
         "support_brink_hit_damage_stun_multiplier_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportTirelessPlayer": {
       "row_index": 1295,
@@ -22161,7 +22778,8 @@
       ],
       "effects": {
         "chance_for_exerted_attacks_to_not_reduce_count_%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportVolcanicEruptionPlayer": {
       "row_index": 1296,
@@ -22220,7 +22838,13 @@
       ],
       "effects": {
         "support_volcanic_eruption_%_chance_to_trigger_vs_ignited_enemies": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredVolcanicEruptionPlayer",
+          "name": "Volcanic Eruption"
+        }
+      ]
     },
     "SupportFirstBloodPlayer": {
       "row_index": 1297,
@@ -22267,7 +22891,8 @@
       ],
       "effects": {
         "bleed_chance_+%_vs_full_life_enemy": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportFrenziedRipostePlayer": {
       "row_index": 1298,
@@ -22323,7 +22948,8 @@
       ],
       "effects": {
         "consume_parry_debuff_on_hit_to_gain_X_frenzy_charges": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportHobblePlayer": {
       "row_index": 1299,
@@ -22363,7 +22989,8 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportHeightenedChargesPlayer": {
       "row_index": 1300,
@@ -22403,7 +23030,8 @@
       ],
       "effects": {
         "chance_%_to_double_effect_of_removing_charges": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportIncisionPlayer": {
       "row_index": 1301,
@@ -22451,7 +23079,8 @@
       "effects": {
         "apply_X_incision_on_hit": 1,
         "support_incision_bleeding_effect_+%_final_per_incision_consumed_recently_up_to_30%": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportCatharsisPlayer": {
       "row_index": 1302,
@@ -22499,7 +23128,8 @@
         "CannotHaveUsageCondition"
       ],
       "compatible_with": [],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportDelayedGratificationPlayer": {
       "row_index": 1303,
@@ -22541,7 +23171,8 @@
         "difficulty_of_meeting_conditional_requirement_+%": 150,
         "conditional_skill_additional_usages_after_meeting_requirement": 1,
         "conditional_skill_additional_usages_duration_ms": 10000
-      }
+      },
+      "grants_skills": []
     },
     "SupportLoyaltyPlayer": {
       "row_index": 1304,
@@ -22586,7 +23217,8 @@
       "effects": {
         "support_trusty_companion_minion_life_+%_final": -30,
         "support_loyalty_parent_damage_takes_%_from_companion_life": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportRomirasRequitalPlayer": {
       "row_index": 1305,
@@ -22634,7 +23266,8 @@
         "support_trusty_companion_minion_life_+%_final": -30,
         "support_loyalty_parent_damage_takes_%_from_companion_life": 10,
         "loyalty_%_of_redirected_damage_recouped_as_life_for_owner": 200
-      }
+      },
+      "grants_skills": []
     },
     "SupportRearmPlayer": {
       "row_index": 1306,
@@ -22676,7 +23309,8 @@
       ],
       "effects": {
         "hazard_rearm_surpassing_%_chance": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportRearmPlayerTwo": {
       "row_index": 1307,
@@ -22718,7 +23352,8 @@
       ],
       "effects": {
         "hazard_rearm_surpassing_%_chance": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportDelayedReactionPlayer": {
       "row_index": 1308,
@@ -22765,7 +23400,8 @@
       "effects": {
         "support_sunblast_hazard_hazard_damage_+%_final": 15,
         "support_delayed_reaction_base_hazard_duration_override": 2000
-      }
+      },
+      "grants_skills": []
     },
     "SupportVolatilePowerPlayer": {
       "row_index": 1310,
@@ -22809,7 +23445,8 @@
       "compatible_with": [],
       "effects": {
         "gain_X_volatility_on_empowered_skill_use": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportGambleshotPlayer": {
       "row_index": 1311,
@@ -22851,7 +23488,8 @@
       "compatible_with": [
         "Projectile"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportUnerringPowerPlayer": {
       "row_index": 1312,
@@ -22898,7 +23536,8 @@
       "effects": {
         "support_discount_skill_cost_+%_final_if_empowered": -30,
         "support_discount_accuracy_rating_+%_final_if_empowered": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportImpalePlayer": {
       "row_index": 1313,
@@ -22945,7 +23584,8 @@
       ],
       "effects": {
         "inflict_impale_X_times_on_hit": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportPerfectionPlayer": {
       "row_index": 1314,
@@ -22985,7 +23625,8 @@
       ],
       "effects": {
         "gain_X_perfection_on_successful_perfect_timing": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeliberationPlayer": {
       "row_index": 1315,
@@ -23026,7 +23667,8 @@
       "effects": {
         "support_deliberation_movement_speed_penalty_+%_final_while_performing_action": 30,
         "support_deliberation_damage_+%_final": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportSeeRedPlayer": {
       "row_index": 1316,
@@ -23075,7 +23717,8 @@
         "bleeding_monsters_movement_velocity_+%": 15,
         "base_bleed_duration_+%": 50,
         "bleeding_monsters_attack_speed_+%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportShortFusePlayer": {
       "row_index": 1317,
@@ -23115,7 +23758,8 @@
       ],
       "effects": {
         "support_fast_forward_detonation_time_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportShortFusePlayerTwo": {
       "row_index": 1318,
@@ -23156,7 +23800,8 @@
       "effects": {
         "support_fast_forward_detonation_time_+%_final": -80,
         "support_short_fuse_damage_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportUnderminePlayer": {
       "row_index": 1319,
@@ -23201,7 +23846,8 @@
       ],
       "effects": {
         "consume_maim_on_hit_to_break_%_armour": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportOutmaneuverPlayer": {
       "row_index": 1320,
@@ -23247,7 +23893,8 @@
       ],
       "effects": {
         "armour_break_physical_damage_%_dealt_as_armour_break_vs_parried_enemies": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportMarkForDeathPlayer": {
       "row_index": 1321,
@@ -23291,7 +23938,8 @@
       ],
       "effects": {
         "marked_enemy_armour_break_taken_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportMarkForDeathPlayerTwo": {
       "row_index": 1322,
@@ -23335,7 +23983,8 @@
       ],
       "effects": {
         "marked_enemy_armour_break_taken_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportTumultPlayer": {
       "row_index": 1325,
@@ -23389,7 +24038,8 @@
       ],
       "effects": {
         "skill_consume_frenzy_charge_to_armour_break_for_%_of_physical_damage": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportAdmixturePlayer": {
       "row_index": 1326,
@@ -23436,7 +24086,8 @@
       "effects": {
         "mixed_maladies_poison_effect_+%_final_vs_bleeding": 20,
         "mixed_maladies_bleed_effect_+%_final_vs_poisoned": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportStoicismPlayer": {
       "row_index": 1327,
@@ -23484,7 +24135,8 @@
       ],
       "effects": {
         "support_no_fear_damage_+%_final_per_second_up_to_30%": 4
-      }
+      },
+      "grants_skills": []
     },
     "SupportStoicismPlayerTwo": {
       "row_index": 1328,
@@ -23532,7 +24184,8 @@
       ],
       "effects": {
         "support_no_fear_damage_+%_final_per_second_up_to_30%": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportRelentlessRagePlayer": {
       "row_index": 1329,
@@ -23577,7 +24230,8 @@
       "effects": {
         "support_relentless_rage_spending_X_rage_grants_rage_on_next_skill_use": 30,
         "support_relentless_rage_gain_X_rage_on_skill_use_if_enough_was_spent": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrambleslamPlayer": {
       "row_index": 1330,
@@ -23636,7 +24290,13 @@
       "compatible_with": [
         "Slam"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBrambleslamPlayer",
+          "name": "Brambles"
+        }
+      ]
     },
     "SupportChargeInhibitionPlayer": {
       "row_index": 1332,
@@ -23690,7 +24350,8 @@
       ],
       "effects": {
         "support_charge_inhibitor_damage_+%_final_if_you_have_charge": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportInfusionInhibitionPlayer": {
       "row_index": 1333,
@@ -23733,7 +24394,8 @@
       ],
       "effects": {
         "support_infusion_inhibitor_damage_+%_final_if_you_have_infusion": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportFireInhibitionPlayer": {
       "row_index": 1334,
@@ -23778,7 +24440,8 @@
       ],
       "effects": {
         "support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportColdInhibitionPlayer": {
       "row_index": 1335,
@@ -23823,7 +24486,8 @@
       ],
       "effects": {
         "support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportLightningInhibitionPlayer": {
       "row_index": 1336,
@@ -23868,7 +24532,8 @@
       ],
       "effects": {
         "support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportStaticShocksPlayer": {
       "row_index": 1337,
@@ -23928,7 +24593,17 @@
       ],
       "effects": {
         "grounding_shocks_chance_%_to_create_orb_on_shocking_enemy": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredStaticShocksPlayer",
+          "name": "Static Shocks (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredStaticShocksAttackPlayer",
+          "name": "Static Shocks (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportGroundingRodPlayer": {
       "row_index": 9775,
@@ -23978,7 +24653,13 @@
       "compatible_with": [
         "Attack"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredLightningBurstPlayer",
+          "name": "Lightning Burst"
+        }
+      ]
     },
     "SupportHardyTotemsPlayer": {
       "row_index": 1347,
@@ -24020,7 +24701,8 @@
       ],
       "effects": {
         "support_totem_life_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportHardyTotemsPlayerTwo": {
       "row_index": 1348,
@@ -24062,7 +24744,8 @@
       ],
       "effects": {
         "support_totem_life_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportHardyTotemsPlayerThree": {
       "row_index": 1349,
@@ -24114,7 +24797,13 @@
       "effects": {
         "support_totem_life_+%_final": 25,
         "support_hardy_totems_trigger_splinter_explosion_on_death_chance_%": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSplinterExplosionHardyTotems",
+          "name": "Tawhoa's Vengeance"
+        }
+      ]
     },
     "SupportEncroachingGroundPlayer": {
       "row_index": 1351,
@@ -24157,7 +24846,8 @@
       "effects": {
         "support_ground_effect_radius_+%_final_per_second": 10,
         "support_ground_effect_radius_+%_final_per_second_max": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportLivingLightningPlayer": {
       "row_index": 1352,
@@ -24210,7 +24900,25 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredLivingLightningAttackPlayer",
+          "name": "Living Lightning"
+        },
+        {
+          "effect_id": "LivingLightningZapAttack",
+          "name": "Living Bolt (<<support_context_attack>>)"
+        },
+        {
+          "effect_id": "TriggeredLivingLightningSpellPlayer",
+          "name": "Living Lightning"
+        },
+        {
+          "effect_id": "LivingLightningZapSpell",
+          "name": "Living Bolt (<<support_context_spell>>)"
+        }
+      ]
     },
     "SupportLivingLightningPlayerTwo": {
       "row_index": 1353,
@@ -24263,7 +24971,25 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredLivingLightningAttackPlayerTwo",
+          "name": "Living Lightning"
+        },
+        {
+          "effect_id": "LivingLightningZapAttackTwo",
+          "name": "Living Bolt (<<support_context_attack>>)"
+        },
+        {
+          "effect_id": "TriggeredLivingLightningSpellPlayerTwo",
+          "name": "Living Lightning"
+        },
+        {
+          "effect_id": "LivingLightningZapSpellTwo",
+          "name": "Living Bolt (<<support_context_spell>>)"
+        }
+      ]
     },
     "SupportFrozenSpitePlayer": {
       "row_index": 1359,
@@ -24315,7 +25041,13 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSupportFrozenSpiteIceFragmentPlayer",
+          "name": "Ice Fragments"
+        }
+      ]
     },
     "SupportShockingRiftPlayer": {
       "row_index": 1361,
@@ -24371,7 +25103,17 @@
       "effects": {
         "try_consuming_shock_or_electrocute_to_trigger_shocking_rift_in_radius_on_hit": 40,
         "consume_shock_or_electrocute_of_X_enemies_to_trigger_shocking_rift": 3
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredShockingRiftPlayer",
+          "name": "Shocking Rift (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredShockingRiftAttackPlayer",
+          "name": "Shocking Rift (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportPietysMercyPlayer": {
       "row_index": 1364,
@@ -24422,7 +25164,8 @@
       ],
       "effects": {
         "support_dominus_grasp_chain_count_+%_final": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportFlamePillarPlayer": {
       "row_index": 1365,
@@ -24482,7 +25225,13 @@
         "flame_pillar_support_maximum_pillars_per_skill_use": 10,
         "pillar_of_flame_consume_ignite_to_create_X_pillars": 1,
         "pillar_of_flame_X_additional_pillars_on_consuming_aggravated_ignite": 0
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFlamePillarPlayer",
+          "name": "Flame Pillar"
+        }
+      ]
     },
     "SupportStreamlinedRoundsPlayer": {
       "row_index": 1367,
@@ -24532,7 +25281,8 @@
         "support_auto_shotgun_damage_+%_final": -50,
         "support_auto_shotgun_projectile_count_+%_final": 0,
         "support_auto_shotgun_reload_speed_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPerfectEndurancePlayer": {
       "row_index": 1368,
@@ -24576,7 +25326,8 @@
       ],
       "effects": {
         "chance_to_gain_endurance_charge_on_perfect_timing_hit_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportHeavyStunEndurancePlayerOne": {
       "row_index": 1369,
@@ -24618,7 +25369,8 @@
       ],
       "effects": {
         "surpassing_chance_x%_to_gain_endurance_charge_per_monster_power_on_heavy_stun": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportHeavyStunEndurancePlayerTwo": {
       "row_index": 1370,
@@ -24660,7 +25412,8 @@
       ],
       "effects": {
         "surpassing_chance_x%_to_gain_endurance_charge_per_monster_power_on_heavy_stun": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportCraterPlayer": {
       "row_index": 1371,
@@ -24718,7 +25471,13 @@
         "Melee",
         "Jumping"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCraterPlayer",
+          "name": "Crater"
+        }
+      ]
     },
     "SupportVanguardPlayer": {
       "row_index": 1373,
@@ -24763,7 +25522,8 @@
         "guard_on_stun_guard_duration_ms": 4000,
         "gain_X_guard_on_stun": 10,
         "gain_X_guard_on_heavy_stun": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportVanguardPlayerTwo": {
       "row_index": 1374,
@@ -24808,7 +25568,8 @@
         "guard_on_stun_guard_duration_ms": 4000,
         "gain_X_guard_on_stun": 10,
         "gain_X_guard_on_heavy_stun": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportCrystallineShardsPlayer": {
       "row_index": 1375,
@@ -24848,7 +25609,8 @@
       ],
       "effects": {
         "ice_crystal_explosion_impales_X_times_on_hit": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportSkitteringStonePlayer": {
       "row_index": 1376,
@@ -24895,7 +25657,13 @@
       "compatible_with": [
         "CanCreateStoneElementals"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSkitteringStonePlayer",
+          "name": "Skittering Stone"
+        }
+      ]
     },
     "SupportSkitteringStonePlayerTwo": {
       "row_index": 1378,
@@ -24942,7 +25710,13 @@
       "compatible_with": [
         "CanCreateStoneElementals"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSkitteringStonePlayerTwo",
+          "name": "Skittering Stone"
+        }
+      ]
     },
     "SupportDiallasDesirePlayer": {
       "row_index": 1380,
@@ -24981,7 +25755,8 @@
       "effects": {
         "supported_active_skill_gem_level_+": 1,
         "supported_active_skill_gem_quality_%": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportKalisasCrescendoPlayer": {
       "row_index": 1381,
@@ -25024,7 +25799,8 @@
       "effects": {
         "curse_pacify_for_final_%_of_duration": 30,
         "apply_unaffected_by_pacifying_curses_for_x_ms_on_curse_expiry": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportDurabilityPlayer": {
       "row_index": 1382,
@@ -25064,7 +25840,8 @@
       ],
       "effects": {
         "support_number_of_additional_uses_before_expiry": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportXophsPyrePlayer": {
       "row_index": 1383,
@@ -25110,7 +25887,8 @@
       ],
       "effects": {
         "non_skill_base_fire_damage_%_to_gain_as_chaos": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportEshsRadiancePlayer": {
       "row_index": 1384,
@@ -25156,7 +25934,8 @@
       ],
       "effects": {
         "non_skill_base_lightning_damage_%_to_gain_as_chaos": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportTulsStillnessPlayer": {
       "row_index": 1385,
@@ -25202,7 +25981,8 @@
       ],
       "effects": {
         "non_skill_base_cold_damage_%_to_gain_as_chaos": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportUulNetolsEmbracePlayer": {
       "row_index": 1386,
@@ -25249,7 +26029,8 @@
       "effects": {
         "non_skill_base_physical_damage_%_to_gain_as_chaos": 40,
         "chaos_damage_%_dealt_as_armour_break": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportRakiatasFlowPlayer": {
       "row_index": 1387,
@@ -25291,7 +26072,8 @@
       ],
       "effects": {
         "empowered_skills_treat_enemy_resistances_as_negated_on_elemental_damage_hit_%_chance": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportRigwaldsFerocityPlayer": {
       "row_index": 1388,
@@ -25341,7 +26123,8 @@
         "support_rigwald_damage_+%_final_in_weapon_set_one": -15,
         "support_rigwald_attack_speed_+%_in_weapon_set_two": -10,
         "support_rigwald_damage_+%_final_in_weapon_set_two": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportUhtredExodusPlayer": {
       "row_index": 1389,
@@ -25381,7 +26164,8 @@
       "compatible_with": [],
       "effects": {
         "supported_active_skill_gem_level_+_if_no_other_supports": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportUhtredOmenPlayer": {
       "row_index": 1390,
@@ -25421,7 +26205,8 @@
       "compatible_with": [],
       "effects": {
         "supported_active_skill_gem_level_+_if_one_other_support": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportUhtredAuguryPlayer": {
       "row_index": 1391,
@@ -25461,7 +26246,8 @@
       "compatible_with": [],
       "effects": {
         "supported_active_skill_gem_level_+_if_two_other_supports": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportDaressosPassionPlayer": {
       "row_index": 1392,
@@ -25505,7 +26291,8 @@
       ],
       "effects": {
         "support_glory_required_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportAtzirisAllurePlayer": {
       "row_index": 1393,
@@ -25551,7 +26338,8 @@
       "compatible_with": [
         "AppliesCurse"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportAtzirisCallPlayer": {
       "row_index": 1394,
@@ -25602,7 +26390,13 @@
       "compatible_with": [
         "Spell"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredAtzirisCallPlayer",
+          "name": "[DNT] Atziri's Storm"
+        }
+      ]
     },
     "SupportAtzirisCommunionPlayer": {
       "row_index": 1395,
@@ -25648,7 +26442,8 @@
       ],
       "effects": {
         "skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit": 66
-      }
+      },
+      "grants_skills": []
     },
     "SupportAtzirisImpatiencePlayer": {
       "row_index": 1396,
@@ -25698,7 +26493,8 @@
       "effects": {
         "support_cooldown_reduction_cooldown_recovery_+%": 100,
         "lose_%_of_life_es_and_mana_when_skill_is_used": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportTacatisIrePlayer": {
       "row_index": 1398,
@@ -25742,7 +26538,8 @@
       ],
       "effects": {
         "faster_poison_%_per_current_rage": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportZarokhsRefrainPlayer": {
       "row_index": 1399,
@@ -25803,7 +26600,8 @@
       "effects": {
         "support_spell_echo_number_of_echo_cascades": 3,
         "echoed_spell_area_of_effect_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportGarukhansResolvePlayer": {
       "row_index": 1400,
@@ -25867,7 +26665,8 @@
       "effects": {
         "maximum_critical_strike_chance_is_%_from_support_garukhans_resolve": 50,
         "support_combo_finisher_required_number_of_combo_stacks": 12
-      }
+      },
+      "grants_skills": []
     },
     "SupportKurgalsLeashPlayer": {
       "row_index": 1401,
@@ -25916,7 +26715,8 @@
       "effects": {
         "gain_unholy_might_for_X_ms_on_command": 15000,
         "minion_gain_unholy_might_for_X_ms_on_command": 15000
-      }
+      },
+      "grants_skills": []
     },
     "SupportKulemaksDominionPlayer": {
       "row_index": 1402,
@@ -25958,7 +26758,8 @@
       ],
       "effects": {
         "cascadeable_offering_support_offering_casted_spell_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportAmanamusTithePlayer": {
       "row_index": 1403,
@@ -26000,7 +26801,8 @@
       ],
       "effects": {
         "chance_%_to_gain_abyssal_modifier_for_20_sec_on_cull": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportVarashtasBlessingPlayer": {
       "row_index": 1404,
@@ -26044,7 +26846,8 @@
       ],
       "effects": {
         "support_djinn_lineage_damage_+%_final_per_different_command_in_last_8_seconds": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportArbitersIgnitionPlayer": {
       "row_index": 1405,
@@ -26093,7 +26896,8 @@
       ],
       "effects": {
         "gain_archon_elemental_when_you_ignite_enemy_chance_%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportArakaalisLustPlayer": {
       "row_index": 1406,
@@ -26136,7 +26940,8 @@
       "effects": {
         "support_debilitate_hit_damage_+%_final_per_poison_stack": 8,
         "support_debilitate_hit_damage_+%_final_max": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportDreamersKnellPlayer": {
       "row_index": 1407,
@@ -26189,7 +26994,13 @@
       ],
       "effects": {
         "create_mini_bell_on_expending_combo_per_X_combo_expended": 2
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredDreamersKnellPlayer",
+          "name": "[DNT] Small Bell"
+        }
+      ]
     },
     "SupportTasaliosRhythmPlayer": {
       "row_index": 1409,
@@ -26232,7 +27043,8 @@
       "effects": {
         "gain_X_tasalios_perfection_on_perfect_timing": 1,
         "perfect_timing_window_ms_+%": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportXibaquasRendingPlayer": {
       "row_index": 1410,
@@ -26288,7 +27100,13 @@
       "compatible_with": [
         "Jumping"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredXibaquasRendingPlayer",
+          "name": "Fiery Reclamation"
+        }
+      ]
     },
     "SupportKhatalsRejuvenationPlayer": {
       "row_index": 1412,
@@ -26330,7 +27148,8 @@
       "compatible_with": [
         "GeneratesRemnants"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportMorganasTempestPlayer": {
       "row_index": 1414,
@@ -26378,7 +27197,8 @@
         "support_approaching_storms_movement_speed_+%_final": 60,
         "support_approaching_storms_area_of_effect_+%_final": -25,
         "support_storm_skill_limit_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportCreepingChillPlayer": {
       "row_index": 855,
@@ -26437,7 +27257,13 @@
       ],
       "effects": {
         "support_creeping_chill_consume_X_power_charges_to_trigger_on_ice_crystals": 1
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCreepingChillPlayer",
+          "name": "Creeping Chill"
+        }
+      ]
     },
     "SupportMarkOfSiphoningPlayer": {
       "row_index": 1417,
@@ -26479,7 +27305,8 @@
       ],
       "effects": {
         "marked_enemies_leech_physical_attack_damage_taken_as_mana_to_you_permyriad": 800
-      }
+      },
+      "grants_skills": []
     },
     "SupportMarkOfSiphoningPlayerTwo": {
       "row_index": 1418,
@@ -26522,7 +27349,8 @@
       "effects": {
         "marked_enemies_leech_physical_attack_damage_taken_as_mana_to_you_permyriad": 800,
         "marked_enemies_leech_physical_attack_damage_taken_as_life_to_you_permyriad": 800
-      }
+      },
+      "grants_skills": []
     },
     "SupportThrillOfTheKillPlayer": {
       "row_index": 1419,
@@ -26573,7 +27401,8 @@
       "effects": {
         "support_thrill_of_the_kill_buff_grant_%_added_lightning_damage": 25,
         "support_thrill_of_the_kill_buff_base_duration_ms": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportThrillOfTheKillPlayerTwo": {
       "row_index": 1420,
@@ -26625,7 +27454,8 @@
         "support_thrill_of_the_kill_buff_grant_%_added_lightning_damage": 25,
         "support_thrill_of_the_kill_buff_base_duration_ms": 8000,
         "support_thrill_of_the_kill_buff_shock_chance_+%": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportExposingCryPlayer": {
       "row_index": 1421,
@@ -26671,7 +27501,8 @@
       ],
       "effects": {
         "all_exposure_on_hit_for_duration_ms": 5000
-      }
+      },
+      "grants_skills": []
     },
     "SupportOpeningMovePlayer": {
       "row_index": 1422,
@@ -26715,7 +27546,8 @@
         "Hit",
         "Travel"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportExplosiveGrowthPlayer": {
       "row_index": 1423,
@@ -26766,7 +27598,17 @@
       "compatible_with": [
         "Plant"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredExplosiveGrowthPlayer",
+          "name": "Accelerated Growth (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredExplosiveGrowthAttackPlayer",
+          "name": "Accelerated Growth (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportExplosiveGrowthPlayerTwo": {
       "row_index": 1424,
@@ -26817,7 +27659,17 @@
       "compatible_with": [
         "Plant"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredExplosiveGrowthPlayerTwo",
+          "name": "Accelerated Growth (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredExplosiveGrowthAttackPlayerTwo",
+          "name": "Accelerated Growth (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportFanTheFlamesPlayer": {
       "row_index": 1425,
@@ -26872,7 +27724,17 @@
         "Hit",
         "Wind"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFanTheFlamesSpellPlayer",
+          "name": "Fan the Flames (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredFanTheFlamesPlayer",
+          "name": "Fan the Flames (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportFanTheFlamesPlayerTwo": {
       "row_index": 1426,
@@ -26927,7 +27789,17 @@
         "Hit",
         "Wind"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFanTheFlamesSpellPlayerTwo",
+          "name": "Fan the Flames (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredFanTheFlamesPlayerTwo",
+          "name": "Fan the Flames (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportDeadlyCurrentPlayer": {
       "row_index": 1427,
@@ -26980,7 +27852,17 @@
       ],
       "effects": {
         "support_%_chance_to_trigger_deadly_current_on_shock_or_electrocute": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredDeadlyCurrentPlayer",
+          "name": "Coursing Current (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredDeadlyCurrentAttackPlayer",
+          "name": "Coursing Current (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportPoisonSporesPlayer": {
       "row_index": 1428,
@@ -27041,7 +27923,13 @@
         "Hit",
         "Plant"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredPoisonSporesPustulePlayer",
+          "name": "Poison Pustule"
+        }
+      ]
     },
     "SupportDeadlyResolvePlayer": {
       "row_index": 1430,
@@ -27101,7 +27989,13 @@
         "dangerous_resolve_stack_duration_ms": 10000,
         "gain_dangerous_resolve_stack_per_X_ms_channeling": 1000,
         "dangerous_resolve_explosion_cooldown_ms": 300
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredDeadlyResolvePlayer",
+          "name": "Deadly Resolve"
+        }
+      ]
     },
     "SupportAdvancingStormPlayer": {
       "row_index": 1431,
@@ -27143,7 +28037,8 @@
       ],
       "effects": {
         "support_storm_base_movement_speed": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportEchoingCryPlayer": {
       "row_index": 1432,
@@ -27204,7 +28099,8 @@
         "skill_unusable_until_moved_X_distance": 100,
         "support_echoing_cry_warcry_monster_power_+%_final": -50,
         "support_echoing_cry_damage_+%_final": -40
-      }
+      },
+      "grants_skills": []
     },
     "SupportGorgePlayer": {
       "row_index": 1433,
@@ -27247,7 +28143,8 @@
       "effects": {
         "gain_X_life_flask_charges_on_using_corpse": 10,
         "gain_X_mana_flask_charges_on_using_corpse": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportEmpoweredSparksPlayer": {
       "row_index": 1434,
@@ -27296,7 +28193,13 @@
       ],
       "effects": {
         "support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use": 3
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredEmpoweredSparkPlayer",
+          "name": "Spark"
+        }
+      ]
     },
     "SupportEmpoweredSparksPlayerTwo": {
       "row_index": 1435,
@@ -27345,7 +28248,13 @@
       ],
       "effects": {
         "support_on_power_charge_gain_next_X_spells_trigger_charged_spark_on_use": 3
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredEmpoweredSparkPlayerTwo",
+          "name": "Spark"
+        }
+      ]
     },
     "SupportLunarBombardmentPlayer": {
       "row_index": 1511,
@@ -27394,7 +28303,13 @@
       ],
       "effects": {
         "support_on_frenzy_charge_gain_next_X_attacks_trigger_empowered_moonbeam_on_use": 1
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredLunarBombardmentPlayer",
+          "name": "Moonbeam"
+        }
+      ]
     },
     "SupportControlledHazardPlayer": {
       "row_index": 9421,
@@ -27436,7 +28351,8 @@
       ],
       "effects": {
         "hazards_cant_trigger_x_seconds_after_creation": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportBrittleArmourPlayer": {
       "row_index": 1436,
@@ -27480,7 +28396,8 @@
       ],
       "effects": {
         "freeze_applies_%_physical_damage_taken_as_armour_break": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportRendingApexPlayer": {
       "row_index": 1437,
@@ -27529,7 +28446,8 @@
       ],
       "effects": {
         "final_strike_apply_X_armour_break_on_hit": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportPracticalMagicPlayer": {
       "row_index": 1438,
@@ -27576,7 +28494,8 @@
       "effects": {
         "support_stunning_magic_grant_spell_damage_+%_final_buff_on_heavy_stunning": 15,
         "support_stunning_magic_buff_duration_ms": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportPracticalMagicPlayerTwo": {
       "row_index": 1439,
@@ -27623,7 +28542,8 @@
       "effects": {
         "support_stunning_magic_grant_spell_damage_+%_final_buff_on_heavy_stunning": 40,
         "support_stunning_magic_buff_duration_ms": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportBlazingCriticalPlayer": {
       "row_index": 1440,
@@ -27676,7 +28596,8 @@
       "effects": {
         "support_blazing_crits_gain_%_fire_damage_with_attacks_on_critical_hit": 15,
         "support_blazing_crits_base_duration_ms": 5000
-      }
+      },
+      "grants_skills": []
     },
     "SupportConcussiveSpellsPlayer": {
       "row_index": 1441,
@@ -27721,7 +28642,8 @@
         "Hit",
         "Spell"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportEternalMarkPlayer": {
       "row_index": 1442,
@@ -27761,7 +28683,8 @@
       "compatible_with": [
         "Mark"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportCatalysingElementsPlayer": {
       "row_index": 1443,
@@ -27814,7 +28737,17 @@
       "compatible_with": [
         "InteractsWithElementalGround"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredCatalysingDischargePlayer",
+          "name": "Catalysing Discharge (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredCatalysingDischargeAttackPlayer",
+          "name": "Catalysing Discharge (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportNovaProjectilesTwoPlayer": {
       "row_index": 9422,
@@ -27874,7 +28807,8 @@
       "effects": {
         "number_of_additional_projectiles": 6,
         "support_nova_projectiles_damage_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportChargedMarkPlayer": {
       "row_index": 1446,
@@ -27923,7 +28857,13 @@
       "compatible_with": [
         "Mark"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredChargedMarkPlayer",
+          "name": "TriggeredChargedMarkPlayer"
+        }
+      ]
     },
     "SupportMinionMeleeSplashPlayer": {
       "row_index": 1448,
@@ -27972,7 +28912,8 @@
         "CreatesMinion",
         "Strike"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportMinionMeleeSplashPlayerTwo": {
       "row_index": 1449,
@@ -28023,7 +28964,8 @@
       ],
       "effects": {
         "minion_skill_area_of_effect_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportHerDeclarationPlayer": {
       "row_index": 9512,
@@ -28072,7 +29014,8 @@
       ],
       "effects": {
         "support_mothers_declaration_intimidate_enemies_when_they_enter_your_presence_base_duration_ms": 4000
-      }
+      },
+      "grants_skills": []
     },
     "SupportPrototypeSeventeenPlayer": {
       "row_index": 9513,
@@ -28120,7 +29063,8 @@
       "effects": {
         "critical_strike_chance_+%_per_5_rage": 20,
         "lose_%_of_maximum_rage_on_dealing_critical_strike": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportSeraphsHeartPlayer": {
       "row_index": 9514,
@@ -28169,7 +29113,8 @@
       ],
       "effects": {
         "support_seraphs_heart_enemy_hits_%_chance_to_treat_all_resistances_as_90%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportUhtredsRitePlayer": {
       "row_index": 9516,
@@ -28218,7 +29163,8 @@
         "support_uhtreds_chalice_buff_on_skill_use_duration_ms_per_1000_ms_cooldown": 1000,
         "support_uhtreds_chalice_damage_+%_final_if_used_life_flask_in_past_8_seconds": 20,
         "base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportTrickstersShardPlayer": {
       "row_index": 9518,
@@ -28274,7 +29220,13 @@
       ],
       "effects": {
         "skill_used_by_fractured_mimic_spell_damage_+%_final": -50
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFracturedSelfPlayer",
+          "name": "Fragment Self"
+        }
+      ]
     },
     "ArbitersReachWardPlayer": {
       "row_index": 9519,
@@ -28327,7 +29279,8 @@
       ],
       "effects": {
         "support_mothers_ward_base_duration_ms": 6000
-      }
+      },
+      "grants_skills": []
     },
     "SupportTangMazusThuriblePlayer": {
       "row_index": 9520,
@@ -28374,7 +29327,8 @@
       "effects": {
         "companion_evasion_rating_+_per_10_summoner_evasion_rating": 4,
         "companion_deflection_rating_+_per_10_summoner_deflection_rating": 4
-      }
+      },
+      "grants_skills": []
     },
     "SupportEshsProwess": {
       "row_index": 9597,
@@ -28423,7 +29377,8 @@
       ],
       "effects": {
         "supported_lightning_skill_gem_level_+": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportBreachlordsRift": {
       "row_index": 9598,
@@ -28465,7 +29420,8 @@
       "compatible_with": [],
       "effects": {
         "support_break_%_armour_on_freeze_or_electrocute": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportBreachlordsAmalgam": {
       "row_index": 9599,
@@ -28529,7 +29485,8 @@
         "Lightning",
         "Projectile"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportVruunsAftermath": {
       "row_index": 9600,
@@ -28573,7 +29530,8 @@
       ],
       "effects": {
         "support_warcries_empower_x_additional_per_5_total_ice_crystals_or_fragments_destroyed": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportVruunsInevitability": {
       "row_index": 9601,
@@ -28632,7 +29590,8 @@
       "effects": {
         "area_of_effect_+%_per_combo_stack": 6,
         "skill_maximum_number_of_combo_stacks": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportUhtredsConstellation": {
       "row_index": 9602,
@@ -28682,7 +29641,8 @@
         "support_uhtred_damage_+%_final_per_different_cooldown_skill_in_last_8_seconds": 8,
         "added_cooldown_count_if_not_instant": 2,
         "base_cooldown_speed_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportMedvedsFelling": {
       "row_index": 9603,
@@ -28734,7 +29694,8 @@
         "support_medveds_felling_gain_x%_of_maximum_rage_on_melee_hit": 20,
         "support_medveds_felling_lose_x%_of_life_per_5_rage_on_skill_use": 1,
         "support_medveds_felling_attack_speed_+%_per_5_rage": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportVoranasSiege": {
       "row_index": 9604,
@@ -28789,7 +29750,8 @@
       "effects": {
         "base_skill_area_of_effect_+%": 35,
         "support_voranas_siege_hit_damage_+%_final_vs_isolated_enemies": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportStyrnsMountain": {
       "row_index": 9606,
@@ -28832,7 +29794,8 @@
       "effects": {
         "knights_legacy_non_active_blocking_melee_skill_damage_+%_final_to_grant_if_active_blocked_with_supported_skills_recently": 20,
         "support_knights_legacy_heavy_stun_threshold_+%_final_while_performing_action": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportStyrnsFerocity": {
       "row_index": 9607,
@@ -28883,7 +29846,8 @@
       "effects": {
         "support_knights_ferocity_crush_on_hit_ms": 8000,
         "crushed_target_%_physical_damage_taken_as_armour_break": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportKnightsAnthem": {
       "row_index": 9608,
@@ -28919,7 +29883,8 @@
       "add_skill_types": [],
       "exclude_skill_types": [],
       "compatible_with": [],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportCathasBrilliance": {
       "row_index": 9609,
@@ -28969,7 +29934,8 @@
         "minion_cathas_brilliance_blind_aura_radius": 20,
         "support_minions_ignite_for_%_max_life": 10,
         "infernal_legion_minion_burning_effect_radius": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportMorrigansInsight": {
       "row_index": 9610,
@@ -29028,7 +29994,13 @@
       ],
       "effects": {
         "support_morrigans_refuge_damage_+%_final_vs_frozen_enemies": 50
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredMorrigansInsightPlayer",
+          "name": "Nature's Exchange"
+        }
+      ]
     },
     "SupportTulsAvalanche": {
       "row_index": 9613,
@@ -29088,7 +30060,8 @@
         "base_maximum_seals_for_skill": 4,
         "skill_gain_seal_every_x_hits_blocked": 2,
         "skill_echoes_per_seal_broken": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportConcussiveRunesPlayer": {
       "row_index": 604,
@@ -29140,7 +30113,13 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "ConcussiveRunesPlayer",
+          "name": "Concussive Runes"
+        }
+      ]
     },
     "SupportRunicInfusionPlayer": {
       "row_index": 1450,
@@ -29191,7 +30170,8 @@
       "effects": {
         "base_ward_cost_+_%_of_maximum_ward": 20,
         "added_physical_damage_%_ward_cost": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportRuneforgedBladesPlayer": {
       "row_index": 1451,
@@ -29252,7 +30232,13 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredRuneforgedBladesPlayer",
+          "name": "Runeforged Blades"
+        }
+      ]
     },
     "SupportRunicExtractionPlayer": {
       "row_index": 1453,
@@ -29298,7 +30284,8 @@
         "create_verisium_remmant_on_kill_enemy_%": 35,
         "base_remnant_duration_ms": 8000,
         "base_skill_ward_cost_as_%_of_life_and_mana_cost": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportScouringFlamePlayer": {
       "row_index": 1456,
@@ -29341,7 +30328,8 @@
       "effects": {
         "support_scouring_flame_ignite_effect_+%_final": 50,
         "base_skill_ward_cost_as_%_of_life_and_mana_cost": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportFistOfKalguurPlayer": {
       "row_index": 1454,
@@ -29403,7 +30391,13 @@
         "base_number_of_runic_aftershocks_allowed": 1,
         "runic_boosted_attack_damage_%_gained_as_physical": 20,
         "support_slam_spend_%_supported_skill_cost_as_ward_for_runic_boost": 150
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredFistOfKalguurPlayer",
+          "name": "Fist of Kalguur"
+        }
+      ]
     },
     "SupportHealingRunesPlayer": {
       "row_index": 1457,
@@ -29452,7 +30446,8 @@
         "support_healing_runes_maximum_ward_spent_per_pulse_%": 10,
         "support_healing_runes_healing_pulse_interval_ms": 5000,
         "support_healing_runes_healing_per_ward_spent_%": 200
-      }
+      },
+      "grants_skills": []
     },
     "SupportOlrothsConvictionPlayer": {
       "row_index": 1458,
@@ -29497,7 +30492,8 @@
       "effects": {
         "base_ward_cost_+": 500,
         "support_empowers_x_additional_other_skills": 2
-      }
+      },
+      "grants_skills": []
     },
     "SupportOlrothsHubrisPlayer": {
       "row_index": 1459,
@@ -29552,7 +30548,8 @@
         "base_ward_cost_+_%_of_maximum_ward": 20,
         "added_physical_damage_%_ward_cost": 15,
         "added_cold_damage_%_ward_cost": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportOverpoweringFuryPlayer": {
       "row_index": 9696,
@@ -29608,7 +30605,8 @@
         "support_fury_buff_grant_%_added_physical_damage": 25,
         "support_fury_base_buff_duration": 5000,
         "support_fury_hit_damage_stun_multiplier_+%_final": -50
-      }
+      },
+      "grants_skills": []
     },
     "SupportSharpenedBladesPlayer": {
       "row_index": 1462,
@@ -29659,7 +30657,8 @@
         "sharpened_blades_gain_%_of_damage_as_physical_on_slicing": 10,
         "sharpened_blades_duration_ms": 8000,
         "sharpened_blades_max_stacks": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportBloodCoatingPlayer": {
       "row_index": 1463,
@@ -29706,7 +30705,8 @@
         "Melee",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportParryArmourBreakPlayer": {
       "row_index": 1464,
@@ -29748,7 +30748,8 @@
       ],
       "effects": {
         "apply_X_armour_break_to_targets_when_applying_parry_with_supported_skills": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportOpenWoundPlayer": {
       "row_index": 1465,
@@ -29793,7 +30794,8 @@
       ],
       "effects": {
         "support_physical_damage_taken_while_bleeding_+%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportOpenWoundPlayerTwo": {
       "row_index": 1508,
@@ -29839,7 +30841,8 @@
       "effects": {
         "support_physical_damage_taken_while_bleeding_+%": 15,
         "base_bleed_duration_+%": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportErodingSandsPlayer": {
       "row_index": 1466,
@@ -29881,7 +30884,8 @@
       ],
       "effects": {
         "support_sand_disk_break_X_armour_on_hit": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportVampirismPlayer": {
       "row_index": 1467,
@@ -29931,7 +30935,8 @@
       ],
       "effects": {
         "support_vampiric_strikes_empower_after_x_ms": 6000
-      }
+      },
+      "grants_skills": []
     },
     "SupportSandstormPlayer": {
       "row_index": 1468,
@@ -29973,7 +30978,8 @@
       ],
       "effects": {
         "sand_disk_non_skill_physical_damage_%_to_gain_as_lightning": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportWindBladesPlayer": {
       "row_index": 1469,
@@ -30022,7 +31028,8 @@
       ],
       "effects": {
         "apply_x_wind_blade_stacks_on_hit": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportBladeEruptionPlayer": {
       "row_index": 1470,
@@ -30085,7 +31092,13 @@
       "effects": {
         "support_trigger_buried_blade_on_hit_%": 5,
         "support_trigger_buried_blade_on_hit_base_minimum_interval_ms": 150
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBladePillarOnHitPlayer",
+          "name": "Buried Blade"
+        }
+      ]
     },
     "SupportOverchannelPlayer": {
       "row_index": 1471,
@@ -30134,7 +31147,13 @@
         "support_overflowing_channel_become_prepared_after_X_ms_of_channel_time": 1500,
         "support_overflowing_channel_damage_+%_final": 15,
         "overflowing_channel_support_area_of_effect_+%": 0
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredOverchannelPlayer",
+          "name": "TriggeredOverchannelPlayer"
+        }
+      ]
     },
     "SupportAncestralAdvantagePlayer": {
       "row_index": 1472,
@@ -30180,7 +31199,8 @@
         "ancestral_advantage_ancestrally_boost_next_X_attacks_on_consuming_parried": 1,
         "ancestral_advantage_cooldown_ms": 2000,
         "ancestral_advantage_duration_ms": 8000
-      }
+      },
+      "grants_skills": []
     },
     "SupportDefensiveStancePlayer": {
       "row_index": 1473,
@@ -30224,7 +31244,8 @@
         "entering_readied_stance_guard_duration_X_ms": 4000,
         "gain_%_of_maximum_life_as_guard_on_entering_readied_stance": 5,
         "gain_X_guard_on_entering_readied_stance": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportAdditionalRemnantPlayer": {
       "row_index": 1474,
@@ -30266,7 +31287,8 @@
       ],
       "effects": {
         "chance_%_to_create_additional_remnant": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportAdditionalRemnantTwoPlayer": {
       "row_index": 1475,
@@ -30308,7 +31330,8 @@
       ],
       "effects": {
         "chance_%_to_create_additional_remnant": 35
-      }
+      },
+      "grants_skills": []
     },
     "SupportImpendingDoomTwoPlayer": {
       "row_index": 1476,
@@ -30363,7 +31386,13 @@
       "effects": {
         "support_impending_doom_curse_duration_+%_final": -60,
         "vicious_hex_explosion_delay_ms_maximum": 400
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "DoomBlastPlayerTwo",
+          "name": "Doom Blast"
+        }
+      ]
     },
     "SupportImpalingBladePlayer": {
       "row_index": 1477,
@@ -30418,7 +31447,13 @@
       ],
       "effects": {
         "support_%_chance_to_trigger_forward_sword_on_attack_hit": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredImpalingBladePlayer",
+          "name": "Impaling Blade"
+        }
+      ]
     },
     "SupportAtmosphericManaPlayer": {
       "row_index": 1478,
@@ -30465,7 +31500,8 @@
       ],
       "effects": {
         "support_atmospheric_mana_spells_usable_without_mana_cost_for_X_ms_on_reaching_low_mana": 4000
-      }
+      },
+      "grants_skills": []
     },
     "SupportSpectralTwinshotPlayer": {
       "row_index": 1479,
@@ -30532,7 +31568,8 @@
         "support_spectral_arrows_base_duration_ms": 350,
         "support_spectral_arrows_delay_between_projectiles_ms": 100,
         "support_spectral_arrows_maximum_spectral_arrows": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportSpectralStaggershotPlayer": {
       "row_index": 1480,
@@ -30599,7 +31636,8 @@
         "support_spectral_arrows_base_duration_ms": 2000,
         "support_spectral_arrows_delay_between_projectiles_ms": 750,
         "support_spectral_arrows_maximum_spectral_arrows": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportDurabilityTwoPlayer": {
       "row_index": 1481,
@@ -30639,7 +31677,8 @@
       ],
       "effects": {
         "support_number_of_additional_uses_before_expiry": 3
-      }
+      },
+      "grants_skills": []
     },
     "SupportDecayPlayer": {
       "row_index": 1482,
@@ -30678,7 +31717,8 @@
       "effects": {
         "support_decay_decay_inflicted_+%_final": 100,
         "support_decay_damage_+%_final": -25
-      }
+      },
+      "grants_skills": []
     },
     "SupportHyrrisDrawPlayer": {
       "row_index": 1483,
@@ -30733,7 +31773,8 @@
         "terrain_arrow_attachment_chance_reduction_+%": 200,
         "support_scattershot_skill_speed_+%_final": -20,
         "support_multiple_arrows_projectile_speed_+%_final": -20
-      }
+      },
+      "grants_skills": []
     },
     "SupportOverchargeTwoPlayer": {
       "row_index": 1523,
@@ -30775,7 +31816,8 @@
       ],
       "effects": {
         "shock_effect_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPinnedPlayer": {
       "row_index": 1484,
@@ -30817,7 +31859,8 @@
       ],
       "effects": {
         "support_pinned_pin_duration_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportGloryOnKillPlayer": {
       "row_index": 1485,
@@ -30857,7 +31900,8 @@
       ],
       "effects": {
         "gain_X_glory_when_an_enemy_is_killed": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportBloodRagePlayer": {
       "row_index": 1486,
@@ -30904,7 +31948,8 @@
       ],
       "effects": {
         "gain_x_rage_on_hit_bleeding_enemy": 6
-      }
+      },
+      "grants_skills": []
     },
     "SupportWideStancePlayer": {
       "row_index": 1487,
@@ -30946,7 +31991,8 @@
       ],
       "effects": {
         "support_next_skill_used_from_readied_gains_area_of_effect_+%": 25
-      }
+      },
+      "grants_skills": []
     },
     "SupportReprievePlayer": {
       "row_index": 1489,
@@ -30993,7 +32039,13 @@
         "UsedByProxy"
       ],
       "compatible_with": [],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredReprievePlayer",
+          "name": "Reprieve"
+        }
+      ]
     },
     "SupportGougePlayer": {
       "row_index": 1492,
@@ -31053,7 +32105,13 @@
       ],
       "effects": {
         "support_%_chance_trigger_flesh_chunks_on_applying_bleed": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSupportGougePlayer",
+          "name": "Flesh Chunks"
+        }
+      ]
     },
     "SupportDismemberPlayer": {
       "row_index": 1493,
@@ -31113,7 +32171,13 @@
       ],
       "effects": {
         "support_%_chance_trigger_flesh_chunks_on_slice": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSupportDismemberPlayer",
+          "name": "Flesh Chunks"
+        }
+      ]
     },
     "SupportDismemberPlayerTwo": {
       "row_index": 1494,
@@ -31174,7 +32238,13 @@
       "effects": {
         "support_%_chance_trigger_flesh_chunks_on_slice": 100,
         "support_%_chance_trigger_flesh_chunks_on_windblade_stack_hit": 10
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSupportDismemberPlayer",
+          "name": "Flesh Chunks"
+        }
+      ]
     },
     "SupportGrowingStormsPlayer": {
       "row_index": 1495,
@@ -31222,7 +32292,8 @@
       "effects": {
         "skill_area_of_effect_+%_per_second_of_storm_current_lifetime_up_to_cap": 10,
         "skill_area_of_effect_+%_from_storm_current_lifetime_cap": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportPuppetMasterPlayer": {
       "row_index": 1496,
@@ -31269,7 +32340,8 @@
       ],
       "effects": {
         "support_puppet_master_surpassing_chance_%_to_gain_1_puppeteer_stack_when_one_of_your_minions_is_revived": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportPuppetMasterTwoPlayer": {
       "row_index": 1497,
@@ -31316,7 +32388,8 @@
       ],
       "effects": {
         "support_puppet_master_surpassing_chance_%_to_gain_1_puppeteer_stack_when_one_of_your_minions_is_revived": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportJaggedGroundThreePlayer": {
       "row_index": 1498,
@@ -31364,7 +32437,8 @@
       ],
       "effects": {
         "jagged_ground_enemy_damage_taken_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportEscalatingTotemsPlayer": {
       "row_index": 1499,
@@ -31406,7 +32480,8 @@
         "totem_skill_skill_speed_+%_per_second_of_totem_current_lifetime_up_to_cap": 5,
         "totem_skill_skill_speed_+%_from_totem_current_lifetime_cap": 20,
         "totem_duration_+%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportNgamahusFirePlayer": {
       "row_index": 1524,
@@ -31462,7 +32537,8 @@
       ],
       "effects": {
         "spells_consume_x_endurance_charges_to_become_ancestrally_boosted": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportAncestralInfernoPlayer": {
       "row_index": 1525,
@@ -31516,7 +32592,8 @@
       ],
       "effects": {
         "support_infernal_ancestors_spells_have_ancestral_boost_when_cast_interval_ms": 6000
-      }
+      },
+      "grants_skills": []
     },
     "SupportBloodNovaPlayer": {
       "row_index": 1526,
@@ -31572,7 +32649,13 @@
         "Attack",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBloodNovaPlayer",
+          "name": "Blood Nova"
+        }
+      ]
     },
     "SupportBreakingPinPlayer": {
       "row_index": 1527,
@@ -31614,7 +32697,8 @@
       ],
       "effects": {
         "pinned_enemies_take_X_armour_break_when_hit": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportSittingDuckPlayer": {
       "row_index": 1528,
@@ -31656,7 +32740,8 @@
       ],
       "effects": {
         "pinned_enemies_have_physical_damage_taken_+%": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportFontofAngerPlayer": {
       "row_index": 1500,
@@ -31703,7 +32788,8 @@
       "effects": {
         "allies_in_font_of_anger_radius_non_skill_base_all_damage_%_to_gain_as_fire_with_attacks": 15,
         "font_of_anger_radius": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportViridisLeadPlayer": {
       "row_index": 1529,
@@ -31748,7 +32834,8 @@
         "minion_critical_strike_chance_+%_per_recent_attack_crit_cap": 100,
         "minion_critical_strike_multiplier_+_per_recent_attack_crit_up_to_cap": 5,
         "minion_critical_strike_multiplier_+_per_recent_attack_crit_cap": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportInfernalEmpowermentPlayer": {
       "row_index": 1501,
@@ -31795,7 +32882,13 @@
       "compatible_with": [
         "EmpowersOtherSkill"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredInfernalEmpowermentExplosionPlayer",
+          "name": "Combust"
+        }
+      ]
     },
     "SupportQuenchPlayer": {
       "row_index": 1502,
@@ -31852,7 +32945,8 @@
         "support_chilly_blade_ground_effect_radius_+%_max": 200,
         "support_consume_X_frenzy_charge_to_create_chilled_ground_around_buried_blades": 1,
         "support_buried_blade_%_damage_to_gain_as_cold_when_consuming_frenzy_charges_for_chilled_ground": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportGalvanisingBladesPlayer": {
       "row_index": 1503,
@@ -31895,7 +32989,8 @@
       "effects": {
         "support_buried_blade_fountain_melee_weapon_damage_+%_final": 3,
         "buried_blade_damage_font_radius": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportGalvanisingBladesPlayerTwo": {
       "row_index": 1504,
@@ -31938,7 +33033,8 @@
       "effects": {
         "support_buried_blade_fountain_melee_weapon_damage_+%_final": 4,
         "buried_blade_damage_font_radius": 20
-      }
+      },
+      "grants_skills": []
     },
     "SupportLundarasGalePlayer": {
       "row_index": 9762,
@@ -31995,7 +33091,13 @@
       ],
       "effects": {
         "support_lundaras_gale_base_repeat_interval_ms": 2500
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredLundarasGalePlayer",
+          "name": "Gale"
+        }
+      ]
     },
     "SupportImpalingBladePlayerTwo": {
       "row_index": 1506,
@@ -32050,7 +33152,13 @@
       ],
       "effects": {
         "support_%_chance_to_trigger_forward_sword_on_attack_hit": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredImpalingBladePlayerTwo",
+          "name": "Impaling Blade"
+        }
+      ]
     },
     "SupportImpalingBladePlayerThree": {
       "row_index": 1507,
@@ -32105,7 +33213,13 @@
       ],
       "effects": {
         "support_%_chance_to_trigger_forward_sword_on_attack_hit": 100
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredImpalingBladePlayerThree",
+          "name": "Impaling Blade"
+        }
+      ]
     },
     "SupportSplinteringIcePlayer": {
       "row_index": 1509,
@@ -32160,7 +33274,17 @@
       ],
       "effects": {
         "support_frozen_fragments_create_ice_fragment_every_X_life_lost": 10
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSupportSplinteringIceIceFragmentSpellPlayer",
+          "name": "Ice Fragments (<<support_context_spell>>)"
+        },
+        {
+          "effect_id": "TriggeredSupportSplinteringIceIceFragmentAttackPlayer",
+          "name": "Ice Fragments (<<support_context_attack>>)"
+        }
+      ]
     },
     "SupportProlongedElectrocutionPlayer": {
       "row_index": 1510,
@@ -32203,7 +33327,8 @@
       "effects": {
         "active_skill_electrocute_duration_+%_final": 25,
         "jolt_lightning_damage_taken_+%_per_stack": 5
-      }
+      },
+      "grants_skills": []
     },
     "SupportPlannedFusePlayer": {
       "row_index": 1514,
@@ -32251,7 +33376,8 @@
       "effects": {
         "base_grenade_limit": 4,
         "support_long_fuse_detonation_damage_+%_final": 40
-      }
+      },
+      "grants_skills": []
     },
     "SupportBeguilingShadesPlayer": {
       "row_index": 1516,
@@ -32291,7 +33417,8 @@
       ],
       "effects": {
         "support_sacrificial_shades_detection_immunity_ms": 1000
-      }
+      },
+      "grants_skills": []
     },
     "SupportVolatileShadesPlayer": {
       "row_index": 1515,
@@ -32338,7 +33465,13 @@
       "compatible_with": [
         "CreatesShades"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredVolatileShadesExplosionPlayer",
+          "name": "Shade Explosion"
+        }
+      ]
     },
     "SupportResilientShadesPlayer": {
       "row_index": 1517,
@@ -32378,7 +33511,8 @@
       ],
       "effects": {
         "support_shade_maximum_life_+%_final": 50
-      }
+      },
+      "grants_skills": []
     },
     "SupportResilientShadesPlayerTwo": {
       "row_index": 1518,
@@ -32419,7 +33553,8 @@
       "effects": {
         "support_shade_maximum_life_+%_final": 50,
         "support_shade_all_elemental_resistance_%": 30
-      }
+      },
+      "grants_skills": []
     },
     "SupportExcisionPlayer": {
       "row_index": 1520,
@@ -32466,7 +33601,8 @@
       ],
       "effects": {
         "extract_up_to_X_additional_impale_stacks_on_hit": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportConcealPlayer": {
       "row_index": 1521,
@@ -32506,7 +33642,8 @@
       ],
       "effects": {
         "support_enter_shadow_gain_darkness_on_entering_stealth": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportSevirasMalicePlayer": {
       "row_index": 1522,
@@ -32558,7 +33695,8 @@
       ],
       "effects": {
         "consume_freeze_on_hit_to_inflict_corrupted_blood_%_damage_dealt": 60
-      }
+      },
+      "grants_skills": []
     },
     "SupportBoneSpirePlayer": {
       "row_index": 1530,
@@ -32609,7 +33747,13 @@
       "compatible_with": [
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredBoneSpirePlayer",
+          "name": "Bone Spire"
+        }
+      ]
     },
     "SupportExplosiveRetreatPlayer": {
       "row_index": 1531,
@@ -32662,7 +33806,13 @@
       "compatible_with": [
         "GrantsStealth"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredExplosiveRetreatPlayer",
+          "name": "Escape Bomb"
+        }
+      ]
     },
     "SupportSevirasWrathPlayer": {
       "row_index": 1532,
@@ -32713,7 +33863,13 @@
       ],
       "effects": {
         "support_on_endurance_charge_gain_next_X_attacks_trigger_seviras_wrath_beam_on_use": 1
-      }
+      },
+      "grants_skills": [
+        {
+          "effect_id": "TriggeredSevirasWrathBeamPlayer",
+          "name": "Bloodmoon Beam"
+        }
+      ]
     },
     "SupportSoleraisSpitePlayer": {
       "row_index": 1534,
@@ -32778,7 +33934,13 @@
         "Spell",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "SoleraisSpiteOrbPlayer",
+          "name": "Solerai's Sun"
+        }
+      ]
     },
     "SupportStunforgedPlayer": {
       "row_index": 1536,
@@ -32829,7 +33991,8 @@
         "support_stunforged_gain_X_forged_in_flame_on_striking_rare_anvil_enemy": 2,
         "support_stunforged_gain_X_forged_in_flame_on_striking_unique_anvil_enemy": 3,
         "support_stunforged_forged_in_flame_base_gain_cooldown_ms": 500
-      }
+      },
+      "grants_skills": []
     },
     "SupportMultiTrapPlayer": {
       "row_index": 1538,
@@ -32872,7 +34035,8 @@
       "effects": {
         "base_number_of_additional_traps_to_attempt_to_throw": 1,
         "support_clustertrap_damage_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportCalculatedTrapsPlayer": {
       "row_index": 1537,
@@ -32916,7 +34080,8 @@
       ],
       "effects": {
         "support_trap_damage_+%_final": 15
-      }
+      },
+      "grants_skills": []
     },
     "SupportSevirasHungerPlayer": {
       "row_index": 1539,
@@ -32968,7 +34133,8 @@
       ],
       "effects": {
         "gain_corrupted_blood_%_maximum_life_on_hit": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportFrenzyOnDismemberPlayer": {
       "row_index": 1540,
@@ -33019,7 +34185,8 @@
       ],
       "effects": {
         "support_gain_X_frenzy_charges_on_dismembering_killing_blow": 1
-      }
+      },
+      "grants_skills": []
     },
     "SupportDeathsFuryPlayer": {
       "row_index": 1533,
@@ -33059,7 +34226,8 @@
       ],
       "effects": {
         "support_deaths_fury_gain_x%_of_darkness_consumed_as_rage": 100
-      }
+      },
+      "grants_skills": []
     },
     "SupportDarkTorturePlayer": {
       "row_index": 1535,
@@ -33107,7 +34275,8 @@
       "effects": {
         "support_dark_torture_darkness_cost": 30,
         "skill_count_as_consuming_darkness_amount_+%_final": -30
-      }
+      },
+      "grants_skills": []
     },
     "SupportChainReactionPlayer": {
       "row_index": 1541,
@@ -33152,7 +34321,8 @@
       "effects": {
         "support_chain_reaction_damage_+%_final": -25,
         "support_chain_reaction_damage_+%_final_per_trap_in_stealth_trigger_sequence": 10
-      }
+      },
+      "grants_skills": []
     },
     "SupportCloudOfVipersPlayer": {
       "row_index": 1542,
@@ -33207,7 +34377,17 @@
       "compatible_with": [
         "CreatesGasCloud"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": [
+        {
+          "effect_id": "CloudOfVipersAttackPlayer",
+          "name": "Cloud of Vipers (<<support_context_attack>>)"
+        },
+        {
+          "effect_id": "CloudOfVipersSpellPlayer",
+          "name": "Cloud of Vipers (<<support_context_spell>>)"
+        }
+      ]
     },
     "SupportSkitterbotsPlayer": {
       "row_index": 1544,
@@ -33252,7 +34432,8 @@
       "effects": {
         "trap_detonation_radius_+%": -60,
         "throw_trap_target_distance_override": 14
-      }
+      },
+      "grants_skills": []
     },
     "SupportSandCoatedPlayer": {
       "row_index": 1545,
@@ -33299,7 +34480,8 @@
         "Melee",
         "Hit"
       ],
-      "effects": {}
+      "effects": {},
+      "grants_skills": []
     },
     "SupportDeatheaterPlayer": {
       "row_index": 1519,
@@ -33342,7 +34524,8 @@
         "support_deatheater_corpse_search_radius": 50,
         "support_deatheater_recover_%_maximum_life_per_corpse": 1,
         "support_deatheater_recover_%_maximum_mana_per_corpse": 1
-      }
+      },
+      "grants_skills": []
     }
   }
 }

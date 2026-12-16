@@ -77,9 +77,11 @@ LAYOUTS: Dict[str, tuple] = {
         {
             "id": (0, "str"),
             "constant_stats": (40, "list_key"),
+            "label_type": (8, "key"),
             "constant_stat_values": (56, "list_i32"),
             "base_effectiveness": (72, "f32"),
             "incremental_effectiveness": (76, "f32"),
+            "damage_incremental_effectiveness": (80, "f32"),
         },
     ),
     "grantedeffectstatsetsperlevel": (
@@ -98,6 +100,9 @@ LAYOUTS: Dict[str, tuple] = {
             "float_stats": (92, "list_key"),
             "additional_boolean_stats": (76, "list_key"),
             "additional_stats": (124, "list_key"),
+            # Attack damage effectiveness: PoB's baseMultiplier = value/10000 + 1
+            # (Export/Scripts/skills.lua @ 76a451c47). Ice Shot L1 -500 -> 0.95.
+            "base_multiplier": (176, "i32"),
         },
     ),
     "gemtags": (64, {"id": (0, "str"), "name": (8, "str")}),
@@ -115,7 +120,43 @@ LAYOUTS: Dict[str, tuple] = {
             "add_types": (34, "list_key"),
             "exclude_types": (50, "list_key"),
             "cast_time": (76, "i32"),
+            "active_skill": (80, "key"),
             "stat_set": (169, "key"),
+            "additional_stat_sets": (185, "list_key"),
+        },
+    ),
+    "grantedeffectsperlevel": (
+        120,
+        {
+            "granted_effect": (0, "key"),
+            "level": (16, "i32"),
+            "cooldown": (28, "i32"),
+            # % more/less attack speed for the skill; PoB applies
+            # AttackRate * (1 + value/100) (Modules/CalcOffence.lua @ 76a451c47).
+            "attack_speed_multiplier": (56, "i32"),
+            "attack_time": (80, "i32"),
+        },
+    ),
+    "activeskills": (
+        348,
+        {
+            "id": (0, "str"),
+            "display_name": (8, "str"),
+            "description": (16, "str"),
+            "skill_types": (64, "list_key"),
+        },
+    ),
+    "grantedeffectlabels": (19, {"id": (0, "str"), "label": (8, "str")}),
+    "modgrantedskills": (32, {"mod": (0, "key"), "skill_gem": (16, "key")}),
+    "iteminherentskills": (33, {"base_item_type": (0, "key"), "skills": (16, "list_key")}),
+    "mods": (693, {"id": (0, "str")}),
+    "passiveskills": (
+        500,
+        {
+            "id": (0, "str"),
+            "node_id": (48, "u16"),
+            "name": (50, "str"),
+            "granted_skill": (305, "key"),
         },
     ),
 }
@@ -153,6 +194,8 @@ class Datc64Table:
         d = self.data
         if kind == "i32":
             return struct.unpack_from("<i", d, b)[0]
+        if kind == "u16":
+            return struct.unpack_from("<H", d, b)[0]
         if kind == "f32":
             return struct.unpack_from("<f", d, b)[0]
         if kind == "bool":
@@ -242,6 +285,174 @@ class SkillGemTables:
             levels = by_set.get(ge["stat_set"]) if ge["stat_set"] is not None else None
             if levels:
                 out[ge["id"]] = levels
+        return out
+
+    def skill_effects(self) -> Dict[str, dict]:
+        """Identity, stat sets and per-level values of every granted effect.
+
+        Game files only. Joins grantedeffects -> activeskills (display name,
+        description, skill types), -> grantedeffectstatsets (primary set then
+        AdditionalStatSets, with labels and effectiveness), and per level
+        grantedeffectstatsetsperlevel (crit, base damage, attack base
+        multiplier per stat set) plus grantedeffectsperlevel (cooldown,
+        attack speed multiplier, attack time). Zero / empty values are
+        omitted so the output stays small.
+
+        Returns {effect_id: {"row", "id", "is_support", "active_skill_id",
+        "name", "description", "skill_types", "cast_time", "stat_sets": [...],
+        "levels": {gem_level: {..., "sets": {set_index: {...}}}}}}.
+        """
+        ge = self._rows("grantedeffects")
+        acts = self._rows("activeskills")
+        types = [r["id"] for r in self._rows("activeskilltype")]
+        stats = [r["id"] for r in self._rows("stats")]
+        labels = self._rows("grantedeffectlabels")
+        sets = self._rows("grantedeffectstatsets")
+
+        per_set: Dict[int, Dict[int, dict]] = {}
+        for r in self._rows("grantedeffectstatsetsperlevel"):
+            if r["stat_set"] is None:
+                continue
+            entry: Dict[str, object] = {}
+            damage = {
+                stats[k]: v
+                for k, v in zip(r["float_stats"], r["base_resolved_values"])
+                if k < len(stats) and DAMAGE_STAT_RE.search(stats[k])
+            }
+            if damage:
+                entry["base_damage"] = damage
+            if 0 < r["crit_chance"] <= 10000:
+                entry["crit_chance"] = r["crit_chance"] / 100
+            if r["base_multiplier"]:
+                entry["base_multiplier"] = round(r["base_multiplier"] / 10000 + 1, 4)
+            if entry:
+                per_set.setdefault(r["stat_set"], {})[r["gem_level"]] = entry
+
+        per_level: Dict[int, Dict[int, dict]] = {}
+        for r in self._rows("grantedeffectsperlevel"):
+            if r["granted_effect"] is None:
+                continue
+            entry = {}
+            if r["cooldown"]:
+                entry["cooldown"] = r["cooldown"] / 1000
+            if r["attack_speed_multiplier"]:
+                entry["attack_speed_multiplier"] = r["attack_speed_multiplier"]
+            if r["attack_time"]:
+                entry["attack_time_ms"] = r["attack_time"]
+            per_level.setdefault(r["granted_effect"], {})[r["level"]] = entry
+
+        out: Dict[str, dict] = {}
+        for i, g in enumerate(ge):
+            act = acts[g["active_skill"]] if g["active_skill"] is not None else None
+            name = act["display_name"] if act else ""
+            set_ids = ([g["stat_set"]] if g["stat_set"] is not None else []) + list(
+                g["additional_stat_sets"]
+            )
+            stat_sets = []
+            levels: Dict[int, dict] = {lvl: dict(v) for lvl, v in per_level.get(i, {}).items()}
+            for n, sid in enumerate(set_ids, start=1):
+                if sid >= len(sets):
+                    continue
+                ss = sets[sid]
+                lt = ss["label_type"]
+                label = labels[lt]["label"] if lt is not None and lt < len(labels) else ""
+                stat_sets.append(
+                    {
+                        "index": n,
+                        "id": ss["id"],
+                        # PoB labels an unlabelled set with the skill name.
+                        "label": label or name or None,
+                        "base_effectiveness": round(ss["base_effectiveness"], 4),
+                        "incremental_effectiveness": round(ss["incremental_effectiveness"], 4),
+                        "damage_incremental_effectiveness": round(
+                            ss["damage_incremental_effectiveness"], 4
+                        ),
+                        "constant_stats": {
+                            stats[k]: v
+                            for k, v in zip(ss["constant_stats"], ss["constant_stat_values"])
+                            if k < len(stats)
+                        },
+                    }
+                )
+                for lvl, v in per_set.get(sid, {}).items():
+                    levels.setdefault(lvl, {}).setdefault("sets", {})[n] = v
+            out[g["id"]] = {
+                "row": i,
+                "id": g["id"],
+                "is_support": g["is_support"],
+                "active_skill_id": act["id"] if act else None,
+                "name": name,
+                "description": act["description"] if act else "",
+                "skill_types": (
+                    [types[k] for k in act["skill_types"] if k < len(types)] if act else []
+                ),
+                "cast_time": g["cast_time"] / 1000 if g["cast_time"] else None,
+                "stat_sets": stat_sets,
+                "levels": {lvl: levels[lvl] for lvl in sorted(levels)},
+            }
+        return out
+
+    def granted_skill_sources(self) -> Dict[str, List[dict]]:
+        """Where each granted effect comes from, other than its own gem.
+
+        {effect_id: [source, ...]} with source "type" one of:
+          support  - a support gem's GemEffects.AdditionalGrantedEffects
+                     (Doedre's Undoing -> Dark Consequences)
+          gem      - an active gem's AdditionalGrantedEffects (a secondary
+                     skill, e.g. a totem's or a minion's command skill)
+          passive  - passiveskills.GrantedSkill (ascendancy notables)
+          item_mod - modgrantedskills Mod -> SkillGem (unique item mods)
+          base_item - iteminherentskills BaseItemType -> SkillGems
+        The last three point at a skill gem; every effect of that gem is
+        credited. Gems named [DNT...] / [UNUSED...] are skipped.
+        """
+        gems = self.gems()
+        by_row = {g.skillgem_row: g for g in gems}
+        out: Dict[str, List[dict]] = {}
+
+        def add(effect_id: Optional[str], src: dict) -> None:
+            if effect_id and src not in out.setdefault(effect_id, []):
+                out[effect_id].append(src)
+
+        def gem_effects(row: Optional[int]) -> List[str]:
+            g = by_row.get(row) if row is not None else None
+            return [e["granted_effect_id"] for e in g.effects] if g else []
+
+        for g in gems:
+            if not g.name or g.name.startswith("[") or not g.effects:
+                continue
+            for e in g.effects:
+                for extra in e["additional_granted_effect_ids"]:
+                    add(extra, {"type": "support" if g.is_support else "gem", "name": g.name})
+
+        for p in self._rows("passiveskills"):
+            for eid in gem_effects(p["granted_skill"]):
+                add(
+                    eid,
+                    {
+                        "type": "passive",
+                        "name": p["name"],
+                        "passive_id": p["id"],
+                        "node_id": p["node_id"],
+                    },
+                )
+
+        mods = self.table("mods")
+        for r in self._rows("modgrantedskills"):
+            if r["mod"] is None or r["mod"] >= mods.row_count:
+                continue
+            mod_id = mods.read(r["mod"], 0, "str")
+            for eid in gem_effects(r["skill_gem"]):
+                add(eid, {"type": "item_mod", "mod_id": mod_id})
+
+        bit = self.table("baseitemtypes")
+        for r in self._rows("iteminherentskills"):
+            if r["base_item_type"] is None or r["base_item_type"] >= bit.row_count:
+                continue
+            base_name = bit.read(r["base_item_type"], 32, "str")
+            for sg in r["skills"]:
+                for eid in gem_effects(sg):
+                    add(eid, {"type": "base_item", "name": base_name})
         return out
 
     def gems(self) -> List[GemRecord]:

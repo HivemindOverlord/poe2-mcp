@@ -189,7 +189,10 @@ SPELL_GEM_FIELDS = {
     "standard": [
         "name",
         "element",
+        "gem_type",
+        "granted_by",
         "base_multiplier",
+        "attack_speed_multiplier",
         "base_hit_min",
         "base_hit_max",
         "average_hit",

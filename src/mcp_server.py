@@ -54,7 +54,12 @@ try:
     from .data.fresh_data_provider import get_fresh_data_provider
     from .data.item_search import format_search_results
     from .data.item_search import search_items as search_canonical_items
-    from .data.skill_damage import get_base_damage
+    from .data.skill_damage import (
+        get_base_damage,
+        level_key,
+        load_granted_skills,
+        parse_base_damage,
+    )
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .optimizer.gear_optimizer import GearOptimizer
@@ -107,7 +112,12 @@ except ImportError:
     from src.data.fresh_data_provider import get_fresh_data_provider
     from src.data.item_search import format_search_results
     from src.data.item_search import search_items as search_canonical_items
-    from src.data.skill_damage import get_base_damage
+    from src.data.skill_damage import (
+        get_base_damage,
+        level_key,
+        load_granted_skills,
+        parse_base_damage,
+    )
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.optimizer.gear_optimizer import GearOptimizer
@@ -735,7 +745,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="inspect_spell_gem",
-                    description="Get complete data for a spell gem including tags, base damage, cast time, mana/spirit cost.",
+                    description="Get complete data for an active skill: spell, attack, or a skill granted by a support, item or ascendancy (e.g. Dark Consequences, Doom Blast). Shows tags, per-level base damage (hits and damage over time for every stat set), attack damage effectiveness and attack speed, cast time, cost, and what grants the skill.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -745,6 +755,12 @@ class PoE2BuildOptimizerMCP:
                             },
                             "name": {"type": "string", "description": "Alias for spell_name"},
                             "gem_name": {"type": "string", "description": "Alias for spell_name"},
+                            "level": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 40,
+                                "description": "Show this gem level only (default: levels 1, 10 and 20)",
+                            },
                         },
                     },
                 ),
@@ -771,10 +787,20 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="list_all_spells",
-                    description="List all spell gems with optional filtering by element, tags, damage.",
+                    description="List all spell gems with optional filtering by element, tags, damage. Set include_granted to add skills granted by supports, items and ascendancies (labelled with their source), and gem_types to list attacks or other skill kinds.",
                     inputSchema={
                         "type": "object",
                         "properties": {
+                            "include_granted": {
+                                "type": "boolean",
+                                "default": False,
+                                "description": "Also list gemless granted skills (support-, item- and ascendancy-granted), each labelled with its source",
+                            },
+                            "gem_types": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": "Skill kinds to list (default ['Spell']); e.g. ['Attack'], ['Spell', 'Attack', 'Minion']",
+                            },
                             "filter_element": {
                                 "type": "string",
                                 "enum": ["fire", "cold", "lightning", "physical", "chaos"],
@@ -5657,6 +5683,16 @@ Consider:
                         response += f"- {formatted_name}: {effect_value}\n"
                 response += "\n"
 
+            # Skills this support grants (gemeffects.AdditionalGrantedEffects)
+            grants = support_data.get("grants_skills") or []
+            if grants:
+                response += "**Grants Skill**:\n"
+                for g in grants:
+                    response += f"- {g.get('name')} (`{g.get('effect_id')}`)\n"
+                response += (
+                    "  _Look these up with ``inspect_spell_gem`` for base damage per level._\n\n"
+                )
+
             # Compatibility
             req_tags = support_data.get("compatible_with", [])
             if req_tags:
@@ -5709,6 +5745,22 @@ Consider:
                         type="text", text="Error: spell_name (or alias: name, gem_name) is required"
                     )
                 ]
+            requested_level = args.get("level")
+            if requested_level is not None:
+                try:
+                    requested_level = int(requested_level)
+                except (TypeError, ValueError):
+                    return [
+                        types.TextContent(
+                            type="text", text="Error: level must be an integer from 1 to 40"
+                        )
+                    ]
+                if not 1 <= requested_level <= 40:
+                    return [
+                        types.TextContent(
+                            type="text", text="Error: level must be an integer from 1 to 40"
+                        )
+                    ]
 
             # --- Tier 1: try the fresh 0.5 dataset ---
             new_dataset_file = (
@@ -5726,12 +5778,20 @@ Consider:
             if new_dataset_file.exists():
                 with open(new_dataset_file, "r", encoding="utf-8") as f:
                     new_data = json.load(f)
-                gems = new_data.get("skill_gems", [])
+                # Gem records plus gemless granted skills (support-, item- and
+                # ascendancy-granted: Dark Consequences, Doom Blast, ...).
+                gems = new_data.get("skill_gems", []) + [
+                    {**g, "variant_id": g.get("effect_id")} for g in load_granted_skills()
+                ]
                 ranked = rank_name_matches(
                     spell_name,
                     gems,
                     name_of=lambda g: g.get("name") or "",
-                    ids_of=lambda g: (g.get("variant_id") or "", g.get("gem_id") or ""),
+                    ids_of=lambda g: (
+                        g.get("variant_id") or "",
+                        g.get("gem_id") or "",
+                        (g.get("granted_effect") or {}).get("effect_id") or "",
+                    ),
                 )
                 # Prefer non-support records: inspect_spell_gem is for active
                 # skills, and support gems share words with them.
@@ -5764,19 +5824,34 @@ Consider:
                             entry["spiritReservationFlat"] = lvl["spirit_reservation_flat"]
                         if "reservation_flat" in lvl:
                             entry["reservationFlat"] = lvl["reservation_flat"]
+                        # Game-file values (extract_gems_datc64_v3.py overlay)
+                        for src_key, dst_key in (
+                            ("base_damage", "baseDamage"),
+                            ("stat_set_damage", "statSetDamage"),
+                            ("base_multiplier", "baseMultiplier"),
+                            ("stat_set_base_multiplier", "statSetBaseMultiplier"),
+                            ("attack_speed_multiplier", "attackSpeedMultiplier"),
+                            ("attack_time_ms", "attackTimeMs"),
+                        ):
+                            if src_key in lvl:
+                                entry[dst_key] = lvl[src_key]
+                        if "costs" in lvl and isinstance(lvl["costs"], dict):
+                            entry["cost"] = dict(lvl["costs"])
                         normalized_levels[lvl_key] = entry
                     normalized_stat_sets = []
                     for ss in ge.get("stat_sets") or []:
-                        normalized_stat_sets.append(
-                            {
-                                "label": ss.get("label"),
-                                "baseEffectiveness": ss.get("base_effectiveness"),
-                                "incrementalEffectiveness": ss.get("incremental_effectiveness"),
-                            }
-                        )
+                        nss = {
+                            "label": ss.get("label"),
+                            "baseEffectiveness": ss.get("base_effectiveness"),
+                            "incrementalEffectiveness": ss.get("incremental_effectiveness"),
+                        }
+                        if ss.get("constant_stats"):
+                            nss["constantStats"] = [[k, v] for k, v in ss["constant_stats"].items()]
+                        normalized_stat_sets.append(nss)
+                    is_granted = gem.get("gem_type") == "Granted"
                     spell_data = {
                         "name": gem.get("name"),
-                        "description": None,  # not in v1 schema
+                        "description": gem.get("description"),
                         "skillTypes": ge.get("skill_types") or [],
                         "castTime": ge.get("cast_time"),
                         "levels": normalized_levels,
@@ -5794,6 +5869,9 @@ Consider:
                             "tag_string": gem.get("tag_string"),
                             "additional_stat_sets": gem.get("additional_stat_sets") or [],
                             "effect_id": ge.get("effect_id"),
+                            "granted_by": gem.get("granted_by") or [],
+                            "granted_skill_kind": gem.get("granted_skill_kind"),
+                            "is_granted": is_granted,
                         },
                     }
                     spell_id = gem.get("gem_id") or gem.get("variant_id")
@@ -5810,8 +5888,16 @@ Consider:
                             pass
                     data_source_note = (
                         f"**Data Source**: data/game/skill_gems/skill_gems.json "
-                        f"(PoB2 origin/dev @ {commit_ref}, extracted {extracted_at})\n"
+                        f"(PoB2 origin/dev @ {commit_ref}, extracted {extracted_at}; "
+                        f"per-level costs, damage, crit, attack multipliers and stat sets "
+                        f"from the game's .datc64 files)\n"
                     )
+                    if is_granted:
+                        data_source_note = (
+                            "**Data Source**: data/game/skill_gems/granted_skills.json "
+                            "(game .datc64 files: grantedeffects, activeskills, "
+                            "grantedeffectstatsetsperlevel)\n"
+                        )
 
             # --- Tier 2: fall back to legacy pob_complete_skills.json ---
             if spell_data is None:
@@ -5968,7 +6054,18 @@ Consider:
 
             # Gem metadata block — only from new dataset (Gems.lua-sourced)
             extras = spell_data.get("_new_dataset_extras")
-            if extras:
+            if extras and extras.get("granted_by"):
+                response += self._format_granted_by(extras["granted_by"], extras.get("is_granted"))
+            if extras and extras.get("is_granted"):
+                response += "**Granted Skill** (no gem of its own; game .datc64 data):\n"
+                if extras.get("granted_skill_kind"):
+                    response += f"  - Kind: {extras['granted_skill_kind']}\n"
+                if extras.get("effect_id"):
+                    response += f"  - Granted Effect: {extras['effect_id']}\n"
+                response += (
+                    "  - Level: follows the granting gem/item; no level requirement of its own\n\n"
+                )
+            elif extras:
                 response += "**Gem Metadata** (PoB2 Gems.lua):\n"
                 if extras.get("gem_type"):
                     response += f"  - Gem Type: {extras['gem_type']}\n"
@@ -6006,22 +6103,50 @@ Consider:
             if spell_data.get("castTime"):
                 response += f"**Cast Time**: {spell_data['castTime']}s\n\n"
 
-            # Per-level stats (show L1, L10, L20)
+            # Per-level stats (requested level, else L1, L10, L20)
             levels = spell_data.get("levels", {})
+            shown_levels: List[str] = []
             if levels:
+                wanted = [requested_level] if requested_level else [1, 10, 20]
+                for lvl in wanted:
+                    k = level_key(levels, lvl)
+                    if k is not None and k not in shown_levels:
+                        shown_levels.append(k)
+                if requested_level and str(requested_level) not in levels:
+                    response += (
+                        f"> Level {requested_level} is not in the data; "
+                        f"showing level {shown_levels[0] if shown_levels else 'none'}.\n\n"
+                    )
+            if levels and shown_levels:
                 response += "**Per-Level Stats**:\n"
-                for level_key in ["1", "10", "20"]:
-                    if level_key in levels:
-                        level_data = levels[level_key]
-                        response += f"\nLevel {level_key}:\n"
+                for level_key_str in shown_levels:
+                    if level_key_str in levels:
+                        level_data = levels[level_key_str]
+                        response += f"\nLevel {level_key_str}:\n"
 
                         # Level requirement
                         if "levelRequirement" in level_data:
                             response += f"  - Level Requirement: {level_data['levelRequirement']}\n"
 
-                        # Base multiplier
+                        # Attack damage effectiveness (game file; PoB baseMultiplier)
                         if "baseMultiplier" in level_data:
-                            response += f"  - Base Multiplier: {level_data['baseMultiplier']:.2f}\n"
+                            bm = float(level_data["baseMultiplier"])
+                            response += (
+                                f"  - Attack Damage: {bm * 100:.0f}% of base "
+                                f"(base multiplier {bm:.2f})\n"
+                            )
+                        if "attackSpeedMultiplier" in level_data:
+                            asm = level_data["attackSpeedMultiplier"]
+                            response += (
+                                f"  - Attack Speed: {abs(asm)}% "
+                                f"{'more' if asm > 0 else 'less'} "
+                                f"(attack speed multiplier {asm:+d}%)\n"
+                            )
+                        if "attackTimeMs" in level_data:
+                            response += (
+                                f"  - Attack Time: {level_data['attackTimeMs'] / 1000:.2f}s\n"
+                            )
+                        response += self._format_level_damage(level_data, spell_data)
 
                         # Mana/resource cost
                         if "cost" in level_data:
@@ -6103,19 +6228,29 @@ Consider:
                     v2_levels = stat_set.get("levels") or []
                     if v2_stats_list and v2_levels:
                         response += f"  - Per-Level Scaling Stats:\n"
-                        # Sample levels 1 / 10 / 20 (lua 1-indexed -> py 0/9/19)
-                        sample_indices = [(1, 0), (10, 9), (20, 19)]
+                        sample_levels = [requested_level] if requested_level else [1, 10, 20]
+
+                        def _level_entry(game_level: int):
+                            # v2 keeps levels as a list (index = level - 1); the
+                            # legacy file keeps a dict with string keys. Indexing
+                            # the dict with an int raised KeyError ("Error: 0"
+                            # for Doom Blast / Plague Burst).
+                            if isinstance(v2_levels, dict):
+                                return v2_levels.get(str(game_level))
+                            if 0 < game_level <= len(v2_levels):
+                                return v2_levels[game_level - 1]
+                            return None
+
                         for stat_idx, stat_name in enumerate(v2_stats_list[:6]):
                             samples: List[str] = []
                             # Each level entry is a dict {"1": val, "2": val, ...}
                             # where the string-keyed positional index maps to the
                             # stats[] list position (1-indexed).
                             stat_key = str(stat_idx + 1)
-                            for game_level, idx in sample_indices:
-                                if idx < len(v2_levels):
-                                    entry = v2_levels[idx]
-                                    if isinstance(entry, dict) and stat_key in entry:
-                                        samples.append(f"L{game_level}={entry[stat_key]}")
+                            for game_level in sample_levels:
+                                entry = _level_entry(game_level)
+                                if isinstance(entry, dict) and stat_key in entry:
+                                    samples.append(f"L{game_level}={entry[stat_key]}")
                             if samples:
                                 response += f"    - {stat_name}: " + ", ".join(samples) + "\n"
                             else:
@@ -6139,8 +6274,16 @@ Consider:
 
             # Provenance banner: source already in data_source_note above,
             # but make the tier explicit + add the data-version stamp.
+            is_granted_record = bool(
+                (spell_data.get("_new_dataset_extras") or {}).get("is_granted")
+            )
             response += "\n" + format_provenance(
-                CANONICAL, source="data/game/skill_gems/skill_gems.json"
+                CANONICAL,
+                source=(
+                    "data/game/skill_gems/granted_skills.json"
+                    if is_granted_record
+                    else "data/game/skill_gems/skill_gems.json"
+                ),
             )
             return [types.TextContent(type="text", text=response)]
 
@@ -6300,6 +6443,10 @@ Consider:
             offset = args.get("offset", 0)
             detail = args.get("detail", "standard")
             output_format = args.get("format", "markdown")
+            include_granted = bool(args.get("include_granted", False))
+            gem_types = {
+                str(t).lower() for t in (args.get("gem_types") or ["Spell"]) if str(t).strip()
+            } or {"spell"}
 
             all_spells = []
 
@@ -6314,8 +6461,13 @@ Consider:
                 # Active-spell selection: gem_type == 'Spell' (PoB2's own categorization).
                 # This is intentionally narrower than the old "any gem with cast_time" —
                 # it matches the dataset's authoritative Gems.lua classification.
-                for gem in new_data.get("skill_gems", []):
-                    if gem.get("gem_type") != "Spell":
+                candidates = list(new_data.get("skill_gems", []))
+                if include_granted:
+                    candidates += load_granted_skills()
+                for gem in candidates:
+                    is_granted = gem.get("gem_type") == "Granted"
+                    kind = gem.get("granted_skill_kind") if is_granted else gem.get("gem_type")
+                    if (kind or "").lower() not in gem_types:
                         continue
                     ge = gem.get("granted_effect") or {}
                     skill_types = ge.get("skill_types") or []
@@ -6335,8 +6487,10 @@ Consider:
                         continue
 
                     levels = ge.get("levels") or {}
-                    # Pick the highest available level (20 is the typical PoB cap)
-                    lvl20 = levels.get("20") or levels.get("1") or {}
+                    # Level 20, else the highest level below it (granted skills
+                    # can have fewer levels).
+                    k20 = level_key(levels, 20)
+                    lvl20 = (levels.get(k20) if k20 else None) or levels.get("1") or {}
                     cost = lvl20.get("cost") or {}
                     # v1 schema: cost is {type: 'Mana', value: N}
                     mana_cost = cost.get("value", 0) if cost.get("type") == "Mana" else 0
@@ -6352,13 +6506,22 @@ Consider:
                     if min_damage is not None and avg_hit < min_damage:
                         continue
 
+                    granted_by = [
+                        self._describe_granted_source(src) for src in gem.get("granted_by") or []
+                    ]
                     all_spells.append(
                         {
                             "name": gem.get("name"),
-                            "id": gem.get("gem_id") or gem.get("variant_id"),
+                            "id": gem.get("gem_id")
+                            or gem.get("variant_id")
+                            or gem.get("effect_id"),
+                            "gem_type": "Granted" if is_granted else gem.get("gem_type"),
+                            "granted_by": granted_by,
                             "element": element,
                             "tags": skill_types,
-                            "base_multiplier": 0,  # not in v1 schema
+                            # Attack damage effectiveness at level 20 (game file)
+                            "base_multiplier": lvl20.get("base_multiplier", 0) or 0,
+                            "attack_speed_multiplier": lvl20.get("attack_speed_multiplier", 0),
                             "base_hit_min": sum(lo for lo, _ in dmg.hit.values()) if dmg else 0,
                             "base_hit_max": sum(hi for _, hi in dmg.hit.values()) if dmg else 0,
                             "average_hit": round(avg_hit, 1),
@@ -6472,7 +6635,7 @@ Consider:
                 response = format_list_response(
                     filtered,
                     meta,
-                    "Spell Gems",
+                    "Spell Gems" if gem_types == {"spell"} and not include_granted else "Skills",
                     item_formatter=lambda s: self._format_spell_item(s, detail),
                 )
                 if sort_by in ("dps", "base_damage"):
@@ -6490,6 +6653,86 @@ Consider:
         except Exception as e:
             logger.error(f"Error listing spells: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    @staticmethod
+    def _describe_granted_source(src: dict) -> str:
+        """One granted_by entry as text, e.g. "Doedre's Undoing (support gem)"."""
+        kind = src.get("type")
+        if kind == "support":
+            return f"{src.get('name')} (support gem)"
+        if kind == "gem":
+            return f"{src.get('name')} (skill gem)"
+        if kind == "passive":
+            return f"{src.get('name')} (passive / ascendancy node {src.get('node_id')})"
+        if kind == "item_mod":
+            uniques = src.get("uniques") or []
+            if uniques:
+                return f"{', '.join(uniques)} (unique item mod {src.get('mod_id')})"
+            return f"item mod {src.get('mod_id')}"
+        if kind == "base_item":
+            return f"{src.get('name')} (base item)"
+        return str(src.get("name") or src)
+
+    def _format_granted_by(self, sources: List[dict], is_granted: bool) -> str:
+        """The "Granted By" lines of inspect_spell_gem."""
+        lines = [f"  - {self._describe_granted_source(s)}" for s in sources]
+        text = "**Granted By**:\n" + "\n".join(lines) + "\n"
+        if any(s.get("uniques_source") for s in sources):
+            text += (
+                "  _Unique names come from PoB Export mod membership (the game client "
+                "does not ship the unique-to-mod link)._\n"
+            )
+        if is_granted:
+            text += (
+                "  _This skill has no gem of its own: socket or equip the source above "
+                "to get it._\n"
+            )
+        return text + "\n"
+
+    @staticmethod
+    def _format_level_damage(level_data: dict, spell_data: dict) -> str:
+        """Base damage of one level: stat set 1 hits/DoT, then later stat sets.
+
+        Game-file values (grantedeffectstatsetsperlevel.datc64). DoT is shown
+        per second (the file stores damage per minute).
+        """
+        labels = [
+            (ss.get("label") or f"Set {i + 1}")
+            for i, ss in enumerate(spell_data.get("statSets") or [])
+            if isinstance(ss, dict)
+        ]
+
+        def describe(base_damage: dict) -> str:
+            dmg = parse_base_damage("", 0, base_damage or {})
+            parts = [
+                f"{dtype.title()} {lo:,}-{hi:,}" for dtype, (lo, hi) in sorted(dmg.hit.items())
+            ]
+            parts += [
+                f"{dtype.title()} {dps:,.1f}/s over time"
+                for dtype, dps in sorted(dmg.dot_per_second.items())
+            ]
+            return ", ".join(parts)
+
+        out = ""
+        primary = describe(level_data.get("baseDamage") or {})
+        if primary:
+            label = labels[0] if labels else "Set 1"
+            out += f"  - Base Damage ({label}): {primary}\n"
+        for idx, dmg in sorted(
+            (level_data.get("statSetDamage") or {}).items(), key=lambda kv: int(kv[0])
+        ):
+            text = describe(dmg)
+            if text:
+                n = int(idx)
+                label = labels[n - 1] if 0 < n <= len(labels) else f"Set {n}"
+                out += f"  - Base Damage ({label}): {text}\n"
+        for idx, bm in sorted(
+            (level_data.get("statSetBaseMultiplier") or {}).items(), key=lambda kv: int(kv[0])
+        ):
+            n = int(idx)
+            label = labels[n - 1] if 0 < n <= len(labels) else f"Set {n}"
+            out += f"  - Attack Damage ({label}): {float(bm) * 100:.0f}% of base\n"
+        return out
 
     def _format_spell_item(self, spell: dict, detail: str) -> str:
         """Format a single spell gem for markdown output."""
@@ -6519,10 +6762,16 @@ Consider:
         mana_str = f"{spell.get('mana_cost', 0)}" if spell.get("mana_cost", 0) > 0 else "N/A"
 
         result = f"**{spell.get('name', 'Unknown')}** ({spell.get('element', 'Physical')})\n"
+        if spell.get("gem_type") == "Granted":
+            result += f"  Granted skill (no gem) - from: {'; '.join(spell.get('granted_by') or []) or '?'}\n"
+        elif spell.get("granted_by"):
+            result += f"  Also granted by: {'; '.join(spell['granted_by'])}\n"
         if mult_str is None:
             result += f"  Cast: {cast_str}, Mana: {mana_str}\n" + damage_line
         else:
-            result += f"  Base Mult: {mult_str}, Cast: {cast_str}, Mana: {mana_str}\n"
+            asm = spell.get("attack_speed_multiplier") or 0
+            asm_str = f", Attack Speed: {asm:+d}%" if asm else ""
+            result += f"  Base Mult: {mult_str}{asm_str}, Cast: {cast_str}, Mana: {mana_str}\n"
         if spell.get("tags"):
             result += f"  Tags: {', '.join(spell['tags'][:4])}\n"
         result += "\n"

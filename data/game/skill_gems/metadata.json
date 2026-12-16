@@ -37,8 +37,8 @@
     "src/Data/Skills/other.lua": 334,
     "src/Data/Skills/spectre.lua": 258
   },
-  "bytes": 7659229,
-  "sha256": "b42bbe06be5f50ebff8136cc3408aeb477d6b5fb92e1a10e4414f9d16d153fa6",
+  "bytes": 7865689,
+  "sha256": "ec32fdcf695eb92b43cfa1aa2c4a99970184b12725a3a9a95be897c66fb51403",
   "schema_notes": [
     "schema_version=1. One record per gem (joined view): Gems.lua metadata + matched Skills/*.lua granted_effect.",
     "granted_effect MAY be null when grantedEffectId is missing or doesn't appear in any Skills file (e.g. UI-only gems, legacy entries).",
@@ -50,14 +50,34 @@
   "data_policy": "Extracted from the upstream PathOfBuilding-PoE2 community repo (open-source). No third-party wiki / scraped data.",
   "datc64_overlay": {
     "extractor": "scripts/extract_gems_datc64_v3.py",
-    "applied_at": "2026-12-15T22:26:58Z",
+    "applied_at": "2026-12-16T03:04:46Z",
     "fields": [
       "granted_effect.levels[*].level_requirement",
       "granted_effect.levels[*].cost / costs",
       "granted_effect.levels[*].spirit_reservation_flat",
       "granted_effect.levels[*].crit_chance",
-      "granted_effect.levels[*].base_damage (added; not in PoB's v1 view)"
+      "granted_effect.levels[*].base_damage (added; not in PoB's v1 view)",
+      "granted_effect.levels[*].base_multiplier / attack_speed_multiplier / attack_time_ms",
+      "granted_effect.levels[*].stat_set_damage / stat_set_base_multiplier (stat sets after the first)",
+      "granted_effect.stat_sets (replaced: game-file labels, effectiveness, constant stats)",
+      "granted_by (support / gem / passive / item sources)"
     ],
+    "detail_reconciliation": {
+      "base_multiplier": {
+        "match": 12764
+      },
+      "attack_speed": {
+        "match": 4777
+      },
+      "cooldown": {
+        "match": 7646
+      },
+      "set_damage": {
+        "match": 4880,
+        "pob_multiplier_form": 11,
+        "mismatch": 2
+      }
+    },
     "damage_reconciliation": {
       "damage": {
         "match": 9960,
@@ -69,7 +89,7 @@
       }
     },
     "records_overlaid": 1244,
-    "levels_changed_vs_pob": 3080,
+    "levels_changed_vs_pob": 0,
     "oracle_reconciliation": {
       "cost": {
         "gem_pct": 100.0,
