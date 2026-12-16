@@ -1175,6 +1175,77 @@ end
 -- the rest of the build, e.g. corpse-generating skills, intact). Lets the MCP
 -- swap support gems and measure the delta without clearing the whole build.
 -- params.gems = list of { name, level, quality }.
+-- Per-gem state PoB keeps on a gem instance that a gem swap must not lose:
+-- the chosen stat set (e.g. Essence Drain's DoT set is index 2; a fresh gem
+-- defaults to 1, the hit), skill part / stage / mine counts, minion choices
+-- and corruption (corruptLevel adds gem levels). Copied by nameSpec from the
+-- gem the group held before the swap.
+local KEPT_GEM_FIELDS = {
+    "statSet", "statSetCalcs", "skillPart", "skillPartCalcs",
+    "skillStageCount", "skillStageCountCalcs", "skillMineCount", "skillMineCountCalcs",
+    "skillMinion", "skillMinionCalcs", "skillMinionItemSet", "skillMinionItemSetCalcs",
+    "skillMinionSkill", "skillMinionSkillCalcs",
+    "skillMinionSkillStatSetIndexLookup", "skillMinionSkillStatSetIndexLookupCalcs",
+    "corrupted", "corruptLevel",
+}
+
+local function gemIsSupport(gem)
+    local effect = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
+    return effect ~= nil and effect.support == true
+end
+
+-- Build a gem instance from a request entry, carrying over the kept state of
+-- an existing gem with the same name (unless keep_state == false).
+local function newGemFrom(g, previous, keepState)
+    local gem = {
+        nameSpec = g.name,
+        level = g.level or 20,
+        quality = g.quality or 0,
+        enabled = true,
+        count = 1,
+        enableGlobal1 = true,
+        enableGlobal2 = true,
+    }
+    local old = keepState ~= false and previous[g.name] or nil
+    if old then
+        for _, field in ipairs(KEPT_GEM_FIELDS) do
+            if old[field] ~= nil then gem[field] = old[field] end
+        end
+    end
+    if g.corrupt_level ~= nil then
+        gem.corruptLevel = g.corrupt_level
+        gem.corrupted = g.corrupt_level ~= 0 or gem.corrupted
+    end
+    return gem
+end
+
+local function previousByName(group)
+    local previous = {}
+    for _, gem in ipairs(group.gemList or {}) do
+        if gem.nameSpec and previous[gem.nameSpec] == nil then previous[gem.nameSpec] = gem end
+    end
+    return previous
+end
+
+local function resolvedGems(group)
+    local resolved = {}
+    for _, gem in ipairs(group.gemList) do
+        table.insert(resolved, {
+            name = gem.nameSpec,
+            level = gem.level,
+            quality = gem.quality,
+            corrupt_level = gem.corruptLevel,
+            support = gemIsSupport(gem),
+            valid = gem.gemData ~= nil or gem.grantedEffect ~= nil
+        })
+    end
+    return resolved
+end
+
+-- Replace a socket group's gems in place. Gems that were already in the group
+-- keep their per-gem state (stat set, skill part, corruption...); pass
+-- keep_state = false to reset it. params: { index, gems = [{name, level,
+-- quality, corrupt_level?}], keep_state? }
 function MCPCommands.set_group_gems(params)
     local b = getActiveBuild()
     if not b or not b.skillsTab then return nil, "No build/skillsTab" end
@@ -1182,34 +1253,46 @@ function MCPCommands.set_group_gems(params)
     if not group then return nil, "Invalid group index: " .. tostring(params.index) end
     if type(params.gems) ~= "table" then return nil, "Missing 'gems' list" end
 
+    local previous = previousByName(group)
     local newGems = {}
     for _, g in ipairs(params.gems) do
-        table.insert(newGems, {
-            nameSpec = g.name,
-            level = g.level or 20,
-            quality = g.quality or 0,
-            enabled = true,
-            count = 1,
-            enableGlobal1 = true,
-            enableGlobal2 = true,
-        })
+        table.insert(newGems, newGemFrom(g, previous, params.keep_state))
     end
     group.gemList = newGems
     b.skillsTab:ProcessSocketGroup(group)
     b.buildFlag = true
     triggerUpdate()
-
     -- Report what actually resolved (so the caller can detect bad gem names)
-    local resolved = {}
-    for _, gem in ipairs(group.gemList) do
-        table.insert(resolved, {
-            name = gem.nameSpec,
-            level = gem.level,
-            quality = gem.quality,
-            valid = gem.gemData ~= nil or gem.grantedEffect ~= nil
-        })
+    return { success = true, index = params.index, gems = resolvedGems(group) }
+end
+
+-- Replace only the SUPPORT gems of a group. Active gems, including skills an
+-- item grants (a weapon's Dagger Stab has no gem to rebuild by name), stay
+-- exactly as they are. params: { index, supports = [{name, level, quality}] }
+function MCPCommands.set_group_supports(params)
+    local b = getActiveBuild()
+    if not b or not b.skillsTab then return nil, "No build/skillsTab" end
+    local group = b.skillsTab.socketGroupList[params.index]
+    if not group then return nil, "Invalid group index: " .. tostring(params.index) end
+    if type(params.supports) ~= "table" then return nil, "Missing 'supports' list" end
+
+    local previous = previousByName(group)
+    local newGems = {}
+    for _, gem in ipairs(group.gemList or {}) do
+        -- Keep real actives (gem data or an item-granted effect). A gem PoB
+        -- could not resolve has neither; it is dropped, or every unknown
+        -- support name a caller tries would pile up in the group.
+        local resolved = gem.gemData ~= nil or gem.grantedEffect ~= nil
+        if resolved and not gemIsSupport(gem) then table.insert(newGems, gem) end
     end
-    return { success = true, index = params.index, gems = resolved }
+    for _, g in ipairs(params.supports) do
+        table.insert(newGems, newGemFrom(g, previous, params.keep_state))
+    end
+    group.gemList = newGems
+    b.skillsTab:ProcessSocketGroup(group)
+    b.buildFlag = true
+    triggerUpdate()
+    return { success = true, index = params.index, gems = resolvedGems(group) }
 end
 
 -- Set a configTab input by key (e.g. corpse life / enemy settings for Detonate

@@ -20,7 +20,7 @@ MCPConfig.LOG_COMMANDS = true -- Log received commands to console
 MCPConfig.AUTO_START = true   -- Start server automatically on PoB launch
 
 -- Version info
-MCPConfig.VERSION = "1.2.0"
+MCPConfig.VERSION = "1.3.0"
 MCPConfig.MIN_POB_VERSION = "2.0.0"
 
 return MCPConfig

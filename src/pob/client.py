@@ -586,6 +586,20 @@ class PoBClient:
         """
         return self._send_command("set_group_gems", {"index": index, "gems": gems})
 
+    def set_group_supports(self, index: int, supports: list) -> Dict[str, Any]:
+        """
+        Replace only a socket group's support gems (addon 1.3.0+).
+
+        Active gems stay as they are, including skills an item grants, which
+        set_group_gems cannot rebuild by name. Supports already in the group
+        keep their per-gem state.
+
+        Args:
+            index: PoB's live socket group index (1-based)
+            supports: list of {"name": str, "level": int, "quality": int}
+        """
+        return self._send_command("set_group_supports", {"index": index, "supports": supports})
+
     def set_character_level(self, level: int) -> Dict[str, Any]:
         """Set the character level (controls the passive-point budget)."""
         return self._send_command("set_character_level", {"level": level})
