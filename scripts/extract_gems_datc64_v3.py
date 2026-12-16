@@ -588,12 +588,39 @@ def overlay_effect_details(
     return counts
 
 
+def align_later_sets(game_sets: List[dict], pob_sets: List[dict]) -> Dict[int, int]:
+    """PoB stat-set index (2..) -> game stat-set index, matched by label.
+
+    PoB drops the game's "Hidden" sets and can reorder the rest (Perforate:
+    game Strikes/Hidden/Hidden/Drill/..., PoB Strikes/Drill/...), so a
+    positional comparison pairs the wrong sets. Each game set is used once;
+    a PoB set whose label has no game counterpart is left out.
+    """
+    free = [(ss["index"], ss.get("label")) for ss in game_sets if ss.get("index", 0) > 1]
+    out: Dict[int, int] = {}
+    for pob_idx, ss in enumerate(pob_sets[1:], start=2):
+        label = ss.get("label")
+        for j, (gidx, glabel) in enumerate(free):
+            if label and glabel == label:
+                out[pob_idx] = gidx
+                del free[j]
+                break
+    return out
+
+
 def reconcile_details(effects: Dict[str, dict], v2_skills: dict) -> Dict[str, Any]:
     """Compare attack base multiplier, attack speed multiplier, cooldown and
-    later-stat-set damage against the PoB oracle (skill_gems_v2.json)."""
+    later-stat-set damage / base multiplier against the PoB oracle
+    (skill_gems_v2.json). Later sets are paired by label (align_later_sets)."""
     out = {
         k: collections.Counter()
-        for k in ("base_multiplier", "attack_speed", "cooldown", "set_damage")
+        for k in (
+            "base_multiplier",
+            "attack_speed",
+            "cooldown",
+            "set_damage",
+            "set_base_multiplier",
+        )
     }
     mismatches: List[tuple] = []
     for eid, e in effects.items():
@@ -617,13 +644,24 @@ def reconcile_details(effects: Dict[str, dict], v2_skills: dict) -> Dict[str, An
                 if not ok:
                     mismatches.append((key, eid, n, pv, gv))
         sets = rec.get("statSets") or []
-        for idx, ss in enumerate(sets[1:], start=2):
+        aligned = align_later_sets(e["stat_sets"], sets)
+        for pob_idx, ss in enumerate(sets[1:], start=2):
+            idx = aligned.get(pob_idx)
+            if idx is None:
+                continue
             names = ss.get("stats") or []
             plevels = ss.get("levels")
             if not isinstance(plevels, list):
                 continue
             for n, pl in enumerate(plevels, start=1):
                 gset = ((e["levels"].get(n) or {}).get("sets") or {}).get(idx) or {}
+                if isinstance(pl, dict):
+                    pv, gv = pl.get("baseMultiplier"), gset.get("base_multiplier")
+                    if pv is not None or gv is not None:
+                        ok = pv is not None and gv is not None and abs(pv - gv) < 1e-6
+                        out["set_base_multiplier"]["match" if ok else "mismatch"] += 1
+                        if not ok:
+                            mismatches.append(("set_base_multiplier", eid, n, pv, gv))
                 for stat, gv in (gset.get("base_damage") or {}).items():
                     if stat not in names or not isinstance(pl, dict):
                         continue

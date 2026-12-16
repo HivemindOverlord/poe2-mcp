@@ -127,6 +127,18 @@ def test_resolve_sources_names_uniques_and_labels_them(v3):
     assert "uniques" not in srcs[0], "input must not be mutated"
 
 
+def test_align_later_sets_pairs_by_label_not_position(v3):
+    """PoB drops the game's Hidden sets and can reorder the rest."""
+    game = [
+        {"index": 1, "label": "Strikes"},
+        {"index": 2, "label": "Hidden"},
+        {"index": 3, "label": "Final"},
+        {"index": 4, "label": "Spirits"},
+    ]
+    pob = [{"label": "Strikes"}, {"label": "Spirits"}, {"label": "Final"}, {"label": "PoB-only"}]
+    assert v3.align_later_sets(game, pob) == {2: 4, 3: 3}
+
+
 def test_level_key_falls_back_to_highest_below():
     levels = {"1": {}, "2": {}, "5": {}}
     assert level_key(levels, 2) == "2"
@@ -317,6 +329,18 @@ async def test_list_all_spells_granted_option(mcp):
     assert "**Ice Shot**" in attacks
 
 
+@pytest.mark.asyncio
+async def test_list_all_spells_rejects_unknown_kind_and_never_falls_back(mcp):
+    bad = await _text(mcp._handle_list_all_spells({"gem_types": ["NotAKind"]}))
+    assert bad.startswith("Error: unknown gem_types") and "Attack" in bad
+    # Filters that match nothing give an empty canonical list, not the legacy
+    # file (which ignores gem_types / include_granted).
+    none = await _text(
+        mcp._handle_list_all_spells({"gem_types": ["Attack"], "min_damage": 10**9, "limit": 5})
+    )
+    assert "(0 of 0)" in none and not none.startswith("Error")
+
+
 # --------------------------------------------------------------------------
 # Raw table decode + oracle reconciliation
 # --------------------------------------------------------------------------
@@ -345,9 +369,11 @@ def test_details_reconcile_with_pob_oracle(tables, v3):
     v2 = json.loads((SKILL_GEMS / "skill_gems_v2.json").read_text(encoding="utf-8"))["skills"]
     rec = v3.reconcile_details(tables.skill_effects(), v2)
     summary = rec["summary"]
-    for key in ("base_multiplier", "attack_speed", "cooldown"):
+    for key in ("base_multiplier", "attack_speed", "cooldown", "set_base_multiplier"):
         assert summary[key].get("mismatch", 0) == 0, (key, rec["mismatches"][:5])
     # Known: one Djinn minion skill (FireRuneFireDjinn, 2 values) where PoB 1.0
     # stores 0 for a later-set damage value. No player skill differs.
     bad = {m[1] for m in rec["mismatches"] if m[0] == "set_damage"}
     assert bad <= {"FireRuneFireDjinn"}
+    # Later sets are paired by label, so Hidden-set skills (Perforate) count.
+    assert summary["set_base_multiplier"]["match"] > 6000

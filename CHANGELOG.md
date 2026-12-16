@@ -32,7 +32,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Fix `inspect_spell_gem` returning `Error: 0` for Doom Blast and Plague Burst (dict-shaped stat-set levels were indexed with integers)
 * Add a `level` argument to `inspect_spell_gem`
 * Show base damage for every stat set in `inspect_spell_gem`, with damage over time per second (Essence Drain's 455/s DoT at level 20 was hidden), and show attack damage effectiveness and attack speed per level for attacks
-* Add `include_granted` and `gem_types` to `list_all_spells`: list granted skills labelled with their source, and list attacks or other skill kinds. Attacks show their level-20 base multiplier and attack speed
+* Add `include_granted` and `gem_types` to `list_all_spells`: list granted skills labelled with their source, and list attacks or other skill kinds. Attacks show their level-20 base multiplier and attack speed. An unknown `gem_types` value returns an error listing the known kinds, and filters that match nothing no longer fall back to the legacy skill file
 * Show the skill a support grants in `inspect_support_gem` (`grants_skills`)
 
 --- Docker ---
@@ -54,7 +54,7 @@ Format based on Path of Building changelog style, adapted for MCP tooling.
 * Add per-level `base_damage` and game-sourced `crit_chance` to `skill_gems.json`, read from `grantedeffectstatsetsperlevel.datc64` (newly decoded columns: crit @20, resolved values @28, float stats @92). Reconciled against the PoB oracle: 9,960 values match, 277 are PoB's monster-level multiplier form, 2 differ (a monster Fireball), and no player skill differs. Crit chance matches 4,281/4,281
 * Add `data/game/skill_gems/granted_skills.json`: 258 gemless granted skills from the game files (`grantedeffects`, `activeskills`, `gemeffects.AdditionalGrantedEffects`, `passiveskills.GrantedSkill`, `modgrantedskills`, `iteminherentskills`), with per-level base damage, crit, cost and cooldown. Damage matches the PoB oracle 3,560/3,560 and crit 1,327/1,327
 * Add `granted_by` to 301 `skill_gems.json` records (item-, ascendancy- and base-item-granted skills) and `grants_skills` to every `support_gems.json` record
-* Add per-level `base_multiplier`, `attack_speed_multiplier`, `attack_time_ms`, `stat_set_damage` and `stat_set_base_multiplier` to `skill_gems.json` from `grantedeffectstatsetsperlevel` @176 and `grantedeffectsperlevel` @56/@80. Reconciled against the PoB oracle: base multiplier 12,764/12,764, attack speed 4,777/4,777, cooldown 7,646/7,646, later-stat-set damage 4,880 match, 11 PoB multiplier form, 2 differ (one Djinn minion skill)
+* Add per-level `base_multiplier`, `attack_speed_multiplier`, `attack_time_ms`, `stat_set_damage` and `stat_set_base_multiplier` to `skill_gems.json` from `grantedeffectstatsetsperlevel` @176 and `grantedeffectsperlevel` @56/@80. Reconciled against the PoB oracle: base multiplier 12,764/12,764, later-stat-set base multiplier 6,184/6,184, attack speed 4,777/4,777, cooldown 7,646/7,646, later-stat-set damage 4,960 match, 11 PoB multiplier form, 2 differ (one Djinn minion skill). Later stat sets are paired with PoB's by label, since PoB drops the game's Hidden sets
 * Replace `skill_gems.json` `stat_sets` with game-file stat sets (labels, effectiveness, constant stats). The PoB-Lua extractor had emitted `{index: N}` placeholders that hid every stat set after the first
 
 --- Knowledge ---

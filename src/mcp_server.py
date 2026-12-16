@@ -5690,7 +5690,7 @@ Consider:
                 for g in grants:
                     response += f"- {g.get('name')} (`{g.get('effect_id')}`)\n"
                 response += (
-                    "  _Look these up with ``inspect_spell_gem`` for base damage per level._\n\n"
+                    "  _Look these up with `inspect_spell_gem` for base damage per level._\n\n"
                 )
 
             # Compatibility
@@ -6449,6 +6449,7 @@ Consider:
             } or {"spell"}
 
             all_spells = []
+            canonical_records = 0
 
             # --- Tier 1: prefer the fresh 0.5 dataset ---
             new_dataset_file = (
@@ -6462,8 +6463,29 @@ Consider:
                 # This is intentionally narrower than the old "any gem with cast_time" —
                 # it matches the dataset's authoritative Gems.lua classification.
                 candidates = list(new_data.get("skill_gems", []))
+                canonical_records = len(candidates)
                 if include_granted:
                     candidates += load_granted_skills()
+                known_kinds = {
+                    (
+                        g.get("granted_skill_kind")
+                        if g.get("gem_type") == "Granted"
+                        else g.get("gem_type")
+                    )
+                    or ""
+                    for g in candidates
+                } - {""}
+                unknown = gem_types - {k.lower() for k in known_kinds}
+                if unknown:
+                    return [
+                        types.TextContent(
+                            type="text",
+                            text=(
+                                f"Error: unknown gem_types {sorted(unknown)}. "
+                                f"Known: {', '.join(sorted(known_kinds))}"
+                            ),
+                        )
+                    ]
                 for gem in candidates:
                     is_granted = gem.get("gem_type") == "Granted"
                     kind = gem.get("granted_skill_kind") if is_granted else gem.get("gem_type")
@@ -6536,8 +6558,10 @@ Consider:
                         }
                     )
 
-            # --- Tier 2: legacy fallback if new dataset missing or empty ---
-            if not all_spells:
+            # --- Tier 2: legacy fallback if the new dataset is missing or empty.
+            # Not when its filters simply matched nothing: the legacy file
+            # ignores gem_types / include_granted and would return the wrong set.
+            if not canonical_records:
                 pob_skills_file = Path(__file__).parent.parent / "data" / "pob_complete_skills.json"
 
                 if not pob_skills_file.exists():

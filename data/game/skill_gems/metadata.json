@@ -50,7 +50,7 @@
   "data_policy": "Extracted from the upstream PathOfBuilding-PoE2 community repo (open-source). No third-party wiki / scraped data.",
   "datc64_overlay": {
     "extractor": "scripts/extract_gems_datc64_v3.py",
-    "applied_at": "2026-12-16T03:04:46Z",
+    "applied_at": "2026-12-16T03:30:20Z",
     "fields": [
       "granted_effect.levels[*].level_requirement",
       "granted_effect.levels[*].cost / costs",
@@ -73,9 +73,12 @@
         "match": 7646
       },
       "set_damage": {
-        "match": 4880,
+        "match": 4960,
         "pob_multiplier_form": 11,
         "mismatch": 2
+      },
+      "set_base_multiplier": {
+        "match": 6184
       }
     },
     "damage_reconciliation": {
