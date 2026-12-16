@@ -186,6 +186,9 @@ Where:
             "Default cap is 75%",
             "Hard cap is 90% (cannot exceed)",
             "Negative resistance means taking MORE damage",
+            "Elemental resistances carry an area-level penalty: -10% from area level 16, "
+            "-20% from 33, -30% from 45, -40% from 54, -50% from 60, -60% from 65 (maps) "
+            "(resistancepenaltyperarealevel.datc64)",
             "-60% chaos resistance = 160% chaos damage taken",
             "Penetration applies AFTER your resistance calculation",
             "Each 1% max res above cap is very valuable",
