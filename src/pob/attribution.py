@@ -74,11 +74,16 @@ FAVOURABLE_CONFIG = re.compile(r"^(condition|multiplier|buff)", re.I)
 
 # Item/passive text that makes a config condition permanent, so the neutral
 # config must keep that input. (pattern on mod text, config input names)
+# Anchored on "You ..." so enemy-side lines ("Enemies in your Presence count as
+# being on Low Life", "Targets you Fully Armour Break count as on Full Life")
+# do not keep the player's condition. 1.0 game text uses both wordings:
+# "You count as on Low Life ..." and "You are considered on Low Life ...".
+_YOU_COUNT_AS = r"^you (count as|are considered) (being )?on "
 PERMANENT_CONDITION_RULES: List[Tuple[re.Pattern, Tuple[str, ...]]] = [
-    (re.compile(r"count as (being )?on low life", re.I), ("conditionLowLife",)),
-    (re.compile(r"count as (being )?on full life", re.I), ("conditionFullLife",)),
-    (re.compile(r"count as (being )?on full energy shield", re.I), ("conditionFullEnergyShield",)),
-    (re.compile(r"count as (being )?on full mana", re.I), ("conditionFullMana",)),
+    (re.compile(_YOU_COUNT_AS + r"low life", re.I), ("conditionLowLife",)),
+    (re.compile(_YOU_COUNT_AS + r"full life", re.I), ("conditionFullLife",)),
+    (re.compile(_YOU_COUNT_AS + r"full energy shield", re.I), ("conditionFullEnergyShield",)),
+    (re.compile(_YOU_COUNT_AS + r"full mana", re.I), ("conditionFullMana",)),
     (
         re.compile(r"fewer enemies to be surrounded", re.I),
         ("conditionSurrounded", "multiplierNearbyEnemies"),
@@ -243,6 +248,35 @@ def _granted_by_source(skill_set: Optional[ET.Element]) -> Tuple[Dict, Dict]:
     return by_item, by_node
 
 
+def _load_weapon_set(el: Optional[ET.Element]) -> int:
+    """Weapon set selected on the Items tab.
+
+    Per PoB (ItemsTab.lua loadWeaponSet, commit 76a451c47): the active
+    <ItemSet>'s weaponSet wins, then the legacy useSecondWeaponSet flag.
+    """
+    if el is None:
+        return 1
+    value = el.get("weaponSet") or ""
+    if value.isdigit() and int(value) in (1, 2, 3):
+        return int(value)
+    return 2 if el.get("useSecondWeaponSet") == "true" else 1
+
+
+def _group_weapon_sets(grp: ET.Element) -> List[bool]:
+    """set1..set3 flags of a <Skill>, as PoB's SkillsTab loads them.
+
+    A group saved before set 3 existed (no set3 attribute) is not in set 3 when
+    it was limited to set 1 or set 2 (SkillsTab.lua, commit 76a451c47).
+    """
+    set1 = grp.get("set1") != "false"
+    set2 = grp.get("set2") != "false"
+    if grp.get("set3") is not None:
+        set3 = grp.get("set3") != "false"
+    else:
+        set3 = set1 and set2
+    return [set1, set2, set3]
+
+
 def profile_build(xml_text: str) -> BuildProfile:
     """Read everything the variant planner needs from the build XML."""
     root = ET.fromstring(xml_text)
@@ -309,7 +343,7 @@ def profile_build(xml_text: str) -> BuildProfile:
                 "enabled": grp.get("enabled") != "false",
                 "gems": [_gem_label(g) for g in grp.findall("Gem")],
                 "gem_enabled": [g.get("enabled") != "false" for g in grp.findall("Gem")],
-                "sets": [grp.get(f"set{n}") != "false" for n in (1, 2, 3)],
+                "sets": _group_weapon_sets(grp),
             }
         )
 
@@ -336,11 +370,7 @@ def profile_build(xml_text: str) -> BuildProfile:
             for k in ("CombinedDPS", "TotalDPS", "AverageHit", "Life", "EnergyShield", "TotalEHP")
         },
         tree_sources=by_node,
-        selected_weapon_set=(
-            int(items_root.get("weaponSet") or 1)
-            if items_root is not None and (items_root.get("weaponSet") or "1").isdigit()
-            else 1
-        ),
+        selected_weapon_set=_load_weapon_set(item_set if item_set is not None else items_root),
     )
 
 
@@ -352,6 +382,8 @@ def permanent_conditions(texts: Iterable[str]) -> Dict[str, str]:
     keep: Dict[str, str] = {}
     for text in texts:
         for line in (text or "").splitlines():
+            # PoB item lines can carry {tags:...}/{crafted} prefixes.
+            line = re.sub(r"^(\{[^}]*\})+", "", line.strip())
             for pattern, inputs in PERMANENT_CONDITION_RULES:
                 if pattern.search(line):
                     for name in inputs:
@@ -712,7 +744,9 @@ class LiveMeasurer:
         self.poll = poll
         self._counter = 0
         self.loads = 0
-        self.average_hit_from_damage = False
+        # Decided on the first measurement and kept for every later one, so a
+        # row never compares AverageDamage against a baseline AverageHit.
+        self.average_hit_from_damage: Optional[bool] = None
 
     def load(self, xml_text: str) -> None:
         """Load XML and block until PoB reports the new build (loads are queued to a frame)."""
@@ -733,11 +767,14 @@ class LiveMeasurer:
         self.load(xml_text)
         out = self.client.get_output(METRIC_KEYS) or {}
         values = {k: _num(out.get(k)) for k in METRIC_KEYS}
-        if values["AverageHit"] is None and values["AverageDamage"] is not None:
+        if self.average_hit_from_damage is None:
             # PoB leaves AverageHit unset for some skills (dual-wield attacks keep it
             # per hand); AverageDamage (average hit x hit chance) is the closest.
+            self.average_hit_from_damage = (
+                values["AverageHit"] is None and values["AverageDamage"] is not None
+            )
+        if self.average_hit_from_damage:
             values["AverageHit"] = values["AverageDamage"]
-            self.average_hit_from_damage = True
         return values
 
 
@@ -873,7 +910,7 @@ def run_attribution(
             "dps_meaning": describe_dps(baseline, skill.get("show_average")),
             "variants": rows,
             "skipped_variants": skipped,
-            "average_hit_from_damage": m.average_hit_from_damage,
+            "average_hit_from_damage": bool(m.average_hit_from_damage),
             **info,
         }
         neutral = next((r for r in rows if r["kind"] == "config" and "values" in r), None)

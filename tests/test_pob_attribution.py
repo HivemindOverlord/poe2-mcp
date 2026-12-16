@@ -265,6 +265,64 @@ def test_slot_weapon_sets():
     assert attribution.slot_weapon_set("Ring 1") is None
 
 
+def test_permanent_conditions_player_side_only():
+    keep = attribution.permanent_conditions(
+        [
+            "{crafted}You are considered on Low Life while at 75% of maximum Life or below instead",
+            "Enemies in your Presence count as being on Low Life",
+            "Targets you Fully Armour Break count as on Full Life",
+            "You count as on Full Mana while at 90% of maximum Mana or above",
+        ]
+    )
+    assert set(keep) == {"conditionLowLife", "conditionFullMana"}
+    assert keep["conditionLowLife"].startswith("You are considered on Low Life")
+
+
+def test_weapon_set_read_from_active_item_set():
+    # PoB loads the selected weapon set from the active <ItemSet>, not <Items>.
+    xml = SYNTH_XML.replace('<ItemSet id="1">', '<ItemSet id="1" weaponSet="2">')
+    assert attribution.profile_build(xml).selected_weapon_set == 2
+    legacy = ET.fromstring('<ItemSet id="1" useSecondWeaponSet="true"/>')
+    assert attribution._load_weapon_set(legacy) == 2
+    assert attribution._load_weapon_set(ET.fromstring("<ItemSet/>")) == 1
+
+
+def test_group_weapon_sets_legacy_set3():
+    sets = attribution._group_weapon_sets
+    assert sets(ET.fromstring('<Skill set1="true" set2="false"/>')) == [True, False, False]
+    assert sets(ET.fromstring('<Skill set1="true" set2="true"/>')) == [True, True, True]
+    assert sets(ET.fromstring('<Skill set1="false" set2="true" set3="true"/>')) == [
+        False,
+        True,
+        True,
+    ]
+
+
+def test_average_hit_source_fixed_by_first_measurement():
+    class Client:
+        def __init__(self):
+            self.outputs = [
+                {"AverageHit": 100.0, "AverageDamage": 80.0},
+                {"AverageHit": None, "AverageDamage": 40.0},
+            ]
+            self.name = None
+
+        def load_build(self, xml=None, name=None):
+            self.name = name
+
+        def ping(self):
+            return {"build_name": self.name}
+
+        def get_output(self, keys=None):
+            return self.outputs.pop(0)
+
+    m = attribution.LiveMeasurer(Client(), poll=0)
+    assert m.measure("<x/>")["AverageHit"] == 100.0
+    # A later load without AverageHit must not switch to AverageDamage mid-run.
+    assert m.measure("<x/>")["AverageHit"] is None
+    assert m.average_hit_from_damage is False
+
+
 # ---------------------------------------------------------------------------
 # Planning
 # ---------------------------------------------------------------------------
