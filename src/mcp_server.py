@@ -3447,8 +3447,11 @@ Consider:
                                 response += f"✓ Items table populated: {count:,} items\n"
                                 successes.append(f"Database has {count} items")
                             else:
-                                response += "⚠ Items table exists but is EMPTY\n"
-                                warnings.append("Items database empty - run populate_database.py")
+                                # Not a problem: item data is read from the 1.0 game JSON
+                                # (data/game/), not from this legacy SQL table.
+                                response += (
+                                    "ℹ Items table empty (item data comes from data/game/ JSON)\n"
+                                )
                         else:
                             response += "✗ Items table NOT FOUND\n"
                             issues.append("Items table missing")
