@@ -76,8 +76,8 @@ async def reinitialize_database():
     print("Database reinitialization complete!")
     print("=" * 60)
     print("\nNext steps:")
-    print("1. Run: python scripts/populate_database.py")
-    print("2. Or manually add data through the MCP server")
+    print("Game data comes from the data release (data/game/ JSON, downloaded on startup);")
+    print("the SQL tables only hold saved builds and caches.")
 
 
 if __name__ == "__main__":

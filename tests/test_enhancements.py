@@ -209,8 +209,7 @@ class TestEnhancements:
         await db_manager.close()
 
         print("\n✓ Database population dry run completed")
-        print("\nTo populate database with real data, run:")
-        print("  python scripts/populate_database.py")
+        print("\nGame data is read from data/game/ JSON, not from this database.")
 
 
 async def run_all_tests():
