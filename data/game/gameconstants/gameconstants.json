@@ -1,0 +1,1335 @@
+{
+ "metadata": {
+  "source": "gameconstants.datc64",
+  "source_path": "data/extracted/Data/balance/gameconstants.datc64",
+  "source_sha256": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
+  "source_bytes": 20602,
+  "patch_version": "1.0",
+  "extractor": "scripts/extract_gameconstants_v1.py",
+  "generated_at": "2026-12-16T05:13:36Z",
+  "row_count": 257,
+  "row_size": 16,
+  "columns": [
+   {
+    "name": "Id",
+    "offset": 0,
+    "type": "string (u64 offset into data section, UTF-16LE)"
+   },
+   {
+    "name": "Value",
+    "offset": 8,
+    "type": "i32"
+   },
+   {
+    "name": "Divisor",
+    "offset": 12,
+    "type": "i32 (scaled value = Value / Divisor)"
+   }
+  ],
+  "divisors_seen": [
+   1,
+   4,
+   10,
+   100,
+   1000,
+   1000000
+  ],
+  "known_value_checks": {
+   "BasePoisonDuration": 4,
+   "BaseIgniteDuration": 5,
+   "BaseBleedingDuration": 8,
+   "BasePercentDamageDeflected": 40,
+   "IgniteChanceMultiplier": 20
+  },
+  "note": "scaled = value / divisor (divisor 0 treated as 1). Units are whatever the Id says (Ms = milliseconds, Permyriad = 1/10000, PerMinute ...); a few Ids pair a time with divisor 1000 to express seconds."
+ },
+ "constants": {
+  "MonsterAccuracyBase": {
+   "value": 28,
+   "divisor": 1,
+   "scaled": 28
+  },
+  "MonsterAccuracyIncremental": {
+   "value": 280,
+   "divisor": 1,
+   "scaled": 280
+  },
+  "MonsterAccuracyImprovement": {
+   "value": 260,
+   "divisor": 100,
+   "scaled": 2.6
+  },
+  "MonsterArmourBase": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "MonsterArmourIncremental": {
+   "value": 7,
+   "divisor": 4,
+   "scaled": 1.75
+  },
+  "MonsterArmourStrengthRatioMultiplier": {
+   "value": 3,
+   "divisor": 1,
+   "scaled": 3
+  },
+  "MonsterArmourImprovement": {
+   "value": 450,
+   "divisor": 100,
+   "scaled": 4.5
+  },
+  "MonsterEvasionBase": {
+   "value": 18,
+   "divisor": 1,
+   "scaled": 18
+  },
+  "MonsterEvasionIncremental": {
+   "value": 6,
+   "divisor": 1,
+   "scaled": 6
+  },
+  "MonsterEvasionDexterityRatioMultiplier": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "MonsterEvasionImprovement": {
+   "value": 75,
+   "divisor": 100,
+   "scaled": 0.75
+  },
+  "OldLeechModsEffectiveness": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "AscendancyRespecCost": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "SkillDamageBaseEffectiveness": {
+   "value": 3885209,
+   "divisor": 1000000,
+   "scaled": 3.885209
+  },
+  "SkillDamageIncrementalEffectiveness": {
+   "value": 0,
+   "divisor": 1000000,
+   "scaled": 0
+  },
+  "MaxHideoutDoodads": {
+   "value": 750,
+   "divisor": 1,
+   "scaled": 750
+  },
+  "PassiveTreeJewelDistanceMultiplier": {
+   "value": 84,
+   "divisor": 100,
+   "scaled": 0.84
+  },
+  "PartyQuantityBonusPerAdditionalPlayer": {
+   "value": 20,
+   "divisor": 100,
+   "scaled": 0.2
+  },
+  "PartyQuantityBonusPerAdditionalPlayerTencent": {
+   "value": 16,
+   "divisor": 100,
+   "scaled": 0.16
+  },
+  "PartyQuantityBonusPerAdditionalPlayerHardMode": {
+   "value": 20,
+   "divisor": 100,
+   "scaled": 0.2
+  },
+  "PartyRarityBonusPerAdditionalPlayer": {
+   "value": 0,
+   "divisor": 100,
+   "scaled": 0
+  },
+  "PartyRarityBonusPerAdditionalPlayerTencent": {
+   "value": 0,
+   "divisor": 100,
+   "scaled": 0
+  },
+  "PartyRarityBonusPerAdditionalPlayerHardMode": {
+   "value": 0,
+   "divisor": 100,
+   "scaled": 0
+  },
+  "PartyUniqueBonusPerAdditionalPlayer": {
+   "value": 30,
+   "divisor": 100,
+   "scaled": 0.3
+  },
+  "LightStunMinimumChance": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "LightStunRatioScale": {
+   "value": 58,
+   "divisor": 1,
+   "scaled": 58
+  },
+  "LightStunMinimumChancePlayer": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "LightStunRatioScalePlayer": {
+   "value": 44,
+   "divisor": 1,
+   "scaled": 44
+  },
+  "HeavyStunDamageScale": {
+   "value": 58,
+   "divisor": 100,
+   "scaled": 0.58
+  },
+  "HeavyStunThresholdModifier": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "HeavyStunModifierDuration": {
+   "value": 16500,
+   "divisor": 1000,
+   "scaled": 16.5
+  },
+  "HeavyStunDamageScalePlayer": {
+   "value": 65,
+   "divisor": 100,
+   "scaled": 0.65
+  },
+  "HeavyStunThresholdModifierPlayer": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "HeavyStunModifierDurationPlayer": {
+   "value": 10000,
+   "divisor": 1000,
+   "scaled": 10
+  },
+  "FreezeDamageScale": {
+   "value": 210,
+   "divisor": 100,
+   "scaled": 2.1
+  },
+  "FreezeDamageScalePlayer": {
+   "value": 200,
+   "divisor": 100,
+   "scaled": 2
+  },
+  "FreezeDuration": {
+   "value": 4000,
+   "divisor": 1000,
+   "scaled": 4
+  },
+  "FreezeDurationPlayer": {
+   "value": 2000,
+   "divisor": 1000,
+   "scaled": 2
+  },
+  "FreezeThresholdModifier": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "FreezeModifierDuration": {
+   "value": 14000,
+   "divisor": 1000,
+   "scaled": 14
+  },
+  "ElectrocuteDamageScale": {
+   "value": 170,
+   "divisor": 100,
+   "scaled": 1.7
+  },
+  "ElectrocuteDuration": {
+   "value": 5000,
+   "divisor": 1,
+   "scaled": 5000
+  },
+  "ElectrocuteDurationPlayer": {
+   "value": 2000,
+   "divisor": 1,
+   "scaled": 2000
+  },
+  "ElectrocuteThresholdModifier": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "ElectrocuteModifierDuration": {
+   "value": 15000,
+   "divisor": 1000,
+   "scaled": 15
+  },
+  "PinDamageScale": {
+   "value": 420,
+   "divisor": 100,
+   "scaled": 4.2
+  },
+  "PinDuration": {
+   "value": 3000,
+   "divisor": 1000,
+   "scaled": 3
+  },
+  "PinDurationPlayer": {
+   "value": 2000,
+   "divisor": 1000,
+   "scaled": 2
+  },
+  "PinThresholdModifier": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "PinModifierDuration": {
+   "value": 13000,
+   "divisor": 1000,
+   "scaled": 13
+  },
+  "MonsterIntRatioCovertLifeToEnergyShield": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "ShockChanceMultiplier": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "IgniteChanceMultiplier": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "MiscAilmentChanceMultiplier": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "AilmentChanceExponent": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "BaseShockMagnitude": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "ChillEffectMultiplier": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "ChillMaxEffect": {
+   "value": 50,
+   "divisor": 1,
+   "scaled": 50
+  },
+  "DrenchedShockChanceMultiplier": {
+   "value": 50,
+   "divisor": 1,
+   "scaled": 50
+  },
+  "DrenchedFreezeBuildupMultiplier": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "SellPriceMultiplier": {
+   "value": 11,
+   "divisor": 100,
+   "scaled": 0.11
+  },
+  "MobilePriceMultiplier": {
+   "value": 25,
+   "divisor": 100,
+   "scaled": 0.25
+  },
+  "UnidentifiedMagicMultiplier": {
+   "value": 150,
+   "divisor": 100,
+   "scaled": 1.5
+  },
+  "UnidentifiedRareMultiplier": {
+   "value": 600,
+   "divisor": 100,
+   "scaled": 6
+  },
+  "IdentifiedMagicMultiplier": {
+   "value": 100,
+   "divisor": 100,
+   "scaled": 1
+  },
+  "IdentifiedRareMultiplier": {
+   "value": 200,
+   "divisor": 100,
+   "scaled": 2
+  },
+  "AtlasPassiveRespecCost": {
+   "value": 5000,
+   "divisor": 1,
+   "scaled": 5000
+  },
+  "EndgameStartLevel": {
+   "value": 65,
+   "divisor": 1,
+   "scaled": 65
+  },
+  "BleedingHitDamagePercentPerMinute": {
+   "value": 1800,
+   "divisor": 1,
+   "scaled": 1800
+  },
+  "IgniteHitDamagePercentPerMinute": {
+   "value": 1200,
+   "divisor": 1,
+   "scaled": 1200
+  },
+  "PoisonHitDamagePercentPerMinute": {
+   "value": 1200,
+   "divisor": 1,
+   "scaled": 1200
+  },
+  "JaggedGroundMagnitude": {
+   "value": -40,
+   "divisor": 1,
+   "scaled": -40
+  },
+  "BaseBleedingDuration": {
+   "value": 8,
+   "divisor": 1,
+   "scaled": 8
+  },
+  "BaseBleedingDurationPlayer": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "BaseChillDuration": {
+   "value": 8,
+   "divisor": 1,
+   "scaled": 8
+  },
+  "BaseChillDurationPlayer": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "BaseShockDuration": {
+   "value": 8,
+   "divisor": 1,
+   "scaled": 8
+  },
+  "BaseShockDurationPlayer": {
+   "value": 4,
+   "divisor": 1,
+   "scaled": 4
+  },
+  "BasePoisonDuration": {
+   "value": 4,
+   "divisor": 1,
+   "scaled": 4
+  },
+  "BaseIgniteDuration": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "BaseBloodstainedAfterBleedingDuration": {
+   "value": 6000,
+   "divisor": 1000,
+   "scaled": 6
+  },
+  "BloodstainedMultiplierWhenMovingOrBleedingAggravated": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "UnholyMightBaseMagnitude": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "ImpalePercentage": {
+   "value": 30,
+   "divisor": 100,
+   "scaled": 0.3
+  },
+  "ImpaleMaximumStacks": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "BaseImpaleAOERadius": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "PoisonImpaleAoEDamagePercentage": {
+   "value": 20,
+   "divisor": 100,
+   "scaled": 0.2
+  },
+  "SpectralImpaleAoEDamagePercentage": {
+   "value": 60,
+   "divisor": 100,
+   "scaled": 0.6
+  },
+  "ElectrifiedImpaleAoEDamagePercentage": {
+   "value": 40,
+   "divisor": 100,
+   "scaled": 0.4
+  },
+  "ElectrifiedImpaleAOEMoreElectrocutionBuildup": {
+   "value": 800,
+   "divisor": 1,
+   "scaled": 800
+  },
+  "PlayerAilmentThresholdLifeFactor": {
+   "value": 50,
+   "divisor": 100,
+   "scaled": 0.5
+  },
+  "BaseShieldRegenCooldownTimeMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "CullingStrikeNormalThreshold": {
+   "value": 35,
+   "divisor": 1,
+   "scaled": 35
+  },
+  "CullingStrikeMagicThreshold": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "CullingStrikeRareThreshold": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "CullingStrikeUniqueThreshold": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "OpeningStrikeNormalThreshold": {
+   "value": 35,
+   "divisor": 1,
+   "scaled": 35
+  },
+  "OpeningStrikeMagicThreshold": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "OpeningStrikeRareThreshold": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "OpeningStrikeUniqueThreshold": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "BaseRequiredEnemiesToBeConsideredSurrounded": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "NumPetrifiedStacksToPetrify": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "DefaultMaxEvadeChancePercent": {
+   "value": 95,
+   "divisor": 1,
+   "scaled": 95
+  },
+  "BasePercentDamageDeflected": {
+   "value": 40,
+   "divisor": 1,
+   "scaled": 40
+  },
+  "InfusionRemnantBaseDuration": {
+   "value": 12000,
+   "divisor": 1,
+   "scaled": 12000
+  },
+  "BaseFlammabilityDuration": {
+   "value": 8,
+   "divisor": 1,
+   "scaled": 8
+  },
+  "BaseFlammabilityDurationPlayer": {
+   "value": 4,
+   "divisor": 1,
+   "scaled": 4
+  },
+  "IgniteNonHitFlammabilityModifier": {
+   "value": 80,
+   "divisor": 100,
+   "scaled": 0.8
+  },
+  "GiganticMagnitude": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "NonHitFlammabilityPermyriadThresholdToIgnite": {
+   "value": 5000,
+   "divisor": 1,
+   "scaled": 5000
+  },
+  "ShapeshiftVisualsDurationPlayer": {
+   "value": 1200,
+   "divisor": 1000,
+   "scaled": 1.2
+  },
+  "ShapeshiftRevertingAnimationDurationPlayer": {
+   "value": 0,
+   "divisor": 1000,
+   "scaled": 0
+  },
+  "BriarpatchDurationSpeedWhenWet": {
+   "value": -50,
+   "divisor": 1,
+   "scaled": -50
+  },
+  "BriarpatchDamageTickSpeedWhenWet": {
+   "value": 50,
+   "divisor": 1,
+   "scaled": 50
+  },
+  "KeystoneAlternateESRecoveryPhysicalDamagePercentageRecoupedAsES": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "BaseMaximumRage": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "BaseRageLossPerMinute": {
+   "value": 300,
+   "divisor": 1,
+   "scaled": 300
+  },
+  "BaseRageLossDelayMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "CoatingBaseDurationMs": {
+   "value": 20000,
+   "divisor": 1,
+   "scaled": 20000
+  },
+  "BaseMaximumCoatings": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "WindBladePercentage": {
+   "value": 20,
+   "divisor": 100,
+   "scaled": 0.2
+  },
+  "WindBladeMaximumStacks": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "WindBladeBaseDurationMs": {
+   "value": 2000,
+   "divisor": 1,
+   "scaled": 2000
+  },
+  "WindBladeHitFrequencyMs": {
+   "value": 130,
+   "divisor": 1,
+   "scaled": 130
+  },
+  "WindBladeConsumedHitFrequencyMs": {
+   "value": 110,
+   "divisor": 1,
+   "scaled": 110
+  },
+  "ChronomancerDelayedSelfDamageDelayMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "SpellEchoCascadeDelayMs": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "BaseWardRegenerationPercentPerMinute": {
+   "value": 300,
+   "divisor": 1,
+   "scaled": 300
+  },
+  "DefaultLowStatusThresholdPercent": {
+   "value": 35,
+   "divisor": 1,
+   "scaled": 35
+  },
+  "ReadiedStancePreBufferTimeMs": {
+   "value": 200,
+   "divisor": 1,
+   "scaled": 200
+  },
+  "ReadiedStancePostBufferTimeMs": {
+   "value": 300,
+   "divisor": 1,
+   "scaled": 300
+  },
+  "EffectiveMaxDamageForLeech": {
+   "value": 40000,
+   "divisor": 1,
+   "scaled": 40000
+  },
+  "RitualOfferedTributeRequirement": {
+   "value": 30000,
+   "divisor": 1,
+   "scaled": 30000
+  },
+  "RitualOfferedTributeRequirementQuest": {
+   "value": 10000,
+   "divisor": 1,
+   "scaled": 10000
+  },
+  "BaseMaximumInfusionCount": {
+   "value": 3,
+   "divisor": 1,
+   "scaled": 3
+  },
+  "BaseInfusionDurationMs": {
+   "value": 20000,
+   "divisor": 1,
+   "scaled": 20000
+  },
+  "SupportGemGoldPrice": {
+   "value": 228,
+   "divisor": 1,
+   "scaled": 228
+  },
+  "LineageSupportGemGoldPrice": {
+   "value": 9091,
+   "divisor": 1,
+   "scaled": 9091,
+   "raw_id": "LineageSupportGemGoldPrice "
+  },
+  "DivinityInherentRegenPercentPerMinute": {
+   "value": 800,
+   "divisor": 1,
+   "scaled": 800
+  },
+  "OpenWeaknessHealthPercentage": {
+   "value": 45,
+   "divisor": 1,
+   "scaled": 45
+  },
+  "ExpeditionMonsterModRuneOpulentMoreIIROfRuneMods": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "ExpeditionMonsterModRuneOpulentPowerMoreIIROfRuneMods": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "KnockbackMomentumSizeFactorNumerator": {
+   "value": 22,
+   "divisor": 1,
+   "scaled": 22
+  },
+  "KnockbackMomentumSizeFactorDenominator": {
+   "value": 14,
+   "divisor": 1,
+   "scaled": 14
+  },
+  "RupturedBleedingDurationMS": {
+   "value": 99,
+   "divisor": 1,
+   "scaled": 99
+  },
+  "FragileRegrowthPercentLifeRecoveryOverTimePerStackLost": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "FragileRegrowthPercentManaRecoveryOverTimePerStackLost": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "JaggedGroundBaseDurationMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "SunderedArmourIncreasedPhysicalDamageTaken": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "VampiricStrikePhysicalAttackDamageLeechedAsLifePermyriad": {
+   "value": 3000,
+   "divisor": 1,
+   "scaled": 3000
+  },
+  "VampiricStrikePhysicalDamagePlusPercentFinal": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "AncestralBoostDamagePlusPercentFinal": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "AncestralBoostAreaPlusPercent": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "PurifiedCorpseExplodeLifePercent": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "StealthMonsterDetectionRadius": {
+   "value": 45,
+   "divisor": 1,
+   "scaled": 45
+  },
+  "StealthBlindedMonsterDetectionRadius": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "StealthUniqueMonsterDetectionRadius": {
+   "value": 120,
+   "divisor": 1,
+   "scaled": 120
+  },
+  "StealthMonsterAlternateBehaviourDetectionRadius": {
+   "value": 300,
+   "divisor": 1,
+   "scaled": 300
+  },
+  "StealthMonsterDetectionRadiusBaseHeight": {
+   "value": 200,
+   "divisor": 1,
+   "scaled": 200
+  },
+  "StealthMonsterDetectionRadiusHeightVariationCap": {
+   "value": 150,
+   "divisor": 1,
+   "scaled": 150
+  },
+  "StealthBaseDetectionTimeMs": {
+   "value": 1250,
+   "divisor": 1,
+   "scaled": 1250
+  },
+  "StealthDetectionMaximumSpeed": {
+   "value": 60,
+   "divisor": 1,
+   "scaled": 60
+  },
+  "StealthDetectionGracePeriodTime": {
+   "value": 500,
+   "divisor": 1000,
+   "scaled": 0.5
+  },
+  "HighAlertEnemiesOnStealthBrokenRadius": {
+   "value": 80,
+   "divisor": 1,
+   "scaled": 80
+  },
+  "HighAlertOnStealthBrokenDuration": {
+   "value": 8000,
+   "divisor": 1000,
+   "scaled": 8
+  },
+  "HighAlertOnStealthDetectionRadiusPluspercent": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "HighAlertOnStealthAmbleChancePluspercent": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "StealthUseFlatFadeDuration": {
+   "value": 3000,
+   "divisor": 1000,
+   "scaled": 3
+  },
+  "MoreArmourAndEvasionPerValour": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "ValourDurationSec": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "TrapBaseArmingTimeMs": {
+   "value": 400,
+   "divisor": 1,
+   "scaled": 400
+  },
+  "TrapBaseExpirationDurationMs": {
+   "value": 0,
+   "divisor": 1,
+   "scaled": 0
+  },
+  "TrapBaseDetectionRadius": {
+   "value": 16,
+   "divisor": 1,
+   "scaled": 16
+  },
+  "TrapBaseLimit": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "LinkSkillMaxLinks": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "FortifiedDurationAfterBeingHitMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "FortifiedLostRecentlyDurationMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "BaseBrokenArmourDurationMs": {
+   "value": 15000,
+   "divisor": 1,
+   "scaled": 15000
+  },
+  "BasePlayerBrokenArmourDurationMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "BaseShadeLifetimeMs": {
+   "value": 6000,
+   "divisor": 1,
+   "scaled": 6000
+  },
+  "BaseMaximumNumberOfShadesLimit": {
+   "value": 3,
+   "divisor": 1,
+   "scaled": 3
+  },
+  "LunarisBoostPhysicalDamagePercentToConvertToCold": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "LunarisBoostFreezeBuildupPluspercent": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "LunarisBoostFreezeConsumptionsPlus": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "LunarisBoostAllDamagePercentToGainAsCold": {
+   "value": 0,
+   "divisor": 1,
+   "scaled": 0
+  },
+  "HolyflameBoostPhysicalDamagePercentToConvertToFire": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "HolyflameBoostConsecratedGroundBaseDurationMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "HolyflameBoostConsecratedGroundRadius": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "HolyflameBoostIgniteAlsoAppliesDamageTakenPluspercent": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "MeleeSplashAreaPluspercentFinalPerReckoningConsumed": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "BaseMaximumDarkness": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "BaseDarknessDecayDelayMs": {
+   "value": 30000,
+   "divisor": 1,
+   "scaled": 30000
+  },
+  "BaseDarknessLossPerMinute": {
+   "value": 300,
+   "divisor": 1,
+   "scaled": 300
+  },
+  "BaseMoreDamagePerDarkness": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "MaximumDarknessPerSecondFromImpale": {
+   "value": 5000,
+   "divisor": 1,
+   "scaled": 5000
+  },
+  "BaseDarknessFromRemnants": {
+   "value": 3,
+   "divisor": 1,
+   "scaled": 3
+  },
+  "ForgedInFlameSlamsAllDamagePercentToGainAsFire": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "CoveredInAshFlammabilityOnSelfToApply": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "BaseOrdnanceDurationMs": {
+   "value": 20000,
+   "divisor": 1,
+   "scaled": 20000
+  },
+  "FarShadeSpawnDistanceMin": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "FarShadeSpawnDistanceMax": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "SnareIncreasedMeleeDamageTaken": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "ParryBaseDamageTakenPluspercentFinalMagnitude": {
+   "value": 50,
+   "divisor": 1,
+   "scaled": 50
+  },
+  "ParryBaseDurationMS": {
+   "value": 2000,
+   "divisor": 1,
+   "scaled": 2000
+  },
+  "FragileRegrowthMaxBaseStacks": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "HeadhunterSpecialCorruptionModBuffDurationMs": {
+   "value": 20000,
+   "divisor": 1,
+   "scaled": 20000,
+   "raw_id": "HeadhunterSpecialCorruptionModBuffDurationMs "
+  },
+  "OverloadedAmmoMaximumAmmoPlusPercent": {
+   "value": 50,
+   "divisor": 1,
+   "scaled": 50
+  },
+  "BloodwellMagnitudePerChargesMultiplier": {
+   "value": 1,
+   "divisor": 10,
+   "scaled": 0.1
+  },
+  "MysticismBuffMoreSpellDamage": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "StolenSightBuffMoreAccuracy": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "StolenSightBuffMoreEvasion": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "StolenSightBuffIncreasedCriticalStrikeChance": {
+   "value": 30,
+   "divisor": 1,
+   "scaled": 30
+  },
+  "PoisonCloudIgnitionDurationMs": {
+   "value": 500,
+   "divisor": 1,
+   "scaled": 500
+  },
+  "NeurotoxinMultiplier": {
+   "value": 80,
+   "divisor": 1,
+   "scaled": 80
+  },
+  "BaseNeurotoxinDuration": {
+   "value": 8,
+   "divisor": 1,
+   "scaled": 8
+  },
+  "BaseParalysisDuration": {
+   "value": 5,
+   "divisor": 1,
+   "scaled": 5
+  },
+  "BaseParalysisDurationPlayer": {
+   "value": 3,
+   "divisor": 1,
+   "scaled": 3
+  },
+  "BaseParalysisMovementSpeedPluspercentFinalPlayer": {
+   "value": -70,
+   "divisor": 1,
+   "scaled": -70
+  },
+  "BaseParalysisIncreasedChaosDamageTaken": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "BaseNeurotoxinImmunityAfterBeingParalysed": {
+   "value": 12,
+   "divisor": 1,
+   "scaled": 12
+  },
+  "MaxNeurotoxinPercentAppliedPerHitVsUnique": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "MinNeurotoxinPercentAppliedPerHit": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "SatiationBasePercentDamageGainedAsPhysPerStack": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "SatiationBaseMaximumLifePlusPercentPerStack": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "SatiationBaseMaximumStacks": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "SatiationBaseDurationMs": {
+   "value": 8000,
+   "divisor": 1,
+   "scaled": 8000
+  },
+  "BaseAssassinCoinSlots": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "MaxAssassinCoinSlots": {
+   "value": 4,
+   "divisor": 1,
+   "scaled": 4
+  },
+  "SupportLunarasGaleInitialDelayIsRepeatIntervalPercent": {
+   "value": 33,
+   "divisor": 1,
+   "scaled": 33
+  },
+  "BaseMaximumOrdnance": {
+   "value": 3,
+   "divisor": 1,
+   "scaled": 3
+  },
+  "AppliedOpenWeaknessExpandWhenBleedingPercentagePerSecond": {
+   "value": 2,
+   "divisor": 100,
+   "scaled": 0.02
+  },
+  "MaxAppliedOpenWeaknesses": {
+   "value": 6,
+   "divisor": 1,
+   "scaled": 6
+  },
+  "AppliedOpenWeaknessExtraPercentageOfMaxLifeWhenHeavyStunned": {
+   "value": 8,
+   "divisor": 1,
+   "scaled": 8
+  },
+  "OpenWeaknessInherentDamageBonus": {
+   "value": 20,
+   "divisor": 1,
+   "scaled": 20
+  },
+  "DarkguardPhysicalDamageTakenPlus": {
+   "value": -1,
+   "divisor": 1,
+   "scaled": -1
+  },
+  "KillstreakDuration": {
+   "value": 8000,
+   "divisor": 1000,
+   "scaled": 8
+  },
+  "AssasinNecroticPoisonDurationOverrideMs": {
+   "value": 16000,
+   "divisor": 1,
+   "scaled": 16000
+  },
+  "DeathsHarpReapersTouchGranted": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "FracturedModLevelRequirementMultiplier": {
+   "value": 500,
+   "divisor": 1000,
+   "scaled": 0.5
+  },
+  "DefaultMeleeTrailLength": {
+   "value": 200,
+   "divisor": 1,
+   "scaled": 200
+  },
+  "CriticalWeaknessTotalCriticalStrikeChance": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "CriticalWeaknessBaseDurationMs": {
+   "value": 8000,
+   "divisor": 1,
+   "scaled": 8000
+  },
+  "HauntedIncreasedStealthDetectionRadius": {
+   "value": -20,
+   "divisor": 1,
+   "scaled": -20
+  },
+  "HauntedMoreDamagingAilmentEffectOnSelf": {
+   "value": 10,
+   "divisor": 1,
+   "scaled": 10
+  },
+  "BaseComboStacksDecayDelayMs": {
+   "value": 6000,
+   "divisor": 1,
+   "scaled": 6000
+  },
+  "SpectralShadePhysicalDamagePercentToConvertToChaos": {
+   "value": 100,
+   "divisor": 1,
+   "scaled": 100
+  },
+  "ReapersTouchDuration": {
+   "value": 6,
+   "divisor": 1,
+   "scaled": 6
+  },
+  "ViperBiteIndicatorRange": {
+   "value": 80,
+   "divisor": 1,
+   "scaled": 80
+  },
+  "ViperBiteIndicatorDelayMs": {
+   "value": 2000,
+   "divisor": 1,
+   "scaled": 2000
+  },
+  "FesteringWoundsPoisonMagnitude": {
+   "value": 2,
+   "divisor": 1,
+   "scaled": 2
+  },
+  "ConquerorsDefencePowerMultiplier": {
+   "value": 50,
+   "divisor": 1,
+   "scaled": 50
+  },
+  "OvergrownMeleeTotemAdditionalAfterShockChancePercent": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "OvergrownMeleeTotemsAdditionalBranchingFissures": {
+   "value": 1,
+   "divisor": 1,
+   "scaled": 1
+  },
+  "SlamsDestroyCorpsesBloodGroundRadius": {
+   "value": 15,
+   "divisor": 1,
+   "scaled": 15
+  },
+  "SlamsDestroyCorpsesBloodGroundBaseDurationMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "ConquerorsCommanderStationingSupplyCost": {
+   "value": 20000,
+   "divisor": 1,
+   "scaled": 20000
+  }
+ }
+}

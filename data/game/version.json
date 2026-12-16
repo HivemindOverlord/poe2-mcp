@@ -122,6 +122,15 @@
       ],
       "record_count": 514,
       "note": "Mod text and roll values rendered from 1.0 mods.datc64 + stat descriptions; unique->mod-id membership from PoB Export (server-side in game, labelled per record). 430 with mods; 84 awaiting upstream mod ids."
+    },
+    "gameconstants": {
+      "path": "data/game/gameconstants/",
+      "files": [
+        "gameconstants.json"
+      ],
+      "record_count": 257,
+      "source": "data/extracted/Data/balance/gameconstants.datc64 (16-byte rows: Id string, i32 Value, i32 Divisor)",
+      "note": "Engine-wide tuning constants (ailment durations and chance multipliers, stun/freeze scaling, deflection, culling thresholds). scaled = Value / Divisor. Loader: src/data/game_constants.py. Extractor checks known anchors (BasePoisonDuration=4, BaseIgniteDuration=5, BaseBleedingDuration=8, BasePercentDamageDeflected=40, IgniteChanceMultiplier=20) and refuses to write on a layout change."
     }
   },
   "data_policy": "All structured data here is extracted exclusively from the maintainer's licensed PoE2 install (.datc64) and from the open-source PathOfBuilding-PoE2 community repo (for skill_gems). No third-party wiki / scraped data is bundled. See data/game/README.md for the full policy."

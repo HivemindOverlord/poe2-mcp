@@ -17,6 +17,7 @@ data/game/
 ├── skill_gems/                   # 1,244 gems (PoB view + datc64 cost/spirit/level overlay); v2 = PoB oracle view
 ├── stat_descriptions/            # 27 top-level .csd families + 826 per-skill files
 ├── base_items/                   # 5,855 base item types (NEW; [DNT] rows excluded)
+├── gameconstants/                # 257 engine constants (Id, Value, Divisor); src/data/game_constants.py
 └── uniques/                      # 514 uniques (mod text rendered from game files; mod membership from PoB Export)
 ```
 
