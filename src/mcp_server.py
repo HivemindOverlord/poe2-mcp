@@ -531,6 +531,8 @@ class PoE2BuildOptimizerMCP:
                 return await self._handle_pob_load_build(arguments)
             elif name == "pob_get_calcs":
                 return await self._handle_pob_get_calcs(arguments)
+            elif name == "pob_attribute_damage":
+                return await self._handle_pob_attribute_damage(arguments)
             elif name == "health_check":
                 return await self._handle_health_check(arguments)
             elif name == "clear_cache":
@@ -948,6 +950,52 @@ class PoE2BuildOptimizerMCP:
                     name="pob_get_calcs",
                     description="Pull computed stats (DPS, Life/ES, resistances, attributes, max hit taken) from PoB's own calculation engine for the build currently open in a running Path of Building.",
                     inputSchema={"type": "object", "properties": {}, "required": []},
+                ),
+                types.Tool(
+                    name="pob_attribute_damage",
+                    description=(
+                        "Measure what each part of a build is worth in a running Path of Building: "
+                        "removes one part at a time (each main-skill gem, each item with copies "
+                        "removed together, each jewel, keystones, ascendancy notables, skill-granting "
+                        "passives, and favourable config), reloads, and reports the CombinedDPS, "
+                        "TotalDPS, ailment/DoT DPS, AverageHit and EHP loss of each. Uses the build "
+                        "open in PoB, or a given PoB code/XML/file. Shows neutral-config DPS next to "
+                        "the imported number. Takes about 0.5 s per part (15-30 s per build) and "
+                        "reloads the original build at the end."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "description": "PoB share code to measure (default: the build open in PoB)",
+                            },
+                            "xml": {
+                                "type": "string",
+                                "description": "Raw PoB build XML to measure",
+                            },
+                            "pob_file_path": {
+                                "type": "string",
+                                "description": "Local file holding a PoB code or XML",
+                            },
+                            "include_notables": {
+                                "type": "boolean",
+                                "description": "Also measure every allocated non-ascendancy notable (slower)",
+                                "default": False,
+                            },
+                            "max_variants": {
+                                "type": "integer",
+                                "description": "Cap on parts measured (default 80)",
+                                "default": 80,
+                            },
+                            "restore": {
+                                "type": "boolean",
+                                "description": "Reload the build that was open before the run (default true)",
+                                "default": True,
+                            },
+                        },
+                        "required": [],
+                    },
                 ),
                 # System Tools
                 types.Tool(
@@ -2585,10 +2633,20 @@ class PoE2BuildOptimizerMCP:
         try:
             client = self._get_pob_client()
             calcs = await asyncio.to_thread(client.get_calcs)
-            return [
-                types.TextContent(
-                    type="text", text="PoB calculation output:\n" + json.dumps(calcs, indent=2)
+            try:
+                from .pob.attribution import describe_dps
+            except ImportError:
+                from src.pob.attribution import describe_dps
+            meaning = describe_dps(calcs, calcs.get("ShowAverage"))
+            header = "PoB calculation output"
+            if calcs.get("MainSkill"):
+                header += (
+                    f" (main skill: {calcs['MainSkill']}, "
+                    f"PoB socket group {calcs.get('MainSocketGroup')})"
                 )
+            header += f":\nCombinedDPS meaning: {meaning['meaning']}"
+            return [
+                types.TextContent(type="text", text=header + "\n" + json.dumps(calcs, indent=2))
             ]
         except Exception as e:
             logger.error(f"pob_get_calcs error: {e}", exc_info=True)
@@ -2597,6 +2655,72 @@ class PoE2BuildOptimizerMCP:
                     type="text",
                     text=f"Error pulling calcs (is PoB running with a build loaded? "
                     f"Try pob_status): {str(e)}",
+                )
+            ]
+
+    @staticmethod
+    def _support_gem_tags(name: str) -> set:
+        """Support gem tags from the canonical game data (for attribution labels)."""
+        gem = get_fresh_data_provider().get_support_gem_by_name(name, exact_only=True)
+        if not gem:
+            return set()
+        return set(gem.get("gem_tags") or []) | set(gem.get("tags") or [])
+
+    async def _handle_pob_attribute_damage(self, args: dict) -> List[types.TextContent]:
+        """Per-part DPS/EHP value of a build, measured by removal on the live PoB bridge.
+
+        Data flow: code/xml/file (or the build open in PoB) -> src/pob/attribution
+        (plan removals, load each into PoB, read outputs) -> markdown report.
+        """
+        try:
+            try:
+                from .pob import attribution
+                from .pob.client import PoBClient
+            except ImportError:
+                from src.pob import attribution
+                from src.pob.client import PoBClient
+
+            xml_text = args.get("xml")
+            if not xml_text and args.get("pob_file_path"):
+                path = Path(args["pob_file_path"]).expanduser()
+                if not path.is_file():
+                    return [types.TextContent(type="text", text=f"File not found: {path}")]
+                xml_text = path.read_text(encoding="utf-8").strip()
+            elif not xml_text and args.get("code"):
+                xml_text = args["code"]
+            if xml_text and not xml_text.lstrip().startswith("<"):
+                xml_text = attribution.decode_pob_code(xml_text)
+
+            found = self._get_pob_client()
+            if not found.is_connected():
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
+                        "addon (see pob_status) and try again.",
+                    )
+                ]
+            # Loads and big get_build replies need a longer timeout than discovery.
+            client = PoBClient(host=found.host, port=found.port, timeout=30.0)
+            max_variants = max(1, min(int(args.get("max_variants", 80)), 200))
+            report = await asyncio.to_thread(
+                attribution.run_attribution,
+                client,
+                xml_text or None,
+                tags_for=self._support_gem_tags,
+                include_notables=bool(args.get("include_notables", False)),
+                max_variants=max_variants,
+                restore=bool(args.get("restore", True)),
+            )
+            return [types.TextContent(type="text", text=attribution.format_report(report))]
+        except ValueError as e:
+            return [types.TextContent(type="text", text=f"Invalid build: {e}")]
+        except Exception as e:
+            logger.error(f"pob_attribute_damage error: {e}", exc_info=True)
+            return [
+                types.TextContent(
+                    type="text",
+                    text=f"Error measuring the build (is PoB running? Try pob_status): {str(e)}",
                 )
             ]
 
