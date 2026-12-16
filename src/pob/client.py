@@ -86,8 +86,9 @@ class PoBClient:
         # PoB only runs OnFrame (where the bridge reads requests) while its
         # window gets messages; keep it ticking for this call plus a short
         # linger so a recalc the command schedules completes (frames run for at
-        # most timeout + linger after the last call). No-op off Windows.
-        frame_pump.keepalive(self.timeout + frame_pump.LINGER_S)
+        # most timeout + linger after the last call). The pump is per port so
+        # it drives the PoB instance this client talks to. No-op off Windows.
+        frame_pump.keepalive(self.timeout + frame_pump.LINGER_S, port=self.port)
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
                 sock.settimeout(self.timeout)

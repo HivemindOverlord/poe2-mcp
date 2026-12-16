@@ -188,6 +188,8 @@ The bridge answers requests from inside PoB's `OnFrame` hook, and PoB only runs 
 
 On Windows, `PoBClient` handles this itself (`src/pob/frame_pump.py`): while a command is in flight, and for 1.5 s afterwards so PoB can finish the recalculation the command scheduled, it posts `WM_MOUSEMOVE` to PoB's render window every 50 ms. It does not focus the window or move the cursor, and it works while PoB is minimized. PoB opens two windows with the same title (the SimpleGraphic console and the `GLFW30` render window), and only the render window drives frames, so the pump matches on the window class.
 
+The pump is per bridge port. With two PoB instances open (the addon falls back from 49085 to 49086-49088), each `PoBClient` drives only the PoB that owns its port: the pump finds the PID listening on that port (`GetExtendedTcpTable`) and posts only to that process's window. It falls back to the first PoB window only when the PID can't be found. Before this, the pump drove whichever PoB was on top, and the other instance's calls timed out with sockets left in `CLOSE_WAIT`.
+
 On other platforms, or for clients other than `PoBClient`, keep PoB in the foreground while the `pob_*` tools run.
 
 ### A PoB update needs one extra restart
