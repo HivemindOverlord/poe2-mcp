@@ -28,6 +28,12 @@ DATA SOURCE POLICY (1.0, 2026-12-12 -- "game files only, external sources lag"):
   id must resolve against the 1.0 mods table or it is dropped and reported.
   ``--game-only`` disables that layer entirely (records keep game fields only).
 
+  Uniques PoB Export has no list for get a partial membership from the game's
+  own ``Unique*`` rows (``mod_membership_source: "game_unique_mod_rows"``,
+  ``mod_membership_complete: false``): a row joins only when it is the single
+  row explaining a line seen on every live copy, or its id spells the unique's
+  name (see GameRowMatcher). Ambiguous lines are listed per record, never guessed.
+
   PoB's rendered text (``src/Data/Uniques/*.lua``) is NEVER merged -- it is a
   reconciliation report only (``_meta.pob_reconciliation``).
 
@@ -701,7 +707,8 @@ def classify_rarity(rec: Dict, base_counts: Counter) -> Dict:
       "unknown" when no membership-layer metadata exists.
     base_competition: how many uniques share this exact base.
     """
-    if not rec.get("mod_membership_source"):
+    if rec.get("mod_membership_source") != "pob2_export_mod_ids":
+        # Only the PoB layer carries Source/League; game-row records have neither.
         return {"drop_tier": "unknown", "base_competition": 0}
     src = (rec.get("source") or "").lower()
     if "drops from unique" in src or "boss" in src:
@@ -1028,6 +1035,266 @@ def describe_mod_pool(
     return sorted(groups.values(), key=lambda g: (-g["seen"], g["text"]))
 
 
+# --------------------------------------------------------------------------- #
+# Game-row membership layer: Unique* mod rows for uniques PoB Export lacks
+# --------------------------------------------------------------------------- #
+GAME_ROWS_SOURCE = "game_unique_mod_rows"
+# Mod-id families that are random pools or alternate outcomes, never a fixed
+# membership: 0 of their ~900 rows sit on any PoB-export membership list (measured
+# 2026-12-16). Domhan* are boss-themed rows (UniqueDomhanViper* is Napuatzi, not
+# Viper's Pledge), Loreweave* copy other uniques' mods, Heart* is Heart of the
+# Well's random pool, MutatedVaal* are corruption outcomes, (Token)Passage* are
+# the random Abyss-lord rolls (two live Grip of Kulemak copies share none of them). They still count as
+# candidates (so a line they also explain stays ambiguous); they are never assigned.
+POOL_MOD_FAMILIES = (
+    "UniqueDomhan",
+    "UniqueMutatedVaal",
+    "UniqueLoreweave",
+    "UniqueHeartPrefix",
+    "UniqueHeartSuffix",
+    "UniqueMap",
+    "PassageUnique",
+    "TokenOfPassage",
+)
+
+
+def _is_unique_row(mod_id: str) -> bool:
+    """Unique mod rows: 'Unique*' ids plus the few '*Unique' ones (GhostflameOnHitUnique)."""
+    return "Unique" in mod_id
+
+
+def _camel_words(mod_id: str) -> List[str]:
+    return [w.lower() for w in re.findall(r"[A-Z][a-z]*|[a-z]+|\d+", mod_id)]
+
+
+def _name_words(unique_name: str) -> List[str]:
+    """ "Winter's Bite" -> ['winters', 'bite'] (mod ids drop the apostrophe, keep the s);
+    a leading 'The' is dropped (ids say 'Leviathan', not 'TheLeviathan')."""
+    words = re.findall(r"[a-z0-9]+", unique_name.lower().replace("'", ""))
+    return words[1:] if len(words) > 1 and words[0] == "the" else words
+
+
+def name_anchored(mod_id: str, unique_name: str) -> bool:
+    """Does the id spell the whole unique name on CamelCase word boundaries?
+
+    'UniqueWintersBiteFreezeDuration1' names Winter's Bite; 'UniqueAkoSomething'
+    does not name Ako's Answer, and 'ako' inside another word never matches.
+    """
+    want = _name_words(unique_name)
+    if len("".join(want)) < 6:
+        return False
+    words = _camel_words(mod_id)
+    return any(words[i : i + len(want)] == want for i in range(len(words) - len(want) + 1))
+
+
+class GameRowMatcher:
+    """Assigns ``Unique*`` mod rows to uniques that have no membership list.
+
+    Two kinds of evidence, both strict (never a guess between candidates):
+      * live_text: a tooltip line seen on live items of THIS unique is rendered,
+        with a roll range that covers the observed value, by exactly ONE unique
+        mod row in the whole 1.0 table (pool rows included as candidates). Rows can
+        be shared between uniques (20 of 2,017 are), so claimed rows stay candidates.
+      * name_anchored: the row id spells the unique's full name. On uniques with a
+        PoB membership this is right 10/11 times; the miss is a granted-skill row
+        named after a skill (UniqueGrantsRequiemSkill is The Last Lament's), so an
+        anchored granted-skill row also needs live_text.
+    """
+
+    def __init__(self, renderer: "ModRenderer", claimed: Dict[str, List[str]]) -> None:
+        self.renderer = renderer
+        self.claimed = claimed  # mod id -> uniques whose membership lists it
+        issues_before = Counter(renderer.issues)  # index-only renders are not record issues
+        self.lines: Dict[str, List[str]] = {}
+        self.entries: List[Tuple[re.Pattern, str, str]] = []
+        self.skill_rows: Dict[str, List[str]] = {}
+        for mid, mod in renderer.mods.items():
+            if not _is_unique_row(mid):
+                continue
+            skill = renderer.granted.get(mod["row_index"])
+            if skill:
+                self.skill_rows.setdefault(skill.lower(), []).append(mid)
+            lines = renderer.render(mid)
+            self.lines[mid] = lines
+            for line in lines:
+                if not line.startswith("Grants Skill:"):
+                    self.entries.append((UniqueModIndex._pattern(line), mid, line))
+        renderer.issues = issues_before
+
+    @staticmethod
+    def assignable(mod_id: str) -> bool:
+        return not mod_id.startswith(POOL_MOD_FAMILIES)
+
+    def candidates(self, text: str) -> List[str]:
+        """Every unique row that renders this observed line with a covering range."""
+        if text.lower().startswith("grants skill:"):
+            skill = re.sub(r"^grants skill:\s*(level \S+ )?", "", text.lower()).strip()
+            return sorted(set(self.skill_rows.get(skill, [])))
+        return sorted(
+            {mid for pat, mid, line in self.entries if pat.match(text) and _range_holds(line, text)}
+        )
+
+    def coverage(self, mod_id: str, observed: List[Dict]) -> int:
+        """Copies a row explains: max over its rendered lines of the summed ``seen``
+        of observed lines that line renders (Prism of Belief's one row explains
+        every '+N to Level of all <skill> Skills' line, whatever the skill)."""
+        best = 0
+        skill = self.renderer.granted.get(self.renderer.mods[mod_id]["row_index"])
+        if skill:
+            best = sum(o["seen"] for o in observed if mod_id in o["candidates"] and o["skill"])
+        for line in self.lines.get(mod_id, []):
+            if line.startswith("Grants Skill:"):
+                continue
+            pat = UniqueModIndex._pattern(line)
+            best = max(
+                best,
+                sum(
+                    o["seen"]
+                    for o in observed
+                    if pat.match(o["text"]) and _range_holds(line, o["text"])
+                ),
+            )
+        return best
+
+    def match(
+        self, name: str, obs: Dict, all_names: List[str], skip_keys: set
+    ) -> Tuple[Dict[str, List[str]], List[Dict], List[str]]:
+        """-> ({mod id: [evidence]}, unresolved [{text, seen, candidates}], held-back ids).
+
+        A fixed mod is on every copy: a row is kept only if it explains as many live
+        copies as were observed (implicit-only rows: corrupted copies excluded, the
+        collector drops their implicits). Random-roll lines fail this.
+        """
+        implicit_keys = {line_key(e["text"]) for e in obs.get("implicit_lines", [])}
+        observed = [o for o in _observed_lines(obs) if o["key"] not in skip_keys]
+        for o in observed:
+            o["candidates"] = self.candidates(o["text"])
+            o["skill"] = o["text"].lower().startswith("grants skill:")
+            o["implicit"] = o["key"] in implicit_keys
+        copies = obs.get("observations", 0)
+        found: Dict[str, List[str]] = {}
+        held: List[str] = []
+        for o in observed:
+            if len(o["candidates"]) == 1 and self.assignable(o["candidates"][0]):
+                found.setdefault(o["candidates"][0], []).append("live_text")
+        for mid in self.lines:
+            if not name_anchored(mid, name) or not self.assignable(mid):
+                continue
+            if mid in self.claimed or any(name_anchored(mid, n) for n in all_names if n != name):
+                continue  # the id names (or is listed on) another unique
+            if self.names_a_mechanic(mid, name) and "live_text" not in found.get(mid, []):
+                held.append(mid)  # a skill/buff named like the unique (Requiem, Leviathan Scale)
+                continue
+            found.setdefault(mid, []).append("name_anchored")
+        for mid in list(found):
+            if not copies:
+                continue
+            lines = [o for o in observed if mid in o["candidates"]]
+            only_implicit = bool(lines) and all(o["implicit"] for o in lines)
+            need = copies - (obs.get("corrupted_observations", 0) if only_implicit else 0)
+            if self.coverage(mid, observed) < need:
+                del found[mid]  # not on every copy: a random roll, not membership
+                held.append(mid)
+        # A line an assigned row explains is resolved (Prism of Belief's +2 rolls fit
+        # Bonus1 and Bonus2; the +3 rolls only fit Bonus1).
+        unresolved = [
+            {"text": o["text"], "seen": o["seen"], "candidates": o["candidates"][:6]}
+            for o in observed
+            if not any(m in o["candidates"] for m in found)
+        ]
+        return found, unresolved, sorted(set(held))
+
+    def names_a_mechanic(self, mod_id: str, unique_name: str) -> bool:
+        """Granted-skill row, or the name shows up in the row's own text: the id is
+        named after a skill or buff, which may share the unique's name."""
+        if self.renderer.granted.get(self.renderer.mods[mod_id]["row_index"]):
+            return True
+        words = _name_words(unique_name)
+        return any(
+            all(w.rstrip("s") in line.lower().replace("'", "") for w in words)
+            for line in self.lines.get(mod_id, [])
+        )
+
+
+def fill_from_game_rows(
+    uniques: List[Dict],
+    live: Dict[str, Dict],
+    renderer: "ModRenderer",
+    bases: Dict[str, Dict],
+) -> Dict:
+    """Give membership-less uniques the Unique* rows the game data pins on them.
+
+    Data flow: live tooltip lines + unique names -> GameRowMatcher -> mod ids ->
+    build_mod_lines (same .csd renderer as the PoB-id layer). Records stay flagged
+    ``mod_membership_complete: false``: lines no single row explains are listed in
+    ``mod_membership_unresolved``, never guessed. Returns the _meta summary.
+    """
+    claimed: Dict[str, List[str]] = {}
+    for u in uniques:
+        for mid in u.get("mod_ids", []):
+            claimed.setdefault(mid, []).append(u["name"])
+    matcher = GameRowMatcher(renderer, claimed)
+    names = [u["name"] for u in uniques]
+    filled, partial_only, unresolved_by_name, held_by_name = [], [], {}, {}
+    for rec in uniques:
+        if rec["mods"] or rec.get("variant_mods"):
+            continue
+        obs = live.get(rec["name"]) or {}
+        base_name = rec.get("base") or obs.get("base")
+        base = bases.get(base_name) if base_name else None
+        skip = set()
+        if base:
+            for mid in base.get("implicit_mods") or []:
+                skip |= renderer.match_keys(mid)
+        found, unresolved, held = matcher.match(rec["name"], obs, names, skip)
+        if held:
+            held_by_name[rec["name"]] = held
+        if unresolved:
+            unresolved_by_name[rec["name"]] = unresolved
+        if not found:
+            continue
+        ids = sorted(found)
+        export = {
+            "base": base_name,
+            "base_implicits": True,
+            "implicit_ids": [],
+            "explicit_ids": ids,
+            "alt_labels": {},
+            "literal_lines": [],
+            "league": None,
+            "source": None,
+            "sockets": None,
+        }
+        build_mod_lines(rec, export, renderer, bases)
+        for key in ("mods", "implicit_mods", "explicit_mods"):
+            # An indexable placeholder (Prism of Belief's skill) renders as a bare 0.
+            rec[key] = [_PLACEHOLDER_0.sub("<name>", ln) for ln in rec[key]]
+        if base_name and not rec.get("base_source") and obs.get("base") == base_name:
+            rec["base_source"] = "live_item_observation"
+        rec["mod_membership_source"] = GAME_ROWS_SOURCE
+        rec["mod_membership_complete"] = False
+        rec["mod_membership_evidence"] = {mid: sorted(set(found[mid])) for mid in ids}
+        rec["mod_membership_unresolved"] = unresolved
+        filled.append(rec["name"])
+        if unresolved:
+            partial_only.append(rec["name"])
+    return {
+        "method": "a Unique* mod row joins a unique only when (a) it is the ONLY row in "
+        "the 1.0 mods table whose rendered text and roll range explain a line seen on "
+        "live items of that unique, or (b) its id spells the unique's full name (and is "
+        "not listed on another unique; granted-skill rows also need (a)). Pool families "
+        f"{', '.join(POOL_MOD_FAMILIES)} are candidates but never assigned.",
+        "filled": sorted(filled),
+        "filled_with_unresolved_lines": sorted(partial_only),
+        "rows_held_back": dict(sorted(held_by_name.items())),
+        "unresolved_lines": {
+            n: [p["text"] for p in v] for n, v in sorted(unresolved_by_name.items())
+        },
+        "note": "membership from game rows is partial: lines no single row explains "
+        "(generic stats, pool mods) stay listed per record, never guessed",
+    }
+
+
 def apply_live_check(
     rec: Dict, obs: Optional[Dict], pool_index: Optional[UniqueModIndex] = None
 ) -> None:
@@ -1056,6 +1323,19 @@ def apply_live_check(
         if pool:
             # Lines seen live, matched to 1.0 game mods where possible. Not membership:
             # the client does not say which of these a unique rolls, or how many.
+            rec["observed_mod_pool"] = pool
+        rec["live_check"] = check
+        rec["possibly_stale"] = False
+        return
+    if rec.get("mod_membership_source") == GAME_ROWS_SOURCE:
+        # Built FROM these live lines: re-checking them against itself proves nothing.
+        # What is left is the partial-membership gap, kept as a pool hint.
+        check["status"] = "partial_membership"
+        rest = {p["text"] for p in rec.get("mod_membership_unresolved", [])}
+        pool = describe_mod_pool(
+            [o for o in observed if o["text"] in rest], pool_index, rec.get("name", "")
+        )
+        if pool:
             rec["observed_mod_pool"] = pool
         rec["live_check"] = check
         rec["possibly_stale"] = False
@@ -1173,6 +1453,11 @@ def main() -> int:
         build_mod_lines(rec, e, renderer, bases)
         uniques.append(rec)
 
+    game_rows = fill_from_game_rows(uniques, live, renderer, bases)
+    print(
+        f"Game-row membership: {len(game_rows['filled'])} uniques filled "
+        f"({len(game_rows['filled_with_unresolved_lines'])} with unresolved lines)"
+    )
     pool_index = UniqueModIndex(renderer) if live else None
     for u in uniques:
         apply_live_check(u, live.get(u["name"]), pool_index)
@@ -1193,13 +1478,18 @@ def main() -> int:
             "source": "game files: roster/stash/art/flavour/origin from .datc64; every mod line "
             "rendered from 1.0 mods.datc64 values via stat_descriptions.csd. Membership "
             "(which mod ids + base a unique has) from PoB2 Export mod-id lists -- the client "
-            "does not ship it (see unique_mod_link_investigation).",
+            "does not ship it (see unique_mod_link_investigation); uniques with no list get a "
+            "partial one from Unique* rows the game data pins on them (game_unique_mod_rows).",
             "mod_text_source": "game_files",
             "membership_source": None if args.game_only else f"{POB_DIR.name}/src/Export/Uniques",
             "unique_mod_link_investigation": LINK_INVESTIGATION,
             "total": len(uniques),
             "confirmed_in_game_data": sum(1 for u in uniques if u["confirmed_in_game_data"]),
             "with_mod_text": len(with_mods),
+            "membership_sources": dict(
+                Counter(u["mod_membership_source"] or "none" for u in uniques)
+            ),
+            "game_unique_mod_rows": game_rows,
             "with_flavour_text": sum(1 for u in uniques if u.get("flavour_text")),
             "no_mod_text": sorted(
                 u["name"] for u in uniques if not u["mods"] and not u.get("variant_mods")
