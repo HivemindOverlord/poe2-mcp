@@ -63,6 +63,10 @@ try:
     from .optimizer.gem_synergy_calculator import GemSynergyCalculator
     from .optimizer.passive_optimizer import PassiveOptimizer
     from .optimizer.skill_optimizer import SkillOptimizer
+    from .optimizer.support_validation import (
+        support_damage_multiplier,
+        validate_support_rules,
+    )
 
     # Passive tree resolver for poe.ninja node ID resolution
     from .parsers.passive_tree_resolver import PassiveTreeResolver
@@ -112,6 +116,10 @@ except ImportError:
     from src.optimizer.gem_synergy_calculator import GemSynergyCalculator
     from src.optimizer.passive_optimizer import PassiveOptimizer
     from src.optimizer.skill_optimizer import SkillOptimizer
+    from src.optimizer.support_validation import (
+        support_damage_multiplier,
+        validate_support_rules,
+    )
 
     # Passive tree resolver for poe.ninja node ID resolution
     from src.parsers.passive_tree_resolver import PassiveTreeResolver
@@ -1230,13 +1238,13 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="validate_support_combination",
                     description=(
-                        "Check if support gems are compatible with each other and with "
-                        "the target spell. Hard conflicts (Faster+Slower Projectiles, "
-                        "Concentrated Effect+Increased AoE) mark the combination "
-                        "invalid. Semantic conflicts (Added Fire Damage on a cold-only "
-                        "spell, Minion Damage on a non-minion skill) are surfaced as "
-                        "WARNINGS — the AI can still recommend the combo but knows "
-                        "it's wasted unless there's conversion."
+                        "Check a support gem group against game data. Invalid when a gem "
+                        "name is unknown, two supports share a gem family "
+                        "(support_gems.json gem_family, e.g. Magnified Area I + II), or, "
+                        "with active_skill given, a support cannot apply to that skill "
+                        "(its require_skill_types / exclude_skill_types against the "
+                        "skill's game skill types, including types other supports add). "
+                        "Every verdict names the data field it comes from."
                     ),
                     inputSchema={
                         "type": "object",
@@ -1244,7 +1252,7 @@ class PoE2BuildOptimizerMCP:
                             "support_gems": {
                                 "type": "array",
                                 "items": {"type": "string"},
-                                "description": "Support gem names to validate (e.g. ['Rage', 'Brutality'])",
+                                "description": "Support gem names to validate (e.g. ['Rage I', 'Brutality I'])",
                             },
                             "support_gem_names": {
                                 "type": "array",
@@ -1256,16 +1264,26 @@ class PoE2BuildOptimizerMCP:
                                 "items": {"type": "string"},
                                 "description": "Alias for support_gems",
                             },
-                            "spell_name": {
+                            "active_skill": {
                                 "type": "string",
                                 "description": (
-                                    "Optional target spell name (e.g. 'Ice Nova', "
-                                    "'Fireball'). When supplied, the spell's tags "
-                                    "are read from data/game/skill_gems/ and "
-                                    "checked against each support's name-pattern "
-                                    "damage-type requirements. Catches recommendations "
-                                    "like 'Added Fire Damage' on a cold-tagged spell."
+                                    "Optional active skill the supports are linked to "
+                                    "(e.g. 'Arc', 'Guillotine')."
                                 ),
+                            },
+                            "active_skills": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": (
+                                    "Use instead of active_skill when the group holds "
+                                    "several skills (a curse plus a support-granted skill, "
+                                    "a meta gem plus its skill); a support is then valid "
+                                    "if it applies to at least one of them."
+                                ),
+                            },
+                            "spell_name": {
+                                "type": "string",
+                                "description": "Legacy alias for active_skill",
                             },
                         },
                     },
@@ -5324,12 +5342,25 @@ Consider:
     # ============================================================================
 
     async def _handle_validate_support_combination(self, args: dict) -> List[types.TextContent]:
-        """Validate if support gems can work together. Accepts support_gems, support_gem_names, or names (aliases). Optional spell_name unlocks damage-type-conflict detection (#117)."""
+        """Validate a support gem group against game data.
+
+        Accepts support_gems (aliases support_gem_names, names) and an optional
+        active_skill (string or list; legacy alias spell_name). Every verdict
+        cites the data field it comes from (gem_family, require/exclude/add
+        skill types).
+        """
         try:
             support_gems = (
                 args.get("support_gems") or args.get("support_gem_names") or args.get("names") or []
             )
-            spell_name = args.get("spell_name")
+            if isinstance(support_gems, str):
+                support_gems = [support_gems]
+            active_skills: List[str] = []
+            for key in ("active_skill", "active_skills", "spell_name"):
+                value = args.get(key)
+                for skill in [value] if isinstance(value, str) else value or []:
+                    if isinstance(skill, str) and skill.strip() and skill not in active_skills:
+                        active_skills.append(skill.strip())
 
             if not support_gems:
                 return [
@@ -5339,36 +5370,42 @@ Consider:
                     )
                 ]
 
-            # Use gem synergy calculator's validation method
-            result = self.gem_synergy_calculator.validate_combination(
-                support_gems, spell_name=spell_name
-            )
+            result = validate_support_rules(list(support_gems), active_skills or None)
 
             if result["valid"]:
                 response = f"Valid combination: {', '.join(support_gems)}\n\n"
-                response += f"Reason: {result['reason']}"
+                response += f"Reason: {result['reason']}\n"
             else:
-                response = f"Invalid combination\n\n"
-                response += f"Reason: {result['reason']}\n\n"
-                if result["conflicts"]:
-                    response += "Conflicting pairs:\n"
-                    for conflict_a, conflict_b in result["conflicts"]:
-                        response += f"  - {conflict_a} + {conflict_b}\n"
+                response = "Invalid combination\n\n"
+                response += "Problems:\n"
+                for err in result.get("errors") or [result["reason"]]:
+                    response += f"  - {err}\n"
 
-            # Semantic warnings (#117) — surface even when valid=True
+            for skill in result.get("active_skills") or []:
+                response += (
+                    f"\nActive skill {skill['name']} ({skill['effect_id']}, {skill['source']})\n"
+                    f"  Skill types: {', '.join(skill['skill_types'])}\n"
+                )
+                added = sorted(set(skill["skill_types_with_supports"]) - set(skill["skill_types"]))
+                if added:
+                    response += f"  Types added by supports: {', '.join(added)}\n"
+                supported = skill.get("supported_by") or []
+                response += f"  Supported by: {', '.join(supported) if supported else 'none'}\n"
+
             warnings = result.get("warnings") or []
             if warnings:
-                response += "\n\n**Warnings (semantic conflicts):**\n"
+                response += "\n**Warnings (unverified):**\n"
                 for w in warnings:
                     response += f"- {w['message']}\n"
-                if result.get("spell_tags") is not None:
-                    response += f"\nSpell tags consulted: {result['spell_tags']}\n"
 
             response += "\n" + format_provenance(
                 COMPUTED,
                 source=(
-                    "src/optimizer/gem_synergy_calculator.py::validate_combination "
-                    "(name-pattern damage-type rules vs canonical skill_gems tags)"
+                    "src/optimizer/support_validation.py::validate_support_rules — "
+                    "data/game/support_gems/support_gems.json (gem_family, "
+                    "require_skill_types, exclude_skill_types, add_skill_types) and "
+                    "skill_gems.json / skill_gems_v2.json skill types; type expressions "
+                    "evaluated per PoB CalcTools.lua doesTypeExpressionMatch (76a451c47)"
                 ),
             )
             return [types.TextContent(type="text", text=response)]
@@ -6132,9 +6169,12 @@ Consider:
                             key_effects.append(f"{k.replace('_', ' ').title()}: {v}")
                     effect_summary = ", ".join(key_effects)
 
+                damage_multiplier, damage_stats = support_damage_multiplier(effects)
                 all_supports.append(
                     {
                         "name": support_data["display_name"],
+                        "damage_multiplier": round(damage_multiplier, 4),
+                        "damage_stats": damage_stats,
                         "tags": support_data.get("tags") or [],
                         "tier": support_data.get("tier", "?"),
                         "spirit_cost": spirit_cost,
@@ -6149,6 +6189,10 @@ Consider:
             # Sort
             if sort_by == "spirit_cost":
                 all_supports.sort(key=lambda x: x["spirit_cost"])
+            elif sort_by == "damage_multiplier":
+                # Highest listed final-damage multiplier first (effects stats
+                # containing "damage_+%_final"); ties by name.
+                all_supports.sort(key=lambda x: (-x["damage_multiplier"], x["name"]))
             elif sort_by == "tier":
                 all_supports.sort(
                     key=lambda x: (x["tier"] if isinstance(x["tier"], int) else 99, x["name"])
@@ -6189,6 +6233,9 @@ Consider:
         result = f"**{sup.get('name', 'Unknown')}** (Tier {sup.get('tier', '?')})\n"
         if detail in ("standard", "full"):
             result += f"  Spirit: {sup.get('spirit_cost', 0)}, Tags: {', '.join((sup.get('tags') or [])[:3])}\n"
+            multiplier = sup.get("damage_multiplier")
+            if multiplier is not None and abs(multiplier - 1.0) > 1e-9:
+                result += f"  Listed damage multiplier: x{multiplier:.3f} (damage_+%_final stats)\n"
             if sup.get("effect_summary"):
                 result += f"  Effects: {sup['effect_summary']}\n"
         if detail == "full" and sup.get("effects"):

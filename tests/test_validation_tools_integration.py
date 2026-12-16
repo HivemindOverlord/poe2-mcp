@@ -22,7 +22,7 @@ import pytest
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.optimizer.gem_synergy_calculator import HARDCODED_INCOMPATIBILITIES, GemSynergyCalculator
+from src.optimizer.gem_synergy_calculator import GemSynergyCalculator
 
 
 class TestValidationToolsIntegration:
@@ -38,23 +38,18 @@ class TestValidationToolsIntegration:
     # TIER 1 VALIDATION TESTS
     # ========================================================================
 
-    def test_validate_support_combination_faster_slower_bug_fixed(self, gem_calculator):
-        """
-        CRITICAL TEST: Verify Faster + Slower Projectiles is now rejected
-        This is the bug that triggered the entire validation tool architecture
-        """
-        # The original bug: AI recommended both Faster and Slower Projectiles
-        invalid_combo = ["Faster Projectiles", "Slower Projectiles"]
+    def test_validate_support_combination_same_family_rejected(self, gem_calculator):
+        """Projectile Acceleration + Heavy Projectiles I share the game gem
+        family ProjectileSpeed (support_gems.json gem_family), so the pair is
+        rejected. This is the 1.0 form of the old Faster + Slower bug."""
+        result = gem_calculator.validate_combination(
+            ["Projectile Acceleration", "Heavy Projectiles I"]
+        )
 
-        result = gem_calculator.validate_combination(invalid_combo)
-
-        # Should be INVALID
-        assert result["valid"] is False, "Faster + Slower Projectiles should be INVALID"
-        assert "incompatible" in result["reason"].lower() or "conflict" in result["reason"].lower()
-        assert len(result["conflicts"]) > 0
-
-        print(f"[OK] Bug fixed: {result['reason']}")
-        print(f"  Conflicts detected: {result['conflicts']}")
+        assert result["valid"] is False
+        assert "conflict" in result["reason"].lower()
+        assert result["conflicts"] == [("Projectile Acceleration", "Heavy Projectiles I")]
+        assert result["conflict_details"][0]["gem_family"] == ["ProjectileSpeed"]
 
     def test_validate_support_combination_valid(self, gem_calculator):
         """Test that valid combinations are accepted"""
@@ -67,18 +62,14 @@ class TestValidationToolsIntegration:
         ), f"Valid combo should be accepted: {result.get('reason', '')}"
         assert result["conflicts"] == []
 
-        print(f"[OK] Valid combination accepted: {', '.join(valid_combo)}")
+    def test_concentrated_area_with_magnified_area_is_valid(self, gem_calculator):
+        """Concentrated Area (family ConcentratedEffect) and Magnified Area II
+        (family IncreasedAreaOfEffect) are different families: live 1.0 builds
+        run both, so the old PoE1-era pair must not reject them."""
+        result = gem_calculator.validate_combination(["Concentrated Area", "Magnified Area II"])
 
-    def test_validate_concentrated_increased_aoe_conflict(self, gem_calculator):
-        """Test another known incompatibility"""
-        invalid_combo = ["Concentrated Effect", "Increased Area of Effect"]
-
-        result = gem_calculator.validate_combination(invalid_combo)
-
-        assert result["valid"] is False, "Concentrated Effect + Increased AoE should be INVALID"
-        assert len(result["conflicts"]) > 0
-
-        print(f"[OK] AoE conflict detected: {result['reason']}")
+        assert result["valid"] is True, result["reason"]
+        assert result["conflicts"] == []
 
     def test_inspect_support_gem(self, gem_calculator):
         """Test support gem inspection against the canonical 0.5 dataset"""
@@ -335,31 +326,6 @@ class TestValidationToolsIntegration:
             print("\nTop 3 Fireball support combinations:")
             for i, combo in enumerate(result[:3]):
                 print(f"  {i+1}. {', '.join(combo.support_names)} - {combo.total_dps:.1f} DPS")
-
-    def test_hardcoded_incompatibilities_present(self, gem_calculator):
-        """Verify hardcoded incompatibilities are defined"""
-        assert len(HARDCODED_INCOMPATIBILITIES) > 0, "Should have hardcoded incompatibilities"
-
-        # Verify Faster + Slower Projectiles is in the list
-        assert (
-            "Faster Projectiles" in HARDCODED_INCOMPATIBILITIES
-            or "faster_projectiles" in HARDCODED_INCOMPATIBILITIES
-        ), "Faster Projectiles should be in incompatibility list"
-
-        # Verify it conflicts with Slower Projectiles
-        faster_conflicts = HARDCODED_INCOMPATIBILITIES.get(
-            "Faster Projectiles", []
-        ) + HARDCODED_INCOMPATIBILITIES.get("faster_projectiles", [])
-
-        assert any(
-            "slower" in c.lower() and "projectile" in c.lower() for c in faster_conflicts
-        ), "Faster Projectiles should conflict with Slower Projectiles"
-
-        print(f"[OK] Hardcoded incompatibilities verified:")
-        print(f"  - Total rules: {len(HARDCODED_INCOMPATIBILITIES)}")
-        print(
-            f"  - Faster Projectiles conflicts: {HARDCODED_INCOMPATIBILITIES.get('Faster Projectiles', HARDCODED_INCOMPATIBILITIES.get('faster_projectiles', []))}"
-        )
 
     # ========================================================================
     # EDGE CASES

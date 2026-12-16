@@ -180,7 +180,7 @@ def format_list_response(
 # Detail level field mappings
 SUPPORT_GEM_FIELDS = {
     "summary": ["name", "tier"],
-    "standard": ["name", "tier", "tags", "spirit_cost", "effect_summary"],
+    "standard": ["name", "tier", "tags", "spirit_cost", "effect_summary", "damage_multiplier"],
     "full": None,  # All fields
 }
 

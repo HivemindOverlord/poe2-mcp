@@ -1,0 +1,998 @@
+{
+ "_comment": "Support gem names and active skill names only, from the main socket group of each of 80 live PoE2 1.0 builds measured 2026-12-15. No character, account or build data.",
+ "groups": [
+  {
+   "active_skills": [
+    "Guillotine"
+   ],
+   "supports": [
+    "Deep Cuts II",
+    "Fist of War III",
+    "Heft",
+    "Concoct II",
+    "Swift Affliction II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Sunder"
+   ],
+   "supports": [
+    "Atalui's Bloodletting",
+    "Heft",
+    "Heavy Swing",
+    "Fist of War II",
+    "Rageforged II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Swift Affliction II",
+    "Chain III",
+    "Considered Casting",
+    "Chaos Mastery",
+    "Deliberation"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Spell Cascade",
+    "Doedre's Undoing",
+    "Imminent Doom",
+    "Efficiency II",
+    "Cold Mastery"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Concentrated Area",
+    "Efficiency II",
+    "Considered Casting",
+    "Withering Touch"
+   ]
+  },
+  {
+   "active_skills": [
+    "Poisonburst Arrow"
+   ],
+   "supports": [
+    "Escalating Poison",
+    "Execute III",
+    "Fork",
+    "Tacati's Ire",
+    "Deadly Poison II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Poisonburst Arrow"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Deadly Poison II",
+    "Swift Affliction II",
+    "Tacati's Ire",
+    "Elemental Focus"
+   ]
+  },
+  {
+   "active_skills": [
+    "Bursting Fen Toad"
+   ],
+   "supports": [
+    "Heft",
+    "Uruk's Smelting",
+    "Concentrated Area",
+    "Magnified Area II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spiral Volley"
+   ],
+   "supports": [
+    "Ricochet II",
+    "Elemental Armament II",
+    "Perpetual Charge",
+    "Heightened Charges",
+    "Elemental Penetration"
+   ]
+  },
+  {
+   "active_skills": [
+    "Ice Shot"
+   ],
+   "supports": [
+    "Ice Bite II",
+    "Longshot II",
+    "Elemental Armament II",
+    "Rigwald's Ferocity",
+    "Deliberation"
+   ]
+  },
+  {
+   "active_skills": [
+    "Despair",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Chaos Mastery",
+    "Execute III",
+    "Imminent Doom",
+    "Spell Cascade"
+   ]
+  },
+  {
+   "active_skills": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Swift Affliction II",
+    "Zenith II",
+    "Acrimony",
+    "Considered Casting",
+    "Chaos Mastery"
+   ]
+  },
+  {
+   "active_skills": [
+    "Falling Thunder"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Elemental Focus",
+    "Fist of War II",
+    "Garukhan's Resolve",
+    "Vorana's Siege"
+   ]
+  },
+  {
+   "active_skills": [
+    "Viper Strike",
+    "Virulent Burst",
+    "Plague Burst"
+   ],
+   "supports": [
+    "Swift Affliction II",
+    "Deadly Poison II",
+    "Close Combat II",
+    "Brutality II",
+    "Bursting Plague"
+   ]
+  },
+  {
+   "active_skills": [
+    "Dagger Stab"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Elemental Armament II",
+    "Close Combat II",
+    "Elemental Penetration",
+    "Blazing Critical"
+   ]
+  },
+  {
+   "active_skills": [
+    "Flameblast"
+   ],
+   "supports": [
+    "Concentrated Area",
+    "Ignite III",
+    "Swift Affliction II",
+    "Burgeon II",
+    "Considered Casting"
+   ]
+  },
+  {
+   "active_skills": [
+    "Flameblast"
+   ],
+   "supports": [
+    "Searing Flame III",
+    "Burgeon II",
+    "Ignite III",
+    "Considered Casting",
+    "Dialla's Desire"
+   ]
+  },
+  {
+   "active_skills": [
+    "Arc"
+   ],
+   "supports": [
+    "Zenith II",
+    "Controlled Destruction",
+    "Sione's Temper",
+    "Dialla's Desire",
+    "Dominus' Grasp"
+   ]
+  },
+  {
+   "active_skills": [
+    "Despair",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Imminent Doom",
+    "Spell Cascade",
+    "Overabundance II",
+    "Withering Touch"
+   ]
+  },
+  {
+   "active_skills": [
+    "Hammer of the Gods"
+   ],
+   "supports": [
+    "Zerphi's Infamy",
+    "Heft",
+    "Heavy Swing",
+    "Fist of War III",
+    "Rageforged II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Sunder"
+   ],
+   "supports": [
+    "Atalui's Bloodletting",
+    "Execute III",
+    "Rageforged II",
+    "Fist of War III",
+    "Heavy Swing"
+   ]
+  },
+  {
+   "active_skills": [
+    "His Scattering Calamity"
+   ],
+   "supports": [
+    "Zenith II",
+    "Deliberation",
+    "Lightning Mastery",
+    "Considered Casting",
+    "Controlled Destruction"
+   ]
+  },
+  {
+   "active_skills": [
+    "Eviscerate"
+   ],
+   "supports": [
+    "Defy II",
+    "Close Combat II",
+    "Rapid Attacks II",
+    "Rageforged II",
+    "Heft"
+   ]
+  },
+  {
+   "active_skills": [
+    "Liberator's Chariot"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Embitter",
+    "Cold Attunement",
+    "Rapid Attacks II",
+    "Elemental Focus"
+   ]
+  },
+  {
+   "active_skills": [
+    "Oil Barrage"
+   ],
+   "supports": [
+    "Fork",
+    "Salvo",
+    "Nova Projectiles",
+    "Execute III",
+    "Defy II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Despair",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Imminent Doom",
+    "Spell Cascade",
+    "Zenith II",
+    "Chaos Mastery"
+   ]
+  },
+  {
+   "active_skills": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Chain III",
+    "Chaos Mastery",
+    "Swift Affliction II",
+    "Considered Casting",
+    "Acrimony"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Cold Mastery",
+    "Overabundance II",
+    "Controlled Destruction",
+    "Impending Doom"
+   ]
+  },
+  {
+   "active_skills": [
+    "Firestorm"
+   ],
+   "supports": [
+    "Atalui's Bloodletting",
+    "Vorana's Siege",
+    "Rapid Casting II",
+    "Zenith II",
+    "Prolonged Duration II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spellslinger",
+    "Comet"
+   ],
+   "supports": [
+    "Tul's Stillness",
+    "Boundless Energy II",
+    "Zenith II",
+    "Lifetap"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Atalui's Bloodletting",
+    "Doedre's Undoing",
+    "Zenith II",
+    "Imminent Doom",
+    "Spell Cascade"
+   ]
+  },
+  {
+   "active_skills": [
+    "Companion: Zekoa, the Headcrusher"
+   ],
+   "supports": [
+    "Uul-Netol's Embrace",
+    "Feeding Frenzy II",
+    "Rapid Attacks II",
+    "Rage III",
+    "Dialla's Desire"
+   ]
+  },
+  {
+   "active_skills": [
+    "Wild Protector"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Romira's Requital",
+    "Hulking Minions",
+    "Minion Mastery",
+    "Feeding Frenzy II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spiral Volley"
+   ],
+   "supports": [
+    "Deadly Poison II",
+    "Retreat III",
+    "Escalating Poison",
+    "Rageforged II",
+    "Swift Affliction II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Explosive Concoction"
+   ],
+   "supports": [
+    "Deliberation",
+    "Multishot II",
+    "Vorana's Siege",
+    "Fire Mastery",
+    "Elemental Armament II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Poisonburst Arrow"
+   ],
+   "supports": [
+    "Tacati's Ire",
+    "Deadly Poison II",
+    "Fork",
+    "Heft",
+    "Deliberation"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Withering Touch",
+    "Efficiency II",
+    "Spell Cascade",
+    "Doedre's Undoing",
+    "Imminent Doom"
+   ]
+  },
+  {
+   "active_skills": [
+    "Rain of Arrows"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Deliberation",
+    "Rageforged II",
+    "Concentrated Area",
+    "Elemental Penetration"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spiral Volley"
+   ],
+   "supports": [
+    "Ricochet II",
+    "Alignment II",
+    "Elemental Armament II",
+    "Heightened Charges",
+    "Rageforged II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Flicker Strike"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Execute III",
+    "Concentrated Area",
+    "Elemental Penetration",
+    "Garukhan's Resolve"
+   ]
+  },
+  {
+   "active_skills": [
+    "Oil Barrage"
+   ],
+   "supports": [
+    "Nova Projectiles",
+    "Fork",
+    "Salvo",
+    "Hit and Run",
+    "Elemental Armament II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Efficiency II",
+    "Considered Casting",
+    "Impending Doom",
+    "Unleash"
+   ]
+  },
+  {
+   "active_skills": [
+    "Firestorm"
+   ],
+   "supports": [
+    "Prolonged Duration II",
+    "Fire Mastery",
+    "Elemental Penetration",
+    "Controlled Destruction",
+    "Considered Casting"
+   ]
+  },
+  {
+   "active_skills": [
+    "Snap"
+   ],
+   "supports": [
+    "Magnified Area II",
+    "Elemental Focus",
+    "Controlled Destruction",
+    "Considered Casting",
+    "Cold Mastery"
+   ]
+  },
+  {
+   "active_skills": [
+    "Shield Wall"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Concentrated Area",
+    "Heavy Swing",
+    "Close Combat II",
+    "Heft"
+   ]
+  },
+  {
+   "active_skills": [
+    "Oil Barrage"
+   ],
+   "supports": [
+    "Nova Projectiles",
+    "Salvo",
+    "Ricochet II",
+    "Hit and Run",
+    "Fork"
+   ]
+  },
+  {
+   "active_skills": [
+    "Fangs of Agnar"
+   ],
+   "supports": [
+    "Elemental Focus",
+    "Shock",
+    "Rapid Attacks I",
+    "Pursuit III"
+   ]
+  },
+  {
+   "active_skills": [
+    "Detonate Dead"
+   ],
+   "supports": [
+    "Deliberation",
+    "Concentrated Area",
+    "Considered Casting",
+    "Extraction",
+    "Unleash"
+   ]
+  },
+  {
+   "active_skills": [
+    "Oil Barrage"
+   ],
+   "supports": [
+    "Execute III",
+    "Rageforged II",
+    "Ambrosia II",
+    "Concentrated Area",
+    "Hit and Run"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Withering Touch",
+    "Spell Cascade",
+    "Overabundance II",
+    "Efficiency II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences",
+    "Doom Blast"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Impending Doom",
+    "Concentrated Area",
+    "Considered Casting",
+    "Efficiency II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Radiance"
+   ],
+   "supports": [
+    "Ignite III",
+    "Scouring Flame",
+    "Swift Affliction II",
+    "Fire Mastery",
+    "Wildfire"
+   ]
+  },
+  {
+   "active_skills": [
+    "Oil Barrage"
+   ],
+   "supports": [
+    "Execute III",
+    "Rageforged II",
+    "Concentrated Area",
+    "Hit and Run",
+    "Burgeon II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Shred",
+    "Ice Fragments"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Rapid Attacks II",
+    "Close Combat II",
+    "Crescendo II",
+    "Elemental Focus"
+   ]
+  },
+  {
+   "active_skills": [
+    "Flameblast"
+   ],
+   "supports": [
+    "Searing Flame III",
+    "Burgeon II",
+    "Concentrated Area",
+    "Considered Casting",
+    "Controlled Destruction"
+   ]
+  },
+  {
+   "active_skills": [
+    "Galvanic Rounds",
+    "Load Galvanic Rounds"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Elemental Armament II",
+    "Fork",
+    "Defy II",
+    "Execute III"
+   ]
+  },
+  {
+   "active_skills": [
+    "Shield Wall"
+   ],
+   "supports": [
+    "Close Combat II",
+    "Rageforged II",
+    "Concentrated Area",
+    "Fire Attunement",
+    "Heft"
+   ]
+  },
+  {
+   "active_skills": [
+    "Lightning Spear"
+   ],
+   "supports": [
+    "Rigwald's Ferocity",
+    "Execute III",
+    "Deliberation",
+    "Fork",
+    "Elemental Armament II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Stormblast Bolts",
+    "Load Stormblast Bolts"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Execute III",
+    "Rapid Attacks II",
+    "Concentrated Area",
+    "Deliberation"
+   ]
+  },
+  {
+   "active_skills": [
+    "Ice Shot"
+   ],
+   "supports": [
+    "Ice Bite II",
+    "Elemental Armament II",
+    "Fork",
+    "Rapid Attacks II",
+    "Execute III"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spear Throw",
+    "Shred",
+    "Ice Fragments"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Life Leech III",
+    "Deliberation",
+    "Elemental Armament II",
+    "Longshot II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spear of Solaris",
+    "Eternal Rage"
+   ],
+   "supports": [
+    "Close Combat II",
+    "Elemental Armament II",
+    "Ignite III",
+    "Rageforged II",
+    "Execute II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Galvanic Rounds",
+    "Load Galvanic Rounds"
+   ],
+   "supports": [
+    "Amplification",
+    "Shock",
+    "Lightning Exposure",
+    "Potent Exposure",
+    "Lasting Shock"
+   ]
+  },
+  {
+   "active_skills": [
+    "Plasma Blast",
+    "Load Plasma Blast"
+   ],
+   "supports": [
+    "Shock",
+    "Overamplification",
+    "Elemental Armament II",
+    "Deliberation"
+   ]
+  },
+  {
+   "active_skills": [
+    "Eviscerate"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Close Combat II",
+    "Heightened Charges",
+    "Rigwald's Ferocity",
+    "Ice Bite II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Elemental Weakness",
+    "Dark Consequences"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Withering Touch",
+    "Efficiency II",
+    "Considered Casting",
+    "Spell Cascade"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spiral Volley"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Elemental Armament II",
+    "Rageforged II",
+    "Minion Pact II",
+    "Elemental Penetration"
+   ]
+  },
+  {
+   "active_skills": [
+    "Guillotine"
+   ],
+   "supports": [
+    "Fist of War III",
+    "Concoct II",
+    "Deep Cuts II",
+    "Swift Affliction II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Rain of Arrows"
+   ],
+   "supports": [
+    "Elemental Armament II",
+    "Concentrated Area",
+    "Embitter",
+    "Deliberation",
+    "Cold Attunement"
+   ]
+  },
+  {
+   "active_skills": [
+    "Viper Strike",
+    "Virulent Burst"
+   ],
+   "supports": [
+    "Swift Affliction II",
+    "Escalating Poison",
+    "Deadly Poison II",
+    "Execute III",
+    "Clash"
+   ]
+  },
+  {
+   "active_skills": [
+    "Spiral Volley"
+   ],
+   "supports": [
+    "Perpetual Charge",
+    "Heightened Charges",
+    "Elemental Armament II",
+    "Projectile Acceleration",
+    "Elemental Penetration"
+   ]
+  },
+  {
+   "active_skills": [
+    "Shield Wall",
+    "Infernal Cry",
+    "Combust",
+    "Corrupted Cry"
+   ],
+   "supports": [
+    "Rapid Attacks II",
+    "Close Combat II",
+    "Heavy Swing",
+    "Heft",
+    "Concentrated Area"
+   ]
+  },
+  {
+   "active_skills": [
+    "Hammer of the Gods"
+   ],
+   "supports": [
+    "Defy II",
+    "Fist of War III",
+    "Rageforged I",
+    "Close Combat II",
+    "Fire Attunement"
+   ]
+  },
+  {
+   "active_skills": [
+    "Flameblast"
+   ],
+   "supports": [
+    "Extraction",
+    "Considered Casting",
+    "Deliberation",
+    "Magnified Area II",
+    "Efficiency II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Arc"
+   ],
+   "supports": [
+    "Controlled Destruction",
+    "Efficiency II",
+    "Deliberation",
+    "Lightning Mastery",
+    "Sione's Temper"
+   ]
+  },
+  {
+   "active_skills": [
+    "Comet"
+   ],
+   "supports": [
+    "Zarokh's Refrain",
+    "Cold Mastery",
+    "Considered Casting",
+    "Concentrated Area",
+    "Rapid Casting II"
+   ]
+  },
+  {
+   "active_skills": [
+    "Despair",
+    "Dark Consequences",
+    "Profane Decay"
+   ],
+   "supports": [
+    "Doedre's Undoing",
+    "Efficiency II",
+    "Magnified Area II",
+    "Heightened Curse",
+    "Decaying Hex"
+   ]
+  },
+  {
+   "active_skills": [
+    "Ember Fusillade"
+   ],
+   "supports": [
+    "Controlled Destruction",
+    "Considered Casting",
+    "Concentrated Area",
+    "Unleash",
+    "Elemental Focus"
+   ]
+  },
+  {
+   "active_skills": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Swift Affliction II",
+    "Chain III",
+    "Zenith II",
+    "Considered Casting",
+    "Chaos Mastery"
+   ]
+  },
+  {
+   "active_skills": [
+    "Bonestorm"
+   ],
+   "supports": [
+    "Zenith II",
+    "Considered Casting",
+    "Physical Mastery",
+    "Deliberation",
+    "Rapid Casting II"
+   ]
+  }
+ ]
+}
