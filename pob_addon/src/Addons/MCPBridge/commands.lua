@@ -113,6 +113,32 @@ local function jsonSafe(v, depth, seen)
     return nil  -- functions, userdata, threads: drop
 end
 
+-- PoB's main skill as calculated. Read build.mainSocketGroup (PoB keeps it
+-- pointing at the right group after it adds/removes item-granted groups on
+-- load) and the calculated mainSkill, never the XML group number: the XML
+-- index goes stale as soon as PoB's socketGroupList shifts.
+local function getMainSkillInfo(b)
+    local info = { main_socket_group = b.mainSocketGroup }
+    local group = b.skillsTab and b.skillsTab.socketGroupList[b.mainSocketGroup]
+    if group then
+        info.group_label = group.displayLabel or group.label
+        info.group_source = group.source
+        info.group_slot = group.slot
+        info.main_active_skill = group.mainActiveSkill
+    end
+    local env = b.calcsTab and b.calcsTab.mainEnv
+    local mainSkill = env and env.player and env.player.mainSkill
+    local effect = mainSkill and mainSkill.activeEffect
+    if effect and effect.grantedEffect then
+        info.skill_name = effect.grantedEffect.name
+        info.skill_id = effect.grantedEffect.id
+        info.skill_part = effect.srcInstance and effect.srcInstance.skillPart or nil
+        info.show_average = (mainSkill.skillData and mainSkill.skillData.showAverage) and true or false
+        info.is_minion = mainSkill.minion and true or false
+    end
+    return info
+end
+
 -------------------------------------------------------------------------------
 -- SYSTEM COMMANDS
 -------------------------------------------------------------------------------
@@ -349,6 +375,7 @@ function MCPCommands.get_calcs(params)
 
     local output = activeBuild.calcsTab.mainOutput or {}
     local calcsOutput = activeBuild.calcsTab.calcsOutput or {}
+    local mainInfo = getMainSkillInfo(activeBuild)
 
     -- Compile key stats
     local result = {
@@ -357,10 +384,22 @@ function MCPCommands.get_calcs(params)
         class = activeBuild.spec and activeBuild.spec.curClassName,
         ascendancy = activeBuild.spec and activeBuild.spec.curAscendClassName,
 
+        -- Main skill (PoB's live main group, not the XML index)
+        MainSkill = mainInfo.skill_name,
+        MainSocketGroup = mainInfo.main_socket_group,
+        ShowAverage = mainInfo.show_average,
+
         -- Offensive stats
         TotalDPS = output.TotalDPS,
         CombinedDPS = output.CombinedDPS,
         AverageDamage = output.AverageDamage,
+        AverageHit = output.AverageHit,
+        TotalDotDPS = output.TotalDotDPS,
+        PoisonDPS = output.PoisonDPS,
+        IgniteDPS = output.IgniteDPS,
+        BleedDPS = output.BleedDPS,
+        FullDPS = output.FullDPS,
+        TotalEHP = output.TotalEHP,
         Speed = output.Speed,
         CritChance = output.CritChance,
         CritMultiplier = output.CritMultiplier,
@@ -547,7 +586,8 @@ function MCPCommands.get_skill_dps(params)
 
     return {
         skills = skills,
-        main_skill_index = activeBuild.mainSocketGroup
+        main_skill_index = activeBuild.mainSocketGroup,
+        main_skill_name = getMainSkillInfo(activeBuild).skill_name
     }
 end
 
@@ -671,7 +711,8 @@ function MCPCommands.get_skills(params)
 
     return {
         skillGroups = skillGroups,
-        mainSocketGroup = activeBuild.mainSocketGroup
+        mainSocketGroup = activeBuild.mainSocketGroup,
+        mainSkillName = getMainSkillInfo(activeBuild).skill_name
     }
 end
 
@@ -822,6 +863,12 @@ function MCPCommands.get_passive_tree(params)
 
     local allocatedNodes = {}
     for nodeId, node in pairs(activeBuild.spec.allocNodes) do
+        -- Nodes that lose their path if this one is removed (PoB's node.depends
+        -- lists the node itself first; skip it).
+        local depends = {}
+        for _, dep in ipairs(node.depends or {}) do
+            if dep ~= node and dep.id then table.insert(depends, dep.id) end
+        end
         table.insert(allocatedNodes, {
             id = nodeId,
             name = node.name,
@@ -830,7 +877,8 @@ function MCPCommands.get_passive_tree(params)
             isNotable = node.isNotable,
             isAscendancyStart = node.isAscendancyStart,
             ascendancyName = node.ascendancyName,
-            stats = node.sd
+            stats = node.sd,
+            depends = depends
         })
     end
 
@@ -1206,8 +1254,9 @@ end
 function MCPCommands.get_skill_parts(params)
     local b = getActiveBuild()
     if not b or not b.skillsTab then return nil, "No build/skillsTab" end
-    local group = b.skillsTab.socketGroupList[params.group_index]
-    if not group then return nil, "Invalid group index" end
+    local groupIndex = params.group_index or b.mainSocketGroup
+    local group = b.skillsTab.socketGroupList[groupIndex]
+    if not group then return nil, "Invalid group index: " .. tostring(groupIndex) end
     local skills = {}
     if group.displaySkillList then
         for i, activeSkill in ipairs(group.displaySkillList) do
@@ -1225,7 +1274,23 @@ function MCPCommands.get_skill_parts(params)
             })
         end
     end
-    return { group = params.group_index, mainActiveSkill = group.mainActiveSkill, skills = skills }
+    local main = getMainSkillInfo(b)
+    return {
+        group = groupIndex,
+        mainActiveSkill = group.mainActiveSkill,
+        skills = skills,
+        is_main_group = (groupIndex == b.mainSocketGroup),
+        main_socket_group = b.mainSocketGroup,
+        main_skill_name = main.skill_name
+    }
+end
+
+-- PoB's main skill as calculated (socket group index in PoB's live list, the
+-- damaging skill's name, and whether PoB shows an average hit instead of DPS).
+function MCPCommands.get_main_skill(params)
+    local b, err = ensureBuildReady()
+    if not b then return nil, err end
+    return getMainSkillInfo(b)
 end
 
 -- Return ONLY the requested output fields (avoids dumping the whole mainOutput

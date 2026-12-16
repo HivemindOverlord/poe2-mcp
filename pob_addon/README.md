@@ -58,7 +58,7 @@ Once installed, the addon starts automatically when you launch Path of Building.
 [Uses pob_get_calcs]
 ```
 
-The MCP tools are `pob_status`, `pob_install_addon`, `pob_get_build`, `pob_get_passive_tree`, `pob_load_build` and `pob_get_calcs`. The commands below are the addon's full JSON-RPC surface, which those tools call.
+The MCP tools are `pob_status`, `pob_install_addon`, `pob_get_build`, `pob_get_passive_tree`, `pob_load_build`, `pob_get_calcs` and `pob_attribute_damage` (per-part DPS/EHP value, measured by removing each part and reloading). The commands below are the addon's full JSON-RPC surface, which those tools call.
 
 ### Available Commands
 
@@ -85,7 +85,8 @@ The bridge accepts JSON-RPC commands on port `49085`.
 **Skills**
 | Command | Description |
 |---------|-------------|
-| `get_skills` / `get_skill_parts` | List socket groups / a group's active skills + parts |
+| `get_skills` / `get_skill_parts` | List socket groups / a group's active skills + parts (`group_index` is PoB's live index; omit it for the main group) |
+| `get_main_skill` | PoB's calculated main skill: live socket-group index, skill name, part, and whether PoB shows an average hit instead of DPS (1.2.0) |
 | `set_skill_group` | Add/replace a socket group (paste format) |
 | `set_group_gems` | Replace a group's gems **in place** |
 | `set_main_skill_group` | Set which group is the main skill |

@@ -555,9 +555,26 @@ class PoBClient:
             params["part"] = part
         return self._send_command("set_displayed_skill", params)
 
-    def get_skill_parts(self, group_index: int) -> Dict[str, Any]:
-        """List the active skills (and parts) in a group + which is displayed."""
-        return self._send_command("get_skill_parts", {"group_index": group_index})
+    def get_skill_parts(self, group_index: Optional[int] = None) -> Dict[str, Any]:
+        """List the active skills (and parts) in a group + which is displayed.
+
+        group_index is PoB's live socket-group index. Omit it for the main group
+        (addon 1.2.0+). Do not pass the XML ``mainSocketGroup``: PoB adds and
+        removes item-granted groups on load, which shifts its list.
+        """
+        params: Dict[str, Any] = {}
+        if group_index is not None:
+            params["group_index"] = group_index
+        return self._send_command("get_skill_parts", params)
+
+    def get_main_skill(self) -> Dict[str, Any]:
+        """PoB's main skill as calculated (addon 1.2.0+).
+
+        Returns main_socket_group (PoB's live index), group_label, group_source,
+        skill_name (mainSkill.activeEffect.grantedEffect.name), skill_part,
+        show_average (PoB shows an average hit, not DPS) and is_minion.
+        """
+        return self._send_command("get_main_skill")
 
     def set_group_gems(self, index: int, gems: list) -> Dict[str, Any]:
         """

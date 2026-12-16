@@ -385,3 +385,7 @@ scripts/integration_test.py
 
 # 0.5 raw/canonical backup taken before the 1.0 re-extraction (local only)
 data/extracted_0_5_backup/
+
+# PoB import-code lists contain player character names: never commit them
+docs/PoE2LaunchConquerorsOfWraeclastListOfImportCodesForPoB.txt
+docs/*ImportCodes*.txt
