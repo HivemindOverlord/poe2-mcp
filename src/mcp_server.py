@@ -545,6 +545,8 @@ class PoE2BuildOptimizerMCP:
                 return await self._handle_pob_attribute_damage(arguments)
             elif name == "pob_find_gear_upgrade":
                 return await self._handle_pob_find_gear_upgrade(arguments)
+            elif name == "pob_find_best_supports":
+                return await self._handle_pob_find_best_supports(arguments)
             elif name == "health_check":
                 return await self._handle_health_check(arguments)
             elif name == "clear_cache":
@@ -1056,6 +1058,43 @@ class PoE2BuildOptimizerMCP:
                                 "type": "integer",
                                 "default": 10,
                                 "description": "Candidates listed (unique/corruption modes) or best single affixes listed (rare modes)",
+                            },
+                            "port": {
+                                "type": "integer",
+                                "description": "Bridge port (default: auto-detect the GUI bridge on 49085-49088; pass a headless PoB's port to use that)",
+                            },
+                        },
+                        "required": [],
+                    },
+                ),
+                types.Tool(
+                    name="pob_find_best_supports",
+                    description=(
+                        "Find the best support gems for the main skill of the build open in a "
+                        "running Path of Building, measured with PoB's own DPS. Run it after the "
+                        "gear is settled: supports picked before gear changes are often no longer "
+                        "best. Every support whose game skill types fit the skill is measured "
+                        "added to the current set; the 'pool_size' that add most, plus the current ones, are searched by "
+                        "coordinate descent over the support slots, from the current set and from "
+                        "an empty group, and the winner is confirmed after a reload. Supports that "
+                        "grant a skill stay in place. A set is valid only if, against the build "
+                        "before the search, EHP stays >= 90%, no new attribute shortfall appears, "
+                        "and skill costs stay sustained. Supports are swapped in place (no reload "
+                        "per try): about 300-1500 measurements, 1-5 minutes. Reloads the original "
+                        "build at the end."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "pool_size": {
+                                "type": "integer",
+                                "default": 20,
+                                "description": "Supports kept after the single-support screen (5-40)",
+                            },
+                            "max_supports": {
+                                "type": "integer",
+                                "default": 5,
+                                "description": "Support sockets of the skill gem (1-5)",
                             },
                             "port": {
                                 "type": "integer",
@@ -2875,6 +2914,56 @@ class PoE2BuildOptimizerMCP:
                 types.TextContent(
                     type="text",
                     text=f"Error searching gear upgrades (is PoB running? Try pob_status): {e}",
+                )
+            ]
+
+    async def _handle_pob_find_best_supports(self, args: dict) -> List[types.TextContent]:
+        """Best support set for the main skill, measured on the live PoB bridge.
+
+        Data flow: build open in PoB -> src/optimizer/support_search (supports that fit
+        the skill's game types, swapped into the main group in place, measured, checked
+        against the gear search's validity rules, best set reloaded) -> markdown report.
+        """
+        try:
+            try:
+                from .optimizer import support_search
+                from .pob.client import PoBClient
+            except ImportError:
+                from src.optimizer import support_search
+                from src.pob.client import PoBClient
+
+            pool_size = max(5, min(int(args.get("pool_size", 20)), 40))
+            max_supports = max(1, min(int(args.get("max_supports", 5)), 5))
+            if args.get("port") is not None:
+                found = PoBClient(port=int(args["port"]), timeout=2.0)
+            else:
+                found = self._get_pob_client()
+            if not found.is_connected():
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
+                        "addon (see pob_status) and try again.",
+                    )
+                ]
+            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+            report = await asyncio.to_thread(
+                lambda: support_search.find_best_supports(
+                    client, pool_size=pool_size, max_supports=max_supports
+                )
+            )
+            return [
+                types.TextContent(type="text", text=support_search.format_support_report(report))
+            ]
+        except (ValueError, RuntimeError) as e:
+            # GearSearchError (no build, no DPS, group missing) is a RuntimeError.
+            return [types.TextContent(type="text", text=f"Support search failed: {e}")]
+        except Exception as e:
+            logger.error(f"pob_find_best_supports error: {e}", exc_info=True)
+            return [
+                types.TextContent(
+                    type="text",
+                    text=f"Error searching supports (is PoB running? Try pob_status): {e}",
                 )
             ]
 
