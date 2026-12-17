@@ -22,6 +22,12 @@ the main skill. Six modes:
   corruption             every corruption implicit the slot's (uncorrupted) base
                          can roll (ModCorrupted.lua), added as one more implicit
 
+``runes`` and ``corruption`` also take slot "all": the per-slot search runs over
+every gear slot that holds an item (each slot measured against the unchanged
+build), then every subset of the improving slots' best changes is measured
+together (at most the top COMBINE_CAP slots by single-slot gain) and the best
+valid subset is verified with one more reload.
+
 Every candidate must pass the validity rules (same as the tree/support sweeps),
 always measured against the build as it was when the search started, never
 against a state reached by earlier changes in the same search (the jewel and
@@ -41,11 +47,13 @@ Data flow:
 Game data comes from the user's own PoB install (src/pob/headless.resolve_runtime),
 never vendored here. Ported from the 2026-12 build-sweep prototypes
 (gear_uniques_v1, rare_craft_v1, rare_keep_v1, optimize_real_v1,
-jewel_craft_v1, rune_sweep_v1, corrupt_sweep_v1).
+jewel_craft_v1, rune_sweep_v1, corrupt_sweep_v1; the slot "all" sweep follows
+corrupt_sweep_v1's per-slot-then-subsets search).
 """
 
 from __future__ import annotations
 
+import itertools
 import logging
 import re
 import time
@@ -70,6 +78,9 @@ MODES = (
     "corruption",
 )
 SLOTLESS_MODES = ("jewel_ceiling",)  # work on the tree's jewel sockets, not a gear slot
+ALL_SLOTS = "all"  # slot value for the every-slot sweep
+SWEEP_MODES = ("runes", "corruption")  # modes that accept ALL_SLOTS
+COMBINE_CAP = 6  # most improving slots combined (2**6 - 1 = 63 subsets)
 GEAR_SLOTS = (
     "Weapon 1",
     "Weapon 2",
@@ -157,6 +168,11 @@ _RUNE_KEY = re.compile(r'^\t\t\["([^"]+)"\] = \{', re.M)
 
 class GearSearchError(RuntimeError):
     """The search cannot run (bad slot/mode, empty slot, no PoB data); the message says why."""
+
+
+class MeasureFailure(GearSearchError):
+    """Too many PoB measurements failed in a row (the bridge is likely gone): the whole
+    search stops, including an all-slots sweep that otherwise skips a failing slot."""
 
 
 # ---------------------------------------------------------------------------
@@ -800,7 +816,7 @@ class _Runner:
         except Exception as e:  # noqa: BLE001 - one bad item must not end the search
             self.errors_in_row += 1
             if self.errors_in_row >= MAX_CONSECUTIVE_ERRORS:
-                raise GearSearchError(
+                raise MeasureFailure(
                     f"{self.errors_in_row} measurements failed in a row; last: {e}"
                 ) from e
             return {}, f"{type(e).__name__}: {e}"
@@ -1209,6 +1225,160 @@ def search_corruption(
     return {"rows": rows, "pool": len(pool)}
 
 
+def _slot_best(
+    mode: str, detail: Dict[str, Any], base_dps: float
+) -> Tuple[Optional[Dict[str, Any]], str, bool]:
+    """(row, change description, improves) of one slot's per-slot search result.
+
+    corruption: the valid candidate with the most DPS. runes: the slot's item with
+    every socket's best rune (it is a change only when some socket changed)."""
+    rows = detail["rows"]
+    if mode == "runes":
+        row = rows[0] if rows else None
+        changed = [
+            s
+            for s in detail.get("sockets") or []
+            if not s.get("locked") and s["after"] != s["before"]
+        ]
+        change = "; ".join(f"socket {s['socket']}: {s['before']} -> {s['after']}" for s in changed)
+        improves = bool(row and changed and row["valid"] and row["dps"] > base_dps)
+        return row, change, improves
+    valid = [r for r in rows if r["valid"]]
+    row = max(valid, key=lambda r: r["dps"]) if valid else (rows[0] if rows else None)
+    change = " / ".join(row.get("implicit") or []) if row else ""
+    improves = bool(row and row["valid"] and row["dps"] > base_dps)
+    return row, change, improves
+
+
+def _over_rune_limit(
+    xml_text: str, table: Dict[str, Dict[str, Any]], allowed: Dict[str, int]
+) -> List[str]:
+    """Runes whose "Limited to: N" the build breaks: counted over every equipped item,
+    a rune already over its limit in the starting build may stay at its starting count."""
+    out = []
+    for name, count in equipped_rune_counts(xml_text).items():
+        limit = (table.get(name) or {}).get("limit")
+        if limit is not None and count > max(limit, allowed.get(name, 0)):
+            out.append(name)
+    return out
+
+
+def sweep_all_slots(
+    run: _Runner, data: PoBItemData, mode: str, src: str, base_out: Dict[str, float]
+) -> Dict[str, Any]:
+    """The runes/corruption search on every gear slot that holds an item, each against
+    the unchanged build ``src``; a slot's GearSearchError skips that slot only (a
+    MeasureFailure still stops the sweep). Then the improving slots are combined."""
+    base_dps = base_out.get("CombinedDPS") or 0
+    slots: List[Dict[str, Any]] = []
+    tried = n_valid = 0
+    for slot in GEAR_SLOTS:
+        text = slot_item_text(src, slot)
+        parts = split_item(text, data.bases.keys()) if text.strip() else None
+        entry: Dict[str, Any] = {
+            "slot": slot,
+            "item": parts.name if parts else "",
+            "base": parts.base if parts else "",
+        }
+        skip = ""
+        detail: Dict[str, Any] = {}
+        if parts is None:
+            skip = "empty"
+        elif mode == "corruption" and is_corrupted(text):
+            skip = "already corrupted (or mirrored)"
+        elif mode == "runes" and not item_runes(text):
+            skip = "no rune sockets"
+        else:
+            run.src, run.slot = src, slot
+            try:
+                if mode == "runes":
+                    detail = search_runes(run, data, parts, text, base_out)
+                else:
+                    detail = search_corruption(run, data, parts, text, base_out)
+            except MeasureFailure:
+                raise
+            except GearSearchError as e:
+                skip = str(e)
+        if skip:
+            slots.append({**entry, "skip": skip})
+            continue
+        rows = detail["rows"]
+        tried += detail.get("tried", len(rows))
+        n_valid += detail.get("valid", sum(r["valid"] for r in rows))
+        row, change, improves = _slot_best(mode, detail, base_dps)
+        entry.update(
+            {
+                "skip": "",
+                "tried": detail.get("tried", len(rows)),
+                "change": change,
+                "dps": row["dps"] if row else 0,
+                "ehp": row["ehp"] if row else 0,
+                "gain_pct": row["dps_change_pct"] if row else None,
+                "valid": bool(row and row["valid"]),
+                "reject": row["reject"] if row else "no candidate",
+                "improves": improves,
+                "text": row["text"] if row and improves else "",
+            }
+        )
+        slots.append(entry)
+    combined = combine_slots(run, data, mode, src, base_out, slots)
+    return {"rows": [], "tried": tried, "valid": n_valid, "slots": slots, **combined}
+
+
+def combine_slots(
+    run: _Runner,
+    data: PoBItemData,
+    mode: str,
+    src: str,
+    base_out: Dict[str, float],
+    slots: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Every subset of the improving slots' best changes, measured together against the
+    starting build's rules; the best valid subset is reloaded once more to confirm it."""
+    base_dps = base_out.get("CombinedDPS") or 0
+    improving = sorted((s for s in slots if s.get("improves")), key=lambda s: -s["dps"])
+    used, dropped = improving[:COMBINE_CAP], improving[COMBINE_CAP:]
+    order = {name: k for k, name in enumerate(GEAR_SLOTS)}
+    used.sort(key=lambda s: order[s["slot"]])
+    table = data.runes() if mode == "runes" else {}
+    allowed = equipped_rune_counts(src) if mode == "runes" else {}
+    best: Optional[Tuple[float, Tuple[Dict[str, Any], ...], str, Dict[str, float]]] = None
+    measured = over_limit = 0
+    for n in range(1, len(used) + 1):
+        for combo in itertools.combinations(used, n):
+            xml = src
+            for s in combo:
+                xml = with_item(xml, s["slot"], s["text"])
+            if mode == "runes" and _over_rune_limit(xml, table, allowed):
+                over_limit += 1
+                continue
+            out, err = run.xml(xml)
+            measured += 1
+            dps = out.get("CombinedDPS") or 0
+            if not err and violation(out, base_out) == 0 and dps > (best[0] if best else base_dps):
+                best = (dps, combo, xml, out)
+    result: Dict[str, Any] = {
+        "combined_slots": [s["slot"] for s in used],
+        "dropped_slots": [s["slot"] for s in dropped],
+        "subsets_measured": measured,
+        "subsets_over_rune_limit": over_limit,
+        "combined": None,
+    }
+    if best is None:
+        return result
+    dps, combo, xml, out = best
+    reload_out, _ = run.xml(xml)
+    result["combined"] = {
+        "slots": [s["slot"] for s in combo],
+        "dps": round(dps),
+        "ehp": round(out.get("TotalEHP") or 0),
+        "gain_pct": round((dps / base_dps - 1) * 100, 2) if base_dps else None,
+        "reload_dps": round(reload_out.get("CombinedDPS") or 0),
+        "items": {s["slot"]: s["text"] for s in combo},
+    }
+    return result
+
+
 def find_gear_upgrade(
     client: Any,
     slot: str,
@@ -1226,7 +1396,8 @@ def find_gear_upgrade(
     Args:
         client: PoBClient (or a compatible fake).
         slot: PoB slot name, e.g. "Helmet", "Ring 1", "Weapon 2", "Weapon 1 Swap"
-            (not used by "jewel_ceiling", which works on every tree jewel).
+            (not used by "jewel_ceiling", which works on every tree jewel), or
+            "all" with mode "runes"/"corruption" to sweep every slot and combine.
         mode: one of MODES.
         top_n: rows returned (unique/corruption) / single affixes listed (rare modes).
         xml_text: build XML; None = the build currently open in PoB.
@@ -1237,12 +1408,22 @@ def find_gear_upgrade(
         dict with base outputs, ranked candidates (valid first, by DPS), the
         counts, and per-mode details. Raises GearSearchError for bad input.
     """
-    if mode in SLOTLESS_MODES:
-        slot = "Tree jewels"
-    elif slot not in GEAR_SLOTS:
-        raise GearSearchError(f"Unknown slot '{slot}'. Use one of: {', '.join(GEAR_SLOTS)}")
     if mode not in MODES:
         raise GearSearchError(f"Unknown mode '{mode}'. Use one of: {', '.join(MODES)}")
+    sweep = slot == ALL_SLOTS and mode not in SLOTLESS_MODES
+    if mode in SLOTLESS_MODES:
+        slot = "Tree jewels"
+    elif sweep:
+        if mode not in SWEEP_MODES:
+            raise GearSearchError(
+                f"slot '{ALL_SLOTS}' works only with modes {', '.join(SWEEP_MODES)}; "
+                f"mode '{mode}' needs one slot"
+            )
+    elif slot not in GEAR_SLOTS:
+        raise GearSearchError(
+            f"Unknown slot '{slot}'. Use one of: {', '.join(GEAR_SLOTS)} "
+            f"(or '{ALL_SLOTS}' for modes {', '.join(SWEEP_MODES)})"
+        )
     top_n = max(1, int(top_n))
     started = time.monotonic()
 
@@ -1261,9 +1442,9 @@ def find_gear_upgrade(
 
     if data is None:
         data = PoBItemData.from_install()
-    old_text = "" if mode in SLOTLESS_MODES else slot_item_text(src, slot)
+    old_text = "" if mode in SLOTLESS_MODES or sweep else slot_item_text(src, slot)
     parts = split_item(old_text, data.bases.keys()) if old_text.strip() else None
-    if parts is None and mode not in SLOTLESS_MODES:
+    if parts is None and mode not in SLOTLESS_MODES and not sweep:
         raise GearSearchError(
             f"{slot} is empty in this build (a two-handed weapon leaves Weapon 2 empty)"
         )
@@ -1276,7 +1457,9 @@ def find_gear_upgrade(
         base_out = m.measure(src)
         if not base_out.get("CombinedDPS"):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
-        if mode == "jewel_ceiling":
+        if sweep:
+            detail = sweep_all_slots(run, data, mode, src, base_out)
+        elif mode == "jewel_ceiling":
             detail = search_jewels(run, data, base_out, top_n)
         else:
             assert parts is not None  # checked above for every slot mode
@@ -1411,6 +1594,67 @@ def _format_runes(report: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _format_sweep(report: Dict[str, Any]) -> List[str]:
+    """Per-slot table, skipped/empty slots, and the best combination of slots."""
+    what = "rune per socket" if report["mode"] == "runes" else "corruption implicit"
+    out = [
+        f"Best {what} for every gear slot that holds an item, each slot searched on its own "
+        "against the build as it was before the search; then every subset of the improving "
+        "slots measured together.",
+        "",
+        "| Slot | Item | Best change | DPS | Gain | EHP | Verdict |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    searched = [s for s in report.get("slots") or [] if not s.get("skip")]
+    for s in searched:
+        if s["valid"] and s["improves"]:
+            verdict = "valid"
+        elif s["valid"]:
+            verdict = "no gain"
+        else:
+            verdict = s["reject"]
+        out.append(
+            f"| {s['slot']} | {s['item']} | {s['change'] or '-'} | {s['dps']:,} "
+            f"| {_pct(s['gain_pct'])} | {s['ehp']:,} | {verdict} |"
+        )
+    skipped = [s for s in report.get("slots") or [] if s.get("skip") and s["skip"] != "empty"]
+    empty = [s["slot"] for s in report.get("slots") or [] if s.get("skip") == "empty"]
+    if skipped or empty:
+        out.append("")
+    for s in skipped:
+        out.append(f"- Skipped {s['slot']} ({s['item']}): {s['skip']}")
+    if empty:
+        out.append(f"- Empty: {', '.join(empty)}")
+    dropped = report.get("dropped_slots") or []
+    if dropped:
+        out += [
+            "",
+            f"More than {COMBINE_CAP} slots improve: only the top {COMBINE_CAP} by single-slot "
+            f"gain were combined; left out: {', '.join(dropped)}.",
+        ]
+    used = report.get("combined_slots") or []
+    combined = report.get("combined")
+    if not used:
+        out += ["", "No slot improves on its own, so there is nothing to combine."]
+        return out
+    note = f"{report.get('subsets_measured', 0)} subsets of {len(used)} improving slots measured"
+    if report.get("subsets_over_rune_limit"):
+        note += f", {report['subsets_over_rune_limit']} skipped for breaking a rune's 'Limited to'"
+    out += ["", f"Combination: {note}."]
+    if not combined:
+        out += ["", "No combination of the improving slots passes the rules."]
+        return out
+    out += [
+        "",
+        f"**Best combination**: {', '.join(combined['slots'])}: {combined['dps']:,} DPS "
+        f"({_pct(combined['gain_pct'])}), {combined['ehp']:,} EHP; "
+        f"reloaded on its own: {combined['reload_dps']:,} DPS.",
+    ]
+    for slot, text in (combined.get("items") or {}).items():
+        out += _item_block(f"{slot} (Items > Create custom):", text)
+    return out
+
+
 def _format_table(report: Dict[str, Any], label: str) -> Tuple[List[str], Optional[Dict]]:
     out = [
         f"| # | {label} | Base | DPS | Change | EHP | Verdict |",
@@ -1476,7 +1720,9 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         "",
     ]
     best: Optional[Dict[str, Any]] = None
-    if mode == "jewel_ceiling":
+    if report["slot"] == ALL_SLOTS:
+        out += _format_sweep(report)
+    elif mode == "jewel_ceiling":
         out += _format_jewels(report)
     elif mode == "runes":
         out += _format_runes(report)

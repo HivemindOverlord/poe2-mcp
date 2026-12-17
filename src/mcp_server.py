@@ -1025,11 +1025,17 @@ class PoE2BuildOptimizerMCP:
                         "(best rune/soul core/idol per socket of the slot's item, one socket at a "
                         "time; runes that change the item's crafted-mod/affix allowance are "
                         "locked), 'corruption' (every corruption implicit the slot's uncorrupted "
-                        "base can roll, added as an extra implicit). A candidate is valid only if, "
+                        "base can roll, added as an extra implicit). 'runes' and 'corruption' "
+                        "also take slot 'all': every gear slot holding an item is searched on its "
+                        "own (empty, already-corrupted or socketless items are skipped with the "
+                        "reason), then every subset of the improving slots (top 6 by gain) is "
+                        "measured together and the best valid one reloaded to confirm. "
+                        "A candidate is valid only if, "
                         "against the build as it was before the search, EHP stays >= 90%, no new "
                         "attribute shortfall appears, and skill costs stay sustained. Slow: about "
                         "1 s per PoB load; 'unique'/'corruption' 10-80 loads, 'runes' 20-150, the "
-                        "rare modes 100-300, 'jewel_ceiling' about 100 per jewel. Reloads the "
+                        "rare modes 100-300, 'jewel_ceiling' about 100 per jewel, slot 'all' the "
+                        "per-slot cost times the slots plus up to 63 combination loads. Reloads the "
                         "original build at the end."
                     ),
                     inputSchema={
@@ -1037,8 +1043,8 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "slot": {
                                 "type": "string",
-                                "enum": list(GEAR_UPGRADE_SLOTS),
-                                "description": "PoB gear slot to upgrade (required except for mode 'jewel_ceiling')",
+                                "enum": list(GEAR_UPGRADE_SLOTS) + ["all"],
+                                "description": "PoB gear slot to upgrade (required except for mode 'jewel_ceiling'); 'all' sweeps every slot and combines them (modes 'runes' and 'corruption' only)",
                             },
                             "mode": {
                                 "type": "string",
