@@ -27,6 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.data import fresh_data_provider  # noqa: E402
 from src.data.fresh_data_provider import (  # noqa: E402
     SUPPORT_GEMS_CANONICAL,
     FreshDataProvider,
@@ -151,3 +152,36 @@ def test_accented_datc64_names_resolve_unaccented(provider):
     oath = provider.get_support_gem_by_name("Oisin's Oath")
     assert oath is not None and oath.get("id") == "SupportOisinsOathPlayer"
     assert provider.get_support_gem_by_name("Morrigan's Insight") is not None
+
+
+# ---------------------------------------------------------------------------
+# Install layouts (#270)
+# ---------------------------------------------------------------------------
+
+
+def _reload(monkeypatch, tmp_path, *missing):
+    """Build a provider as if the named source paths were not installed.
+
+    The singleton is swapped through monkeypatch, so other tests keep theirs.
+    """
+    for name in missing:
+        monkeypatch.setattr(fresh_data_provider, name, tmp_path / name.lower())
+    monkeypatch.setattr(FreshDataProvider, "_instance", None)
+    monkeypatch.setattr(FreshDataProvider, "_initialized", False)
+    return FreshDataProvider()
+
+
+def test_pip_install_without_complete_models_has_support_gems(monkeypatch, tmp_path):
+    """The pip package ships data/game/ but not complete_models/, the cache or
+    the raw tables. Support gems were empty there."""
+    p = _reload(monkeypatch, tmp_path, "COMPLETE_MODELS_PATH", "CACHE_PATH", "EXTRACTED_DATA_PATH")
+    assert len(p.get_all_support_gems()) == 706
+    heft = p.get_support_gem_by_name("Heft")
+    assert "support_heft_maximum_physical_damage_+%_final" in str(heft)
+
+
+def test_complete_models_is_still_the_fallback(monkeypatch, tmp_path):
+    if not (fresh_data_provider.COMPLETE_MODELS_PATH / "support_gems.json").exists():
+        pytest.skip("complete_models not present")
+    p = _reload(monkeypatch, tmp_path, "SUPPORT_GEMS_CANONICAL")
+    assert len(p.get_all_support_gems()) == 551

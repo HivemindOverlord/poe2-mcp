@@ -164,6 +164,10 @@ class FreshDataProvider:
         # git-tracked complete_models/active_skills.json is a pre-1.0
         # grantedeffects dump (0.x names such as "Concentrated Effect").
         self._load_active_skills_canonical()
+        # Same for support gems. This must not depend on complete_models/: the
+        # pip package does not ship that folder, so a call inside the cascade
+        # left every pip install with no support gems (#270).
+        self._load_support_gems_canonical()
         # Canonical base items override whatever the load path above produced
         # (complete_models carries none; the legacy cache/raw path mis-read Name).
         self._load_base_items_canonical()
@@ -226,17 +230,12 @@ class FreshDataProvider:
                     # Also add to granted_effects for compatibility
                     self._granted_effects[skill_id] = skill_data
 
-            # Load support gems: prefer canonical data/game/support_gems/ when
-            # present (post-Patch-0.5 .datc64 extraction, 680 entries including
-            # Wildfire), otherwise fall back to complete_models/ (pre-0.5,
-            # 551 entries). The canonical file uses 'name' where complete_models
-            # uses 'display_name'; the helper mirrors one to the other on load
-            # so existing lookups work either way.
-            if not self._load_support_gems_canonical():
-                with open(COMPLETE_MODELS_PATH / "support_gems.json", "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    for gem_id, gem_data in data.get("support_gems", {}).items():
-                        self._support_gems[gem_id] = gem_data
+            # Load support gems (pre-0.5, 551 entries). Only a fallback:
+            # __init__ replaces them with data/game/support_gems/ when present.
+            with open(COMPLETE_MODELS_PATH / "support_gems.json", "r", encoding="utf-8") as f:
+                data = json.load(f)
+                for gem_id, gem_data in data.get("support_gems", {}).items():
+                    self._support_gems[gem_id] = gem_data
 
             # Load passive tree
             with open(COMPLETE_MODELS_PATH / "passive_tree.json", "r", encoding="utf-8") as f:
@@ -308,11 +307,10 @@ class FreshDataProvider:
         return True
 
     def _load_support_gems_canonical(self) -> bool:
-        """Load support gems from data/game/support_gems/ (.datc64-extracted SSoT).
+        """Replace support gems with data/game/support_gems/ (.datc64-extracted SSoT).
 
-        Returns True if the canonical file was loaded (populating
-        self._support_gems), False if it's missing — caller should fall back
-        to data/complete_models/support_gems.json in that case.
+        Returns False (leaving the cascade's set) if the file is absent, empty
+        or unreadable.
 
         Schema: canonical records carry 'name'; complete_models records carry
         'display_name'. We mirror 'name' → 'display_name' on load so existing
@@ -324,14 +322,16 @@ class FreshDataProvider:
         try:
             with open(SUPPORT_GEMS_CANONICAL, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            loaded = 0
+            gems: Dict[str, Dict] = {}
             for gem_id, gem_data in data.get("support_gems", {}).items():
                 record = dict(gem_data)
                 if "display_name" not in record and "name" in record:
                     record["display_name"] = record["name"]
-                self._support_gems[gem_id] = record
-                loaded += 1
-            logger.info(f"Loaded {loaded} support gems from canonical data/game/support_gems/")
+                gems[gem_id] = record
+            if not gems:
+                return False
+            self._support_gems = gems
+            logger.info(f"Loaded {len(gems)} support gems from canonical data/game/support_gems/")
             return True
         except Exception as e:
             logger.warning(f"Failed to load canonical support_gems: {e}")
