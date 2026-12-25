@@ -114,6 +114,18 @@ def legacy_mods_path(data_dir: Path) -> Path:
     return data_dir / "poe2_mods_extracted.json"
 
 
+def find_mods_file(data_dir: Path) -> Optional[Path]:
+    """The mods file to read: canonical if present, else legacy, else None.
+
+    The pip package ships only the canonical file; the legacy copy arrives
+    with a data release.
+    """
+    for path in (canonical_mods_path(data_dir), legacy_mods_path(data_dir)):
+        if path.exists():
+            return path
+    return None
+
+
 def spawn_tags_path(data_dir: Path) -> Path:
     """Path to the mod SpawnTags map (item-class eligibility, Bug 3 fix).
 

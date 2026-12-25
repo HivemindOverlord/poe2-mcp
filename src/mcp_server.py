@@ -195,6 +195,7 @@ try:
     from .affix_limits import get_affix_limits as _get_affix_limits
     from .mod_data import available_spawn_tags as _available_spawn_tags
     from .mod_data import canonical_mods_path as _canonical_mods_path
+    from .mod_data import find_mods_file as _find_mods_file
     from .mod_data import iter_resolved_stats as _iter_resolved_stats
     from .mod_data import legacy_mods_path as _legacy_mods_path
     from .mod_data import load_spawn_tags as _load_spawn_tags
@@ -207,6 +208,7 @@ except ImportError:
     from src.affix_limits import get_affix_limits as _get_affix_limits
     from src.mod_data import available_spawn_tags as _available_spawn_tags
     from src.mod_data import canonical_mods_path as _canonical_mods_path
+    from src.mod_data import find_mods_file as _find_mods_file
     from src.mod_data import iter_resolved_stats as _iter_resolved_stats
     from src.mod_data import legacy_mods_path as _legacy_mods_path
     from src.mod_data import load_spawn_tags as _load_spawn_tags
@@ -9332,12 +9334,12 @@ Could not extract account and character from URL.
                 return [types.TextContent(type="text", text=f"Error: {e}")]
 
             # Load mods from JSON file
-            mods_file = DATA_DIR / "poe2_mods_extracted.json"
-            if not mods_file.exists():
+            mods_file = _find_mods_file(DATA_DIR)
+            if mods_file is None:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. File poe2_mods_extracted.json is missing.",
+                        text="Error: Mod database not found. File data/game/mods/mods.json is missing.",
                     )
                 ]
 
@@ -9549,12 +9551,12 @@ Could not extract account and character from URL.
                     ]
 
             # Load mods from JSON file
-            mods_file = DATA_DIR / "poe2_mods_extracted.json"
-            if not mods_file.exists():
+            mods_file = _find_mods_file(DATA_DIR)
+            if mods_file is None:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. File poe2_mods_extracted.json is missing.",
+                        text="Error: Mod database not found. File data/game/mods/mods.json is missing.",
                     )
                 ]
 
