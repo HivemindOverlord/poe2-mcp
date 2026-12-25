@@ -148,7 +148,11 @@ def download_and_install(release: Dict[str, Any]) -> bool:
         logger.error("Release %s has no %s asset", tag, BUNDLE_ASSET_NAME)
         return False
 
-    tmp_path = Path(tempfile.mkstemp(suffix=".zip")[1])
+    # Close mkstemp's handle at once: Windows cannot delete an open file, so the
+    # cleanup below raised WinError 32 after a successful install (#269).
+    fd, tmp_name = tempfile.mkstemp(suffix=".zip")
+    os.close(fd)
+    tmp_path = Path(tmp_name)
     try:
         logger.info("Downloading data bundle %s from %s", tag, url)
         urllib.request.urlretrieve(url, tmp_path)
@@ -163,7 +167,12 @@ def download_and_install(release: Dict[str, Any]) -> bool:
         logger.error("Failed to install bundle %s: %s", tag, e)
         return False
     finally:
-        tmp_path.unlink(missing_ok=True)
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError as e:
+            # A virus scanner can briefly hold the zip open. A leftover temp
+            # file must not turn a finished install into a crash.
+            logger.warning("Could not delete temp file %s: %s", tmp_path, e)
 
 
 def ensure_data_current(
