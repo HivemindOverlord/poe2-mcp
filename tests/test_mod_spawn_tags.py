@@ -90,9 +90,9 @@ _HAS_DATA = REAL_SPAWN_TAGS.exists()
 async def mcp():
     from src.mcp_server import PoE2BuildOptimizerMCP
 
-    instance = PoE2BuildOptimizerMCP()
-    await instance.initialize()
-    return instance
+    # Cleans up on exit: an open aiosqlite thread can keep pytest from exiting.
+    async with PoE2BuildOptimizerMCP() as instance:
+        yield instance
 
 
 @pytest.mark.asyncio
@@ -137,3 +137,44 @@ async def test_get_available_mods_no_filter_unchanged(mcp):
     text = r[0].text
     assert "Item class filter" not in text
     assert "Available SUFFIX Mods" in text
+
+
+# ---------------------------------------------------------------------------
+# pip layout: data/game/ only, no legacy poe2_mods_extracted.json
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def pip_data_dir(tmp_path, monkeypatch):
+    """A data dir holding only the canonical mods file, as the pip package ships."""
+    from src import mcp_server
+
+    path = mod_data.canonical_mods_path(tmp_path)
+    path.parent.mkdir(parents=True)
+    mod = {"mod_id": "Strength1", "generation_type_name": "SUFFIX", "level_requirement": 1}
+    path.write_text(json.dumps({"mods": [mod]}), encoding="utf-8")
+    monkeypatch.setattr(mcp_server, "DATA_DIR", tmp_path)
+    return tmp_path
+
+
+def test_find_mods_file_prefers_canonical_then_legacy(tmp_path):
+    assert mod_data.find_mods_file(tmp_path) is None
+    legacy = mod_data.legacy_mods_path(tmp_path)
+    legacy.write_text("{}", encoding="utf-8")
+    assert mod_data.find_mods_file(tmp_path) == legacy
+    canonical = mod_data.canonical_mods_path(tmp_path)
+    canonical.parent.mkdir(parents=True)
+    canonical.write_text("{}", encoding="utf-8")
+    assert mod_data.find_mods_file(tmp_path) == canonical
+
+
+@pytest.mark.asyncio
+async def test_get_available_mods_works_on_pip_layout(mcp, pip_data_dir):
+    r = await mcp._handle_get_available_mods({"generation_type": "SUFFIX"})
+    assert "### Strength\n" in r[0].text
+
+
+@pytest.mark.asyncio
+async def test_validate_item_mods_works_on_pip_layout(mcp, pip_data_dir):
+    r = await mcp._handle_validate_item_mods({"mod_ids": ["Strength1"]})
+    assert "**Valid:** YES" in r[0].text
