@@ -1256,7 +1256,8 @@ class PoE2BuildOptimizerMCP:
                                 "description": (
                                     "Mechanic name (e.g. 'freeze', 'ignite proliferation'), "
                                     "or a stat_id (e.g. 'support_ignite_proliferation_radius'), "
-                                    "or a substring to search (e.g. 'proliferation'). "
+                                    "or a substring to search (e.g. 'proliferation'), "
+                                    "or a question (e.g. 'how does armour work'). "
                                     "Omit entirely to see overview + sample suggestions."
                                 ),
                             },
@@ -4785,6 +4786,13 @@ Consider:
                 logger.info(f"Explained via Tier 0 keyword definition: {raw_query}")
                 return [types.TextContent(type="text", text=response)]
 
+            # ---- Full question ("how does armour work"): answer the game
+            #      terms in it. No term matches a whole sentence, so without
+            #      this it fell through to a ranking of unrelated stats. ----
+            answer = await self._answer_mechanic_question(raw_query)
+            if answer:
+                return [types.TextContent(type="text", text=answer)]
+
             # ---- Tier 1b: substring search across the canonical dataset ----
             # Augmented to also search the per-skill bundle (#129) — that's
             # +1,240 descriptions vs the root-level 16,533. Both sources tagged
@@ -4880,6 +4888,41 @@ Consider:
         except Exception as e:
             logger.error(f"Error explaining mechanic: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error explaining mechanic: {str(e)}")]
+
+    async def _answer_mechanic_question(self, question: str) -> str:
+        """Answer the game terms named in a full question; "" if there are none.
+
+        The first term gets its full entry. Further terms ("the difference
+        between freeze and chill") get their in-game definition or summary.
+        """
+        try:
+            from .data.keyword_definitions import get_keyword_definitions
+            from .knowledge.question_topics import find_topics
+        except ImportError:
+            from src.data.keyword_definitions import get_keyword_definitions
+            from src.knowledge.question_topics import find_topics
+
+        keywords = get_keyword_definitions()
+        kb = self.mechanics_kb
+
+        def is_known(term: str) -> bool:
+            return bool(keywords.find(term) or (kb is not None and kb.get_mechanic(term)))
+
+        topics = find_topics(question, is_known)
+        if not topics:
+            return ""
+        response = f"*Game terms found in your question: {', '.join(topics)}.*\n\n"
+        main = await self._handle_explain_mechanic({"mechanic_name": topics[0]})
+        response += main[0].text
+        for topic in topics[1:]:
+            keyword = keywords.find(topic)
+            if keyword:
+                response += "\n\n" + keywords.format(keyword)
+            else:
+                entry = kb.get_mechanic(topic)
+                response += f"\n\n## {entry.name}\n\n{entry.short_description}\n"
+            response += f"\nFull entry: call `explain_mechanic` with `{topic}`.\n"
+        return response
 
     @staticmethod
     def _mentioned_in_note(query: str, mentioned_in: List[str]) -> str:
