@@ -13,38 +13,13 @@ import sys
 from pathlib import Path
 
 import pytest
-import pytest_asyncio
 
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
+from local_data_fixtures import db, merged_tree, pob_skills  # noqa: E402, F401
 from sqlalchemy import text
-
-from database.manager import DatabaseManager
-
-
-@pytest_asyncio.fixture
-async def db():
-    """Database fixture"""
-    db = DatabaseManager()
-    await db.initialize()
-    return db
-
-
-@pytest.fixture
-def pob_skills():
-    """Load PoB skill data"""
-    data_path = Path(__file__).parent.parent / "data" / "pob_complete_skills.json"
-    with open(data_path) as f:
-        return json.load(f)
-
-
-@pytest.fixture
-def merged_tree():
-    """Load merged passive tree data"""
-    data_path = Path(__file__).parent.parent / "data" / "merged_passive_tree.json"
-    with open(data_path) as f:
-        return json.load(f)
 
 
 @pytest.mark.asyncio
