@@ -67,6 +67,27 @@ jobs:
       - name: MCP stdio smoke test
         run: python3 scripts/docker_smoke_test.py poe2-mcp
 
+  # ---- Blocking: pip package ----------------------------------------------
+  # Builds the wheel the way publish-pypi.yml does, installs it clean and calls
+  # the data tools. The checkout has data files the package does not ship, so
+  # only this catches a tool that works in the repo but not for pip users.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Build and install the wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+      - name: Call the data tools
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/package_smoke_test.py'
+
   # ---- Blocking: black formatting + isort import order -------------------
   # The codebase is black-clean (#197) and isort-clean, so both are gates.
   # Both are PINNED: black's stable style changes between yearly majors
