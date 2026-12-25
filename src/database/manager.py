@@ -8,7 +8,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import Connection, inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from .models import Base, Item, ItemMod, PassiveNode, SavedBuild, SkillGem
@@ -19,6 +19,27 @@ except ImportError:
     from src.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def _create_missing_tables(conn: Connection) -> None:
+    """Create any missing tables, safely when several servers start at once.
+
+    ``create_all`` checks for each table and then creates it. SQLite does not
+    lock between the two steps, so two processes starting on a fresh install
+    could both see an empty database and the slower one died with "table items
+    already exists" (#268). Taking the write lock first makes the second
+    process wait, then find the tables already there.
+
+    The lock is only taken when a table is missing, so normal startups never
+    wait on another process and a read-only database still opens.
+    """
+    missing = set(Base.metadata.tables) - set(inspect(conn).get_table_names())
+    if not missing:
+        return
+    if conn.dialect.name == "sqlite":
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
+    # A new inspection runs here, under the lock (create_all's checkfirst).
+    Base.metadata.create_all(conn)
 
 
 class SaveBuildInput(BaseModel):
@@ -61,7 +82,7 @@ class DatabaseManager:
         """Initialize database schema"""
         try:
             async with self.engine.begin() as conn:
-                await conn.run_sync(Base.metadata.create_all)
+                await conn.run_sync(_create_missing_tables)
             logger.info("Database initialized successfully")
         except Exception as e:
             logger.error(f"Database initialization failed: {e}")
