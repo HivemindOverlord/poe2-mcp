@@ -242,6 +242,18 @@ debug_log(f"Working directory: {Path.cwd()}")
 debug_log(f"Script location: {__file__}")
 
 
+def _parse_resistances(raw: Any) -> Dict[str, float]:
+    """Enemy resistance argument -> {damage_type: percent}; ignores bad entries."""
+    out: Dict[str, float] = {}
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            try:
+                out[str(key).lower()] = float(value)
+            except (TypeError, ValueError):
+                continue
+    return out
+
+
 class PoE2BuildOptimizerMCP:
     """
     Main MCP server for Path of Exile 2 build optimization
@@ -568,6 +580,10 @@ class PoE2BuildOptimizerMCP:
                 return await self._handle_find_stat_sources(arguments)
             elif name == "calculate_character_dps":
                 return await self._handle_calculate_character_dps(arguments)
+            elif name == "find_best_supports":
+                return await self._handle_find_best_supports(arguments)
+            elif name == "rank_damage_builds":
+                return await self._handle_rank_damage_builds(arguments)
             elif name == "validate_support_combination":
                 return await self._handle_validate_support_combination(arguments)
             elif name == "validate_build_constraints":
@@ -1280,6 +1296,79 @@ class PoE2BuildOptimizerMCP:
                             },
                         },
                         "required": ["query"],
+                    },
+                ),
+                # 1.0 build optimizers (support beam search, weapon crafting, ascendancy)
+                types.Tool(
+                    name="find_best_supports",
+                    description=(
+                        "Pick the five support gems that give one skill the most single-"
+                        "target hit DPS, using the 1.0 support gem data (more/less, "
+                        "increased, gain-as, conversion, crit, speed). Works for spells "
+                        "and attacks; attacks are scored on a crafted level 80 weapon. "
+                        "Lineage, spirit, cooldown and life-cost supports are left out. "
+                        "Returns the supports, weapon, DPS and a damage breakdown."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "skill_name": {
+                                "type": "string",
+                                "description": "Active skill name, e.g. 'Spark' or 'Sunder'",
+                            },
+                            "gem_level": {
+                                "type": "integer",
+                                "description": "Base gem level before weapon levels (default 18)",
+                            },
+                            "enemy_resistance": {
+                                "type": "object",
+                                "description": (
+                                    "Enemy resistance per damage type in percent, e.g. "
+                                    '{"fire": 30, "cold": 30, "lightning": 30}. Default 0.'
+                                ),
+                            },
+                        },
+                        "required": ["skill_name"],
+                    },
+                ),
+                types.Tool(
+                    name="rank_damage_builds",
+                    description=(
+                        "Rank level 80 builds by sustained single-target hit DPS with the "
+                        "1.0 game data: for each spell and attack, choose the best five "
+                        "supports, craft the best weapon (3 prefixes, 3 suffixes, item "
+                        "level 82) and spend 8 ascendancy points across every class. "
+                        "Returns the top builds with class, ascendancy nodes, supports, "
+                        "weapon affixes, DPS breakdown and the model's assumptions. A full "
+                        "run over all ~100 skills takes about 30 seconds; pass skills to "
+                        "optimise only the ones you name."
+                    ),
+                    inputSchema={
+                        "type": "object",
+                        "properties": {
+                            "top_n": {
+                                "type": "integer",
+                                "description": "How many builds to return (default 5, max 20)",
+                            },
+                            "kinds": {
+                                "type": "array",
+                                "items": {"type": "string", "enum": ["spell", "attack"]},
+                                "description": "Skill kinds to rank (default both)",
+                            },
+                            "skills": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": "Only rank these skills (names)",
+                            },
+                            "gem_level": {
+                                "type": "integer",
+                                "description": "Base gem level before weapon levels (default 18)",
+                            },
+                            "enemy_resistance": {
+                                "type": "object",
+                                "description": "Enemy resistance per damage type in percent",
+                            },
+                        },
                     },
                 ),
                 # Server-side DPS calculation (P5)
@@ -4440,61 +4529,64 @@ Consider:
     # NEW ENHANCEMENT FEATURE HANDLERS
 
     async def _handle_find_best_supports(self, args: dict) -> List[types.TextContent]:
-        """Find best support gem combinations for a spell"""
+        """Best five supports for one skill, from the 1.0 support gem data."""
         try:
-            # Accept both spell_name and skill_name for compatibility
-            spell_name = args.get("spell_name") or args.get("skill_name")
-            max_spirit = args.get("max_spirit", 100)
-            num_supports = args.get("num_supports", 5)
-            goal = args.get("goal", "dps")
-            top_n = args.get("top_n", 5)
+            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from .optimizer.build_ranker import ASSUMPTIONS, optimize_skill
+        except ImportError:
+            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from src.optimizer.build_ranker import ASSUMPTIONS, optimize_skill
 
-            if not spell_name:
-                return [
-                    types.TextContent(
-                        type="text", text="Error: spell_name or skill_name is required"
-                    )
-                ]
+        name = args.get("skill_name") or args.get("spell_name")
+        if not name:
+            return [types.TextContent(type="text", text="Error: skill_name is required")]
+        gem_level = int(args.get("gem_level") or DEFAULT_GEM_LEVEL)
+        resist = _parse_resistances(args.get("enemy_resistance"))
+        spec = resolve_skill(name, gem_level)
+        if spec is None:
+            return [
+                types.TextContent(
+                    type="text",
+                    text=(
+                        f"Could not resolve '{name}' as a 1.0 hit skill (spell or attack "
+                        "with a modelled weapon). Check the name with list_all_spells."
+                    ),
+                )
+            ]
+        result = await asyncio.to_thread(optimize_skill, spec, resist=resist)
+        if result is None:
+            return [
+                types.TextContent(type="text", text=f"No modelled weapon or hit found for {name}.")
+            ]
+        payload = result.to_dict()
+        payload["assumptions"] = ASSUMPTIONS[:5]
+        return [types.TextContent(type="text", text=json.dumps(payload, indent=2))]
 
-            debug_log(
-                f"Finding best supports for {spell_name} (goal: {goal}, spirit: {max_spirit})"
-            )
+    async def _handle_rank_damage_builds(self, args: dict) -> List[types.TextContent]:
+        """Top level 80 builds across spells and attacks (supports, weapon, ascendancy)."""
+        try:
+            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL
+            from .optimizer.build_ranker import rank_builds
+        except ImportError:
+            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL
+            from src.optimizer.build_ranker import rank_builds
 
-            # Find best combinations
-            results = self.gem_synergy_calculator.find_best_combinations(
-                spell_name=spell_name.lower(),
-                max_spirit=max_spirit,
-                num_supports=num_supports,
-                optimization_goal=goal,
-                top_n=top_n,
-            )
-
-            if not results:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"No support gem combinations found for '{spell_name}'. The spell may not be in the database or no compatible supports exist.",
-                    )
-                ]
-
-            # Format response
-            response = f"# Best Support Gem Combinations for {spell_name.title()}\n\n"
-            response += f"**Optimization Goal:** {goal.title()}\n"
-            response += f"**Max Spirit:** {max_spirit}\n"
-            response += f"**Number of Supports:** {num_supports}\n\n"
-            response += "---\n\n"
-
-            for i, result in enumerate(results, 1):
-                response += self.gem_synergy_calculator.format_result(result, detailed=(i == 1))
-                if i < len(results):
-                    response += "\n---\n\n"
-
-            logger.info(f"Found {len(results)} support combinations for {spell_name}")
-            return [types.TextContent(type="text", text=response)]
-
-        except Exception as e:
-            logger.error(f"Error finding best supports: {e}", exc_info=True)
-            return [types.TextContent(type="text", text=f"Error analyzing support gems: {str(e)}")]
+        top_n = max(1, min(int(args.get("top_n") or 5), 20))
+        kinds = tuple(
+            k for k in (args.get("kinds") or ["spell", "attack"]) if k in ("spell", "attack")
+        )
+        skills = args.get("skills") or None
+        gem_level = int(args.get("gem_level") or DEFAULT_GEM_LEVEL)
+        resist = _parse_resistances(args.get("enemy_resistance"))
+        result = await asyncio.to_thread(
+            rank_builds,
+            top_n=top_n,
+            kinds=kinds or ("spell", "attack"),
+            enemy_resistance=resist,
+            gem_level=gem_level,
+            skills=skills,
+        )
+        return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
 
     async def _handle_explain_mechanic(self, args: dict) -> List[types.TextContent]:
         """Explain a PoE2 game mechanic — canonical game text first, fallback to legacy.
@@ -4957,12 +5049,16 @@ Consider:
                 spell_source = "caller-supplied spell_stats"
             elif spell_name:
                 key = spell_name.lower()
-                if key in calc.SPELL_DATABASE:
+                # Canonical patch data first: skill_gems_v2 (#119, ~1,842 skill
+                # records) carries per-level damage for the current patch. The
+                # built-in SPELL_DATABASE holds hand-entered placeholder stats
+                # (e.g. Fireball 20-120 / 0.9s) and is only a fallback when the
+                # v2 file is absent or can't resolve the name.
+                v2 = resolve_spell_from_v2(spell_name, gem_level=gem_level)
+                if v2 is None and key in calc.SPELL_DATABASE:
                     spell = calc.SPELL_DATABASE[key]
                     spell_source = f"built-in SPELL_DATABASE[{key!r}]"
                 else:
-                    # Fall back to skill_gems_v2 lookup (#119, ~1,842 skill records).
-                    v2 = resolve_spell_from_v2(spell_name, gem_level=gem_level)
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [

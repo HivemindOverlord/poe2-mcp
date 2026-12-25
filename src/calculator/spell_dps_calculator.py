@@ -194,8 +194,15 @@ class SpellDPSCalculator:
             damage_after_more = damage_after_increased * more_multiplier
 
             # Step 6: Calculate expected damage with crits
+            # PoE2: "increased critical hit chance" scales the skill's base
+            # crit chance multiplicatively (base x (1 + inc/100)); it is not
+            # a flat number of percentage points.
             crit_chance = (
-                min(spell.base_crit_chance + char_mods.increased_crit_chance, 100.0) / 100.0
+                min(
+                    spell.base_crit_chance * (1.0 + char_mods.increased_crit_chance / 100.0),
+                    100.0,
+                )
+                / 100.0
             )
             crit_multiplier = self._calculate_crit_multiplier(
                 char_mods.added_crit_bonus, char_mods.increased_crit_damage
