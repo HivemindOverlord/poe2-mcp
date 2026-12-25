@@ -21,8 +21,44 @@ from src.pob import frame_pump
 from src.pob.frame_pump import FramePump
 
 
+def _quiesce(pumps) -> None:
+    """Expire each pump and wait until its thread is parked or gone.
+
+    A pump clears ``_wake`` only once it has stopped ticking, so after this no
+    thread can call into the next test's stubs.
+    """
+    for pump in pumps:
+        with pump._lock:
+            pump._deadline = 0.0
+        give_up = time.monotonic() + 5
+        while pump._wake.is_set() and pump._thread is not None and pump._thread.is_alive():
+            assert time.monotonic() < give_up, "frame pump thread did not stop"
+            time.sleep(0.005)
+
+
 @pytest.fixture(autouse=True)
-def _no_real_win32(monkeypatch):
+def _no_leaked_pumps(monkeypatch):
+    """Stop pump threads between tests.
+
+    A pump outlives the test that started it (up to its deadline) and looks its
+    helpers up in the module, so it used to post to a later test's fake window.
+    Setup covers pumps started by other test files through the client.
+    """
+    _quiesce(list(frame_pump._PUMPS.values()))
+    started = []
+    real_init = FramePump.__init__
+
+    def tracked_init(self, *args, **kwargs):
+        real_init(self, *args, **kwargs)
+        started.append(self)
+
+    monkeypatch.setattr(FramePump, "__init__", tracked_init)
+    yield
+    _quiesce(started)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_win32(monkeypatch, _no_leaked_pumps):
     """Never post to, or probe, a real window from these tests."""
     monkeypatch.setattr(frame_pump, "_post_mousemove", lambda hwnd: None)
     monkeypatch.setattr(frame_pump, "_window_alive", lambda hwnd: False)
@@ -60,6 +96,21 @@ def test_pump_goes_idle_after_deadline(monkeypatch):
     time.sleep(0.3)
     assert pump._deadline <= time.monotonic()
     assert not pump._wake.is_set()  # parked waiting for the next keepalive
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="pump only runs on Windows")
+def test_quiesced_pump_stops_posting(monkeypatch):
+    """A pump with seconds left must not reach stubs installed after it."""
+    monkeypatch.setattr(frame_pump, "RESOLVE_RETRY_S", 0.0)
+    monkeypatch.setattr(frame_pump, "find_pob_window", lambda pid=None: None)
+    pump = FramePump(interval_s=0.001)
+    pump.keepalive(30)
+    _quiesce([pump])
+
+    lookups = []
+    monkeypatch.setattr(frame_pump, "find_pob_window", lambda pid=None: lookups.append(pid))
+    time.sleep(0.1)
+    assert lookups == []
 
 
 def test_client_send_triggers_keepalive(monkeypatch):
