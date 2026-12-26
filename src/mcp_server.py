@@ -81,6 +81,7 @@ try:
     from .parsers.passive_tree_resolver import PassiveTreeResolver
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter
+    from .utils.tool_arguments import add_minimums, normalize_arguments
 except ImportError:
     # Fallback for direct execution
     from src.ai.query_handler import QueryHandler
@@ -142,6 +143,7 @@ except ImportError:
     from src.parsers.passive_tree_resolver import PassiveTreeResolver
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter
+    from src.utils.tool_arguments import add_minimums, normalize_arguments
 
 # Setup logging to both file and stderr (for Claude Desktop logs)
 import sys
@@ -512,6 +514,7 @@ class PoE2BuildOptimizerMCP:
         handler `Error:` response into the redacted buffer for `report_error`.
         Capture must never break a tool call, so it is fully guarded.
         """
+        arguments = normalize_arguments(arguments or {})
         result = await self._dispatch_tool(name, arguments)
         if name != "report_error":  # don't let the reporter observe itself
             try:
@@ -671,7 +674,7 @@ class PoE2BuildOptimizerMCP:
             These tools provide data Claude cannot access natively. Claude handles
             all analysis, optimization, and calculation using the formulas provided.
             """
-            return [
+            tools = [
                 # ============================================
                 # DATA ACCESS TOOLS (14 tools)
                 # ============================================
@@ -832,7 +835,7 @@ class PoE2BuildOptimizerMCP:
                                 "enum": ["name", "spirit_cost", "damage_multiplier"],
                                 "default": "name",
                             },
-                            "limit": {"type": "integer", "default": 50},
+                            "limit": {"type": "integer", "default": 20},
                             "offset": {"type": "integer", "default": 0},
                         },
                     },
@@ -864,7 +867,7 @@ class PoE2BuildOptimizerMCP:
                                 "enum": ["name", "base_damage", "cast_time", "dps"],
                                 "default": "name",
                             },
-                            "limit": {"type": "integer", "default": 50},
+                            "limit": {"type": "integer", "default": 20},
                             "offset": {"type": "integer", "default": 0},
                         },
                     },
@@ -1742,7 +1745,7 @@ class PoE2BuildOptimizerMCP:
                                 "enum": ["name", "stat_count"],
                                 "default": "name",
                             },
-                            "limit": {"type": "integer", "default": 50},
+                            "limit": {"type": "integer", "default": 20},
                             "offset": {"type": "integer", "default": 0},
                         },
                     },
@@ -1940,8 +1943,9 @@ class PoE2BuildOptimizerMCP:
                             "limit": {
                                 "type": "integer",
                                 "description": "Maximum number of mods to return",
-                                "default": 50,
+                                "default": 20,
                             },
+                            "offset": {"type": "integer", "default": 0},
                         },
                     },
                 ),
@@ -2122,6 +2126,7 @@ class PoE2BuildOptimizerMCP:
                     },
                 ),
             ]
+            return add_minimums(tools)
 
         @self.server.call_tool()
         async def handle_call_tool(name: str, arguments: dict) -> List[types.TextContent]:
