@@ -915,7 +915,7 @@ class PoE2BuildOptimizerMCP:
                 # Live Path of Building Bridge (TCP to a running PoB instance)
                 types.Tool(
                     name="pob_status",
-                    description="Check the live Path of Building bridge: whether PoB (PoE2) is installed, whether the MCP Bridge addon is deployed and Launch.lua is patched, and whether a running PoB is reachable on 127.0.0.1:49085 right now. Use this first before other pob_* tools.",
+                    description="Check the live Path of Building bridge: whether PoB (PoE2) is installed, whether the MCP Bridge addon is deployed and Launch.lua is patched, and whether a running PoB is reachable on 127.0.0.1:49085 right now. If a PoB update removed the line that loads the addon, puts it back. Also says when the installed addon is outdated. Use this first before other pob_* tools.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -936,7 +936,7 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "pob_path": {
                                 "type": "string",
-                                "description": "Path to the PoB install root (folder containing Launch.lua, either directly or under src/). Auto-detected if omitted.",
+                                "description": "Path to the PoB install root (folder containing Launch.lua, either directly or under src/); the path of its .exe works too. Auto-detected if omitted.",
                             }
                         },
                         "required": [],
@@ -2716,8 +2716,8 @@ class PoE2BuildOptimizerMCP:
                 f"  PoB installed: {status['pob_installed']}"
                 + (f" ({status['pob_path']})" if status.get("pob_path") else "")
             )
-            lines.append(f"  Addon deployed: {status['addon_installed']}")
-            lines.append(f"  Launch.lua patched: {status['launch_patched']}")
+            lines.append(f"  Addon files present: {status['files_present']}")
+            lines.append(f"  Launch.lua loads the addon: {status['launch_patched']}")
             _bport = status.get("bridge_port") or port
             lines.append(f"  Bridge reachable (port {_bport}): {status['bridge_reachable']}")
             if status.get("ping"):
@@ -2727,37 +2727,7 @@ class PoE2BuildOptimizerMCP:
                     f"build loaded: {ping.get('build_loaded')}"
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
-            if not status["bridge_reachable"]:
-                if status["addon_installed"]:
-                    lines.append(
-                        "  -> Addon installed but PoB isn't running (or not reachable). Start PoB."
-                    )
-                elif status["pob_installed"] and not status["launch_patched"]:
-                    # Distinguish "never installed" from "PoB updated and wiped the
-                    # Launch.lua hook". In the latter the addon files still exist;
-                    # auto-repair so the addon survives PoB updates.
-                    deploy = await asyncio.to_thread(
-                        installer.is_addon_installed, Path(status["pob_path"])
-                    )
-                    if deploy.get("files_present"):
-                        repair = await asyncio.to_thread(
-                            installer.ensure_installed, Path(status["pob_path"])
-                        )
-                        if repair.get("action") == "repatched":
-                            lines.append(
-                                "  -> PoB updated and removed the addon hook; "
-                                "I re-applied it automatically. Restart PoB."
-                            )
-                        else:
-                            lines.append(f"  -> Auto-repair: {repair.get('message')}")
-                    else:
-                        lines.append(
-                            "  -> Addon not installed. Use pob_install_addon, then restart PoB."
-                        )
-                else:
-                    lines.append(
-                        "  -> Addon not installed. Use pob_install_addon, then restart PoB."
-                    )
+            lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
@@ -2777,6 +2747,47 @@ class PoE2BuildOptimizerMCP:
             logger.error(f"pob_status error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    @staticmethod
+    def _pob_addon_advice(installer: Any, status: Dict[str, Any]) -> List[str]:
+        """What to do next about the addon. Repairs a loader line that a PoB update removed."""
+        running = status["bridge_reachable"]
+        if not status["pob_installed"]:
+            if running:
+                return []
+            return [
+                "  -> PoB (PoE2) was not found. Use pob_install_addon with pob_path set to "
+                "its folder, then restart PoB."
+            ]
+        if not status["files_present"]:
+            return ["  -> Addon not installed. Use pob_install_addon, then restart PoB."]
+        lines = []
+        restart = not running
+        if not status["launch_patched"]:
+            # The addon files survive a PoB update, the line in Launch.lua does not.
+            repair = installer.ensure_installed(Path(status["pob_path"]))
+            if repair.get("action") not in ("repatched", "installed"):
+                return [f"  -> Auto-repair failed: {repair.get('message')}"]
+            lines.append(
+                "  -> A PoB update had removed the line that loads the addon. It is back now."
+                + (" The PoB that is open still works." if running else " Restart PoB.")
+            )
+            restart = False
+        version = installer.bundled_addon_version()
+        live = (status.get("ping") or {}).get("version")
+        if status["outdated_files"]:
+            lines.append(
+                f"  -> The installed addon is not the version this server ships ({version}): "
+                f"{', '.join(status['outdated_files'])}. Use pob_install_addon, then restart PoB."
+            )
+        elif running and version and live and live != version:
+            lines.append(f"  -> PoB still runs addon {live}; {version} is installed. Restart PoB.")
+        elif restart:
+            lines.append(
+                "  -> The addon is installed, but PoB does not answer. Start PoB, or restart it "
+                "if it was already open."
+            )
+        return lines
+
     async def _handle_pob_install_addon(self, args: dict) -> List[types.TextContent]:
         """Install the bridge addon into the local PoB."""
         try:
@@ -2787,7 +2798,7 @@ class PoE2BuildOptimizerMCP:
             pob_path = args.get("pob_path")
             result = await asyncio.to_thread(
                 installer.install_addon,
-                Path(pob_path) if pob_path else None,
+                pob_path or None,
             )
             prefix = "Installed" if result.get("success") else "Install failed"
             text = f"{prefix}: {result.get('message')}"
