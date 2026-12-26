@@ -348,6 +348,7 @@ scripts/extract_*.py
 !scripts/extract_fresh_gamedata.py
 !scripts/extract_gameconstants_v1.py
 !scripts/extract_gems_datc64_v3.py
+!scripts/extract_mod_rules_v1.py
 !scripts/extract_mod_spawn_tags.py
 !scripts/extract_mods_datc64_v2.py
 !scripts/extract_passive_tree_v2.py
