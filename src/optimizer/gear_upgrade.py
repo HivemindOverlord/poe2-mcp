@@ -141,6 +141,20 @@ OUTPUT_KEYS = (
         "ManaLeechGainRate",
         "ManaOnHitRate",
     ]
+    # Only read by per_second(), to undo PoB's damage-per-hit display.
+    + [
+        "TotalDPS",
+        "TotalDotDPS",
+        "AverageDamage",
+        "ImpaleDPS",
+        "Speed",
+        "CullingDPS",
+        "ReservationDpsMultiplier",
+    ]
+)
+PER_HIT_NOTE = (
+    "PoB shows this skill's damage per hit and leaves damage over time out. The DPS here "
+    "is per second: PoB's hit damage times its use rate, plus damage over time."
 )
 SPECIAL_PREFIXES = ("{fractured}", "{desecrated}", "{crafted}")
 _UNIQUE_SKIP = (
@@ -732,6 +746,34 @@ def violation(o: Dict[str, Any], base: Dict[str, Any]) -> float:
 # ---------------------------------------------------------------------------
 
 
+def per_second(out: Dict[str, Any]) -> Dict[str, Any]:
+    """``out`` with CombinedDPS as damage per second, also for skills PoB shows per hit.
+
+    For those (skillData.showAverage: Sunder, Viper Strike...) PoB's CombinedDPS is one
+    average hit without damage over time, so attack speed looks worthless, and a support
+    that adds a cooldown looks like a huge gain because PoB then switches to a rate.
+    Per PoB CalcOffence.lua (76a451c47, "Calculate combined DPS estimate"):
+        CombinedDPS = (AverageDamage or TotalDPS + TotalDotDPS, + ImpaleDPS)
+                      * cull * ReservationDpsMultiplier
+        CullingDPS  = the bracket * (cull - 1)
+    Sets "PerHitInPoB" when the number was converted.
+    """
+    combined = float(out.get("CombinedDPS") or 0)
+    average = float(out.get("AverageDamage") or 0)
+    if not combined or not average:
+        return out
+    impale = float(out.get("ImpaleDPS") or 0)
+    rate = float(out.get("TotalDPS") or 0) + float(out.get("TotalDotDPS") or 0)
+    before_cull = combined / float(out.get("ReservationDpsMultiplier") or 1) - float(
+        out.get("CullingDPS") or 0
+    )
+    close = 1e-6 * combined
+    if abs(before_cull - average - impale) > close or abs(before_cull - rate - impale) <= close:
+        return out
+    rate += impale * float(out.get("Speed") or 0)
+    return {**out, "CombinedDPS": rate * combined / before_cull, "PerHitInPoB": True}
+
+
 class SkillMeasurer:
     """Loads XML into PoB and reads the main skill's outputs.
 
@@ -787,7 +829,7 @@ class SkillMeasurer:
             self.group = grp
             self.client.set_displayed_skill(grp, k)
             out = self.client.get_output(OUTPUT_KEYS) or {}
-            return {q: (out.get(q) or 0) for q in OUTPUT_KEYS}
+            return per_second({q: (out.get(q) or 0) for q in OUTPUT_KEYS})
         return {}
 
 
@@ -1488,6 +1530,7 @@ def find_gear_upgrade(
                     "dps": round(base_out.get("CombinedDPS") or 0),
                     "ehp": round(base_out.get("TotalEHP") or 0),
                 },
+                "per_hit_in_pob": bool(base_out.get("PerHitInPoB")),
                 "current_item": current,
                 "tried": tried,
                 "valid": n_valid,
@@ -1719,6 +1762,8 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         f"{report.get('seconds', 0)} s.",
         "",
     ]
+    if report.get("per_hit_in_pob"):
+        out += [PER_HIT_NOTE, ""]
     best: Optional[Dict[str, Any]] = None
     if report["slot"] == ALL_SLOTS:
         out += _format_sweep(report)
