@@ -25,6 +25,7 @@ try:
     from ..config import CACHE_DIR
     from .attribution import decode_pob_code
     from .client import PoBCommandError, PoBConnectionError, settle_numbers
+    from .untrusted_text import check_size
 except ImportError:  # direct execution
     from src.config import CACHE_DIR  # type: ignore
     from src.pob.attribution import decode_pob_code  # type: ignore
@@ -33,6 +34,7 @@ except ImportError:  # direct execution
         PoBConnectionError,
         settle_numbers,
     )
+    from src.pob.untrusted_text import check_size  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +73,7 @@ def checked_xml(text: str) -> str:
             raise ValueError(
                 "That is not a complete PoB build code. Copy the whole code again."
             ) from e
+    check_size(len(text))
     try:
         root = ET.fromstring(text)
     except ET.ParseError as e:

@@ -49,8 +49,10 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
     from .client import settle_numbers
+    from .untrusted_text import inflate
 except ImportError:  # direct execution
     from src.pob.client import settle_numbers  # type: ignore
+    from src.pob.untrusted_text import inflate  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +130,7 @@ def decode_pob_code(code: str) -> str:
         raise ValueError("Empty PoB code")
     padded = code.replace("+", "-").replace("/", "_") + "=" * (-len(code) % 4)
     try:
-        return zlib.decompress(base64.urlsafe_b64decode(padded)).decode("utf-8")
+        return inflate(base64.urlsafe_b64decode(padded)).decode("utf-8")
     except (ValueError, zlib.error) as e:
         raise ValueError(f"Not a valid PoB code: {e}") from e
 
