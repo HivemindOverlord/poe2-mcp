@@ -70,48 +70,133 @@ Final: 1170 × 1.5 = 1755 DPS
     # EFFECTIVE HP
     # =========================================================================
     "ehp": {
-        "name": "Effective Hit Pool (EHP)",
-        "formula": "EHP = Life × (1 / (1 - Total_Damage_Reduction))",
+        "name": "Effective Hit Pool and Maximum Hit Taken",
+        "formula": "Max_Hit = Pool / (1 - Resistance), where Pool = Life + Energy_Shield + Runic_Ward (+ Mana with Mind over Matter)",
         "expanded": """
-For physical damage:
-EHP_Physical = Life / (1 - Armor_Reduction) / (1 - Other_Phys_Reduction)
+STEP 1 - the pool that has to be emptied
+  Pool       = Life + Mana_Part + Energy_Shield + Runic_Ward
+  Pool_Chaos = Life + Mana_Part + Energy_Shield / 2 + Runic_Ward   (Chaos removes twice as much Energy Shield)
+  Bleeding and Poison bypass Energy Shield: leave it out for them
+  Mana_Part  = 0 unless damage is taken from Mana before Life (Mind over Matter)
+             = min(Mana, Life × MoM / (1 - MoM)), or all Mana if MoM is 100%
 
-For elemental damage:
-EHP_Elemental = Life / (1 - Resistance/100)
+STEP 2 - the largest single hit that pool survives
+  Without Armour:  Max_Hit = Pool / (1 - Resistance)
+  With Armour:     Q       = Pool / (1 - Resistance)
+                   Max_Hit = (Q + sqrt(Q^2 + 0.4 × Armour × Q)) / 2, at most 10 × Q
 
-Combined (approximate):
-EHP ≈ Life × Armor_Factor × Resistance_Factor × Other_Mitigation
+  Armour applies to Physical hits only, unless a modifier says it also applies to
+  other types; then use that share of your Armour. Physical has no Resistance.
+
+STEP 3 - other layers multiply
+  Divide Max_Hit by (1 - Less_Damage_Taken) and by the enemy's damage multiplier.
 """,
         "variables": {
-            "Life": "Maximum life pool",
-            "Armor_Reduction": "Physical damage reduction from armor (vs specific hit size)",
-            "Resistance": "Elemental resistance (maximum 75% by default, 90% at most)",
-            "Other_Mitigation": "Additional damage reduction sources (e.g. damage taken modifiers)",
+            "Life": "UNRESERVED maximum Life (1 with Chaos Inoculation)",
+            "Mana": "Unreserved maximum Mana",
+            "Energy_Shield": "Maximum Energy Shield",
+            "Runic_Ward": "Maximum Runic Ward; absorbs what would have killed you",
+            "MoM": "Share of damage taken from Mana before Life, for example 0.40",
+            "Resistance": "Your Resistance after the enemy's Penetration (75% maximum by default, 90% at most). Penetration does not push it below 0%",
+            "Armour": "Armour that applies to this damage type",
         },
         "calculation_order": [
-            "1. Calculate armor reduction for expected hit size",
-            "2. Calculate resistance reduction",
-            "3. Calculate other mitigation layers",
-            "4. Combine multiplicatively: EHP = Life / ((1-r1) × (1-r2) × ...)",
+            "1. Add up the pool for this damage type (half the Energy Shield for Chaos)",
+            "2. Subtract the enemy's Penetration from your Resistance (never below 0%)",
+            "3. Divide the pool by (1 - Resistance)",
+            "4. If Armour applies, use the Armour line; its reduction depends on the hit itself",
+            "5. Apply other 'less damage taken' layers",
         ],
         "key_rules": [
-            "Damage reduction sources are multiplicative, not additive",
-            "50% reduction + 50% reduction = 75% total (not 100%)",
-            "Formula: 1 - (1-0.5) × (1-0.5) = 1 - 0.25 = 0.75",
-            "Armor effectiveness varies by hit size",
-            "Maximum resistance is 75% by default; modifiers can raise it to 90% at most",
+            "Never leave out Energy Shield: it is most of the pool on many builds, and all but 1 of it with Chaos Inoculation",
+            "Work out every damage type separately; the lowest one is what kills you",
+            "Chaos Inoculation: immune to Chaos damage and Bleeding, so there is no Chaos maximum hit",
+            "Armour is worked out from the hit before Resistance",
+            "Layers multiply: 50% and 50% reduction = 75% in total, not 100%",
+            "Evade, Block and Deflect do not raise the maximum hit. For the average damage over many hits multiply by (1 - Evade), (1 - Block) and (1 - 0.40 × Deflect)",
+            "Not covered: damage taken as another type, Guard skills, damage taken by Companions or Totems, partial Energy Shield bypass. Use `pob_get_calcs` for those",
         ],
         "example": {
-            "scenario": "3000 life, 50% armor reduction (vs 1000 hit), 75% fire resistance",
+            "scenario": "1,500 Life, 2,000 Energy Shield, 200 Runic Ward, 5,000 Armour, 75% Fire and 30% Chaos Resistance, no Penetration",
             "calculation": """
-Physical EHP vs 1000 hit:
-EHP = 3000 / (1 - 0.50) = 3000 / 0.50 = 6000
-
-Fire EHP:
-EHP = 3000 / (1 - 0.75) = 3000 / 0.25 = 12000
+Pool = 1500 + 2000 + 200 = 3700
+Fire: 3700 / (1 - 0.75) = 14800
+Chaos: (1500 + 2000 / 2 + 200) / (1 - 0.30) = 3857
+Physical: (3700 + sqrt(3700 * 3700 + 0.4 × 5000 × 3700)) / 2 = 4146
 """,
-            "result": "6,000 Physical EHP / 12,000 Fire EHP",
+            "result": "Survives a hit of 14,800 Fire, 3,857 Chaos or 4,146 Physical damage",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Energy Shield', 'Chaos Damage', 'Runic Ward', 'Armour', 'Chaos Inoculation'",
+            "Per PoB: src/Modules/CalcDefence.lua, TotalPool, TotalHitPool, MoMHitPool and MaximumHitTaken blocks — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
+    },
+    # =========================================================================
+    # ENERGY SHIELD RECHARGE
+    # =========================================================================
+    "recharge": {
+        "name": "Energy Shield Recharge",
+        "formula": "Recharge/sec = Maximum_Energy_Shield × 12.5% × (1 + Increased_Recharge_Rate) × More_Recharge_Rate",
+        "expanded": """
+Recharge/sec = Maximum_Energy_Shield × 0.125 × (1 + Increased_Recharge_Rate) × More_Recharge_Rate
+Delay        = 4 seconds / (1 + Faster_Start)
+Time to full = Delay + Missing_Energy_Shield / (Recharge/sec)
+""",
+        "variables": {
+            "Increased_Recharge_Rate": "Sum of 'increased Energy Shield Recharge Rate'",
+            "Faster_Start": "Sum of 'faster start of Energy Shield Recharge'",
+        },
+        "key_rules": [
+            "The delay starts again whenever you lose Energy Shield",
+            "'Recharge Rate' and 'faster start' are different modifiers: one changes the speed, the other the delay",
+            "Some modifiers change the 4 seconds themselves; apply those before Faster_Start",
+        ],
+        "example": {
+            "scenario": "4,000 Energy Shield, 60% increased Recharge Rate, 25% faster start",
+            "calculation": """
+Per second: 4000 × 0.125 × (1 + 0.60) = 800
+Delay: 4 / (1 + 0.25) = 3.2
+Empty to full: 3.2 + 4000 / 800 = 8.2
+""",
+            "result": "800 per second after 3.2 seconds; full after 8.2 seconds",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Energy Shield' (recharges if you don't lose Energy Shield for a short time)",
+            "Per PoB: src/Data/Misc.lua characterConstants energy_shield_recharge_rate_per_minute_% = 750, src/Modules/CalcDefence.lua EnergyShieldRecharge block — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
+    },
+    # =========================================================================
+    # DEFLECTION
+    # =========================================================================
+    "deflection": {
+        "name": "Deflection",
+        "formula": "Deflect_Chance = 150% × (1 - Accuracy / (Accuracy + 0.12 × Deflection_Rating)), at most 95%",
+        "expanded": """
+Deflect_Chance = 150% × (1 - Accuracy / (Accuracy + 0.12 × Deflection_Rating)), at most 95%
+A Deflected hit deals 40% less damage by default.
+Average damage taken from hits = Hit × (1 - Deflect_Chance × 0.40)
+""",
+        "variables": {
+            "Accuracy": "The attacking monster's Accuracy",
+            "Deflection_Rating": "Your total, including Evasion or Armour gained as Deflection Rating",
+        },
+        "key_rules": [
+            "Deflect is checked on hits you did not Evade",
+            "It does not raise the largest hit you are sure to survive, because it can fail",
+            "Lucky Deflect (Glancing Blows): 1 - (1 - Deflect_Chance)^2",
+        ],
+        "example": {
+            "scenario": "5,000 Deflection Rating against 1,200 Accuracy",
+            "calculation": """
+Chance: 1.5 × (1 - 1200 / (1200 + 0.12 × 5000)) = 0.50
+Average damage taken: 1 - 0.50 × 0.40 = 0.80
+""",
+            "result": "50% chance to Deflect; 20% less damage from hits on average",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Deflect' (prevents 40%); gameconstants.datc64 BasePercentDamageDeflected = 40",
+            "Per PoB: src/Modules/CalcDefence.lua calcs.deflectChance — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
     },
     # =========================================================================
     # ARMOR
@@ -130,7 +215,7 @@ Rule of thumb:
 """,
         "variables": {
             "Armor": "Total armor rating",
-            "Incoming_Damage": "Size of the physical hit before reduction",
+            "Incoming_Damage": "Size of the hit before any reduction, Resistance included",
             "Reduction": "Percentage of physical damage mitigated (0.0 to 0.9)",
         },
         "key_rules": [
@@ -245,7 +330,7 @@ Only ONE instance of Leech per resource recovers at a time, so hits do not stack
         ],
         "key_rules": [
             "You recover from a single instance of Leech per resource at a time",
-            "Hitting more often than once per Leech duration gives almost no extra Leech",
+            "Hitting more often than once per Leech duration gives little extra Leech: only the strongest instance counts, so fast hitters get somewhat more than an average hit (up to about 30% on 80 real builds)",
             "Bigger hits give more Leech, up to 40,000 damage",
             "Life Leech is removed when Life is filled, unless a modifier says otherwise",
             "Monster Leech Resistance is very high in endgame: 92% at monster level 80",
@@ -327,6 +412,8 @@ LIGHT STUN (a chance on every hit, against players and monsters)
   Light_Stun_Chance = min(Damage_Dealt / Stun_Threshold × Stun_Bonuses, 100%)
   A chance below 15% is treated as 0%
   Your Stun_Threshold = (maximum Life + added Stun Threshold) × (1 + Increased_Stun_Threshold)
+  With Chaos Inoculation use the Life you would have without it, not 1.
+  'Gain additional Stun Threshold equal to X% of Energy Shield' counts as added.
 
 HEAVY STUN (a bar on the monster that fills with each hit)
   Buildup = 0.58 × Damage_Dealt / Poise_Threshold × Stun_Bonuses × (1 + Increased_Stun_Buildup)
@@ -591,7 +678,9 @@ Chances from the size of the hit:
   Shock:  1% per 4% of the target's Ailment Threshold dealt as Lightning damage, after mitigation
   Chill:  Magnitude = 100% × Cold damage / Ailment Threshold; ignored below 30%, at most 50%
   Bleeding and Poison need their own source of chance; damage gives none
-Your own Ailment Threshold is half your maximum Life by default.
+  Multiply the Ignite and Shock chances by (1 + increased chance to inflict them).
+Your own Ailment Threshold is half your maximum Life by default. With Chaos Inoculation
+use the Life you would have without it, not 1; Threshold from Energy Shield is added.
 """,
         "variables": {
             "Hit_Damage": "The Hit after all of YOUR modifiers (increased, more, crit), before enemy resistances",
@@ -800,6 +889,12 @@ FORMULA_ALIASES: Dict[str, str] = {
     "physical damage reduction": "armor",
     "damage": "dps",
     "effective hp": "ehp",
+    "hit pool": "ehp",
+    "mind over matter": "ehp",
+    "energy shield": "recharge",
+    "energy shield leech": "leech",
+    "energy shield recharge": "recharge",
+    "deflect": "deflection",
     "effective hit pool": "ehp",
     "max hit": "ehp",
     "maximum hit": "ehp",
@@ -881,7 +976,7 @@ def get_formulas_by_category(category: str) -> Dict[str, Dict[str, Any]]:
     """
     category_map = {
         "damage": ["dps", "crit", "penetration", "area", "conversion", "ailment", "dot"],
-        "defense": ["ehp", "armor", "resistance", "block", "evasion"],
+        "defense": ["ehp", "armor", "resistance", "block", "recharge", "deflection"],
         "resources": ["leech", "spirit", "charges"],
         "utility": ["stun", "accuracy"],
     }
