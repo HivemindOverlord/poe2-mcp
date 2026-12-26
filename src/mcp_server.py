@@ -2264,7 +2264,7 @@ class PoE2BuildOptimizerMCP:
                         "Read the player's local PoE2 client settings "
                         "(poe2_production_Config.ini). Returns gateway, input mode "
                         "(wasd vs click-to-move — affects build/skill recommendations), "
-                        "current act, display resolution, renderer, framerate cap, and "
+                        "act at the last save, display resolution, renderer, framerate cap, and "
                         "GPU. Purely local file read. NOTE: account_name is empty under "
                         "Steam authentication — use get_live_game_state for character "
                         "identity. Set full=true for the complete raw config."
@@ -2279,7 +2279,7 @@ class PoE2BuildOptimizerMCP:
                             },
                             "config_path": {
                                 "type": "string",
-                                "description": "Optional explicit path to poe2_production_Config.ini (overrides auto-discovery).",
+                                "description": "Optional path to poe2_production_Config.ini or its folder (overrides auto-discovery). Other files are refused.",
                             },
                         },
                     },
@@ -3287,7 +3287,11 @@ class PoE2BuildOptimizerMCP:
             logger.warning(f"ladder overview unavailable: {e}")
             return ""
         if not overview:
-            return ""
+            return (
+                f"\n*No class overview: poe.ninja lists no builds for a league called "
+                f"'{league}', or could not be reached. The current one is "
+                "'Conquerors of Wraeclast' (add HC, SSF or HC SSF).*\n"
+            )
         out = f"\n## {overview.get('league') or league} — class overview (poe.ninja)\n\n"
         total = overview.get("total")
         if isinstance(total, int):
@@ -10074,6 +10078,17 @@ Could not extract account and character from URL.
                 )
                 return [types.TextContent(type="text", text=response)]
 
+            if not reader.is_game_config():
+                response = (
+                    "# Game Config\n\n"
+                    f":warning: **`{reader.config_path}` is not a readable PoE2 config**, so "
+                    "nothing from it is shown.\n\n"
+                    "- This tool only reads `poe2_production_Config.ini`. Leave out "
+                    "`config_path` to find it automatically.\n"
+                    "- If this is that file, start the game once so it writes it again.\n"
+                )
+                return [types.TextContent(type="text", text=response)]
+
             if full:
                 raw = reader.read_all()
                 response = "# Game Config (full)\n\n"
@@ -10095,7 +10110,7 @@ Could not extract account and character from URL.
                 response += f"  *({s['account_name_note']})*\n"
             response += f"- **Gateway:** {s.get('gateway') or '(unknown)'}\n"
             response += f"- **Input mode:** {s.get('input_mode') or '(unknown)'} *(wasd vs click-to-move)*\n"
-            response += f"- **Current act:** {s.get('current_act_environment') or '?'}"
+            response += f"- **Act when the game last saved its settings:** {s.get('current_act_environment') or '?'}"
             if s.get("current_act_hint"):
                 response += f" *({s['current_act_hint']})*"
             response += "\n"
