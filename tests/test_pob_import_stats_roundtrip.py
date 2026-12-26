@@ -267,10 +267,11 @@ async def test_validator_quests_completed_true_applies_bonus(build):
 
 
 @pytest.mark.asyncio
-async def test_validator_quests_completed_false_is_critical(build):
+async def test_validator_quests_completed_false_uses_pobs_numbers(build):
     text = await _validate(build, quests_completed=False)
-    assert "X CRITICAL" in text
-    assert "Spirit overflow: 100 reserved > 60 available" in text
+    # Not CRITICAL: real characters keep more buffs socketed than they switch on
+    assert "X CRITICAL" not in text
+    assert "Spirit overflow in PoB: 100 reserved > 60 available" in text
     assert "Fire Res is below cap (75%): 70%" in text
 
 
