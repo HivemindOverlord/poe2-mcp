@@ -116,18 +116,26 @@ def support_pool(rules: SupportRuleData, skill_name: str) -> Tuple[List[Support]
     item- or support-granted skills), every support is returned and the live
     measurement decides: a support PoB does not apply leaves DPS unchanged.
     """
-    effects = rules.find_active(skill_name)
-    types = set(effects[0].skill_types) if effects else set()
+    effects = [effect for effect in rules.find_gem_skills(skill_name) if effect.skill_types]
     pool = []
     for sup in all_supports(rules).values():
         if sup.grants:
             continue
-        if types:
+        if effects:
             record = rules.find_support(sup.name) or {}
-            if support_applies(record, types)[0] is False:
+            if all(
+                support_applies(
+                    record,
+                    set(effect.skill_types),
+                    effect.minion_types_unknown,
+                    effect.minion_types or (),
+                )[0]
+                is False
+                for effect in effects
+            ):
                 continue
         pool.append(sup)
-    return pool, bool(types)
+    return pool, bool(effects)
 
 
 class SupportScorer:
