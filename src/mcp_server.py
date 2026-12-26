@@ -170,8 +170,10 @@ def debug_log(message):
 # Shared text-search helpers (P2 / #115). Lives in a separate module so test
 # files can import the helper without triggering full mcp_server init.
 try:
+    from .base_item_view import describe_base_items, find_base_items
     from .text_search import did_you_mean, rank_name_matches
 except ImportError:
+    from src.base_item_view import describe_base_items, find_base_items
     from src.text_search import did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
@@ -1889,11 +1891,14 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="inspect_base_item",
-                    description="Get complete details for a specific base item type.",
+                    description="Get a base item as its in-game tooltip shows it: requirements, damage per type, attack speed, defences, Spirit, flask or charm effect, implicits and granted skills. A partial name lists the matches.",
                     inputSchema={
                         "type": "object",
                         "properties": {
-                            "item_name": {"type": "string", "description": "Name of the base item"}
+                            "item_name": {
+                                "type": "string",
+                                "description": "Name or internal ID of the base item",
+                            }
                         },
                         "required": ["item_name"],
                     },
@@ -8953,38 +8958,8 @@ Could not extract account and character from URL.
             fresh_provider = get_fresh_data_provider()
             base_items = fresh_provider.get_all_base_items()
 
-            # Search by name (case-insensitive)
-            found = None
-            found_id = None
-            item_name_lower = item_name.lower()
-
-            # Exact display-name match first; when several rows share a name
-            # (legacy/non-droppable duplicates), prefer the droppable one.
-            exact = [
-                (item_id, item_data)
-                for item_id, item_data in base_items.items()
-                if item_data.get("name", "").lower() == item_name_lower
-            ]
-            if exact:
-                exact.sort(key=lambda kv: (kv[1].get("drop_level") or 0) <= 0)
-                found_id, found = exact[0]
-            else:
-                for item_id, item_data in base_items.items():
-                    if item_name_lower in item_id.lower():
-                        found = item_data
-                        found_id = item_id
-                        break
-
-            # Try partial match
-            if not found:
-                for item_id, item_data in base_items.items():
-                    name = item_data.get("name", "")
-                    if item_name_lower in name.lower():
-                        found = item_data
-                        found_id = item_id
-                        break
-
-            if not found:
+            matches, exact = find_base_items(item_name, base_items)
+            if not matches:
                 return [
                     types.TextContent(
                         type="text",
@@ -8992,20 +8967,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            # Format detailed response
-            response = f"# {found.get('name', found_id)}\n\n"
-            response += f"**Internal ID:** `{found_id}`\n"
-
-            # Show all available fields
-            for key, value in found.items():
-                if key in ("name", "id", "row_index"):
-                    continue
-                if isinstance(value, dict):
-                    value = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in value.items())
-                elif isinstance(value, list):
-                    value = ", ".join(str(v) for v in value) if value else "none"
-                response += f"**{key.replace('_', ' ').title()}:** {value}\n"
-
+            response = describe_base_items(item_name, matches, exact)
             response += "\n" + format_provenance(
                 CANONICAL, source="data/game/base_items/ (via FreshDataProvider)"
             )
