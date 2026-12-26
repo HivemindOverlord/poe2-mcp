@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
@@ -44,13 +45,23 @@ class GameConstants:
     def __init__(self, path: Optional[Path] = None):
         self.path = Path(path) if path else DEFAULT_PATH
         self._loaded = False
+        self._load_lock = threading.Lock()
         self._constants: Dict[str, Dict[str, Any]] = {}
         self._metadata: Dict[str, Any] = {}
 
     def _load(self) -> None:
         if self._loaded:
             return
-        self._loaded = True
+        # _loaded is set last, so another thread waits instead of seeing no data.
+        with self._load_lock:
+            if self._loaded:
+                return
+            try:
+                self._read_file()
+            finally:
+                self._loaded = True
+
+    def _read_file(self) -> None:
         if not self.path.exists():
             logger.info(f"GameConstants: {self.path} missing; no game constants")
             return
