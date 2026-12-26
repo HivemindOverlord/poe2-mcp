@@ -30,17 +30,20 @@ from typing import Any, Dict, Optional
 _CONFIG_FILENAME = "poe2_production_Config.ini"
 _MY_GAMES_SUFFIX = Path("My Games") / "Path of Exile 2" / _CONFIG_FILENAME
 
-# Map of internal current_act_environment values to human context. PoE2 acts
-# are numbered; environment 6 corresponds to late Act content. We surface the
-# raw value plus this best-effort label (kept conservative — game data is the
-# authority, this is just a hint).
+# Sections of a PoE2 config. A file without at least three of them is some other INI, for
+# example a credentials file, and nothing in it may be shown.
+_GAME_SECTIONS = frozenset({"LOGIN", "DISPLAY", "GENERAL", "ACTION_KEYS"})
+
+# current_act_environment -> act. acts.datc64 (1.0) lists Act 1 to Act 6, then
+# the endgame; there is no Cruel difficulty. Which number the endgame writes
+# has not been seen, so 6 stays open.
 _ACT_ENV_HINTS = {
     "1": "Act 1",
     "2": "Act 2",
     "3": "Act 3",
-    "4": "Act 1 (Cruel)",
-    "5": "Act 2 (Cruel)",
-    "6": "Act 3 (Cruel) / endgame",
+    "4": "Act 4",
+    "5": "Act 5",
+    "6": "Act 6, or already past the campaign",
 }
 
 
@@ -54,8 +57,15 @@ class GameConfigReader:
 
     def __init__(self, config_path: Optional[str | Path] = None) -> None:
         self.config_path: Optional[Path] = (
-            Path(config_path) if config_path else self._discover_config_path()
+            self._resolve(config_path) if config_path else self._discover_config_path()
         )
+
+    @staticmethod
+    def _resolve(config_path: str | Path) -> Path:
+        """Accept the config itself or the folder that holds it."""
+        path = Path(str(config_path).strip().strip("\"'")).expanduser()
+        inside = path / _CONFIG_FILENAME
+        return inside if inside.is_file() else path
 
     @staticmethod
     def _candidate_paths() -> list[Path]:
@@ -81,10 +91,14 @@ class GameConfigReader:
         return None
 
     def is_available(self) -> bool:
-        return self.config_path is not None and self.config_path.exists()
+        return self.config_path is not None and self.config_path.is_file()
+
+    def is_game_config(self) -> bool:
+        """True if the file parses and has the sections of a PoE2 config."""
+        return self._load() is not None
 
     def _load(self) -> Optional[configparser.ConfigParser]:
-        """Parse the INI. Returns None if unavailable/unparseable.
+        """Parse the INI. Returns None if unavailable, unparseable or not PoE2's.
 
         Uses interpolation=None (values may contain '%' / special chars) and
         preserves key case.
@@ -100,9 +114,9 @@ class GameConfigReader:
             # utf-8-sig strips the BOM the game writes before "[LOGIN]".
             with open(self.config_path, "r", encoding="utf-8-sig") as f:
                 parser.read_file(f)
-        except (OSError, configparser.Error):
+        except (OSError, UnicodeDecodeError, configparser.Error):
             return None
-        return parser
+        return parser if len(_GAME_SECTIONS & set(parser.sections())) >= 3 else None
 
     def read_all(self) -> Dict[str, Dict[str, str]]:
         """Return the full config as {section: {key: value}}."""
