@@ -82,7 +82,12 @@ try:
     from .parsers.passive_tree_resolver import PassiveTreeResolver
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
-    from .utils.tool_arguments import add_minimums, normalize_arguments
+    from .utils.tool_arguments import (
+        MAX_REPLY_CHARS,
+        PAGED_TOOLS,
+        add_minimums,
+        normalize_arguments,
+    )
 except ImportError:
     # Fallback for direct execution
     from src.ai.query_handler import QueryHandler
@@ -145,7 +150,12 @@ except ImportError:
     from src.parsers.passive_tree_resolver import PassiveTreeResolver
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
-    from src.utils.tool_arguments import add_minimums, normalize_arguments
+    from src.utils.tool_arguments import (
+        MAX_REPLY_CHARS,
+        PAGED_TOOLS,
+        add_minimums,
+        normalize_arguments,
+    )
 
 # Setup logging to both file and stderr (for Claude Desktop logs)
 import sys
@@ -510,6 +520,15 @@ class PoE2BuildOptimizerMCP:
         """
         arguments = normalize_arguments(arguments or {})
         result = await self._dispatch_tool(name, arguments)
+        # Shorten the page rather than the text: the tool then states the right
+        # total and the offset of the next page itself.
+        limit = arguments.get("limit") or PAGED_TOOLS.get(name, 0)
+        while name in PAGED_TOOLS and limit > 1:
+            size = sum(len(getattr(c, "text", "")) for c in result)
+            if size <= MAX_REPLY_CHARS:
+                break
+            limit = max(1, int(limit * 0.9 * MAX_REPLY_CHARS / size))
+            result = await self._dispatch_tool(name, {**arguments, "limit": limit})
         if name != "report_error":  # don't let the reporter observe itself
             try:
                 self._error_recorder.observe(name, arguments, result)
@@ -1309,7 +1328,7 @@ class PoE2BuildOptimizerMCP:
                             },
                             "limit": {
                                 "type": "integer",
-                                "description": "Max results per source category (default 15)",
+                                "description": "Max results per source category (default 15, at most 500)",
                             },
                         },
                         "required": ["query"],
@@ -1964,8 +1983,13 @@ class PoE2BuildOptimizerMCP:
                             },
                             "limit": {
                                 "type": "integer",
-                                "description": "Maximum number of results",
+                                "description": "Maximum number of results (at most 500)",
                                 "default": 50,
+                            },
+                            "offset": {
+                                "type": "integer",
+                                "description": "Results to skip, for the next page",
+                                "default": 0,
                             },
                         },
                         "required": ["stat_keyword"],
@@ -2059,8 +2083,13 @@ class PoE2BuildOptimizerMCP:
                             },
                             "limit": {
                                 "type": "integer",
-                                "description": "Maximum number of mods to return",
+                                "description": "Maximum number of mod families to return (at most 200)",
                                 "default": 100,
+                            },
+                            "offset": {
+                                "type": "integer",
+                                "description": "Mod families to skip, for the next page",
+                                "default": 0,
                             },
                             "rarity": {
                                 "type": "string",
@@ -5584,13 +5613,13 @@ Consider:
                     )
                 ]
 
-            total = (
-                len(sources["skills"])
-                + len(sources["mods"])
-                + len(sources["passive_nodes"])
-                + len(sources["ascendancy_nodes"])
-            )
+            totals, stat_totals = sources["totals"], sources["stat_totals"]
+            total = sum(totals.values())
             lines = [f"# Stat sources for `{query}`", ""]
+
+            def count(category: str, noun: str = "") -> str:
+                shown, found = len(sources[category]), totals[category]
+                return f"({f'{shown} of ' if shown < found else ''}{found}{noun})"
 
             if total == 0:
                 lines.append(
@@ -5601,22 +5630,23 @@ Consider:
                 )
             else:
                 if sources["skills"]:
-                    lines.append(f"## Skills ({len(sources['skills'])} matching stat_ids)")
+                    lines.append(f"## Skills {count('skills', ' matching stat_ids')}")
                     for stat_id, skills in sources["skills"].items():
                         shown = ", ".join(skills[:10])
-                        more = f" (+{len(skills) - 10} more)" if len(skills) > 10 else ""
+                        rest = stat_totals["skills"][stat_id] - len(skills[:10])
+                        more = f" (+{rest} more)" if rest else ""
                         lines.append(f"- `{stat_id}`")
                         lines.append(f"  {shown}{more}")
                     lines.append("")
                 if sources["passive_nodes"]:
-                    lines.append(f"## Passive tree nodes ({len(sources['passive_nodes'])})")
+                    lines.append(f"## Passive tree nodes {count('passive_nodes')}")
                     for n in sources["passive_nodes"]:
                         lines.append(
                             f"- **{n['name']}** ({n['kind']}): {'; '.join(n['stats'][:3])}"
                         )
                     lines.append("")
                 if sources["ascendancy_nodes"]:
-                    lines.append(f"## Ascendancy notables ({len(sources['ascendancy_nodes'])})")
+                    lines.append(f"## Ascendancy notables {count('ascendancy_nodes')}")
                     for n in sources["ascendancy_nodes"]:
                         lines.append(
                             f"- **{n['name']}** ({n['ascendancy']}/{n['base_class']}): "
@@ -5624,7 +5654,7 @@ Consider:
                         )
                     lines.append("")
                 if sources["mods"]:
-                    lines.append(f"## Item mods ({len(sources['mods'])} matching stat_ids)")
+                    lines.append(f"## Item mods {count('mods', ' matching stat_ids')}")
                     for stat_id, mods in sources["mods"].items():
                         # display_name is empty for IMPLICITs on uniques /
                         # monsters / maps — fall back to the descriptive mod_id
@@ -5635,8 +5665,15 @@ Consider:
                             f"({m.get('generation_type') or '?'})"
                             for m in mods[:6]
                         )
-                        extra = f" (+{len(mods) - 6} more)" if len(mods) > 6 else ""
+                        rest = stat_totals["mods"][stat_id] - len(mods[:6])
+                        extra = f" (+{rest} more)" if rest else ""
                         lines.append(f"- `{stat_id}`: {names}{extra}")
+                    lines.append("")
+                if any(len(sources[c]) < found for c, found in totals.items()):
+                    lines.append(
+                        "*Not everything is shown. Use a more specific query, or a higher "
+                        "`limit` (at most 500).*"
+                    )
                     lines.append("")
 
             if not sources["ascendancy_data_available"]:
@@ -8408,6 +8445,8 @@ Could not extract account and character from URL.
             lines = [f"# Unique Items ({total} match{'es' if total != 1 else ''})"]
             if offset or total > len(page):
                 lines.append(f"_Showing {len(page)} (offset {offset}, limit {limit})._")
+            if page and offset + len(page) < total:
+                lines.append(f"_Use offset={offset + len(page)} for more results._")
             lines.append("")
             for u in page:
                 tier = u.get("rarity", {}).get("drop_tier", "unknown")
@@ -8940,18 +8979,7 @@ Could not extract account and character from URL.
                 response += f"*Use offset={offset + limit} for more results*\n"
             response += "\n"
 
-            # Group by type prefix (metadata IDs) for better organization
-            current_prefix = ""
             for item in items_list:
-                parts = item["id"].split("/")
-                prefix = parts[0] if len(parts) > 1 else ""
-                if prefix != current_prefix:
-                    current_prefix = prefix
-                    if prefix:
-                        response += (
-                            f"\n## {prefix.replace('Metadata', '').replace('Items', '').strip()}\n"
-                        )
-
                 type_suffix = f" — *{item['type']}*" if item.get("type") else ""
                 response += f"- **{item['name']}**{type_suffix} (`{item['id']}`)\n"
 
@@ -9245,6 +9273,9 @@ Could not extract account and character from URL.
         if mod.get("display_name"):
             result += f" — *{mod['display_name']}*"
         result += "\n"
+        text = _get_item_mod_rules(DATA_DIR).describe(mod.get("mod_id", ""))
+        if text:
+            result += f"- Text: {text}\n"
         result += f"- Type: {mod.get('generation_type_name', 'Unknown')}\n"
         if detail in ("standard", "full"):
             result += f"- Level: {mod.get('level_requirement', 0)}\n"
@@ -9285,6 +9316,7 @@ Could not extract account and character from URL.
             stat_keyword = stat_keyword.strip().lower()
             generation_type = args.get("generation_type")
             limit = args.get("limit", 50)
+            offset = args.get("offset", 0)
             rules = _get_item_mod_rules(DATA_DIR)
             query = _split_numbers(stat_keyword)
             item = None
@@ -9389,13 +9421,16 @@ Could not extract account and character from URL.
             )
 
             total_found = len(matching_mods)
-            matching_mods = matching_mods[:limit]
+            matching_mods = matching_mods[offset : offset + limit]
+            next_offset = offset + len(matching_mods)
 
             response = f"# Mods Search: '{stat_keyword}'\n\n"
             response += f"**Found:** {total_found} mods"
-            if total_found > limit:
-                response += f" (showing first {limit})"
+            if matching_mods and len(matching_mods) < total_found:
+                response += f" (showing {offset + 1}-{next_offset})"
             response += "\n"
+            if matching_mods and next_offset < total_found:
+                response += f"*Use offset={next_offset} for more results*\n"
             response += f"**Source:** `{mods_source.relative_to(DATA_DIR.parent)}`"
             if stat_lookup:
                 response += f" + stat cross-reference ({len(stat_lookup):,} stat IDs)"
@@ -9408,7 +9443,9 @@ Could not extract account and character from URL.
 
             response += f"\n## Results\n\n"
 
-            if not matching_mods:
+            if not matching_mods and total_found:
+                response += f"*No more results: offset {offset} is past the last one.*\n"
+            elif not matching_mods:
                 response += "*No mods found matching your search.*\n\n"
                 response += "Tips:\n"
                 response += "- Multi-word queries are tokenized — 'life regeneration' matches mods where both words appear\n"
@@ -9656,6 +9693,7 @@ Could not extract account and character from URL.
             generation_type = args.get("generation_type", "").upper()
             max_level = args.get("max_level", 100)
             limit = min(args.get("limit", 100), 200)  # Cap at 200
+            offset = args.get("offset", 0)
             item_class_raw = (args.get("item_class") or "").strip()
 
             if generation_type not in ["PREFIX", "SUFFIX"]:
@@ -9728,7 +9766,7 @@ Could not extract account and character from URL.
                 families[family].append(mod)
 
             # Apply limit to families
-            limited_families = list(families.items())[:limit]
+            limited_families = list(families.items())[offset : offset + limit]
 
             # Format response
             response = f"# Available {generation_type} Mods\n\n"
@@ -9769,8 +9807,16 @@ Could not extract account and character from URL.
                     response += f"- Text: {text}\n"
                 response += f"- Excludes: other {', '.join(rules.mod_families(highest_tier['mod_id']))} mods\n\n"
 
-            if len(families) > limit:
-                response += f"\n*Showing {limit} of {len(families)} families. Increase limit to see more.*\n"
+            next_offset = offset + len(limited_families)
+            if families and not limited_families:
+                response += f"*No more families: offset {offset} is past the last one.*\n"
+            elif len(limited_families) < len(families):
+                response += f"\n*Showing {offset + 1}-{next_offset} of {len(families)} families."
+                if next_offset < len(families):
+                    response += f" Use offset={next_offset} for more."
+                    if item is None:
+                        response += " Pass item_class to list only what one item can roll."
+                response += "*\n"
 
             return [types.TextContent(type="text", text=response)]
 

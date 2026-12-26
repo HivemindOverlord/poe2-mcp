@@ -28,6 +28,24 @@ MINIMUMS = {
 # list_all_mods with no cap returned 1.2 million characters in one answer.
 MAX_LIMIT = 500
 
+# About 20,000 tokens. Clients cut off or drop larger replies (Claude Code's
+# default is 25,000 tokens), so the player would see less than from a short page.
+MAX_REPLY_CHARS = 60_000
+
+# Tools whose reply grows with ``limit``, and the limit they use without one.
+PAGED_TOOLS = {
+    "find_stat_sources": 15,
+    "get_available_mods": 100,
+    "list_all_base_items": 100,
+    "list_all_keystones": 20,
+    "list_all_mods": 20,
+    "list_all_notables": 100,
+    "list_all_spells": 20,
+    "list_all_supports": 20,
+    "list_all_uniques": 100,
+    "search_mods_by_stat": 50,
+}
+
 
 def add_minimums(tools: List[types.Tool]) -> List[types.Tool]:
     """Declare MINIMUMS on every tool that takes one of those arguments."""
