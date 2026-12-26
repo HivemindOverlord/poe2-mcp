@@ -19,52 +19,73 @@ FORMULAS: Dict[str, Dict[str, Any]] = {
     # DPS CALCULATIONS
     # =========================================================================
     "dps": {
-        "name": "Damage Per Second (DPS)",
-        "formula": "DPS = Base_Damage × (1 + sum(Increased%)) × product(1 + More%) × Attack_Speed × Crit_Multi_Factor",
+        "name": "Damage Per Second (DPS) of Hits",
+        "formula": "DPS = sum over damage types(Base × (1 + sum(Increased%)) × product(1 + More%) × Enemy_Taken) × Crit_Factor × Hit_Chance × Hits_Per_Second",
         "expanded": """
-DPS = Base × Increased × More × Speed × Crit
+STEP 1 - base damage of each type
+  Attack:  Base = (Weapon_Damage + Added_Attack_Damage) × Skill_Damage%
+  Spell:   Base = Gem_Damage + Added_Spell_Damage      (weapon damage does not count)
+  Then apply conversion and 'gain as extra' (get_formula 'conversion').
+  Average of a roll = (Min + Max) / 2;  Lucky damage = (Min + 2 × Max) / 3
 
-Where:
-- Increased = (1 + sum of all "increased" modifiers)
-- More = (1 + more1) × (1 + more2) × ... (each "more" multiplies separately)
-- Crit_Multi_Factor = 1 + (Crit_Chance × (Crit_Multi - 1))
+STEP 2 - for EACH damage type
+  Hit[type] = Base[type] × (1 + sum(Increased%)) × product(1 + More%) × Enemy_Taken[type]
+  Enemy_Taken = (1 - Enemy_Resistance after Penetration) × (1 + Increased_Damage_Taken)
+  Only modifiers that apply to that type and to the skill count.
+
+STEP 3 - add the types together, then
+  DPS = Hit × Crit_Factor × Hit_Chance × Hits_Per_Second
+  Crit_Factor     = 1 + Crit_Chance × Crit_Damage_Bonus
+  Hits_Per_Second = Uses_Per_Second × Hits_Per_Use
 """,
         "variables": {
-            "Base_Damage": "Weapon damage or spell base damage (from gem level)",
+            "Skill_Damage%": "The attack skill's own multiplier at its gem level: 'Attack Damage: 265% of base' in `inspect_spell_gem`. Spells have none",
+            "Weapon_Damage": "The weapon's damage after its own quality and local modifiers",
             "Increased%": "All 'increased' modifiers are ADDITIVE with each other",
-            "More%": "Each 'more' modifier is MULTIPLICATIVE (applied separately)",
-            "Attack_Speed": "Attacks per second (or cast speed for spells)",
-            "Crit_Chance": "Chance to critically strike (0.0 to 1.0, capped at 1.0)",
-            "Crit_Multi": "1 + Critical Damage Bonus (default bonus +100%, so 2.0×)",
+            "More%": "Each 'more' modifier is MULTIPLICATIVE (applied separately), supports included",
+            "Enemy_Taken": "See get_formula 'penetration'. Shock counts as Increased_Damage_Taken",
+            "Crit_Chance": "0.0 to 1.0 (see get_formula 'crit')",
+            "Crit_Damage_Bonus": "Default +100% = 1.0",
+            "Hit_Chance": "Attacks: see get_formula 'accuracy'. Spells: 1",
+            "Uses_Per_Second": "Attack or cast speed; not more than the Cooldown or reload allows",
+            "Hits_Per_Use": "1 unless one use hits the same target more than once (Aftershocks, several projectiles)",
         },
         "calculation_order": [
-            "1. Calculate base damage (weapon + flat added damage)",
-            "2. Sum ALL 'increased' modifiers (additive)",
-            "3. Apply increased: Base × (1 + increased_sum)",
-            "4. Apply each 'more' multiplier separately (multiplicative)",
-            "5. Apply attack/cast speed",
-            "6. Apply effective crit multiplier",
+            "1. Base damage of each type; for attacks multiply by the Skill_Damage%",
+            "2. Conversion and 'gain as extra'",
+            "3. Sum the 'increased' modifiers of each type and multiply once",
+            "4. Multiply by each 'more' modifier separately",
+            "5. Multiply by what the enemy takes of that type, then add the types",
+            "6. Multiply by the crit factor, hit chance, uses per second and hits per use",
         ],
         "key_rules": [
+            "Do not leave out Skill_Damage% or Enemy_Taken: they change the result the most",
             "'Increased' modifiers ADD together, then multiply once",
             "'More' modifiers each MULTIPLY separately",
             "100% increased + 50% increased = 150% increased (one 2.5× multiplier)",
             "50% more + 30% more = 1.5 × 1.3 = 1.95× (two separate multipliers)",
-            "Crit chance is capped at 100%",
+            "Dual Wielding: work out each weapon and take the average, unless the skill hits with both at once",
+            "This is for Hits only: use 'dot' for skills that deal damage over time and 'ailment' for Ignite, Bleeding and Poison",
+            "To compare two options, everything that stays the same cancels out: compare only the factors that change",
+            "For a whole build use `pob_get_calcs`; it knows conditions and exceptions this formula does not",
         ],
         "example": {
-            "scenario": "Skill with 100 base damage, 200% increased, 50% more, 30% more, 2.0 APS, 50% crit, 200% multi",
+            "scenario": "Attack skill with 265% Skill Damage, weapon 40-60 physical, 10 added physical, 200% increased, 50% more and 30% more, enemy takes 90% of physical, 50% crit chance, +100% Critical Damage Bonus, 95% hit chance, 2 attacks per second",
             "calculation": """
-Base: 100
-Increased: 100 × (1 + 2.0) = 300
-More #1: 300 × 1.5 = 450
-More #2: 450 × 1.3 = 585
-Speed: 585 × 2.0 = 1170
-Crit Factor: 1 + (0.5 × (2.0 - 1)) = 1.5
-Final: 1170 × 1.5 = 1755 DPS
+Weapon average: (40 + 60) / 2 = 50
+Base: (50 + 10) × 2.65 = 159
+Increased: 159 × (1 + 2.0) = 477
+More: 477 × 1.5 × 1.3 = 930.15
+Enemy takes: 930.15 × 0.90 = 837.1
+Crit factor: 1 + 0.5 × 1.0 = 1.5
+DPS: 837.1 × 1.5 × 0.95 × 2 = 2385.7
 """,
-            "result": "1,755 DPS",
+            "result": "2,386 DPS",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Lucky' (rolled twice, the better result used)",
+            "Per PoB: src/Modules/CalcOffence.lua, base hit damage loop, calcDamage and AverageHit / TotalDPS blocks — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
     },
     # =========================================================================
     # EFFECTIVE HP
