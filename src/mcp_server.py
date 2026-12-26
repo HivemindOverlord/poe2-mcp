@@ -995,7 +995,8 @@ class PoE2BuildOptimizerMCP:
                     name="pob_attribute_damage",
                     description=(
                         "Measure what each part of a build is worth in a running Path of Building: "
-                        "removes one part at a time (each main-skill gem, each item with copies "
+                        "removes one part at a time (each main-skill gem, each other skill such as auras "
+                        "and curses with its supports, each item with copies "
                         "removed together, each jewel, keystones, ascendancy notables, skill-granting "
                         "passives, and favourable config), reloads, and reports the CombinedDPS, "
                         "TotalDPS, ailment/DoT DPS, AverageHit and EHP loss of each. Uses the build "
