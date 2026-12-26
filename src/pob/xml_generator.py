@@ -12,6 +12,25 @@ import xml.etree.ElementTree as ET
 import zlib
 from typing import Any, Dict, List, Optional, Tuple
 
+try:
+    from .skill_settings import (
+        GEM_ATTRIBUTES,
+        GEM_DEFAULTS,
+        GROUP_ATTRIBUTES,
+        GROUP_DEFAULTS,
+        write_attributes,
+        write_elements,
+    )
+except ImportError:
+    from src.pob.skill_settings import (
+        GEM_ATTRIBUTES,
+        GEM_DEFAULTS,
+        GROUP_ATTRIBUTES,
+        GROUP_DEFAULTS,
+        write_attributes,
+        write_elements,
+    )
+
 logger = logging.getLogger(__name__)
 
 
@@ -257,11 +276,9 @@ class PoBXMLGenerator:
         # Import section (for reference)
         self._add_import_section(root, character_data)
 
-        # Spec section (passive tree)
-        if self._passive_hashes(character_data):
-            self._add_spec_section(root, character_data)
-
-        # Tree section (wrapper for multiple specs)
+        # Tree section. Never add a second, top-level <Spec>: PoB's loader for
+        # old files (Build.lua legacyLoaders) then replaces this whole tree with
+        # it, losing attribute choices, jewels and weapon-set nodes.
         self._add_tree_section(root, character_data)
 
         # Items section: poe.ninja "equipment", or import_pob "items" (PoB text)
@@ -295,6 +312,9 @@ class PoBXMLGenerator:
         main_group = data.get("main_socket_group")
         build.set("mainSocketGroup", str(main_group) if main_group else "1")
         build.set("viewMode", "TREE")
+        for tag in ("Spectre", "BeastCompanion"):
+            for minion_id in (data.get("minion_library") or {}).get(tag) or []:
+                ET.SubElement(build, tag).set("id", str(minion_id))
 
     def _add_import_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Import element with source reference."""
@@ -307,9 +327,8 @@ class PoBXMLGenerator:
             )
 
     def _set_spec_identity(self, spec: ET.Element, data: Dict[str, Any]):
-        """Set nodes / class / ascendancy / treeVersion on a Spec element.
+        """Set nodes / class / ascendancy / treeVersion on the Tree's Spec.
 
-        Shared by the top-level Spec and the Tree>Spec PoB actually loads.
         Without ``treeVersion`` PoB's TreeTab:Load falls back to
         ``defaultTreeVersion`` ("0_1"), loading the build on the wrong tree.
         """
@@ -328,22 +347,6 @@ class PoBXMLGenerator:
 
         spec.set("treeVersion", self.TREE_VERSION)
 
-    def _add_spec_section(self, root: ET.Element, data: Dict[str, Any]):
-        """Add Spec element with passive tree allocation."""
-        spec = ET.SubElement(root, "Spec")
-        self._set_spec_identity(spec, data)
-
-        # Add jewel sockets if present
-        passives = data.get("passives")
-        jewel_data = passives.get("jewel_data", {}) if isinstance(passives, dict) else {}
-        if jewel_data:
-            sockets = ET.SubElement(spec, "Sockets")
-            for node_id, jewel_info in jewel_data.items():
-                socket_elem = ET.SubElement(sockets, "Socket")
-                socket_elem.set("nodeId", str(node_id))
-                if "itemId" in jewel_info:
-                    socket_elem.set("itemId", str(jewel_info["itemId"]))
-
     def _add_tree_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Tree element (wrapper for spec list)."""
         tree = ET.SubElement(root, "Tree")
@@ -353,6 +356,17 @@ class PoBXMLGenerator:
         spec.set("title", "Main")
         self._set_spec_identity(spec, data)
         self._add_pob_spec_details(spec, data)
+
+        # Socketed jewels of {"passives": {"jewel_data": {node_id: {"itemId": ...}}}}
+        passives = data.get("passives")
+        jewel_data = passives.get("jewel_data") if isinstance(passives, dict) else None
+        if jewel_data and spec.find("Sockets") is None:
+            sockets = ET.SubElement(spec, "Sockets")
+            for node_id, jewel_info in jewel_data.items():
+                socket_elem = ET.SubElement(sockets, "Socket")
+                socket_elem.set("nodeId", str(node_id))
+                if "itemId" in jewel_info:
+                    socket_elem.set("itemId", str(jewel_info["itemId"]))
 
     def _add_pob_spec_details(self, spec: ET.Element, data: Dict[str, Any]):
         """Write back what import_pob kept from the PoB Spec: mastery effects,
@@ -462,6 +476,10 @@ class PoBXMLGenerator:
             slot_elem.set("itemId", item_id)
             if active:
                 slot_elem.set("active", "true")
+        for slot_name, rune_name in (data.get("rune_slots") or {}).items():
+            rune_elem = ET.SubElement(item_set, "RuneSlot")
+            rune_elem.set("slotName", str(slot_name))
+            rune_elem.set("runeName", str(rune_name))
 
     def _format_item_text(self, item: Dict[str, Any]) -> str:
         """Format item data as PoB item text block."""
@@ -542,6 +560,9 @@ class PoBXMLGenerator:
             skill.set("mainActiveSkill", str(main_active) if main_active else "nil")
             if skill_group.get("include_in_full_dps"):
                 skill.set("includeInFullDPS", "true")
+            write_attributes(
+                skill, skill_group.get("pob_attributes"), GROUP_ATTRIBUTES, GROUP_DEFAULTS
+            )
 
             gems = skill_group.get("gems", [])
             for gem_data in gems:
@@ -556,6 +577,8 @@ class PoBXMLGenerator:
                     gem.set("skillId", str(skill_id))
                 if gem_data.get("gem_id"):
                     gem.set("gemId", str(gem_data["gem_id"]))
+                write_attributes(gem, gem_data.get("pob_attributes"), GEM_ATTRIBUTES, GEM_DEFAULTS)
+                write_elements(gem, gem_data.get("pob_elements"))
 
     def _add_config_section(self, root: ET.Element, data: Dict[str, Any]):
         """Add Config element with build configuration.
@@ -588,6 +611,12 @@ class PoBXMLGenerator:
                 inp.set("number", str(value))
             else:
                 inp.set("string", str(value))
+
+        for block in data.get("custom_modifiers") or []:
+            block_elem = ET.SubElement(config, "CustomModifierBlock")
+            block_elem.set("title", str(block.get("title") or "Default"))
+            block_elem.set("enabled", "false" if block.get("enabled") is False else "true")
+            block_elem.text = str(block.get("text") or "")
 
     @staticmethod
     def _infer_config_type(value: Any) -> str:

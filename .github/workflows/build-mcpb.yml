@@ -62,12 +62,13 @@ jobs:
         run: |
           set -euo pipefail
           DATA_TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate \
-            --jq 'map(select(any(.assets[]?; .name=="poe2-data.zip"))) | sort_by(.created_at) | last | .tag_name' \
+            --jq 'map(select(any(.assets[]?; .name=="poe2-data.zip"))) | sort_by(.published_at) | last | .tag_name' \
             2>/dev/null || true)
           if [ -n "${DATA_TAG:-}" ] && [ "${DATA_TAG}" != "null" ]; then
             echo "Downloading poe2-data.zip from release ${DATA_TAG}"
             gh release download "${DATA_TAG}" -p poe2-data.zip -D /tmp --clobber
-            python -c "import zipfile; zipfile.ZipFile('/tmp/poe2-data.zip').extractall('data')"
+            # Keeps the files git tracks: they are often newer than the release.
+            python src/data/data_distributor.py --install-zip /tmp/poe2-data.zip
             echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "Canonical data extracted into data/"
           else
@@ -106,4 +107,8 @@ jobs:
               --target main
           fi
           gh release upload "${ROLLING_TAG}" "${{ steps.artifact.outputs.path }}" --clobber
+          # check_for_updates compares this commit with the one in the bundle.
+          gh release edit "${ROLLING_TAG}" --notes "Automatically built .mcpb from the latest \`main\`. Updated on every merge. For a stable build use a tagged release.
+
+          Commit: ${GITHUB_SHA}"
           echo "Uploaded ${{ steps.artifact.outputs.path }} to release ${ROLLING_TAG}"

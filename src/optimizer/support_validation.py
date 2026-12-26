@@ -27,10 +27,15 @@ per PoB ``src/Modules/CalcTools.lua`` ``calcLib.doesTypeExpressionMatch`` and
 ``src/Modules/CalcActiveSkill.lua`` ``calcs.createActiveSkill`` (PoB-PoE2
 commit 76a451c47, MIT).
 
-Known data gap: the game's per-skill *minion* skill types
-(``activeskills.MinionSkillTypes``) are not extracted yet. A support that
-fails a minion-creating skill's own types may still apply to its minions, so
-that case is reported as ``unverified`` (a warning), not as invalid.
+* **Minion types and extra skills** -- ``support_rules.json`` (from
+  ``activeskills`` and ``gemeffects``). A requirement can be met by the types
+  of a skill's minions, unless the support ignores them. One gem can also
+  grant several skills (Wind Dancer and the burst it triggers), and a support
+  works when it fits any of them.
+
+A minion skill missing from ``support_rules.json`` has unknown minion types. A
+support that fails its own types is then reported as ``unverified`` (a
+warning), not as invalid.
 """
 
 from __future__ import annotations
@@ -53,10 +58,11 @@ FIELD_EXCLUDE = "support_gems.json exclude_skill_types"
 FIELD_ADD = "support_gems.json add_skill_types"
 FIELD_SKILL_TYPES = "skill_gems.json granted_effect.skill_types / skill_gems_v2.json skillTypes"
 
+FIELD_RULES = "support_rules.json minion_types / additional"
+
 _OPERATORS = {"AND", "OR", "NOT"}
-# Skill types that mark a skill as creating minions. Their minion skill types
-# are not extracted, so requirements that fail on the skill's own types are
-# undecidable for them (see module docstring).
+# Skill types that mark a skill as creating minions. Without a record in
+# support_rules.json their minion types are unknown (see module docstring).
 _MINION_MARKERS = {"CreatesMinion", "Minion"}
 
 
@@ -129,6 +135,34 @@ def _kleene_or(left: Optional[bool], right: Optional[bool]) -> Optional[bool]:
     return False
 
 
+def describe_type_expression(expression: Sequence[str]) -> str:
+    """A reverse-Polish type expression in words: "(Attack and Hit) or Minion"."""
+    stack: List[Tuple[str, bool]] = []  # (text, needs brackets inside another operator)
+    for token in expression:
+        if token in ("AND", "OR") and len(stack) >= 2:
+            pair = [f"({text})" if compound else text for text, compound in stack[-2:]]
+            stack[-2:] = [(f" {token.lower()} ".join(pair), True)]
+        elif token == "NOT" and stack:
+            text, compound = stack.pop()
+            stack.append((f"not ({text})" if compound else f"not {text}", False))
+        elif token not in _OPERATORS:
+            stack.append((token, False))
+    if len(stack) == 1:
+        return stack[0][0]
+    return " or ".join(f"({text})" if " and " in text else text for text, _ in stack)
+
+
+def template_gem_name(name: str) -> str:
+    """The game's record name for a gem that carries a monster's name.
+
+    "Companion: Plague Harvester" -> "Companion: {0}"; other names unchanged.
+    """
+    prefix, colon, rest = str(name).strip().partition(": ")
+    if colon and rest and prefix.lower() in ("companion", "spectre", "soul crystal"):
+        return f"{prefix}: {{0}}"
+    return name
+
+
 @dataclass
 class ActiveSkillEffect:
     """One granted effect of an active skill, with its game skill types."""
@@ -137,6 +171,15 @@ class ActiveSkillEffect:
     effect_id: str
     skill_types: List[str]
     source: str
+    # Types of the skill's minions; None when the game record is not available.
+    minion_types: Optional[List[str]] = None
+    cannot_be_supported: bool = False
+    # The gem this skill comes from, when it is not the gem's own skill.
+    granted_by: Optional[str] = None
+
+    @property
+    def minion_types_unknown(self) -> bool:
+        return self.minion_types is None and bool(set(self.skill_types) & _MINION_MARKERS)
 
 
 @dataclass
@@ -145,6 +188,10 @@ class SupportRuleData:
 
     supports_by_key: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     actives_by_key: Dict[str, List[ActiveSkillEffect]] = field(default_factory=dict)
+    # Effect id of the plain gem for a display name shared by several gems.
+    main_effect_by_key: Dict[str, str] = field(default_factory=dict)
+    # support_rules.json: {"skills", "additional", "supports"}.
+    rules: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     @classmethod
     def from_records(
@@ -152,14 +199,17 @@ class SupportRuleData:
         support_gems: Dict[str, Dict[str, Any]],
         skill_gems: Iterable[Dict[str, Any]] = (),
         skills_v2: Optional[Dict[str, Dict[str, Any]]] = None,
+        rules: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> "SupportRuleData":
         """Build the index from canonical-format records (also used by tests)."""
-        data = cls()
+        data = cls(rules=rules or {})
+        exceptions = data.rules.get("supports") or {}
         for support_id, record in support_gems.items():
             if not isinstance(record, dict):
                 continue
             record = dict(record)
             record.setdefault("id", support_id)
+            record.update(exceptions.get(record["id"]) or {})
             for key in (record.get("gem_name"), record.get("name"), support_id):
                 if key:
                     data.supports_by_key.setdefault(fold_name(key), record)
@@ -174,6 +224,10 @@ class SupportRuleData:
                 skill_types=list(granted.get("skill_types") or []),
                 source="skill_gems.json",
             )
+            data._apply_rule(effect)
+            name_key = fold_name(gem.get("name") or "")
+            if fold_name(gem.get("variant_id") or "") == name_key.replace(" ", ""):
+                data.main_effect_by_key[name_key] = effect.effect_id
             for key in (gem.get("name"), gem.get("variant_id"), granted.get("effect_id")):
                 if key:
                     data._add_active(fold_name(key), effect)
@@ -187,6 +241,7 @@ class SupportRuleData:
                 skill_types=list(record["skillTypes"]),
                 source="skill_gems_v2.json",
             )
+            data._apply_rule(effect)
             for key in (record.get("name"), effect_id):
                 if key:
                     data._add_active(fold_name(key), effect)
@@ -197,15 +252,48 @@ class SupportRuleData:
         if all(existing.effect_id != effect.effect_id for existing in bucket):
             bucket.append(effect)
 
+    def _apply_rule(self, effect: ActiveSkillEffect) -> None:
+        rule = (self.rules.get("skills") or {}).get(effect.effect_id)
+        if rule:
+            effect.minion_types = list(rule.get("minion_types") or [])
+            effect.cannot_be_supported = bool(rule.get("cannot_be_supported"))
+
+    def granted_with(self, effect_id: str, gem_name: str) -> List[ActiveSkillEffect]:
+        """Further skills granted by the gem whose main effect is ``effect_id``."""
+        found = []
+        for extra_id in (self.rules.get("additional") or {}).get(effect_id) or []:
+            rule = (self.rules.get("skills") or {}).get(extra_id)
+            if rule:
+                effect = ActiveSkillEffect(
+                    name=(rule.get("name") or extra_id).replace("{0}", gem_name).strip(),
+                    effect_id=extra_id,
+                    skill_types=list(rule["types"]),
+                    source="support_rules.json",
+                    granted_by=gem_name,
+                )
+                self._apply_rule(effect)
+                found.append(effect)
+        return found
+
+    def find_gem_skills(self, name: str) -> List[ActiveSkillEffect]:
+        """The named skill plus every further skill its gem grants."""
+        found = self.find_active(name)
+        seen = {effect.effect_id for effect in found}
+        for effect in list(found):
+            for extra in self.granted_with(effect.effect_id, effect.name):
+                if extra.effect_id not in seen:
+                    seen.add(extra.effect_id)
+                    found.append(extra)
+        return found
+
     def find_support(self, name: str) -> Optional[Dict[str, Any]]:
         return self.supports_by_key.get(fold_name(name))
 
     def find_active(self, name: str) -> List[ActiveSkillEffect]:
         key = fold_name(name)
         found = self.actives_by_key.get(key)
-        if not found and key.startswith("companion: "):
-            # Tamed-beast companions share one effect named "Companion: {0}".
-            found = self.actives_by_key.get("companion: {0}")
+        if not found:
+            found = self.actives_by_key.get(fold_name(template_gem_name(name)))
         found = list(found or [])
         # skill_gems_v2.json also holds monster and minion skills that share a
         # player skill's display name (Arc -> ArcSkeletonMageMinion,
@@ -213,7 +301,11 @@ class SupportRuleData:
         # it valid on the player's Arc, so when any player effect
         # (granted-effect id containing "Player") exists, keep only those.
         player = [eff for eff in found if "player" in eff.effect_id.lower()]
-        return player or found
+        # Uniques and supports grant their own Spark or Lightning Bolt. The
+        # plain name means the plain gem; the others keep their effect id.
+        main_id = self.main_effect_by_key.get(key)
+        plain = [eff for eff in player if eff.effect_id == main_id]
+        return plain or player or found
 
     def suggest_supports(self, name: str, limit: int = 5) -> List[str]:
         """Close support names for an unknown input (prefix, then substring)."""
@@ -253,31 +345,40 @@ def load_rule_data(game_data_dir: Optional[Path] = None) -> SupportRuleData:
     supports = _read(base / "support_gems" / "support_gems.json").get("support_gems", {})
     skill_gems = _read(base / "skill_gems" / "skill_gems.json").get("skill_gems", [])
     skills_v2 = _read(base / "skill_gems" / "skill_gems_v2.json").get("skills", {})
-    data = SupportRuleData.from_records(supports, skill_gems, skills_v2)
+    rules = _read(base / "skill_gems" / "support_rules.json")
+    data = SupportRuleData.from_records(supports, skill_gems, skills_v2, rules)
     if game_data_dir is None:
         _DEFAULT_DATA = data
     return data
 
 
 def support_applies(
-    support: Dict[str, Any], skill_types: Set[str], minion_types_unknown: bool = False
+    support: Dict[str, Any],
+    skill_types: Set[str],
+    minion_types_unknown: bool = False,
+    minion_types: Iterable[str] = (),
 ) -> Tuple[Optional[bool], str]:
     """Can this support apply to a skill with these types?
 
     Per PoB ``calcLib.canGrantedEffectSupportActiveSkill`` (CalcTools.lua,
     76a451c47): exclusions are checked against the skill's own types only;
-    requirements may also match minion types. Returns (verdict, reason) with
-    verdict True, False or None (undecidable: minion types not extracted).
+    requirements may also match minion types, unless the support ignores them.
+    Returns (verdict, reason) with verdict True, False or None (undecidable:
+    the skill's minion types are not in the game data we have).
     """
+    if support.get("ignore_minion_types"):
+        minion_types, minion_types_unknown = (), False
     exclude = list(support.get("exclude_skill_types") or [])
     require = list(support.get("require_skill_types") or [])
     if exclude and eval_type_expression(exclude, skill_types) is True:
         return False, f"skill matches exclude_skill_types {exclude}"
     if not require:
         return True, "no require_skill_types"
-    verdict = eval_type_expression(require, skill_types, minion_types_unknown)
-    if verdict is True:
+    if eval_type_expression(require, skill_types) is True:
         return True, f"skill matches require_skill_types {require}"
+    verdict = eval_type_expression(require, skill_types | set(minion_types), minion_types_unknown)
+    if verdict is True:
+        return True, f"the skill's minions match require_skill_types {require}"
     if verdict is None:
         return None, (
             f"require_skill_types {require} not met by the skill's own types; it may "
@@ -297,7 +398,9 @@ def evaluate_supports_on_skill(
     ({support_id: (verdict, reason)}, final skill types).
     """
     types: Set[str] = set(effect.skill_types)
-    minion_unknown = bool(types & _MINION_MARKERS)
+    if effect.cannot_be_supported:
+        return {s["id"]: (False, "this skill cannot be supported") for s in supports}, sorted(types)
+    minion_types = effect.minion_types or []
     verdicts: Dict[str, Tuple[Optional[bool], str]] = {}
     applied: Set[str] = set()
     changed = True
@@ -307,7 +410,7 @@ def evaluate_supports_on_skill(
             sid = support["id"]
             if sid in applied:
                 continue
-            verdict = support_applies(support, types, minion_unknown)
+            verdict = support_applies(support, types, effect.minion_types_unknown, minion_types)
             verdicts[sid] = verdict
             if verdict[0] is True:
                 applied.add(sid)
@@ -327,7 +430,8 @@ def validate_support_rules(
     family, or (with active skills given) a support applies to none of them.
     With several active skills (one socket group can hold a curse, a meta gem
     or a support-granted skill) a support is valid when it applies to at least
-    one of them, as in the game.
+    one of them, as in the game. Skills that the given gems grant on top of
+    their own count too.
 
     Returns a dict with ``valid``, ``reason``, ``errors``, ``conflicts``
     (support pairs), ``conflict_details``, ``incompatible``, ``unverified``,
@@ -385,7 +489,7 @@ def validate_support_rules(
     warnings: List[Dict[str, Any]] = []
     effects: List[ActiveSkillEffect] = []
     for skill_name in [s for s in (active_skills or []) if s]:
-        found = data.find_active(skill_name)
+        found = data.find_gem_skills(skill_name)
         if not found:
             unknown_skills.append(skill_name)
             errors.append(
@@ -393,6 +497,14 @@ def validate_support_rules(
             )
             continue
         effects.extend(found)
+
+    if effects:
+        known = {effect.effect_id for effect in effects}
+        for name, rec in supports:
+            for extra in data.granted_with(rec["id"], name):
+                if extra.effect_id not in known:
+                    known.add(extra.effect_id)
+                    effects.append(extra)
 
     if effects and supports:
         records = [rec for _, rec in supports]
@@ -405,6 +517,8 @@ def validate_support_rules(
                     "name": effect.name,
                     "effect_id": effect.effect_id,
                     "source": effect.source,
+                    "granted_by": effect.granted_by,
+                    "minion_types": list(effect.minion_types or []),
                     "skill_types": list(effect.skill_types),
                     "skill_types_with_supports": final_types,
                     "supported_by": [
@@ -424,10 +538,10 @@ def validate_support_rules(
                 "support": name,
                 "require_skill_types": list(rec.get("require_skill_types") or []),
                 "exclude_skill_types": list(rec.get("exclude_skill_types") or []),
-                "fields": [FIELD_REQUIRE, FIELD_EXCLUDE, FIELD_SKILL_TYPES],
+                "fields": [FIELD_REQUIRE, FIELD_EXCLUDE, FIELD_SKILL_TYPES, FIELD_RULES],
                 "details": details,
             }
-            skills_txt = ", ".join(sorted({eff.name for eff, _ in outcomes}))
+            skills_txt = ", ".join(sorted({eff.name for eff, _ in outcomes if not eff.granted_by}))
             if any(v[0] is None for _, v in outcomes):
                 unverified.append(entry)
                 warnings.append(
@@ -448,7 +562,7 @@ def validate_support_rules(
         if effects:
             reason = (
                 f"All supports are compatible with each other ({FIELD_GEM_FAMILY}) and "
-                f"with {', '.join(sorted({e.name for e in effects}))} "
+                f"with {', '.join(sorted({e.name for e in effects if not e.granted_by}))} "
                 f"({FIELD_REQUIRE} / {FIELD_EXCLUDE})"
             )
         else:

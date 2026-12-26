@@ -137,6 +137,7 @@ class SkillSpec:
     own_mods: List[Mod]
     gem_meta: Dict[str, Any] = field(default_factory=dict)
     notes: List[str] = field(default_factory=list)
+    fake_hit: bool = False  # the listed "hit" only sets burning damage (Flame Wall)
 
 
 def find_skill(name_or_id: str) -> Optional[Tuple[str, Dict[str, Any]]]:
@@ -183,6 +184,15 @@ def resolve_skill(name_or_id: str, gem_level: int = DEFAULT_GEM_LEVEL) -> Option
     ss_lvl = _level_entry(ss.get("levels"), idx)
     vals = statset_values(ss, idx)
     kws = skill_keywords(types, ss.get("baseFlags"))
+    # Area and Projectile types cover the whole gem, but this part's hit may be neither:
+    # Ember Fusillade's projectile (before its explosion), Falling Thunder's slam
+    flags, stat_ids = ss.get("baseFlags") or {}, ss.get("stats") or []
+    for keyword, flag, stat_id in (
+        ("Area", "area", "is_area_damage"),
+        ("Projectile", "projectile", "base_is_projectile"),
+    ):
+        if not flags.get(flag) and stat_id not in stat_ids:
+            kws -= {keyword}
     meta = _load_gem_meta().get(eid, {})
     notes: List[str] = []
     if len(sets) > 1:
@@ -255,6 +265,7 @@ def resolve_skill(name_or_id: str, gem_level: int = DEFAULT_GEM_LEVEL) -> Option
         use_time=float(rec.get("castTime") or 1.0),
         base_crit=float(crit),
         base_damage=base,
+        fake_hit=bool(flags.get("fakeHit")),
         base_multiplier=1.0,
         attack_speed_more=1.0,
         conversion=conversion,

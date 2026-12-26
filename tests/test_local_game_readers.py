@@ -135,7 +135,7 @@ class TestClientLogReaderState:
         assert state["area_code"] == "P2_1"
         assert state["area_level"] == 62
         assert state["instance_server"] == "64.87.33.204:21360"
-        assert state["deaths_in_window"] == 1
+        assert state["deaths"] == 1
         assert state["afk"] is True
 
     def test_get_recent_events_filter(self, log_file):

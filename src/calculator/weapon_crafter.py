@@ -7,7 +7,7 @@ Data:
     data/game/mods/spawn_tags.json        -> which item tags can roll a mod
 
 Data flow:
-    item class -> class tags (assumed, see CLASS_TAGS)
+    item class -> class tags (CLASS_TAGS)
       -> rollable affixes (first matching spawn tag decides, PoE rules),
          capped at MAX_MOD_LEVEL, best tier per mod group, midpoint rolls
       -> every 3-prefix + 3-suffix set (distinct groups) on the strongest
@@ -17,8 +17,8 @@ Data flow:
       -> scored by the caller's DPS function; best weapon returned
 
 Assumptions, stated in results:
-  * class tags are not in the export, so CLASS_TAGS is reconstructed from
-    the "Random <class>" items plus PoE's usual class tags (a guess);
+  * CLASS_TAGS was written by hand; the game's item files (mod_rules.json
+    item_type_tags) give the same rollable affixes for every class;
   * item level 82 crafting (mod level <= 82), character level 80 can wear
     the result (item requirement ~ 80% of the highest mod level);
   * 20% quality (+20% local physical damage on martial weapons);
@@ -75,6 +75,8 @@ CLASS_TAGS: Dict[str, Tuple[str, ...]] = {
 }
 CASTER_CLASSES = ("Staff", "Wand")
 
+# Bases whose tooltip shows e.g. "50% of base damage is Lightning"
+_BASE_ELEMENT_RE = re.compile(r"^local_weapon_implicit_hidden_%_base_damage_is_(\w+)$")
 _LOCAL_ADDED_RE = re.compile(r"^local_(minimum|maximum)_added_(\w+)_damage$")
 _SKIP_BASE_RE = re.compile(r"^(Runemastered|Runeforged) ")
 
@@ -212,7 +214,8 @@ def build_weapon(base: Dict[str, Any], affixes: Sequence[Affix]) -> WeaponStats:
     w = base.get("weapon") or {}
     item_class = base.get("item_class") or ""
     stats: Dict[str, float] = {}
-    for sid, v in _implicit_stats(base).items():
+    implicits = _implicit_stats(base)
+    for sid, v in implicits.items():
         if _LOCAL_ADDED_RE.match(sid):  # implicits: only local added damage counts
             stats[sid] = stats.get(sid, 0.0) + v
     for a in affixes:
@@ -223,6 +226,12 @@ def build_weapon(base: Dict[str, Any], affixes: Sequence[Affix]) -> WeaponStats:
     dmg: Dict[str, List[float]] = {}
     if not caster:
         dmg["physical"] = [float(w.get("damage_min", 0)), float(w.get("damage_max", 0))]
+        for sid, share in implicits.items():  # part of the base damage is another type
+            m = _BASE_ELEMENT_RE.match(sid)
+            if m and m.group(1) in DAMAGE_TYPES:
+                full = [float(w.get("damage_min", 0)), float(w.get("damage_max", 0))]
+                dmg[m.group(1)] = [x * share / 100.0 for x in full]
+                dmg["physical"] = [x - y for x, y in zip(dmg["physical"], dmg[m.group(1)])]
     global_vals: Dict[str, float] = {}
     for sid, v in stats.items():
         m = _LOCAL_ADDED_RE.match(sid)
@@ -233,8 +242,10 @@ def build_weapon(base: Dict[str, Any], affixes: Sequence[Affix]) -> WeaponStats:
             global_vals[sid] = global_vals.get(sid, 0.0) + v
 
     if "physical" in dmg:
-        inc = stats.get("local_physical_damage_+%", 0.0) + QUALITY
-        dmg["physical"] = [x * (1 + inc / 100.0) for x in dmg["physical"]]
+        # Game text (keyword Quality): "Martial Weapons gain 1% more Physical damage per Quality"
+        inc = stats.get("local_physical_damage_+%", 0.0)
+        scale = (1 + inc / 100.0) * (1 + QUALITY / 100.0)
+        dmg["physical"] = [x * scale for x in dmg["physical"]]
 
     attack_time = float(w.get("attack_time_ms", 1000)) / 1000.0
     attack_time /= 1 + stats.get("local_attack_speed_+%", 0.0) / 100.0

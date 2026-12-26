@@ -26,12 +26,9 @@ def test_build_target_version_is_pob_live_target():
     assert root.find("Build").get("targetVersion") == "0_1"
 
 
-def test_every_spec_carries_1_0_tree_version():
-    root = _generate()
-    specs = root.findall("Spec") + root.findall("Tree/Spec")
-    assert len(specs) == 2
-    for spec in specs:
-        assert spec.get("treeVersion") == "1_0"
+def test_the_only_spec_carries_1_0_tree_version():
+    # A second, top-level Spec would replace the full tree when PoB loads it
+    assert [spec.get("treeVersion") for spec in _generate().iter("Spec")] == ["1_0"]
 
 
 def test_tree_spec_class_and_ascendancy_ids():

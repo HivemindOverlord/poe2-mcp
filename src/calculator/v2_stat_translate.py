@@ -75,15 +75,23 @@ _STAT_TABLE: Dict[str, Tuple[str, str, FrozenSet[str], Optional[str]]] = {
     "staff_mod_all_spell_damage_+%_final": ("Damage", "MORE", frozenset({"Spell"}), None),
     "wand_mod_all_spell_damage_+%_final": ("Damage", "MORE", frozenset({"Spell"}), None),
     "attack_speed_+%": ("Speed", "INC", frozenset({"Attack"}), None),
+    # An attack skill's own "% more attack speed" (Charged Slash, Earthrend)
+    "supplementary_stat_container_attack_speed_+%_final": (
+        "Speed",
+        "MORE",
+        frozenset({"Attack"}),
+        None,
+    ),
     "base_cast_speed_+%": ("Speed", "INC", frozenset({"Cast"}), None),
     "skill_speed_+%": ("Speed", "INC", frozenset(), None),
     "critical_strike_chance_+%": ("CritChance", "INC", frozenset(), None),
     "spell_critical_strike_chance_+%": ("CritChance", "INC", frozenset({"Spell"}), None),
     "attack_critical_strike_chance_+%": ("CritChance", "INC", frozenset({"Attack"}), None),
-    "base_critical_strike_multiplier_+": ("CritMultiplier", "BASE", frozenset(), None),
+    # Shown as "% increased Critical Damage Bonus": scales the bonus, does not add to it
+    "base_critical_strike_multiplier_+": ("CritMultiplier", "INC", frozenset(), None),
     "base_spell_critical_strike_multiplier_+": (
         "CritMultiplier",
-        "BASE",
+        "INC",
         frozenset({"Spell"}),
         None,
     ),
@@ -146,7 +154,7 @@ _BOSS_STAT_TABLE: Dict[str, Tuple[str, str, FrozenSet[str], Optional[str]]] = {
     "hit_damage_+%_vs_unique_enemies": ("Damage", "INC", frozenset({"Hit"}), None),
     "critical_strike_multiplier_+_vs_unique_enemies": (
         "CritMultiplier",
-        "BASE",
+        "INC",
         frozenset(),
         None,
     ),

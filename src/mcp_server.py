@@ -5,6 +5,7 @@ Main server implementation with MCP protocol support
 """
 
 import asyncio
+import difflib
 import json
 import logging
 import re
@@ -18,10 +19,12 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import mcp.server.stdio
 import mcp.types as types
 from mcp.server import NotificationOptions, Server
+from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.server.models import InitializationOptions
 
 # Import with fallback for both direct and module execution
 try:
+    from . import mcp_content
     from .ai.query_handler import QueryHandler
     from .ai.recommendation_engine import RecommendationEngine
     from .analyzer.character_comparator import CharacterComparator
@@ -55,6 +58,7 @@ try:
     from .data.fresh_data_provider import get_fresh_data_provider
     from .data.item_search import EQUIPMENT_CLASSES, format_search_results
     from .data.item_search import search_items as search_canonical_items
+    from .data.keyword_definitions import get_keyword_definitions
     from .data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from .data.skill_damage import (
         SkillBaseDamage,
@@ -65,6 +69,7 @@ try:
     )
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from .name_matching import NameMatcher, name_key
     from .optimizer.gear_optimizer import GearOptimizer
     from .optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
     from .optimizer.gear_upgrade import MODES as GEAR_UPGRADE_MODES
@@ -74,17 +79,28 @@ try:
     from .optimizer.passive_optimizer import PassiveOptimizer
     from .optimizer.skill_optimizer import SkillOptimizer
     from .optimizer.support_validation import (
+        describe_type_expression,
+        load_rule_data,
         support_damage_multiplier,
+        template_gem_name,
         validate_support_rules,
     )
 
     # Passive tree resolver for poe.ninja node ID resolution
-    from .parsers.passive_tree_resolver import PassiveTreeResolver
+    from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
-    from .utils.tool_arguments import add_minimums, normalize_arguments
+    from .utils.list_filters import damage_elements, has_any_tag, words_match
+    from .utils.option_names import add_note, rename_options, unused_options
+    from .utils.tool_arguments import (
+        MAX_REPLY_CHARS,
+        PAGED_TOOLS,
+        add_minimums,
+        normalize_arguments,
+    )
 except ImportError:
     # Fallback for direct execution
+    from src import mcp_content
     from src.ai.query_handler import QueryHandler
     from src.ai.recommendation_engine import RecommendationEngine
     from src.analyzer.character_comparator import CharacterComparator
@@ -118,6 +134,7 @@ except ImportError:
     from src.data.fresh_data_provider import get_fresh_data_provider
     from src.data.item_search import EQUIPMENT_CLASSES, format_search_results
     from src.data.item_search import search_items as search_canonical_items
+    from src.data.keyword_definitions import get_keyword_definitions
     from src.data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from src.data.skill_damage import (
         SkillBaseDamage,
@@ -128,6 +145,7 @@ except ImportError:
     )
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from src.name_matching import NameMatcher, name_key
     from src.optimizer.gear_optimizer import GearOptimizer
     from src.optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
     from src.optimizer.gear_upgrade import MODES as GEAR_UPGRADE_MODES
@@ -137,15 +155,25 @@ except ImportError:
     from src.optimizer.passive_optimizer import PassiveOptimizer
     from src.optimizer.skill_optimizer import SkillOptimizer
     from src.optimizer.support_validation import (
+        describe_type_expression,
+        load_rule_data,
         support_damage_multiplier,
+        template_gem_name,
         validate_support_rules,
     )
 
     # Passive tree resolver for poe.ninja node ID resolution
-    from src.parsers.passive_tree_resolver import PassiveTreeResolver
+    from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
-    from src.utils.tool_arguments import add_minimums, normalize_arguments
+    from src.utils.list_filters import damage_elements, has_any_tag, words_match
+    from src.utils.option_names import add_note, rename_options, unused_options
+    from src.utils.tool_arguments import (
+        MAX_REPLY_CHARS,
+        PAGED_TOOLS,
+        add_minimums,
+        normalize_arguments,
+    )
 
 # Setup logging to both file and stderr (for Claude Desktop logs)
 import sys
@@ -170,8 +198,10 @@ def debug_log(message):
 # Shared text-search helpers (P2 / #115). Lives in a separate module so test
 # files can import the helper without triggering full mcp_server init.
 try:
+    from .base_item_view import describe_base_items, find_base_items
     from .text_search import did_you_mean, rank_name_matches
 except ImportError:
+    from src.base_item_view import describe_base_items, find_base_items
     from src.text_search import did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
@@ -198,28 +228,34 @@ try:
     from .affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from .affix_limits import check_affix_counts as _check_affix_counts
     from .affix_limits import get_affix_limits as _get_affix_limits
-    from .mod_data import available_spawn_tags as _available_spawn_tags
+    from .item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from .item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
+    from .item_mod_rules import get_item_mod_rules as _get_item_mod_rules
+    from .item_mod_rules import load_mods as _load_mods
+    from .item_mod_rules import split_numbers as _split_numbers
     from .mod_data import canonical_mods_path as _canonical_mods_path
     from .mod_data import find_mods_file as _find_mods_file
     from .mod_data import iter_resolved_stats as _iter_resolved_stats
     from .mod_data import legacy_mods_path as _legacy_mods_path
-    from .mod_data import load_spawn_tags as _load_spawn_tags
     from .mod_data import load_stat_lookup as _load_stat_lookup
     from .mod_data import mod_value_range as _mod_value_range
-    from .mod_data import normalize_item_class as _normalize_item_class
+    from .mod_tiers import describe_mod_tiers as _describe_mod_tiers
 except ImportError:
     from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from src.affix_limits import check_affix_counts as _check_affix_counts
     from src.affix_limits import get_affix_limits as _get_affix_limits
-    from src.mod_data import available_spawn_tags as _available_spawn_tags
+    from src.item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from src.item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
+    from src.item_mod_rules import get_item_mod_rules as _get_item_mod_rules
+    from src.item_mod_rules import load_mods as _load_mods
+    from src.item_mod_rules import split_numbers as _split_numbers
     from src.mod_data import canonical_mods_path as _canonical_mods_path
     from src.mod_data import find_mods_file as _find_mods_file
     from src.mod_data import iter_resolved_stats as _iter_resolved_stats
     from src.mod_data import legacy_mods_path as _legacy_mods_path
-    from src.mod_data import load_spawn_tags as _load_spawn_tags
     from src.mod_data import load_stat_lookup as _load_stat_lookup
     from src.mod_data import mod_value_range as _mod_value_range
-    from src.mod_data import normalize_item_class as _normalize_item_class
+    from src.mod_tiers import describe_mod_tiers as _describe_mod_tiers
 
 # Opt-in error reporting (`report_error` tool). Helper module keeps the capture
 # buffer + report/link builders unit-testable without full server init.
@@ -323,6 +359,8 @@ class PoE2BuildOptimizerMCP:
         # Redacted ring buffer of recent handler errors, packaged on demand by
         # the `report_error` tool. Stores arg keys only — never arg values.
         self._error_recorder = ErrorRecorder()
+        self._name_matcher = self._create_name_matcher()
+        self._tool_options: Dict[str, Dict[str, Any]] = {}
 
         self._register_tools()
         self._register_resources()
@@ -502,14 +540,78 @@ class PoE2BuildOptimizerMCP:
         handler `Error:` response into the redacted buffer for `report_error`.
         Capture must never break a tool call, so it is fully guarded.
         """
-        arguments = normalize_arguments(arguments or {})
+        typed = normalize_arguments(arguments or {})
+        options = await self._options_of(name)
+        if options is not None:
+            typed = rename_options(name, typed, options)
+        arguments = self._name_matcher.correct(name, typed)
         result = await self._dispatch_tool(name, arguments)
+        # Shorten the page rather than the text: the tool then states the right
+        # total and the offset of the next page itself.
+        limit = arguments.get("limit") or PAGED_TOOLS.get(name, 0)
+        while name in PAGED_TOOLS and limit > 1:
+            size = sum(len(getattr(c, "text", "")) for c in result)
+            if size <= MAX_REPLY_CHARS:
+                break
+            limit = max(1, int(limit * 0.9 * MAX_REPLY_CHARS / size))
+            result = await self._dispatch_tool(name, {**arguments, "limit": limit})
+        if len(result) == 1 and isinstance(result[0], types.TextContent):
+            text = result[0].text
+            hinted = self._name_matcher.add_suggestions(name, arguments, text)
+            if options is not None:
+                hinted = add_note(hinted, unused_options(name, arguments, options))
+            if hinted != text:
+                result = [types.TextContent(type="text", text=hinted)]
         if name != "report_error":  # don't let the reporter observe itself
             try:
                 self._error_recorder.observe(name, arguments, result)
             except Exception:  # pragma: no cover - defensive
                 pass
         return result
+
+    async def _options_of(self, tool: str) -> Optional[Dict[str, Any]]:
+        """The options ``tool`` declares; None for a tool that is not offered."""
+        if not self._tool_options:
+            handler = self.server.request_handlers[types.ListToolsRequest]
+            await handler(types.ListToolsRequest(method="tools/list"))
+        return self._tool_options.get(tool)
+
+    def _passive_names(self) -> List[str]:
+        resolver = self.passive_tree_resolver
+        return resolver.node_names() if resolver else []
+
+    @staticmethod
+    def _skill_names() -> List[str]:
+        path = DATA_DIR / "game" / "skill_gems" / "skill_gems.json"
+        gems = json.loads(path.read_text(encoding="utf-8"))["skill_gems"] if path.exists() else []
+        names = [g.get("name") or "" for g in gems if g.get("gem_type") != "Support"]
+        return names + [g.get("name") or "" for g in load_granted_skills()]
+
+    def _create_name_matcher(self) -> NameMatcher:
+        """Names per kind; each list is read when a tool first needs it."""
+
+        def supports() -> List[str]:
+            gems = get_fresh_data_provider().get_all_support_gems().values()
+            return [g.get("display_name") or g.get("name") or "" for g in gems]
+
+        def bases() -> List[str]:
+            items = get_fresh_data_provider().get_all_base_items().values()
+            return [i.get("name") or "" for i in items]
+
+        def uniques() -> List[str]:
+            return [u["name"] for u in get_fresh_data_provider().get_all_uniques()]
+
+        return NameMatcher(
+            {
+                "support": supports,
+                "skill": self._skill_names,
+                "node": self._passive_names,
+                "unique": uniques,
+                "base": bases,
+                "item": lambda: bases() + uniques(),
+                "mechanic": lambda: get_keyword_definitions().terms,
+            }
+        )
 
     async def _dispatch_tool(self, name: str, arguments: dict) -> List[types.TextContent]:
         """
@@ -815,7 +917,7 @@ class PoE2BuildOptimizerMCP:
                             "filter_tags": {
                                 "type": "array",
                                 "items": {"type": "string"},
-                                "description": "Filter by tags",
+                                "description": "Show gems with any of these tags, e.g. ['aoe', 'fire']",
                             },
                             "max_spirit": {"type": "integer", "description": "Maximum spirit cost"},
                             "sort_by": {
@@ -848,7 +950,11 @@ class PoE2BuildOptimizerMCP:
                                 "type": "string",
                                 "enum": ["fire", "cold", "lightning", "physical", "chaos"],
                             },
-                            "filter_tags": {"type": "array", "items": {"type": "string"}},
+                            "filter_tags": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": "Show skills with any of these tags, e.g. ['aoe']",
+                            },
                             "min_damage": {"type": "number"},
                             "sort_by": {
                                 "type": "string",
@@ -915,7 +1021,7 @@ class PoE2BuildOptimizerMCP:
                 # Live Path of Building Bridge (TCP to a running PoB instance)
                 types.Tool(
                     name="pob_status",
-                    description="Check the live Path of Building bridge: whether PoB (PoE2) is installed, whether the MCP Bridge addon is deployed and Launch.lua is patched, and whether a running PoB is reachable on 127.0.0.1:49085 right now. Use this first before other pob_* tools.",
+                    description="Check the live Path of Building bridge: whether PoB (PoE2) is installed, whether the MCP Bridge addon is deployed and Launch.lua is patched, and whether a running PoB is reachable on 127.0.0.1:49085 right now. If a PoB update removed the line that loads the addon, puts it back. Also says when the installed addon is outdated. Use this first before other pob_* tools.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -936,7 +1042,7 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "pob_path": {
                                 "type": "string",
-                                "description": "Path to the PoB install root (folder containing Launch.lua, either directly or under src/). Auto-detected if omitted.",
+                                "description": "Path to the PoB install root (folder containing Launch.lua, either directly or under src/); the path of its .exe works too. Auto-detected if omitted.",
                             }
                         },
                         "required": [],
@@ -944,7 +1050,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="pob_get_passive_tree",
-                    description="Pull the allocated passive tree from the build currently open in a running Path of Building: class, ascendancy, every allocated node (id, name, keystone/notable flags, stats) and total points. Requires PoB running with the bridge addon and a build loaded.",
+                    description="Pull the allocated passive tree from the build currently open in a running Path of Building: class, ascendancy, every allocated node (id, name, stats; keystones, ascendancy and notables first) and total points. Requires PoB running with the bridge addon and a build loaded.",
                     inputSchema={"type": "object", "properties": {}, "required": []},
                 ),
                 types.Tool(
@@ -965,7 +1071,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="pob_load_build",
-                    description="Load a build into a running Path of Building so the user can see it. Accepts a PoB share code (preferred — what players paste) or raw XML. PoB must be running with the bridge addon.",
+                    description="Load a build into a running Path of Building so the user can see it. Accepts a PoB share code (preferred — what players paste) or raw XML. Replaces the build that is open; that one is saved to a file first and the reply names it. Waits until PoB shows the build and reports its level, main skill and DPS. PoB must be running with the bridge addon.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -988,14 +1094,15 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="pob_get_calcs",
-                    description="Pull computed stats (DPS, Life/ES, resistances, attributes, max hit taken) from PoB's own calculation engine for the build currently open in a running Path of Building.",
+                    description="Pull computed stats (DPS, Life/ES, resistances, evasion/deflection/block, unreserved life/mana/spirit, attributes and their requirements, max hit taken) from PoB's own calculation engine for the build currently open in a running Path of Building.",
                     inputSchema={"type": "object", "properties": {}, "required": []},
                 ),
                 types.Tool(
                     name="pob_attribute_damage",
                     description=(
                         "Measure what each part of a build is worth in a running Path of Building: "
-                        "removes one part at a time (each main-skill gem, each item with copies "
+                        "removes one part at a time (each main-skill gem, each other skill such as auras "
+                        "and curses with its supports, each item with copies "
                         "removed together, each jewel, keystones, ascendancy notables, skill-granting "
                         "passives, and favourable config), reloads, and reports the CombinedDPS, "
                         "TotalDPS, ailment/DoT DPS, AverageHit and EHP loss of each. Uses the build "
@@ -1045,9 +1152,10 @@ class PoE2BuildOptimizerMCP:
                         "reloads, and ranks them by PoB's own DPS for the main skill. Modes: "
                         "'unique' (every unique PoB knows for the slot's item class, rolls at max, "
                         "the slot's runes kept), 'rare_ceiling' (best-case rare on the slot's base: "
-                        "greedy 3 prefixes + 3 suffixes, best tier <= ilvl 86, max rolls), "
+                        "greedy 3 prefixes + 3 suffixes, then single swaps, best tier <= ilvl 86, max rolls), "
                         "'reroll_keep_specials' (re-roll only the plain affixes of the slot's rare, "
-                        "keep fractured/desecrated/crafted lines), 'jewel_ceiling' (every rare "
+                        "keep fractured/desecrated/crafted lines, 3 prefixes + 3 suffixes at most with them; "
+                        "not for corrupted items), 'jewel_ceiling' (every rare "
                         "jewel in the passive tree re-rolled to 2 prefixes + 2 suffixes, one at a "
                         "time, kept only if it beats the old jewel; slot not needed), 'runes' "
                         "(best rune/soul core/idol per socket of the slot's item, one socket at a "
@@ -1102,7 +1210,11 @@ class PoE2BuildOptimizerMCP:
                         "best. Every support whose game skill types fit the skill is measured "
                         "added to the current set; the 'pool_size' that add most, plus the current ones, are searched by "
                         "coordinate descent over the support slots, from the current set and from "
-                        "an empty group, and the winner is confirmed after a reload. Supports that "
+                        "an empty group, and the winner is confirmed after a reload. DPS is per second "
+                        "even for skills PoB shows per hit. Supports that limit how often the skill "
+                        "can be used (Glory, Combo, a long cooldown), lineage supports already used "
+                        "by another skill and supports without a tier are never added; the report "
+                        "names them. Supports that "
                         "grant a skill stay in place. A set is valid only if, against the build "
                         "before the search, EHP stays >= 90%, no new attribute shortfall appears, "
                         "and skill costs stay sustained. Supports are swapped in place (no reload "
@@ -1133,7 +1245,7 @@ class PoE2BuildOptimizerMCP:
                 # System Tools
                 types.Tool(
                     name="health_check",
-                    description="Run diagnostic checks on the MCP server (database, API, config).",
+                    description="Run diagnostic checks on the MCP server (game data, calculators, storage).",
                     inputSchema={
                         "type": "object",
                         "properties": {"verbose": {"type": "boolean", "default": False}},
@@ -1141,7 +1253,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="clear_cache",
-                    description="Clear all cached data (memory, SQLite, Redis).",
+                    description="Clear saved replies from online services (memory and disk). Does not touch game data.",
                     inputSchema={"type": "object", "properties": {}},
                 ),
                 types.Tool(
@@ -1234,13 +1346,13 @@ class PoE2BuildOptimizerMCP:
                 # Formulas - Claude does the math
                 types.Tool(
                     name="get_formula",
-                    description="Get PoE2 calculation formulas for Claude to use. Covers DPS, EHP, armor, resistance, spirit, stun, crit, conversion, DoT, block. Claude performs calculations using these formulas.",
+                    description="Get PoE2 calculation formulas for Claude to use. Covers DPS, EHP, armour, resistance, leech, spirit, stun, crit, penetration, area, conversion, ailments, DoT, block, charges, accuracy. Claude performs calculations using these formulas.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "formula_type": {
                                 "type": "string",
-                                "description": "Formula type: dps, ehp, armor, resistance, spirit, stun, crit, conversion, dot, block. Leave empty to list all.",
+                                "description": "Formula type: dps, ehp, armor, resistance, leech, spirit, stun, crit, penetration, area, conversion, ailment, dot, block, charges, accuracy. Other words work too (armour, ignite, evasion). Leave empty to list all.",
                             }
                         },
                     },
@@ -1303,7 +1415,7 @@ class PoE2BuildOptimizerMCP:
                             },
                             "limit": {
                                 "type": "integer",
-                                "description": "Max results per source category (default 15)",
+                                "description": "Max results per source category (default 15, at most 500)",
                             },
                         },
                         "required": ["query"],
@@ -1350,7 +1462,9 @@ class PoE2BuildOptimizerMCP:
                         "supports, craft the best weapon (3 prefixes, 3 suffixes, item "
                         "level 82) and spend 8 ascendancy points across every class. "
                         "Returns the top builds with class, ascendancy nodes, supports, "
-                        "weapon affixes, DPS breakdown and the model's assumptions. A full "
+                        "weapon affixes, DPS breakdown and the model's assumptions. Skills that "
+                        "cannot keep hitting one healthy boss (they need a corpse, a Cullable "
+                        "or a frozen enemy) are left out, and named with the reason. A full "
                         "run over all ~100 skills takes about 30 seconds; pass skills to "
                         "optimise only the ones you name."
                     ),
@@ -1424,7 +1538,7 @@ class PoE2BuildOptimizerMCP:
                                     "Override spell base stats. Shape: "
                                     "{base_damage_min, base_damage_max, "
                                     "damage_effectiveness, base_crit_chance, "
-                                    "base_cast_time, damage_types (list)}."
+                                    "base_cast_time, damage_types (list), cooldown (seconds)}."
                                 ),
                             },
                             "increased_spell_damage": {
@@ -1452,6 +1566,13 @@ class PoE2BuildOptimizerMCP:
                                 "type": "number",
                                 "description": "Sum of all %increased cast speed. Default 0.",
                             },
+                            "increased_cooldown_recovery": {
+                                "type": "number",
+                                "description": (
+                                    "Sum of all %increased cooldown recovery rate, for spells "
+                                    "with a cooldown (e.g. Frost Wall). Default 0."
+                                ),
+                            },
                             "increased_crit_chance": {
                                 "type": "number",
                                 "description": "Sum of all %increased crit chance. Default 0.",
@@ -1469,11 +1590,14 @@ class PoE2BuildOptimizerMCP:
                             },
                             "max_mana": {
                                 "type": "number",
-                                "description": "Maximum mana pool (for Archmage). Default 0.",
+                                "description": "Maximum mana (for Archmage: +4% lightning per full 100). Default 0.",
                             },
                             "has_archmage": {
                                 "type": "boolean",
-                                "description": "Whether Archmage support is active. Default false.",
+                                "description": (
+                                    "Whether Archmage is active. No effect on channelled "
+                                    "spells. Default false."
+                                ),
                             },
                             "enemy": {
                                 "type": "object",
@@ -1579,6 +1703,9 @@ class PoE2BuildOptimizerMCP:
                         "directly to check Path of Building's own saved stats. PoB "
                         "builds whose config leaves quest rewards off are not marked "
                         "CRITICAL for Spirit that the missing quest Spirit would cover. "
+                        "If a PoB build still reserves too much Spirit, the skills that "
+                        "reserve it are listed: PoB counts socketed buffs as active even "
+                        "when the character has them switched off. "
                         "Life/ES, max hit and EHP are reported without a pass/fail "
                         "threshold. Fields not provided are SKIPPED and reported as "
                         "such — never validated as zero; if nothing could be checked "
@@ -1625,8 +1752,9 @@ class PoE2BuildOptimizerMCP:
                         "flags. Pass `pob_build` = import_pob output (preferred) or a "
                         "legacy poe.ninja `char_model`. Max hit is computed the way "
                         "PoB does: pools (unreserved life, energy shield, ward, mana "
-                        "under Mind Over Matter) through resistances and armour, with "
-                        "no evasion or block. PoB's TotalEHP is a composite of all "
+                        "taken before life) through resistances, the enemy penetration "
+                        "in the PoB config, and armour (including armour that also "
+                        "applies to other damage types), with no evasion or block. PoB's TotalEHP is a composite of all "
                         "damage types with avoidance and is shown, not compared."
                     ),
                     inputSchema={
@@ -1635,7 +1763,7 @@ class PoE2BuildOptimizerMCP:
                             "pob_build": {
                                 "type": "object",
                                 "description": (
-                                    "import_pob output (uses stats.player and keystones)."
+                                    "import_pob output (uses stats.player, config, tree and items)."
                                 ),
                             },
                             "char_model": {
@@ -1651,7 +1779,9 @@ class PoE2BuildOptimizerMCP:
                                     "Override the share of damage taken from mana "
                                     "before life. Default: 100 when the build has the "
                                     "Mind Over Matter keystone (1.0 text: 'All Damage "
-                                    "is taken from Mana before Life'), else 0."
+                                    "is taken from Mana before Life'), else the sum of "
+                                    "the build's unconditional '% of Damage is taken "
+                                    "from Mana before Life' modifiers."
                                 ),
                             },
                             "tolerance_pct": {
@@ -1666,18 +1796,23 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="analyze_passive_tree",
-                    description="Analyze passive tree allocation, find paths to notables, and get recommendations. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
+                    description="Analyze passive tree allocation, find the shortest path to a notable or keystone this build can actually allocate, and list the nearest unallocated notables. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "node_ids": {
                                 "type": "array",
                                 "items": {"type": "integer"},
-                                "description": "List of allocated passive node IDs from poe.ninja",
+                                "description": (
+                                    "All allocated passive node IDs. From import_pob output, "
+                                    "pass tree.allocated_nodes AND tree.ascendancy_nodes: they "
+                                    "are separate lists, and ascendancy nodes left out are "
+                                    "suggested as if they were not allocated."
+                                ),
                             },
                             "target_notable": {
                                 "type": "string",
-                                "description": "Optional: Name of a notable to find path to",
+                                "description": "Optional: name of a notable or keystone to find the shortest allocatable path to",
                             },
                             "find_recommendations": {
                                 "type": "boolean",
@@ -1687,7 +1822,8 @@ class PoE2BuildOptimizerMCP:
                             "ascendancy": {
                                 "type": "string",
                                 "description": (
-                                    "Optional: the character's ascendancy. An Abyssal Lich "
+                                    "Optional, recommended: the character's ascendancy. Needed "
+                                    "to path into it when node_ids has none of its nodes. An Abyssal Lich "
                                     "allocates Lich graph ids; with this set, the nodes it "
                                     "swaps resolve to the Abyssal Lich versions."
                                 ),
@@ -1889,11 +2025,14 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="inspect_base_item",
-                    description="Get complete details for a specific base item type.",
+                    description="Get a base item as its in-game tooltip shows it: requirements, damage per type, attack speed, defences, Spirit, flask or charm effect, implicits and granted skills. A partial name lists the matches.",
                     inputSchema={
                         "type": "object",
                         "properties": {
-                            "item_name": {"type": "string", "description": "Name of the base item"}
+                            "item_name": {
+                                "type": "string",
+                                "description": "Name or internal ID of the base item",
+                            }
                         },
                         "required": ["item_name"],
                     },
@@ -1939,13 +2078,17 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="search_mods_by_stat",
-                    description="Search for mods that grant a specific stat effect. Returns all mods matching the stat keyword.",
+                    description="Search for mods by the words on the item or by stat. Paste a line such as '+38% to Cold Resistance' to find the mod and the tier it rolled; add item_class to keep only mods that roll on that item.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "stat_keyword": {
                                 "type": "string",
-                                "description": "Stat keyword to search for (e.g., 'fire resistance', 'increased life', 'physical damage')",
+                                "description": "Line from an item ('+38% to Cold Resistance') or keywords ('fire resistance', 'physical damage')",
+                            },
+                            "item_class": {
+                                "type": "string",
+                                "description": "Optional: only mods that roll on this base or class (e.g. 'Vile Robe', 'Boots')",
                             },
                             "generation_type": {
                                 "type": "string",
@@ -1954,8 +2097,13 @@ class PoE2BuildOptimizerMCP:
                             },
                             "limit": {
                                 "type": "integer",
-                                "description": "Maximum number of results",
+                                "description": "Maximum number of results (at most 500)",
                                 "default": 50,
+                            },
+                            "offset": {
+                                "type": "integer",
+                                "description": "Results to skip, for the next page",
+                                "default": 0,
                             },
                         },
                         "required": ["stat_keyword"],
@@ -1963,14 +2111,22 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="get_mod_tiers",
-                    description="Get all tier variations of a mod family (e.g., IncreasedLife1-13). Shows progression from T1 to highest tier with level requirements and values.",
+                    description=(
+                        "Show the tiers of a rolled item mod, best first (Tier 1 is the best, "
+                        "numbered per PoB), with item level, roll and which item types can roll it. "
+                        "Tiers depend on the item, so pass item_type when it is known."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "mod_base": {
                                 "type": "string",
-                                "description": "Base mod name without tier number (e.g., 'IncreasedLife', 'FireResist')",
-                            }
+                                "description": "Words from the item text ('maximum life'), a line copied from an item ('+38% to Fire Resistance', its tier is marked) or a mod ID, with or without its number ('IncreasedLife', 'FireResist8')",
+                            },
+                            "item_type": {
+                                "type": "string",
+                                "description": "Optional item class or base name, such as 'Boots', 'Two Hand Sword' or 'Vile Robe'",
+                            },
                         },
                         "required": ["mod_base"],
                     },
@@ -1978,7 +2134,7 @@ class PoE2BuildOptimizerMCP:
                 # TIER 2 MOD VALIDATION TOOLS
                 types.Tool(
                     name="validate_item_mods",
-                    description="Validate if a set of mods can legally exist on an item. Checks for mod family conflicts (can't have 2 tiers of same mod), prefix/suffix limits for the item's rarity (magic 1/1, rare 3/3, normal none; from rarity.datc64), and generation type rules.",
+                    description="Validate if a set of mods can legally exist on an item. Checks that each mod can roll on the base (pass base_type), mod family conflicts (mods of one family exclude each other), and prefix/suffix limits for the item's rarity (magic 1/1, rare 3/3, normal none; from rarity.datc64).",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1986,6 +2142,14 @@ class PoE2BuildOptimizerMCP:
                                 "type": "array",
                                 "items": {"type": "string"},
                                 "description": "List of mod IDs to validate (e.g., ['Strength1', 'FireResist3', 'AddedLightningDamage5'])",
+                            },
+                            "base_type": {
+                                "type": "string",
+                                "description": (
+                                    "The item: a base ('Vile Robe') or a class ('Boots', "
+                                    "'Two Hand Sword'). Without it the tool cannot tell "
+                                    "whether the mods roll on the item at all."
+                                ),
                             },
                             "item_level": {
                                 "type": "integer",
@@ -2008,7 +2172,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="get_available_mods",
-                    description="Get all mods that could roll on an item type. Filter by generation type (PREFIX/SUFFIX), item base class (e.g. Wand, Ring, Body Armour), and level requirements.",
+                    description="Get all mods that could roll on an item. Filter by generation type (PREFIX/SUFFIX), item (a base such as 'Vile Robe' or a class such as Wand, Ring, Body Armour), and level requirements.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -2020,11 +2184,10 @@ class PoE2BuildOptimizerMCP:
                             "item_class": {
                                 "type": "string",
                                 "description": (
-                                    "Optional: item base class / slot to filter by "
-                                    "(e.g. 'Wand', 'Sceptre', 'Ring', 'Amulet', "
-                                    "'Belt', 'Helmet', 'Gloves', 'Boots', "
-                                    "'Body Armour', 'Shield', 'Quiver', 'Focus'). "
-                                    "Matches the mod's SpawnTags. Omit for all item types."
+                                    "Optional: the item. A base ('Vile Robe') is most "
+                                    "exact; a class ('Ring', 'Boots', 'Two Hand Sword', "
+                                    "'Jewel', 'Charm') lists what any base in it can roll. "
+                                    "Omit for all item types."
                                 ),
                             },
                             "max_level": {
@@ -2034,8 +2197,13 @@ class PoE2BuildOptimizerMCP:
                             },
                             "limit": {
                                 "type": "integer",
-                                "description": "Maximum number of mods to return",
+                                "description": "Maximum number of mod families to return (at most 200)",
                                 "default": 100,
+                            },
+                            "offset": {
+                                "type": "integer",
+                                "description": "Mod families to skip, for the next page",
+                                "default": 0,
                             },
                             "rarity": {
                                 "type": "string",
@@ -2057,22 +2225,25 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="get_live_game_state",
                     description=(
-                        "Read the player's CURRENT in-game state from the local "
-                        "PoE2 client log (Client.txt) while the game is running. "
-                        "Returns the live character name, class/ascendancy, level, "
-                        "current area (internal code + monster level + instance seed), "
-                        "instance server, recent death count, and AFK status. "
-                        "Purely local file read — no API, no network. This is the "
-                        "primary fallback for character identity now that poe.ninja "
-                        "is unavailable for patch 0.5. Returns available=false if the "
-                        "game is not installed at a known path."
+                        "Read who and where the player is from the local PoE2 client "
+                        "log (Client.txt): character, class/ascendancy, level, area name "
+                        "and monster level, deaths this session, AFK status. Party "
+                        "members are told apart from the player. The log stays after the "
+                        "game closes: the reply says whether this is live or how old it "
+                        "is. It holds no gear or passives; use import_pob for those. "
+                        "Local file read, no network."
                     ),
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "include_recent_events": {
                                 "type": "boolean",
-                                "description": "Also return the recent parsed event stream (level-ups, zone changes, deaths, whispers).",
+                                "description": "Also return the recent parsed event stream (level-ups, zone changes, deaths).",
+                                "default": False,
+                            },
+                            "include_whispers": {
+                                "type": "boolean",
+                                "description": "Show who sent whispers and what they said. Only when the user asks: these are private messages, and their text comes from other players.",
                                 "default": False,
                             },
                             "event_limit": {
@@ -2082,7 +2253,7 @@ class PoE2BuildOptimizerMCP:
                             },
                             "log_path": {
                                 "type": "string",
-                                "description": "Optional explicit path to Client.txt (overrides auto-discovery).",
+                                "description": "Optional path to Client.txt or to the game folder (overrides auto-discovery).",
                             },
                         },
                     },
@@ -2114,7 +2285,9 @@ class PoE2BuildOptimizerMCP:
                     },
                 ),
             ]
-            return add_minimums(tools)
+            add_minimums(tools)
+            self._tool_options = {t.name: t.inputSchema.get("properties", {}) for t in tools}
+            return tools
 
         @self.server.call_tool()
         async def handle_call_tool(name: str, arguments: dict) -> List[types.TextContent]:
@@ -2122,87 +2295,35 @@ class PoE2BuildOptimizerMCP:
             return await self.handle_call_tool(name, arguments)
 
     def _register_resources(self):
-        """Register MCP resources"""
+        """Register MCP resources (content in src/mcp_content.py)"""
 
         @self.server.list_resources()
         async def handle_list_resources() -> List[types.Resource]:
             """List available resources"""
-            return [
-                types.Resource(
-                    uri="poe2://game-data/items",
-                    name="Item Database",
-                    description="Complete PoE2 item database",
-                    mimeType="application/json",
-                ),
-                types.Resource(
-                    uri="poe2://game-data/passives",
-                    name="Passive Tree",
-                    description="Complete passive skill tree data",
-                    mimeType="application/json",
-                ),
-                types.Resource(
-                    uri="poe2://game-data/skills",
-                    name="Skill Gems",
-                    description="All skill gem data",
-                    mimeType="application/json",
-                ),
-            ]
+            return mcp_content.RESOURCES
 
         @self.server.read_resource()
-        async def handle_read_resource(uri: str) -> str:
-            """Read resource data"""
-            if uri == "poe2://game-data/items":
-                # Canonical 1.0 base items (the ORM Item table is never populated
-                # with current data).
-                base_items = get_fresh_data_provider().get_all_base_items()
-                items = [
-                    {
-                        "id": item_id,
-                        "name": d.get("name", item_id),
-                        "type": d.get("item_class_name") or d.get("item_class", ""),
-                    }
-                    for item_id, d in base_items.items()
-                ]
-                return json.dumps(items, indent=2)
-            elif uri == "poe2://game-data/passives":
-                passives = await self.db_manager.get_passive_tree()
-                return json.dumps(passives, indent=2)
-            elif uri == "poe2://game-data/skills":
-                skills = await self.db_manager.get_all_skills()
-                return json.dumps(skills, indent=2)
-            else:
-                raise ValueError(f"Unknown resource: {uri}")
+        async def handle_read_resource(uri: Any) -> List[ReadResourceContents]:
+            """Read resource data. The SDK passes a URL object, not a string."""
+            text = await asyncio.to_thread(
+                mcp_content.read_resource, str(uri), self.passive_tree_resolver
+            )
+            return [ReadResourceContents(content=text, mime_type=mcp_content.MARKDOWN)]
 
     def _register_prompts(self):
-        """Register MCP prompts"""
+        """Register MCP prompts (text in src/mcp_content.py)"""
 
         @self.server.list_prompts()
         async def handle_list_prompts() -> List[types.Prompt]:
             """List available prompts"""
-            return [
-                types.Prompt(
-                    name="analyze_build",
-                    description="Comprehensive build analysis prompt",
-                    arguments=[
-                        types.PromptArgument(
-                            name="character_data",
-                            description="Character data to analyze",
-                            required=True,
-                        )
-                    ],
-                ),
-                types.Prompt(
-                    name="optimize_for_goal",
-                    description="Goal-specific build optimization",
-                    arguments=[
-                        types.PromptArgument(
-                            name="goal",
-                            description="Optimization goal (dps, defense, etc.)",
-                            required=True,
-                        )
-                    ],
-                ),
-            ]
+            return mcp_content.PROMPTS
+
+        @self.server.get_prompt()
+        async def handle_get_prompt(
+            name: str, arguments: Optional[Dict[str, str]]
+        ) -> types.GetPromptResult:
+            """Fill in a prompt"""
+            return mcp_content.get_prompt(name, arguments)
 
     # Tool Implementation Methods
 
@@ -2716,8 +2837,8 @@ class PoE2BuildOptimizerMCP:
                 f"  PoB installed: {status['pob_installed']}"
                 + (f" ({status['pob_path']})" if status.get("pob_path") else "")
             )
-            lines.append(f"  Addon deployed: {status['addon_installed']}")
-            lines.append(f"  Launch.lua patched: {status['launch_patched']}")
+            lines.append(f"  Addon files present: {status['files_present']}")
+            lines.append(f"  Launch.lua loads the addon: {status['launch_patched']}")
             _bport = status.get("bridge_port") or port
             lines.append(f"  Bridge reachable (port {_bport}): {status['bridge_reachable']}")
             if status.get("ping"):
@@ -2727,37 +2848,7 @@ class PoE2BuildOptimizerMCP:
                     f"build loaded: {ping.get('build_loaded')}"
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
-            if not status["bridge_reachable"]:
-                if status["addon_installed"]:
-                    lines.append(
-                        "  -> Addon installed but PoB isn't running (or not reachable). Start PoB."
-                    )
-                elif status["pob_installed"] and not status["launch_patched"]:
-                    # Distinguish "never installed" from "PoB updated and wiped the
-                    # Launch.lua hook". In the latter the addon files still exist;
-                    # auto-repair so the addon survives PoB updates.
-                    deploy = await asyncio.to_thread(
-                        installer.is_addon_installed, Path(status["pob_path"])
-                    )
-                    if deploy.get("files_present"):
-                        repair = await asyncio.to_thread(
-                            installer.ensure_installed, Path(status["pob_path"])
-                        )
-                        if repair.get("action") == "repatched":
-                            lines.append(
-                                "  -> PoB updated and removed the addon hook; "
-                                "I re-applied it automatically. Restart PoB."
-                            )
-                        else:
-                            lines.append(f"  -> Auto-repair: {repair.get('message')}")
-                    else:
-                        lines.append(
-                            "  -> Addon not installed. Use pob_install_addon, then restart PoB."
-                        )
-                else:
-                    lines.append(
-                        "  -> Addon not installed. Use pob_install_addon, then restart PoB."
-                    )
+            lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
@@ -2777,6 +2868,47 @@ class PoE2BuildOptimizerMCP:
             logger.error(f"pob_status error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    @staticmethod
+    def _pob_addon_advice(installer: Any, status: Dict[str, Any]) -> List[str]:
+        """What to do next about the addon. Repairs a loader line that a PoB update removed."""
+        running = status["bridge_reachable"]
+        if not status["pob_installed"]:
+            if running:
+                return []
+            return [
+                "  -> PoB (PoE2) was not found. Use pob_install_addon with pob_path set to "
+                "its folder, then restart PoB."
+            ]
+        if not status["files_present"]:
+            return ["  -> Addon not installed. Use pob_install_addon, then restart PoB."]
+        lines = []
+        restart = not running
+        if not status["launch_patched"]:
+            # The addon files survive a PoB update, the line in Launch.lua does not.
+            repair = installer.ensure_installed(Path(status["pob_path"]))
+            if repair.get("action") not in ("repatched", "installed"):
+                return [f"  -> Auto-repair failed: {repair.get('message')}"]
+            lines.append(
+                "  -> A PoB update had removed the line that loads the addon. It is back now."
+                + (" The PoB that is open still works." if running else " Restart PoB.")
+            )
+            restart = False
+        version = installer.bundled_addon_version()
+        live = (status.get("ping") or {}).get("version")
+        if status["outdated_files"]:
+            lines.append(
+                f"  -> The installed addon is not the version this server ships ({version}): "
+                f"{', '.join(status['outdated_files'])}. Use pob_install_addon, then restart PoB."
+            )
+        elif running and version and live and live != version:
+            lines.append(f"  -> PoB still runs addon {live}; {version} is installed. Restart PoB.")
+        elif restart:
+            lines.append(
+                "  -> The addon is installed, but PoB does not answer. Start PoB, or restart it "
+                "if it was already open."
+            )
+        return lines
+
     async def _handle_pob_install_addon(self, args: dict) -> List[types.TextContent]:
         """Install the bridge addon into the local PoB."""
         try:
@@ -2787,7 +2919,7 @@ class PoE2BuildOptimizerMCP:
             pob_path = args.get("pob_path")
             result = await asyncio.to_thread(
                 installer.install_addon,
-                Path(pob_path) if pob_path else None,
+                pob_path or None,
             )
             prefix = "Installed" if result.get("success") else "Install failed"
             text = f"{prefix}: {result.get('message')}"
@@ -2803,15 +2935,13 @@ class PoE2BuildOptimizerMCP:
     async def _handle_pob_get_passive_tree(self, args: dict) -> List[types.TextContent]:
         """Pull allocated passive tree from a running PoB."""
         try:
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
             tree = await asyncio.to_thread(client.get_passive_tree)
-            nodes = tree.get("nodes", [])
-            header = (
-                f"Passive tree from PoB - class {tree.get('class')}, "
-                f"ascendancy {tree.get('ascendancy')}, "
-                f"{tree.get('totalPoints')} points, {len(nodes)} allocated nodes:"
-            )
-            return [types.TextContent(type="text", text=header + "\n" + json.dumps(tree, indent=2))]
+            try:
+                from .pob import live_build
+            except ImportError:
+                from src.pob import live_build
+            return [types.TextContent(type="text", text=live_build.format_tree(tree))]
         except Exception as e:
             logger.error(f"pob_get_passive_tree error: {e}", exc_info=True)
             return [
@@ -2826,7 +2956,7 @@ class PoE2BuildOptimizerMCP:
         """Pull the current build from a running PoB as code or xml."""
         try:
             fmt = args.get("format", "code")
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
             result = await asyncio.to_thread(client.get_build, fmt)
             if fmt == "code":
                 return [
@@ -2862,14 +2992,17 @@ class PoE2BuildOptimizerMCP:
                         type="text", text="Provide a PoB 'code' (share code) or 'xml' to load."
                     )
                 ]
-            client = self._get_pob_client()
-            result = await asyncio.to_thread(client.load_build, xml, code, name)
-            return [
-                types.TextContent(
-                    type="text",
-                    text=f"Loaded build '{name}' into Path of Building. {result.get('note', '')}".strip(),
-                )
-            ]
+            try:
+                from .pob import live_build
+            except ImportError:
+                from src.pob import live_build
+            try:
+                build_xml = live_build.checked_xml(xml or code)
+            except ValueError as e:
+                return [types.TextContent(type="text", text=f"Not loaded, PoB is unchanged. {e}")]
+            client = await asyncio.to_thread(self._get_pob_client)
+            text = await asyncio.to_thread(live_build.load_and_check, client, build_xml, name)
+            return [types.TextContent(type="text", text=text)]
         except Exception as e:
             logger.error(f"pob_load_build error: {e}", exc_info=True)
             return [
@@ -2882,13 +3015,24 @@ class PoE2BuildOptimizerMCP:
     async def _handle_pob_get_calcs(self, args: dict) -> List[types.TextContent]:
         """Pull computed stats from PoB's calc engine."""
         try:
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
+            try:
+                from .pob.client import settle_numbers
+            except ImportError:
+                from src.pob.client import settle_numbers
+            await asyncio.to_thread(settle_numbers, client)
             calcs = await asyncio.to_thread(client.get_calcs)
             try:
                 from .pob.attribution import describe_dps
             except ImportError:
                 from src.pob.attribution import describe_dps
             meaning = describe_dps(calcs, calcs.get("ShowAverage"))
+            try:
+                from .pob import live_build
+            except ImportError:
+                from src.pob import live_build
+            extra = await asyncio.to_thread(client.get_output, list(live_build.EXTRA_STATS))
+            calcs = live_build.tidy_stats(calcs, extra or {})
             header = "PoB calculation output"
             if calcs.get("MainSkill"):
                 header += (
@@ -2942,7 +3086,7 @@ class PoE2BuildOptimizerMCP:
             if xml_text and not xml_text.lstrip().startswith("<"):
                 xml_text = attribution.decode_pob_code(xml_text)
 
-            found = self._get_pob_client()
+            found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
                 return [
                     types.TextContent(
@@ -2996,7 +3140,7 @@ class PoE2BuildOptimizerMCP:
             if args.get("port") is not None:
                 found = PoBClient(port=int(args["port"]), timeout=2.0)
             else:
-                found = self._get_pob_client()
+                found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
                 return [
                     types.TextContent(
@@ -3043,7 +3187,7 @@ class PoE2BuildOptimizerMCP:
             if args.get("port") is not None:
                 found = PoBClient(port=int(args["port"]), timeout=2.0)
             else:
-                found = self._get_pob_client()
+                found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
                 return [
                     types.TextContent(
@@ -3913,39 +4057,32 @@ Consider:
                     response += f"✗ {name}: NOT initialized\n"
                     issues.append(f"{name} not initialized")
 
-            # Check 2: Database Status
-            response += "\n## Database Status\n\n"
+            # Check 2: the game data every lookup tool reads
+            response += "\n## Game Data\n\n"
+            try:
+                from src.data.game_data import check_datasets
+            except ImportError:
+                from data.game_data import check_datasets  # direct-exec fallback
+
+            datasets = await asyncio.to_thread(check_datasets)
+            for name, (count, problem) in datasets.items():
+                if problem:
+                    response += f"✗ {name}: {problem}\n"
+                    issues.append(f"Game data: {name} {problem}")
+                else:
+                    response += f"✓ {name}: {count:,}\n"
+                    successes.append(f"{name} loaded")
+
+            # Check 3: database and cache (both only store results; no game data)
+            response += "\n## Storage\n\n"
             if self.db_manager:
                 try:
-                    # Try to query the database
+                    from sqlalchemy import text
+
                     async with self.db_manager.async_session() as session:
-                        # Check if we can connect
-                        from sqlalchemy import text
-
-                        result = await session.execute(
-                            text("SELECT name FROM sqlite_master WHERE type='table'")
-                        )
-                        tables = result.fetchall()
-                        response += f"✓ Database connected ({len(tables)} tables found)\n"
-                        successes.append("Database connected")
-
-                        # Check for items table
-                        if any("items" in str(table) for table in tables):
-                            result = await session.execute(text("SELECT COUNT(*) FROM items"))
-                            count = result.scalar()
-                            if count and count > 0:
-                                response += f"✓ Items table populated: {count:,} items\n"
-                                successes.append(f"Database has {count} items")
-                            else:
-                                # Not a problem: item data is read from the 1.0 game JSON
-                                # (data/game/), not from this legacy SQL table.
-                                response += (
-                                    "ℹ Items table empty (item data comes from data/game/ JSON)\n"
-                                )
-                        else:
-                            response += "✗ Items table NOT FOUND\n"
-                            issues.append("Items table missing")
-
+                        await session.execute(text("SELECT 1"))
+                    response += "✓ Database connected\n"
+                    successes.append("Database connected")
                 except Exception as e:
                     response += f"✗ Database error: {str(e)}\n"
                     issues.append(f"Database error: {e}")
@@ -3953,22 +4090,13 @@ Consider:
                 response += "✗ Database manager NOT initialized\n"
                 issues.append("Database manager not initialized")
 
-            # Check 3: Trade API Configuration
-            response += "\n## Trade API Status\n\n"
-            if hasattr(settings, "POESESSID") and settings.POESESSID:
-                response += f"✓ POESESSID configured ({len(settings.POESESSID)} characters)\n"
-                successes.append("Trade API cookie configured")
+            cache_stats = await self.cache_manager.get_statistics() if self.cache_manager else {}
+            if "l3_sqlite_items" in cache_stats:
+                response += f"✓ Cache: {cache_stats['l3_sqlite_items']} saved item(s)\n"
+                successes.append("Cache open")
             else:
-                response += "⚠ POESESSID NOT configured (trade features unavailable)\n"
-                response += "  → Use the `setup_trade_auth` tool to configure\n"
-                warnings.append("POESESSID not set - use setup_trade_auth tool")
-
-            if self.trade_api:
-                response += "✓ Trade API client initialized\n"
-                successes.append("Trade API operational")
-            else:
-                response += "✗ Trade API NOT initialized\n"
-                issues.append("Trade API not initialized")
+                response += "⚠ Cache on disk is not open (online lookups will be slower)\n"
+                warnings.append("Cache on disk is not open")
 
             # Check 4: Character Fetcher
             response += "\n## Character Fetcher Status\n\n"
@@ -3976,101 +4104,14 @@ Consider:
                 response += "✓ Character fetcher initialized\n"
                 successes.append("Character fetcher operational")
 
-                if verbose:
-                    response += "\n### Character Fetcher Diagnostic\n\n"
-                    response += "Testing with known character: DoesFireWorkGoodNow\n\n"
-
-                    try:
-                        # poe.ninja lookups are a removed stub; this makes no request.
-                        test_char = await self.char_fetcher.get_character(
-                            account_name="Tomawar40-2671",
-                            character_name="DoesFireWorkGoodNow",
-                            league="Standard",
-                        )
-
-                        if test_char:
-                            response += "**Fetch Result:** SUCCESS ✓\n\n"
-                            response += "**Data Structure:**\n"
-                            response += f"- Name: {test_char.get('name', 'MISSING')}\n"
-                            response += f"- Class: {test_char.get('class', 'MISSING')}\n"
-                            response += f"- Level: {test_char.get('level', 'MISSING')}\n"
-                            response += f"- Source: {test_char.get('source', 'MISSING')}\n"
-                            response += "\n**Critical Stats:**\n"
-                            response += f"- Life: {test_char.get('life', 'MISSING')}\n"
-                            response += (
-                                f"- Energy Shield: {test_char.get('energy_shield', 'MISSING')}\n"
-                            )
-                            response += f"- Fire Res: {test_char.get('fire_res', 'MISSING')}\n"
-                            response += f"- Cold Res: {test_char.get('cold_res', 'MISSING')}\n"
-                            response += (
-                                f"- Lightning Res: {test_char.get('lightning_res', 'MISSING')}\n"
-                            )
-                            response += "\n**Stats Location:**\n"
-                            response += f"- Stats at top level: {all(k in test_char for k in ['life', 'energy_shield'])}\n"
-                            response += f"- Has 'stats' dict: {'stats' in test_char}\n"
-
-                            if "stats" in test_char:
-                                response += (
-                                    f"- Stats dict has life: {'life' in test_char['stats']}\n"
-                                )
-
-                            # Check for code version markers
-                            if test_char.get("source") == "poe.ninja API":
-                                response += "\n**✓ Using NEW poe.ninja API code**\n"
-                                successes.append("New API code active")
-                            else:
-                                response += (
-                                    f"\n**⚠ Unexpected source: {test_char.get('source')}**\n"
-                                )
-                                warnings.append("May be using old fetcher code")
-                        elif self._poe_ninja_removed():
-                            response += (
-                                "**Fetch Result:** DISABLED — poe.ninja no longer allows "
-                                "character lookups. Use `import_pob` with a PoB code.\n"
-                            )
-                        else:
-                            response += "**Fetch Result:** FAILED ✗\n"
-                            response += "Could not fetch test character\n"
-                            warnings.append("Character fetcher test failed")
-
-                    except Exception as e:
-                        response += f"**Fetch Error:** {str(e)}\n"
-                        warnings.append(f"Character fetch error: {e}")
-
-                    response += "\nSupported account formats:\n"
-                    response += "- Format 1: 'AccountName'\n"
-                    response += "- Format 2: 'AccountName#1234'\n"
-                    response += "- Format 3: 'AccountName-1234'\n"
+                if self._poe_ninja_removed():
+                    response += (
+                        "ℹ Looking up characters by name is off: poe.ninja no longer allows "
+                        "it. Use `import_pob` with a PoB code.\n"
+                    )
             else:
                 response += "✗ Character fetcher NOT initialized\n"
                 issues.append("Character fetcher not initialized")
-
-            # Check 5: MCP Tool Handlers
-            response += "\n## MCP Tool Handlers\n\n"
-            required_handlers = [
-                "_handle_analyze_character",
-                "_handle_detect_weaknesses",
-                "_handle_evaluate_upgrade",
-                "_handle_calculate_ehp",
-                "_handle_analyze_spirit",
-                "_handle_analyze_stun",
-                "_handle_optimize_metrics",
-                "_handle_search_trade_items",
-            ]
-
-            missing_handlers = []
-            for handler_name in required_handlers:
-                if hasattr(self, handler_name):
-                    if verbose:
-                        response += f"✓ {handler_name}\n"
-                else:
-                    response += f"✗ {handler_name} MISSING\n"
-                    missing_handlers.append(handler_name)
-                    issues.append(f"Handler {handler_name} not found")
-
-            if not missing_handlers:
-                response += f"\n✓ All {len(required_handlers)} critical handlers present\n"
-                successes.append("All handlers operational")
 
             # Summary
             response += "\n## Summary\n\n"
@@ -4092,18 +4133,15 @@ Consider:
                     response += f"- {issue}\n"
 
                 response += "\n### Recommended Actions:\n"
+                if "Game data" in str(issues):
+                    response += (
+                        "- Run `check_for_updates` with `apply=true` to download the game data, "
+                        "or `git pull` in a git checkout\n"
+                    )
                 if "Database" in str(issues):
-                    response += "1. Check database connection and initialization\n"
-                    response += "2. Verify database file exists\n"
-                    response += "3. Run database population script if needed\n"
-
-                if "Handler" in str(issues):
-                    response += "1. Verify all handler methods are implemented\n"
-                    response += "2. Check for import errors in the MCP server\n"
-
-                if "Calculator" in str(issues):
-                    response += "1. Check calculator module imports\n"
-                    response += "2. Verify calculator initialization in __init__\n"
+                    response += "- Check that the `data/` folder can be written to\n"
+                if "not initialized" in str(issues):
+                    response += "- Restart the MCP server; the log shows what failed to start\n"
 
             # Verbose diagnostics
             if verbose:
@@ -4252,11 +4290,12 @@ Consider:
                 else:
                     # Determine if behind or ahead based on simple float compare
                     try:
-                        local_f = float(local_patch)
-                        live_f = float(live_normalized)
+                        # Compare number by number: 1.10 comes after 1.9.
+                        local_f = [int(n) for n in str(local_patch).split(".")]
+                        live_f = [int(n) for n in live_normalized.split(".")]
                         if local_f < live_f:
                             response += f":warning: **Behind by patch.** Local is `{local_patch}`, live is `{live_normalized}`.\n\n"
-                            response += "Fix: `git pull` to fetch the latest `data/game/` files HivemindMinion has extracted for the new patch.\n"
+                            response += "Fix: run `check_for_updates`; it says whether newer data has been published and how to get it.\n"
                         else:
                             response += f":grey_question: **Ahead of live?** Local is `{local_patch}`, live is `{live_normalized}`. This is unusual — possibly local extraction of an unreleased patch.\n"
                     except ValueError:
@@ -4302,7 +4341,10 @@ Consider:
             status = await asyncio.to_thread(um.get_update_status, True)
 
             response = "# Update Check\n\n"
-            response += f"**Update available:** {'yes' if status['update_available'] else 'no'}\n"
+            available = "yes" if status["update_available"] else "no"
+            if not status["update_available"] and not status["checked"]:
+                available = "unknown"
+            response += f"**Update available:** {available}\n"
             response += f"**Recommended:** {status['recommended_action']}\n\n"
 
             d = status["data"]
@@ -4320,10 +4362,11 @@ Consider:
             response += f"- Self-applicable: {'yes' if c['can_self_apply'] else 'no'}\n"
             response += f"- Status: {c['reason']}\n\n"
 
-            if apply and status["update_available"]:
+            do_data = layer in ("all", "data")
+            do_code = layer in ("all", "code")
+            pending = (do_data and d["update_available"]) or (do_code and c["update_available"])
+            if apply and pending:
                 response += "## Applying (consent granted via apply=true)\n\n"
-                do_data = layer in ("all", "data")
-                do_code = layer in ("all", "code")
                 results = await asyncio.to_thread(um.apply_updates, True, do_data, do_code)
                 if results.get("data") is not None:
                     r = results["data"]
@@ -4336,10 +4379,13 @@ Consider:
                         "\n> Note: a running packaged (.mcpb) install can't replace its own "
                         "code. Reinstall the newer `.mcpb` in Claude Desktop to update code.\n"
                     )
-                if results.get("data") and results["data"]["ok"]:
-                    response += "\n*Data applied. Restart the MCP server to load the new data.*\n"
+                applied = [
+                    r["message"] for r in (results["data"], results["code"]) if r and r["ok"]
+                ]
+                if any(m.startswith(("updated to", "fast-forwarded")) for m in applied):
+                    response += "\n*Restart the MCP server to load the update.*\n"
             elif apply:
-                response += "_Nothing to apply — already current._\n"
+                response += f"_Nothing to apply for `{layer}`._\n"
             elif status["update_available"]:
                 response += "_Report only. Re-run with `apply=true` to apply with your consent._\n"
 
@@ -4356,70 +4402,26 @@ Consider:
         """Clear all caches (in-memory, SQLite, Redis)"""
         try:
             response = "# Cache Clear Operation\n\n"
-            cleared = []
-            errors = []
+            # Every part of the server shares this one cache manager.
+            if not self.cache_manager:
+                response += "✗ The cache is not running, so there was nothing to clear.\n"
+                return [types.TextContent(type="text", text=response)]
 
-            # Clear character fetcher cache
-            if self.char_fetcher and hasattr(self.char_fetcher, "cache_manager"):
-                cache_mgr = self.char_fetcher.cache_manager
-                if cache_mgr:
-                    try:
-                        # Get stats before clearing
-                        stats_before = await cache_mgr.get_statistics()
+            before = await self.cache_manager.get_statistics()
+            problems = await self.cache_manager.clear()
+            after = await self.cache_manager.get_statistics()
 
-                        # Clear all cache tiers
-                        await cache_mgr.clear()
+            response += f"✓ Memory: {before['l1_memory_items']} item(s) removed\n"
+            if "l3_sqlite_items" in before and not after.get("l3_sqlite_items"):
+                response += f"✓ Disk: {before['l3_sqlite_items']} item(s) removed\n"
+            for problem in problems:
+                response += f"✗ Not cleared — {problem}\n"
 
-                        response += "## Character Fetcher Cache\n\n"
-                        response += f"✓ Cleared L1 (Memory): {stats_before.get('l1_memory_items', 0)} items\n"
-                        response += f"✓ Cleared L3 (SQLite): {stats_before.get('l3_sqlite_items', 0)} items\n"
-                        if cache_mgr.redis_client:
-                            response += "✓ Cleared L2 (Redis)\n"
-                        cleared.append("Character cache")
-                    except Exception as e:
-                        response += f"✗ Error clearing character cache: {str(e)}\n"
-                        errors.append(f"Character cache: {e}")
-                else:
-                    response += "⚠ Character fetcher has no cache manager\n"
-            else:
-                response += "⚠ Character fetcher not initialized\n"
-
-            # Clear poe.ninja API cache
-            if self.char_fetcher and hasattr(self.char_fetcher, "ninja_api"):
-                ninja_api = self.char_fetcher.ninja_api
-                if ninja_api and hasattr(ninja_api, "cache_manager"):
-                    cache_mgr = ninja_api.cache_manager
-                    if cache_mgr:
-                        try:
-                            await cache_mgr.clear()
-                            response += "\n## poe.ninja API Cache\n\n"
-                            response += "✓ Cleared API cache\n"
-                            cleared.append("API cache")
-                        except Exception as e:
-                            response += f"✗ Error clearing API cache: {str(e)}\n"
-                            errors.append(f"API cache: {e}")
-
-            # Summary
-            response += "\n## Summary\n\n"
-            if cleared:
-                response += f"✅ Successfully cleared {len(cleared)} cache layer(s):\n"
-                for item in cleared:
-                    response += f"- {item}\n"
-
-            if errors:
-                response += f"\n⚠️ {len(errors)} error(s) occurred:\n"
-                for error in errors:
-                    response += f"- {error}\n"
-
-            if not cleared and not errors:
-                response += "⚠️ No caches found to clear\n"
-
-            response += "\n**Next Steps:**\n"
-            response += "- Cached data will be rebuilt on next use\n"
-            response += "- Run `health_check verbose:true` to verify new data\n"
-            response += "- Re-run your tests to confirm stats appear correctly\n"
-
-            logger.info(f"Cache cleared - {len(cleared)} layers cleared, {len(errors)} errors")
+            response += (
+                "\nThis removes saved replies from online services; they are fetched again when "
+                "needed. Game data is not affected: use `check_for_updates` for that.\n"
+            )
+            logger.info(f"Cache cleared, {len(problems)} problem(s)")
 
             return [types.TextContent(type="text", text=response)]
 
@@ -4471,9 +4473,8 @@ Consider:
                 if not version_file.exists():
                     version_file = DATA_DIR / "version.json"
                 if version_file.exists():
-                    data_version = json.loads(version_file.read_text(encoding="utf-8")).get(
-                        "version"
-                    )
+                    manifest = json.loads(version_file.read_text(encoding="utf-8"))
+                    data_version = manifest.get("released_as") or manifest.get("release_tag")
             except Exception:
                 data_version = None
 
@@ -4593,6 +4594,8 @@ Consider:
             k for k in (args.get("kinds") or ["spell", "attack"]) if k in ("spell", "attack")
         )
         skills = args.get("skills") or None
+        if isinstance(skills, str):  # one name instead of a list
+            skills = [skills]
         gem_level = int(args.get("gem_level") or DEFAULT_GEM_LEVEL)
         resist = _parse_resistances(args.get("enemy_resistance"))
         result = await asyncio.to_thread(
@@ -5092,6 +5095,7 @@ Consider:
             spell_name = (args.get("spell_name") or "").strip()
             spell_stats_override = args.get("spell_stats") or {}
             other_hits: list = []
+            v2_meta: dict = {}
             gem_level = int(args.get("gem_level") or 20)
 
             if spell_stats_override:
@@ -5105,6 +5109,7 @@ Consider:
                     base_crit_chance=float(spell_stats_override.get("base_crit_chance", 0)),
                     base_cast_time=float(spell_stats_override.get("base_cast_time", 1.0)),
                     damage_types=list(spell_stats_override.get("damage_types") or []),
+                    cooldown=float(spell_stats_override.get("cooldown", 0)),
                 )
                 spell_source = "caller-supplied spell_stats"
             elif spell_name:
@@ -5150,6 +5155,8 @@ Consider:
                         base_crit_chance=v2["base_crit_chance"],
                         base_cast_time=v2["base_cast_time"],
                         damage_types=v2["damage_types"],
+                        base_damage_by_type=v2["base_damage_by_type"],
+                        cooldown=v2["cooldown"],
                     )
                     spell_source = (
                         f"data/game/skill_gems/skill_gems_v2.json -> "
@@ -5171,9 +5178,20 @@ Consider:
 
             # ---- Build character modifiers ----
             added = args.get("added_damage") or {}
+            for option in ("added_damage", "enemy"):
+                for key, value in (args.get(option) or {}).items():
+                    if not isinstance(value, (int, float)):
+                        return [
+                            types.TextContent(
+                                type="text",
+                                text=f"Error: {option}.{key} must be one number, not {value!r}. "
+                                "For a damage range, give its average.",
+                            )
+                        ]
             char_mods = CharacterModifiers(
                 increased_spell_damage=float(args.get("increased_spell_damage", 0)),
                 increased_cast_speed=float(args.get("increased_cast_speed", 0)),
+                increased_cooldown_recovery=float(args.get("increased_cooldown_recovery", 0)),
                 increased_crit_damage=float(args.get("increased_crit_damage", 0)),
                 more_multipliers=[float(m) for m in (args.get("more_multipliers") or [])],
                 added_fire=float(added.get("fire", 0)),
@@ -5184,7 +5202,8 @@ Consider:
                 added_crit_bonus=float(args.get("added_crit_bonus", 100)),
                 increased_crit_chance=float(args.get("increased_crit_chance", 0)),
                 maximum_mana=float(args.get("max_mana", 0)),
-                has_archmage=bool(args.get("has_archmage", False)),
+                has_archmage=bool(args.get("has_archmage", False))
+                and not v2_meta.get("is_channelled"),
             )
 
             # ---- Build enemy stats ----
@@ -5217,14 +5236,12 @@ Consider:
                         AilmentInput,
                         DoTCalculator,
                         SkillDoTInput,
-                        split_expected_hit_by_type,
                     )
                 except ImportError:
                     from src.calculator.dot_calculator import (
                         AilmentInput,
                         DoTCalculator,
                         SkillDoTInput,
-                        split_expected_hit_by_type,
                     )
 
                 dot_calc = DoTCalculator()
@@ -5238,19 +5255,7 @@ Consider:
                     for k, v_ in (dot_in.get("hit_damage_by_type") or {}).items()
                 }
                 if not hit_by_type:
-                    hit_by_type = split_expected_hit_by_type(
-                        expected_hit=float(breakdown.get("expected_hit", 0.0)),
-                        base_damage=float(breakdown.get("base_damage", 0.0)),
-                        primary_type=(spell.damage_types[0] if spell.damage_types else None),
-                        added_by_type={
-                            "fire": char_mods.added_fire,
-                            "cold": char_mods.added_cold,
-                            "lightning": char_mods.added_lightning,
-                            "chaos": char_mods.added_chaos,
-                            "physical": char_mods.added_physical,
-                        },
-                        damage_effectiveness=spell.damage_effectiveness,
-                    )
+                    hit_by_type = dict(breakdown.get("expected_hit_by_type") or {})
 
                 hits_per_second = float(result.get("casts_per_second", 0.0))
 
@@ -5329,6 +5334,14 @@ Consider:
             lines = []
             lines.append(f"# {spell.name} DPS")
             lines.append("")
+            typed_name = str(args.get("spell_name") or "").strip()
+            if typed_name and not args.get("spell_stats"):
+                if name_key(typed_name) != name_key(spell.name):
+                    lines.append(
+                        f"> **Near match**: no spell is named exactly '{typed_name}'. "
+                        f"This is **{spell.name}**; check that it is the one you mean."
+                    )
+                    lines.append("")
             lines.append(f"- **Total DPS**: {result.get('total_dps', 0)}")
             lines.append(f"- **Average hit**: {result.get('average_hit', 0)}")
             lines.append(f"- **Casts/sec**: {result.get('casts_per_second', 0)}")
@@ -5351,6 +5364,31 @@ Consider:
                     lines.append(f"- Increased: ×{mults.get('increased', 1.0)}")
                     lines.append(f"- More (multiplicative): ×{mults.get('more', 1.0)}")
                     lines.append(f"- Crit: ×{mults.get('crit', 1.0)}")
+                lines.append("")
+
+            notes = []
+            if result.get("cooldown_limited"):
+                notes.append(f"Limited by its {spell.cooldown:g}s cooldown, not by cast speed.")
+            if v2_meta.get("is_triggered"):
+                notes.append(
+                    "This skill is triggered, not cast. The rate above is the most it could "
+                    "do; the real rate depends on its trigger."
+                )
+            if v2_meta.get("uses_corpse_life"):
+                notes.append(
+                    "It also deals damage based on the corpse's life, which is NOT included "
+                    "and is usually most of its damage. Use pob_get_calcs for the real number."
+                )
+            if v2_meta.get("is_channelled") and args.get("has_archmage"):
+                notes.append("Archmage was ignored: it does not affect channelled spells.")
+            if spell_name and not spell_stats_override:
+                notes.append(
+                    "Counts one hit per cast: extra projectiles, repeated hits and stages "
+                    "are not included."
+                )
+            if notes:
+                lines.append("## Notes")
+                lines.extend(f"- {note}" for note in notes)
                 lines.append("")
 
             if other_hits:
@@ -5559,13 +5597,13 @@ Consider:
                     )
                 ]
 
-            total = (
-                len(sources["skills"])
-                + len(sources["mods"])
-                + len(sources["passive_nodes"])
-                + len(sources["ascendancy_nodes"])
-            )
+            totals, stat_totals = sources["totals"], sources["stat_totals"]
+            total = sum(totals.values())
             lines = [f"# Stat sources for `{query}`", ""]
+
+            def count(category: str, noun: str = "") -> str:
+                shown, found = len(sources[category]), totals[category]
+                return f"({f'{shown} of ' if shown < found else ''}{found}{noun})"
 
             if total == 0:
                 lines.append(
@@ -5576,22 +5614,23 @@ Consider:
                 )
             else:
                 if sources["skills"]:
-                    lines.append(f"## Skills ({len(sources['skills'])} matching stat_ids)")
+                    lines.append(f"## Skills {count('skills', ' matching stat_ids')}")
                     for stat_id, skills in sources["skills"].items():
                         shown = ", ".join(skills[:10])
-                        more = f" (+{len(skills) - 10} more)" if len(skills) > 10 else ""
+                        rest = stat_totals["skills"][stat_id] - len(skills[:10])
+                        more = f" (+{rest} more)" if rest else ""
                         lines.append(f"- `{stat_id}`")
                         lines.append(f"  {shown}{more}")
                     lines.append("")
                 if sources["passive_nodes"]:
-                    lines.append(f"## Passive tree nodes ({len(sources['passive_nodes'])})")
+                    lines.append(f"## Passive tree nodes {count('passive_nodes')}")
                     for n in sources["passive_nodes"]:
                         lines.append(
                             f"- **{n['name']}** ({n['kind']}): {'; '.join(n['stats'][:3])}"
                         )
                     lines.append("")
                 if sources["ascendancy_nodes"]:
-                    lines.append(f"## Ascendancy notables ({len(sources['ascendancy_nodes'])})")
+                    lines.append(f"## Ascendancy notables {count('ascendancy_nodes')}")
                     for n in sources["ascendancy_nodes"]:
                         lines.append(
                             f"- **{n['name']}** ({n['ascendancy']}/{n['base_class']}): "
@@ -5599,7 +5638,7 @@ Consider:
                         )
                     lines.append("")
                 if sources["mods"]:
-                    lines.append(f"## Item mods ({len(sources['mods'])} matching stat_ids)")
+                    lines.append(f"## Item mods {count('mods', ' matching stat_ids')}")
                     for stat_id, mods in sources["mods"].items():
                         # display_name is empty for IMPLICITs on uniques /
                         # monsters / maps — fall back to the descriptive mod_id
@@ -5610,8 +5649,15 @@ Consider:
                             f"({m.get('generation_type') or '?'})"
                             for m in mods[:6]
                         )
-                        extra = f" (+{len(mods) - 6} more)" if len(mods) > 6 else ""
+                        rest = stat_totals["mods"][stat_id] - len(mods[:6])
+                        extra = f" (+{rest} more)" if rest else ""
                         lines.append(f"- `{stat_id}`: {names}{extra}")
+                    lines.append("")
+                if any(len(sources[c]) < found for c, found in totals.items()):
+                    lines.append(
+                        "*Not everything is shown. Use a more specific query, or a higher "
+                        "`limit` (at most 500).*"
+                    )
                     lines.append("")
 
             if not sources["ascendancy_data_available"]:
@@ -5642,7 +5688,7 @@ Consider:
             except ImportError:
                 from src.knowledge.formulas import FORMULAS, get_all_formula_names, get_formula
 
-            formula_type = args.get("formula_type", "").lower().strip()
+            formula_type = str(args.get("formula_type") or "").lower().strip()
 
             if not formula_type:
                 # Return list of all available formulas
@@ -6015,7 +6061,15 @@ Consider:
                 response = f"Valid combination: {', '.join(support_gems)}\n\n"
                 response += f"Reason: {result['reason']}\n"
             else:
-                response = "Invalid combination\n\n"
+                unknown = any(
+                    e.startswith("Unknown ") for e in result.get("errors") or [result["reason"]]
+                )
+                # A name we can't find says nothing about whether the gems work.
+                response = (
+                    "Not checked: a gem or skill name was not found\n\n"
+                    if unknown
+                    else "Invalid combination\n\n"
+                )
                 response += "Problems:\n"
                 for err in result.get("errors") or [result["reason"]]:
                     response += f"  - {err}\n"
@@ -6023,8 +6077,11 @@ Consider:
             for skill in result.get("active_skills") or []:
                 response += (
                     f"\nActive skill {skill['name']} ({skill['effect_id']}, {skill['source']})\n"
-                    f"  Skill types: {', '.join(skill['skill_types'])}\n"
+                    + (f"  Granted by: {skill['granted_by']}\n" if skill["granted_by"] else "")
+                    + f"  Skill types: {', '.join(skill['skill_types'])}\n"
                 )
+                if skill["minion_types"]:
+                    response += f"  Its minions' skill types: {', '.join(skill['minion_types'])}\n"
                 added = sorted(set(skill["skill_types_with_supports"]) - set(skill["skill_types"]))
                 if added:
                     response += f"  Types added by supports: {', '.join(added)}\n"
@@ -6042,8 +6099,9 @@ Consider:
                 source=(
                     "src/optimizer/support_validation.py::validate_support_rules — "
                     "data/game/support_gems/support_gems.json (gem_family, "
-                    "require_skill_types, exclude_skill_types, add_skill_types) and "
-                    "skill_gems.json / skill_gems_v2.json skill types; type expressions "
+                    "require_skill_types, exclude_skill_types, add_skill_types), "
+                    "skill_gems.json / skill_gems_v2.json skill types and "
+                    "support_rules.json (minion types, further skills); type expressions "
                     "evaluated per PoB CalcTools.lua doesTypeExpressionMatch (76a451c47)"
                 ),
             )
@@ -6274,8 +6332,26 @@ Consider:
 
             # Compatibility
             req_tags = support_data.get("compatible_with", [])
-            if req_tags:
+            required = support_data.get("require_skill_types") or []
+            excluded = support_data.get("exclude_skill_types") or []
+            if required:
+                response += f"**Compatible With**: skills with {describe_type_expression(required)}"
+                rule = load_rule_data().find_support(support_data.get("id") or support_name) or {}
+                response += (
+                    "\n" if rule.get("ignore_minion_types") else ", or whose minions have them\n"
+                )
+            elif req_tags:
                 response += f"**Compatible With**: {', '.join(req_tags)}\n"
+            elif "require_skill_types" in support_data:
+                response += "**Compatible With**: any skill\n"
+            if excluded:
+                response += f"**Never Works With**: {describe_type_expression(excluded)}\n"
+            family = support_data.get("gem_family") or []
+            if family:
+                response += (
+                    f"**Gem Family**: {', '.join(family)} "
+                    "(a skill can hold only one support of a family)\n"
+                )
 
             # Restrictions
             restrictions = support_data.get("restrictions", [])
@@ -6362,8 +6438,9 @@ Consider:
                 gems = new_data.get("skill_gems", []) + [
                     {**g, "variant_id": g.get("effect_id")} for g in load_granted_skills()
                 ]
+                # "Companion: Plague Harvester" -> the "Companion: {0}" record
                 ranked = rank_name_matches(
-                    spell_name,
+                    template_gem_name(spell_name),
                     gems,
                     name_of=lambda g: g.get("name") or "",
                     ids_of=lambda g: (
@@ -6487,8 +6564,9 @@ Consider:
                         types.TextContent(
                             type="text",
                             text=(
-                                f"Spell gem '{spell_name}' not found in data/game/skill_gems/ "
-                                "and no legacy pob_complete_skills.json fallback available."
+                                f"# Skill Not Found\n\nNo skill is named '{spell_name}'. "
+                                "`list_all_spells` lists them; support gems are in "
+                                "`inspect_support_gem`."
                             ),
                         )
                     ]
@@ -6904,8 +6982,7 @@ Consider:
 
                 # Apply filters
                 if filter_tags:
-                    support_tags = [t.lower() for t in (support_data.get("tags") or [])]
-                    if not any(ft.lower() in support_tags for ft in filter_tags):
+                    if not has_any_tag(support_data.get("tags") or [], filter_tags):
                         continue
 
                 if min_spirit is not None and spirit_cost < min_spirit:
@@ -7084,18 +7161,8 @@ Consider:
                     skill_types = ge.get("skill_types") or []
 
                     if filter_tags:
-                        if not any(
-                            tag.lower() in [st.lower() for st in skill_types] for tag in filter_tags
-                        ):
+                        if not has_any_tag(skill_types, filter_tags):
                             continue
-
-                    element = "Physical"
-                    for st in skill_types:
-                        if st in ["Fire", "Cold", "Lightning", "Chaos"]:
-                            element = st
-                            break
-                    if filter_element and element.lower() != filter_element.lower():
-                        continue
 
                     levels = ge.get("levels") or {}
                     # Level 20, else the highest level below it (granted skills
@@ -7121,6 +7188,11 @@ Consider:
                     avg_hit = dmg.average_hit if dmg else 0.0
                     dot_dps = dmg.total_dot_per_second if dmg else 0.0
                     base_dps = (avg_hit / cast_time if cast_time else 0.0) + dot_dps
+
+                    elements = damage_elements(skill_types, dmg.damage_types if dmg else [])
+                    if filter_element and filter_element.title() not in elements:
+                        continue
+                    element = "/".join(elements) or "no damage type"
 
                     if min_damage is not None and avg_hit < min_damage:
                         continue
@@ -7189,9 +7261,7 @@ Consider:
                     skill_types = skill_data.get("skillTypes", [])
 
                     if filter_tags:
-                        if not any(
-                            tag.lower() in [st.lower() for st in skill_types] for tag in filter_tags
-                        ):
+                        if not has_any_tag(skill_types, filter_tags):
                             continue
 
                     levels = skill_data.get("levels", {})
@@ -7683,6 +7753,11 @@ Consider:
                             "message": f"{label} is below minimum (-60%): {res_value:g}%",
                         }
                     )
+                elif res_value < 75 and overcap > 0:
+                    notes.append(
+                        f"{label}: {res_value:g}% is this build's own maximum (lowered below "
+                        f"75%), with {overcap:g}% to spare; more resistance would not help"
+                    )
                 elif res_value < 75:
                     if bonus and quests_completed is None and res_value + bonus >= 75:
                         violations.append(
@@ -7771,6 +7846,19 @@ Consider:
                                 ),
                             }
                         )
+                    elif pob_flat is not None:
+                        violations.append(
+                            {
+                                "severity": "HIGH",
+                                "category": "Spirit",
+                                "message": self._pob_spirit_message(
+                                    character_data,
+                                    spirit_reserved,
+                                    spirit,
+                                    quest_spirit if quests_completed is None else 0,
+                                ),
+                            }
+                        )
                     else:
                         violations.append(
                             {
@@ -7854,6 +7942,35 @@ Consider:
         return lines
 
     @staticmethod
+    def _pob_spirit_message(
+        build: Dict[str, Any], reserved: float, available: float, quest_spirit: float
+    ) -> str:
+        """Why a PoB build reserves more Spirit than it has. 19 of 80 real 1.0
+        characters did: they keep more buff gems socketed than they switch on,
+        and PoB counts every socketed one as active."""
+        try:
+            from .pob.spirit_usage import spirit_skills
+        except ImportError:
+            from src.pob.spirit_usage import spirit_skills
+
+        quest = f" (+{quest_spirit:g} quest Spirit PoB left out)" if quest_spirit else ""
+        text = (
+            f"Spirit overflow in PoB: {reserved:g} reserved > {available:g} available{quest}. "
+            "These skills cannot all be on at once. That does not make the character illegal: "
+            "gems can stay socketed while switched off in game, but PoB counts each enabled "
+            "one as active, so its DPS and defences may be too high. Disable the unused ones "
+            "in PoB and export again."
+        )
+        uses = spirit_skills(build)
+        if uses:
+            text += (
+                " Skills reserving Spirit (with their supports, before cost multipliers and efficiency): "
+                + ", ".join(map(str, uses))
+                + "."
+            )
+        return text
+
+    @staticmethod
     def _format_violations(violations: List[Dict[str, str]]) -> str:
         text = f"**Found {len(violations)} constraint violations**\n\n"
         for severity, heading in (
@@ -7868,18 +7985,52 @@ Consider:
                 text += "\n"
         return text
 
+    def _pob_build_stat_lines(self, pob_build: Dict[str, Any]) -> List[str]:
+        """Stat lines of a PoB build's allocated passives (active weapon set
+        only) and equipped items."""
+        tree = pob_build.get("tree") or {}
+        active_set = str(pob_build.get("active_weapon_set") or 1)
+        set_nodes = tree.get("weapon_set_nodes") or {}
+        other_set: set = set()
+        for set_id, nodes in set_nodes.items():
+            if str(set_id) != active_set:
+                other_set.update(nodes)
+        other_set -= set(set_nodes.get(active_set) or [])
+
+        lines: List[str] = []
+        if self.passive_tree_resolver:
+            # import_pob lists ascendancy nodes separately
+            allocated = [
+                *(tree.get("allocated_nodes") or []),
+                *(tree.get("ascendancy_nodes") or []),
+            ]
+            node_ids = [n for n in dict.fromkeys(allocated) if n not in other_set]
+            for node in self.passive_tree_resolver.resolve_many(
+                node_ids, ascendancy=pob_build.get("ascendancy")
+            ):
+                lines.extend(node.stats or [])
+        for item in pob_build.get("items") or []:
+            if not isinstance(item, dict) or not item.get("equipped"):
+                continue
+            if item.get("weapon_set") not in (None, "") and str(item["weapon_set"]) != active_set:
+                continue
+            lines.extend(mod for mod in item.get("mods") or [] if isinstance(mod, str))
+        return lines
+
     async def _handle_reconcile_defensive_stats(self, args: dict) -> List[types.TextContent]:
         """Reconcile the local max-hit model against Path of Building's own
         saved max hits (import_pob output), or a legacy poe.ninja charModel."""
         try:
             try:
                 from .calculator.reconcile_poe_ninja import (
+                    defence_modifiers,
                     format_report,
                     reconcile_defensive_stats,
                     reconcile_pob_stats,
                 )
             except ImportError:
                 from src.calculator.reconcile_poe_ninja import (
+                    defence_modifiers,
                     format_report,
                     reconcile_defensive_stats,
                     reconcile_pob_stats,
@@ -7907,10 +8058,27 @@ Consider:
                         )
                     ]
                 mom = self._coerce_optional_number(args.get("mind_over_matter_percent"))
+                items = [
+                    item
+                    for item in pob_build.get("items") or []
+                    if isinstance(item, dict) and item.get("equipped")
+                ]
+                modifiers = defence_modifiers(
+                    self._pob_build_stat_lines(pob_build),
+                    pob_build.get("config"),
+                    has_body_armour=any(item.get("slot") == "Body Armour" for item in items),
+                )
                 if mom is None:
                     keystones = (pob_build.get("keystones") or {}).get("all") or []
-                    mom = 100.0 if "Mind Over Matter" in keystones else 0.0
-                report = reconcile_pob_stats(player, mom_percent=mom, tolerance_pct=tolerance_pct)
+                    mom = (
+                        100.0 if "Mind Over Matter" in keystones else modifiers.mana_before_life_pct
+                    )
+                report = reconcile_pob_stats(
+                    player,
+                    mom_percent=mom,
+                    tolerance_pct=tolerance_pct,
+                    modifiers=modifiers,
+                )
                 source = (
                     "Oracle: Path of Building's own <Type>MaximumHitTaken, as last "
                     "calculated by PoB at export (import_pob stats.player)."
@@ -7958,6 +8126,59 @@ Consider:
                 types.TextContent(type="text", text=f"Error in reconcile_defensive_stats: {str(e)}")
             ]
 
+    def _passive_path_text(self, node_ids: List[int], name: str, ascendancy: Optional[str]) -> str:
+        """Shortest legal path from a build to a named notable or keystone, or
+        the reason there is none."""
+        resolver = self.passive_tree_resolver
+        targets = resolver.find_by_name(name)
+        if not targets:
+            known = [
+                n.name for n in resolver.get_all_keystones() + resolver.get_all_notables() if n
+            ]
+            close = difflib.get_close_matches(name.title(), known, n=3)
+            hint = f" Did you mean: {', '.join(close)}?" if close else ""
+            return f"*No notable or keystone called '{name}' on the tree.*{hint}\n"
+
+        # A few names are shared by two nodes: take the nearest one
+        paths = [
+            path
+            for path in (
+                resolver.find_path_from_build(node_ids, target.node_id, ascendancy=ascendancy)
+                for target in targets
+            )
+            if path
+        ]
+        if not paths:
+            return "".join(
+                f"*{target.name} cannot be reached from this build:* "
+                f"{self._unreachable_reason(target, node_ids)}\n"
+                for target in targets
+            )
+
+        best = min(paths, key=lambda path: path.distance)
+        target = best.nodes[-1]
+        if best.distance == 0:
+            text = f"**Already allocated** ({target.name}).\n"
+        else:
+            text = f"**Distance:** {best.distance} nodes from your current build\n\n**Path:**\n"
+            for i, node in enumerate(best.nodes):
+                in_build = "*" if i == 0 else " "
+                text += f"{in_build} {i+1}. {node.name} ({node.node_type})\n"
+        text += f"\n**{target.name} Stats:**\n"
+        return text + "".join(f"- {stat}\n" for stat in target.stats)
+
+    def _unreachable_reason(self, target: ResolvedNode, node_ids: List[int]) -> str:
+        """Why a build cannot path to a node, for ``_passive_path_text``."""
+        missing = self.passive_tree_resolver.missing_requirements(target.node_id, set(node_ids))
+        if missing:
+            return f"it needs {', '.join(n['name'] for n in missing)} allocated first."
+        if target.ascendancy:
+            return (
+                f"it belongs to the {target.ascendancy} ascendancy. If that is this "
+                "character's ascendancy, pass it as `ascendancy`."
+            )
+        return "no line of allocatable nodes leads to it."
+
     async def _handle_analyze_passive_tree(self, args: dict) -> List[types.TextContent]:
         """Analyze passive tree allocation with pathfinding and recommendations"""
         try:
@@ -7981,12 +8202,27 @@ Consider:
                     )
                 ]
 
+            ascendancy = (args.get("ascendancy") or "").strip() or None
+
             # Analyze the build
             analysis = self.passive_tree_resolver.analyze_build(
                 node_ids,
                 find_recommendations=find_recommendations,
-                ascendancy=(args.get("ascendancy") or "").strip() or None,
+                ascendancy=ascendancy,
             )
+
+            allocated_nodes = [
+                *analysis.keystones,
+                *analysis.notables,
+                *analysis.small_nodes,
+                *analysis.jewel_sockets,
+            ]
+            ascendancy_note = ""
+            if ascendancy and not any(node.ascendancy for node in allocated_nodes):
+                ascendancy_note = (
+                    f"\n- node_ids holds no {ascendancy} nodes. If the character has some "
+                    "(import_pob lists them in tree.ascendancy_nodes), add them.\n"
+                )
 
             # Build response
             response = f"""# Passive Tree Analysis
@@ -7994,8 +8230,8 @@ Consider:
 ## Summary
 - **Total Nodes Allocated:** {analysis.total_nodes}
 - **Starting Class:** {analysis.class_start or 'Unknown'}
-- **Build Connected:** {'Yes' if analysis.is_connected else 'NO - Disconnected nodes detected!'}
-
+- **Build Connected:** {'Yes' if analysis.is_connected else 'No'}
+{f'- {analysis.connectivity_note}' if analysis.connectivity_note else ''}{ascendancy_note}
 ## Keystones ({len(analysis.keystones)})
 """
             if analysis.keystones:
@@ -8035,46 +8271,14 @@ Consider:
             # Pathfinding to target notable
             if target_notable:
                 response += f"\n## Path to '{target_notable}'\n"
-                # Find the notable by name
-                all_notables = self.passive_tree_resolver.get_all_notables()
-                target_node = None
-                for notable in all_notables:
-                    if notable and notable.name.lower() == target_notable.lower():
-                        target_node = notable
-                        break
-
-                if target_node:
-                    # Find path from current build
-                    best_path = None
-                    best_start = None
-                    for allocated in node_ids:
-                        path = self.passive_tree_resolver.find_path(allocated, target_node.node_id)
-                        if path and (best_path is None or path.distance < best_path.distance):
-                            best_path = path
-                            best_start = allocated
-
-                    if best_path:
-                        response += (
-                            f"**Distance:** {best_path.distance} nodes from your current build\n\n"
-                        )
-                        response += "**Path:**\n"
-                        for i, node in enumerate(best_path.nodes):
-                            in_build = "*" if node.node_id in node_ids else " "
-                            response += f"{in_build} {i+1}. {node.name} ({node.node_type})\n"
-
-                        response += f"\n**{target_node.name} Stats:**\n"
-                        for stat in target_node.stats:
-                            response += f"- {stat}\n"
-                    else:
-                        response += f"*No path found to {target_notable}*\n"
-                else:
-                    response += f"*Notable '{target_notable}' not found in database*\n"
+                response += self._passive_path_text(node_ids, target_notable, ascendancy)
 
             # Recommendations
             if find_recommendations and analysis.nearest_notables:
                 response += "\n## Nearest Unallocated Notables\n"
                 for node, dist in analysis.nearest_notables[:5]:
-                    response += f"\n### {node.name} ({dist} nodes away)\n"
+                    kind = f", {node.ascendancy} ascendancy" if node.ascendancy else ""
+                    response += f"\n### {node.name} ({dist} nodes away{kind})\n"
                     for stat in node.stats[:2]:
                         response += f"- {stat}\n"
 
@@ -8167,7 +8371,7 @@ Could not extract account and character from URL.
                 keystones = [
                     k
                     for k in keystones
-                    if k and any(filter_stat in stat.lower() for stat in k.stats)
+                    if k and any(words_match(filter_stat, stat) for stat in k.stats)
                 ]
 
             # Sort
@@ -8319,6 +8523,7 @@ Could not extract account and character from URL.
         """List unique items with slot/base/name/league/drop_tier filters."""
         try:
             from src.data.fresh_data_provider import get_fresh_data_provider
+            from src.data.item_search import base_classes_by_name, resolve_unique_slot
 
             provider = get_fresh_data_provider()
             uniques = provider.get_all_uniques()
@@ -8334,7 +8539,13 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            slot = (args.get("slot") or "").strip().lower()
+            slots, weapon_class = set(), ""
+            if (args.get("slot") or "").strip():
+                try:
+                    slots, weapon_class = resolve_unique_slot(args["slot"], uniques)
+                except ValueError as e:
+                    return [types.TextContent(type="text", text=f"Error: {e}")]
+            classes = base_classes_by_name(provider.get_all_base_items()) if weapon_class else {}
             base = (args.get("base") or "").strip().lower()
             name_f = (args.get("name") or "").strip().lower()
             league_f = (args.get("league") or "").strip().lower()
@@ -8345,7 +8556,9 @@ Could not extract account and character from URL.
             offset = int(args.get("offset", 0))
 
             def keep(u: dict) -> bool:
-                if slot and (u.get("slot") or "").lower() != slot:
+                if slots and (u.get("slot") or "").lower() not in slots:
+                    return False
+                if weapon_class and classes.get((u.get("base") or "").lower()) != weapon_class:
                     return False
                 if base and base not in (u.get("base") or "").lower():
                     return False
@@ -8362,7 +8575,13 @@ Could not extract account and character from URL.
             filtered = [u for u in uniques if keep(u)]
 
             if sort_by == "base":
-                filtered.sort(key=lambda u: ((u.get("base") or "").lower(), u["name"].lower()))
+                filtered.sort(
+                    key=lambda u: (
+                        not u.get("base"),
+                        (u.get("base") or "").lower(),
+                        u["name"].lower(),
+                    )
+                )
             elif sort_by == "slot":
                 filtered.sort(key=lambda u: ((u.get("slot") or "").lower(), u["name"].lower()))
             elif sort_by == "rarity":
@@ -8383,6 +8602,11 @@ Could not extract account and character from URL.
             lines = [f"# Unique Items ({total} match{'es' if total != 1 else ''})"]
             if offset or total > len(page):
                 lines.append(f"_Showing {len(page)} (offset {offset}, limit {limit})._")
+            if page and offset + len(page) < total:
+                lines.append(f"_Use offset={offset + len(page)} for more results._")
+            if league_f and not total:
+                leagues = sorted({u["league"] for u in uniques if u.get("league")})
+                lines.append(f"_Leagues in the data: {', '.join(leagues)}._")
             lines.append("")
             for u in page:
                 tier = u.get("rarity", {}).get("drop_tier", "unknown")
@@ -8577,7 +8801,11 @@ Could not extract account and character from URL.
             sort_by = args.get("sort_by", "name")
 
             # Get notables from PassiveTreeResolver
-            notables = self.passive_tree_resolver.get_all_notables()
+            notables = [
+                n
+                for n in self.passive_tree_resolver.get_all_notables()
+                if n and "UNUSED" not in " ".join([n.name, *n.stats])  # placeholders
+            ]
 
             # Filter by stat text if provided
             if filter_stat:
@@ -8585,7 +8813,7 @@ Could not extract account and character from URL.
                 notables = [
                     n
                     for n in notables
-                    if n and any(filter_stat in stat.lower() for stat in n.search_stats)
+                    if n and any(words_match(filter_stat, stat) for stat in n.search_stats)
                 ]
 
             # Sort
@@ -8915,18 +9143,7 @@ Could not extract account and character from URL.
                 response += f"*Use offset={offset + limit} for more results*\n"
             response += "\n"
 
-            # Group by type prefix (metadata IDs) for better organization
-            current_prefix = ""
             for item in items_list:
-                parts = item["id"].split("/")
-                prefix = parts[0] if len(parts) > 1 else ""
-                if prefix != current_prefix:
-                    current_prefix = prefix
-                    if prefix:
-                        response += (
-                            f"\n## {prefix.replace('Metadata', '').replace('Items', '').strip()}\n"
-                        )
-
                 type_suffix = f" — *{item['type']}*" if item.get("type") else ""
                 response += f"- **{item['name']}**{type_suffix} (`{item['id']}`)\n"
 
@@ -8953,38 +9170,8 @@ Could not extract account and character from URL.
             fresh_provider = get_fresh_data_provider()
             base_items = fresh_provider.get_all_base_items()
 
-            # Search by name (case-insensitive)
-            found = None
-            found_id = None
-            item_name_lower = item_name.lower()
-
-            # Exact display-name match first; when several rows share a name
-            # (legacy/non-droppable duplicates), prefer the droppable one.
-            exact = [
-                (item_id, item_data)
-                for item_id, item_data in base_items.items()
-                if item_data.get("name", "").lower() == item_name_lower
-            ]
-            if exact:
-                exact.sort(key=lambda kv: (kv[1].get("drop_level") or 0) <= 0)
-                found_id, found = exact[0]
-            else:
-                for item_id, item_data in base_items.items():
-                    if item_name_lower in item_id.lower():
-                        found = item_data
-                        found_id = item_id
-                        break
-
-            # Try partial match
-            if not found:
-                for item_id, item_data in base_items.items():
-                    name = item_data.get("name", "")
-                    if item_name_lower in name.lower():
-                        found = item_data
-                        found_id = item_id
-                        break
-
-            if not found:
+            matches, exact = find_base_items(item_name, base_items)
+            if not matches:
                 return [
                     types.TextContent(
                         type="text",
@@ -8992,20 +9179,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            # Format detailed response
-            response = f"# {found.get('name', found_id)}\n\n"
-            response += f"**Internal ID:** `{found_id}`\n"
-
-            # Show all available fields
-            for key, value in found.items():
-                if key in ("name", "id", "row_index"):
-                    continue
-                if isinstance(value, dict):
-                    value = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in value.items())
-                elif isinstance(value, list):
-                    value = ", ".join(str(v) for v in value) if value else "none"
-                response += f"**{key.replace('_', ' ').title()}:** {value}\n"
-
+            response = describe_base_items(item_name, matches, exact)
             response += "\n" + format_provenance(
                 CANONICAL, source="data/game/base_items/ (via FreshDataProvider)"
             )
@@ -9044,8 +9218,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Search for mod by ID (case-insensitive)
             found = None
@@ -9078,7 +9251,22 @@ Could not extract account and character from URL.
             response += f"**Generation Type:** {found.get('generation_type_name', 'Unknown')}\n"
             response += f"**Level Requirement:** {found.get('level_requirement', 0)}\n"
             if "domain" in found:
-                response += f"**Domain:** {found.get('domain', 0)}\n"
+                domain = found.get("domain", 0)
+                domain_name = _DOMAIN_NAMES.get(domain)
+                response += f"**Domain:** {domain}{f' ({domain_name})' if domain_name else ''}\n"
+            rules = _get_item_mod_rules(DATA_DIR)
+            if rules.describe(found["mod_id"]):
+                response += f"**Text:** {rules.describe(found['mod_id'])}\n"
+            if found["mod_id"] in rules.families:
+                families = ", ".join(rules.families[found["mod_id"]])
+                response += f"**Family:** {families} (one mod per family on an item)\n"
+            spawn_weights = rules.spawn_weights.get(found["mod_id"], [])
+            if found.get("generation_type_name") in ("PREFIX", "SUFFIX", "CORRUPTED"):
+                if rules.is_random_roll(found["mod_id"]):
+                    tags = ", ".join(tag for tag, weight in spawn_weights if weight)
+                    response += f"**Rolls on item tags:** {tags}\n"
+                elif spawn_weights:
+                    response += "**Rolls on:** nothing at random; only crafting adds it\n"
             response += "\n"
 
             # Show stats — inline-stat_id-aware (#118). Falls back to
@@ -9137,15 +9325,16 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Stat lookup is a no-op fallback for modern inline-stat_id dumps,
             # but keeps filter_stat working against older extractions too.
             stat_lookup = _load_stat_lookup(DATA_DIR) if filter_stat else None
 
-            # Filter mods. filter_stat matches the mod_id OR any resolved
-            # stat_id — previously it only checked mod_id, so a stat-id query
+            describe = _get_item_mod_rules(DATA_DIR).describe
+
+            # Filter mods. filter_stat matches the mod_id, the item text OR any
+            # resolved stat_id — previously it only checked mod_id, so a stat-id query
             # like "convert_to_fire" returned 0 results even though the mods
             # exist (field bug, 2026-06-16). Now it agrees with
             # find_stat_sources, which keys on stat_id.
@@ -9154,14 +9343,11 @@ Could not extract account and character from URL.
                 if generation_type and mod.get("generation_type_name") != generation_type:
                     continue
                 if filter_stat:
-                    if filter_stat in mod.get("mod_id", "").lower():
-                        pass  # mod_id match
-                    elif any(
-                        filter_stat in r["stat_id"].lower()
-                        for r in _iter_resolved_stats(mod, stat_lookup=stat_lookup)
-                    ):
-                        pass  # stat_id match
-                    else:
+                    lines = [mod.get("mod_id", ""), describe(mod.get("mod_id", "")) or ""]
+                    lines += [
+                        r["stat_id"] for r in _iter_resolved_stats(mod, stat_lookup=stat_lookup)
+                    ]
+                    if not any(words_match(filter_stat, line) for line in lines):
                         continue
                 filtered_mods.append(mod)
 
@@ -9207,6 +9393,9 @@ Could not extract account and character from URL.
         if mod.get("display_name"):
             result += f" — *{mod['display_name']}*"
         result += "\n"
+        text = _get_item_mod_rules(DATA_DIR).describe(mod.get("mod_id", ""))
+        if text:
+            result += f"- Text: {text}\n"
         result += f"- Type: {mod.get('generation_type_name', 'Unknown')}\n"
         if detail in ("standard", "full"):
             result += f"- Level: {mod.get('level_requirement', 0)}\n"
@@ -9247,6 +9436,14 @@ Could not extract account and character from URL.
             stat_keyword = stat_keyword.strip().lower()
             generation_type = args.get("generation_type")
             limit = args.get("limit", 50)
+            offset = args.get("offset", 0)
+            rules = _get_item_mod_rules(DATA_DIR)
+            query = _split_numbers(stat_keyword)
+            item = None
+            if args.get("item_class"):
+                item = rules.find_item(args["item_class"])
+                if item is None:
+                    return [self._unknown_item_error(args["item_class"], rules)]
 
             if not stat_keyword:
                 return [
@@ -9275,8 +9472,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_source, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_source)
 
             # Build stat_key -> stat_id lookup from data/game/stats/ when available.
             # This is what lets us search by stat description rather than just mod_id.
@@ -9299,6 +9495,7 @@ Could not extract account and character from URL.
                 return all(t in lc for t in tokens)
 
             matching_mods = []
+            text_ranks: Dict[str, int] = {}
             for mod in mods_data.get("mods", []):
                 # Apply generation type filter first (cheap)
                 if generation_type and mod.get("generation_type_name") != generation_type:
@@ -9306,6 +9503,16 @@ Could not extract account and character from URL.
 
                 mod_id = mod.get("mod_id", "")
                 display_name = mod.get("display_name", "")
+
+                if item is not None and not rules.can_roll(mod, item):
+                    continue
+
+                # Surface 0: the text an item shows
+                rank = rules.text_rank(mod_id, query)
+                if rank is not None:
+                    text_ranks[mod_id] = rank
+                    matching_mods.append(mod)
+                    continue
 
                 # Surface 1: mod_id
                 if matches(mod_id):
@@ -9323,17 +9530,27 @@ Could not extract account and character from URL.
                         matching_mods.append(mod)
                         continue
 
-            # Sort by level requirement
-            matching_mods.sort(key=lambda m: m.get("level_requirement", 0))
+            # Best text match first, mods a player can roll before the rest, then level
+            matching_mods.sort(
+                key=lambda m: (
+                    text_ranks.get(m["mod_id"], 3),
+                    not rules.is_random_roll(m["mod_id"]),
+                    m.get("domain") not in _DOMAIN_NAMES,
+                    m.get("level_requirement", 0),
+                )
+            )
 
             total_found = len(matching_mods)
-            matching_mods = matching_mods[:limit]
+            matching_mods = matching_mods[offset : offset + limit]
+            next_offset = offset + len(matching_mods)
 
             response = f"# Mods Search: '{stat_keyword}'\n\n"
             response += f"**Found:** {total_found} mods"
-            if total_found > limit:
-                response += f" (showing first {limit})"
+            if matching_mods and len(matching_mods) < total_found:
+                response += f" (showing {offset + 1}-{next_offset})"
             response += "\n"
+            if matching_mods and next_offset < total_found:
+                response += f"*Use offset={next_offset} for more results*\n"
             response += f"**Source:** `{mods_source.relative_to(DATA_DIR.parent)}`"
             if stat_lookup:
                 response += f" + stat cross-reference ({len(stat_lookup):,} stat IDs)"
@@ -9341,10 +9558,14 @@ Could not extract account and character from URL.
 
             if generation_type:
                 response += f"**Filter:** {generation_type}\n"
+            if item is not None:
+                response += f"**Item:** {item.label} (only mods that roll on it)\n"
 
             response += f"\n## Results\n\n"
 
-            if not matching_mods:
+            if not matching_mods and total_found:
+                response += f"*No more results: offset {offset} is past the last one.*\n"
+            elif not matching_mods:
                 response += "*No mods found matching your search.*\n\n"
                 response += "Tips:\n"
                 response += "- Multi-word queries are tokenized — 'life regeneration' matches mods where both words appear\n"
@@ -9356,6 +9577,10 @@ Could not extract account and character from URL.
                     if mod.get("display_name"):
                         response += f" — *{mod['display_name']}*"
                     response += "\n"
+                    if rules.describe(mod["mod_id"]):
+                        response += f"- Text: {rules.describe(mod['mod_id'])}\n"
+                    if text_ranks.get(mod["mod_id"]) == 0 and query.numbers:
+                        response += "- The rolled value fits this tier\n"
                     response += f"- Type: {mod.get('generation_type_name', 'Unknown')}\n"
                     response += f"- Level: {mod.get('level_requirement', 0)}\n"
                     # Surface stat IDs — inline first, stat_lookup fallback (#118)
@@ -9372,89 +9597,29 @@ Could not extract account and character from URL.
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def _handle_get_mod_tiers(self, args: dict) -> List[types.TextContent]:
-        """Get all tiers of a mod family.
-
-        Reads inline-resolved stat values from data/game/mods/mods.json (#118).
-        """
+        """Show a mod's tiers on one item type, or on every type that rolls it."""
         try:
-            mod_base = args.get("mod_base", "").strip()
-
-            if not mod_base:
+            mod_name = str(args.get("mod_base") or "").strip()
+            item_type = str(args.get("item_type") or "").strip()
+            if not mod_name:
                 return [types.TextContent(type="text", text="Error: mod_base is required")]
 
-            # Prefer canonical data/game/mods/, fall back to legacy path (#118).
             mods_file = _canonical_mods_path(DATA_DIR)
-            if not mods_file.exists():
-                mods_file = _legacy_mods_path(DATA_DIR)
-            if not mods_file.exists():
+            rules = _get_item_mod_rules(DATA_DIR)
+            if not mods_file.exists() or not rules.available:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. Run `git pull` or scripts/extract_mods_datc64_v2.py.",
+                        text="Error: the mod data is missing or too old. Run `check_for_updates`.",
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
-
-            # Find all mods matching the base name
-            tier_mods = []
-            mod_base_lower = mod_base.lower()
-
-            for mod in mods_data.get("mods", []):
-                mod_id = mod.get("mod_id", "")
-                mod_id_lower = mod_id.lower()
-
-                # Check if this mod belongs to the family
-                # Match pattern: base name followed by optional number
-                if mod_id_lower.startswith(mod_base_lower):
-                    # Extract the part after base name
-                    suffix = mod_id[len(mod_base) :]
-                    # Check if it's empty or a number
-                    if not suffix or suffix.isdigit():
-                        tier_mods.append(mod)
-
-            if not tier_mods:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"# No Mod Tiers Found\n\nNo mods found with base name '{mod_base}'.\n\nTry using `list_all_mods` to browse available mods.",
-                    )
-                ]
-
-            # Sort by level requirement (which usually correlates with tier)
-            tier_mods.sort(key=lambda m: m.get("level_requirement", 0))
-
-            # Format response
-            response = f"# Mod Tiers: {mod_base}\n\n"
-            response += f"**Total tiers found:** {len(tier_mods)}\n"
-
-            # Show generation type if consistent
-            gen_types = set(m.get("generation_type_name") for m in tier_mods)
-            if len(gen_types) == 1:
-                response += f"**Generation Type:** {gen_types.pop()}\n"
-
-            response += "\n## Tier Progression\n\n"
-
-            for i, mod in enumerate(tier_mods, 1):
-                tier_label = f"T{i}"
-                response += f"### {tier_label}: {mod['mod_id']}"
-                if mod.get("display_name"):
-                    response += f" — *{mod['display_name']}*"
-                response += "\n"
-                response += f"- Level Requirement: {mod.get('level_requirement', 0)}\n"
-                # Value range from canonical inline schema (#118)
-                rng = _mod_value_range(mod)
-                if rng is not None:
-                    if rng["min"] == rng["max"]:
-                        response += f"- Value: {rng['min']}\n"
-                    else:
-                        response += f"- Value: {rng['min']} to {rng['max']}\n"
-                response += f"- Type: {mod.get('generation_type_name', 'Unknown')}\n\n"
-
+            response = _describe_mod_tiers(
+                rules, _load_mods(mods_file)["mods"], mod_name, item_type
+            )
             response += "\n" + format_provenance(
                 CANONICAL,
-                source=f"{mods_file.relative_to(DATA_DIR.parent).as_posix()}",
+                source=f"{mods_file.relative_to(DATA_DIR.parent).as_posix()}, {_MOD_RULES_SOURCE}",
             )
             return [types.TextContent(type="text", text=response)]
 
@@ -9471,6 +9636,11 @@ Could not extract account and character from URL.
         try:
             mod_ids = args.get("mod_ids", [])
             item_level = args.get("item_level", 83)
+            rules = _get_item_mod_rules(DATA_DIR)
+            base_type = str(args.get("base_type") or args.get("item_class") or "").strip()
+            item = rules.find_item(base_type) if base_type else None
+            if base_type and rules.available and item is None:
+                return [self._unknown_item_error(base_type, rules)]
 
             if not mod_ids:
                 return [types.TextContent(type="text", text="Error: mod_ids list is required")]
@@ -9491,8 +9661,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Create a lookup dictionary
             mods_by_id = {m["mod_id"]: m for m in mods_data.get("mods", [])}
@@ -9515,23 +9684,33 @@ Could not extract account and character from URL.
                 # Still continue validation with found mods
                 pass
 
-            # Check mod family conflicts (can't have 2 tiers of same mod family)
-            families_seen = {}
-            for mod in found_mods:
-                mod_id = mod.get("mod_id", "")
-                # Extract family by removing trailing digits
-                family = mod_id.rstrip("0123456789")
-                if not family:
-                    family = mod_id
+            # The game's own families: different ids can share one
+            for conflict_mod, mod_id, family in rules.family_conflicts(
+                m["mod_id"] for m in found_mods
+            ):
+                conflicts.append((conflict_mod, mod_id))
+                errors.append(
+                    f"Mod family conflict: {conflict_mod} and {mod_id} are both from '{family}' family"
+                )
 
-                if family in families_seen:
-                    conflict_mod = families_seen[family]
-                    conflicts.append((conflict_mod, mod_id))
-                    errors.append(
-                        f"Mod family conflict: {conflict_mod} and {mod_id} are both from '{family}' family"
+            if item is not None:
+                errors.extend(rules.item_errors(found_mods, item))
+            elif rules.available:
+                warnings.append(
+                    "No base_type given, so whether these mods roll on the item was not checked"
+                )
+            else:
+                warnings.append("Item rules are missing from this data release; base not checked")
+            for mod in found_mods:
+                if (
+                    mod.get("generation_type_name") in ("PREFIX", "SUFFIX")
+                    and mod["mod_id"] in rules.spawn_weights
+                    and not rules.is_random_roll(mod["mod_id"])
+                ):
+                    warnings.append(
+                        f"{mod['mod_id']} never rolls at random; only crafting adds it, and the "
+                        "items it can be crafted on are not checked"
                     )
-                else:
-                    families_seen[family] = mod_id
 
             # Check prefix/suffix counts
             prefix_count = sum(1 for m in found_mods if m.get("generation_type_name") == "PREFIX")
@@ -9556,9 +9735,16 @@ Could not extract account and character from URL.
             for mod in found_mods:
                 mod_level = mod.get("level_requirement", 0)
                 if mod_level > item_level:
-                    warnings.append(
+                    text = (
                         f"{mod.get('mod_id')} requires ilvl {mod_level}, item is ilvl {item_level}"
                     )
+                    # Only an item level the caller gave can rule a mod out, and
+                    # crafting-only mods (essences) are not random rolls.
+                    given = args.get("item_level") is not None
+                    if given and rules.is_random_roll(mod.get("mod_id", "")):
+                        errors.append(text)
+                    else:
+                        warnings.append(text)
 
             # Determine overall validity
             is_valid = len(errors) == 0
@@ -9567,7 +9753,10 @@ Could not extract account and character from URL.
             response = "# Mod Validation Result\n\n"
             response += f"**Valid:** {'YES' if is_valid else 'NO'}\n"
             response += f"**Item Level:** {item_level}\n"
-            response += f"**Rarity:** {limits.rarity.capitalize()}\n\n"
+            response += f"**Rarity:** {limits.rarity.capitalize()}\n"
+            if item is not None:
+                response += f"**Item:** {item.label} (rules: {_MOD_RULES_SOURCE})\n"
+            response += "\n"
 
             response += "## Mod Counts\n"
             response += f"- Prefixes: {prefix_count}/{limits.max_prefixes}\n"
@@ -9600,7 +9789,8 @@ Could not extract account and character from URL.
             if found_mods:
                 response += "## Validated Mods\n"
                 for mod in found_mods:
-                    response += f"- {mod.get('mod_id')}: {mod.get('generation_type_name')} (Level {mod.get('level_requirement', 0)})\n"
+                    text = rules.describe(mod["mod_id"])
+                    response += f"- {mod.get('mod_id')}: {mod.get('generation_type_name')} (Level {mod.get('level_requirement', 0)}){f' {text}' if text else ''}\n"
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9608,17 +9798,29 @@ Could not extract account and character from URL.
             logger.error(f"Error validating item mods: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    @staticmethod
+    def _unknown_item_error(name: str, rules) -> types.TextContent:
+        """The reply when an item name matches no base, class or tag."""
+        return types.TextContent(
+            type="text",
+            text=(
+                f"Error: unknown item_class '{name}'. Use a base item name (see "
+                "list_all_base_items) or one of: " + ", ".join(rules.item_classes())
+            ),
+        )
+
     async def _handle_get_available_mods(self, args: dict) -> List[types.TextContent]:
         """Get all mods that could roll on an item by generation type.
 
-        Optional `item_class` (e.g. "Wand", "ring", "body_armour") filters to
-        mods whose SpawnTags include that slot — the Bug 3 fix. Backed by
-        data/game/mods/spawn_tags.json (membership-based eligibility).
+        Optional `item_class` (a base such as "Vile Robe", or a class such as
+        "Wand") keeps mods the item can roll, by its full tag set and the game's
+        first-matching-tag rule (src/item_mod_rules.py).
         """
         try:
             generation_type = args.get("generation_type", "").upper()
             max_level = args.get("max_level", 100)
             limit = min(args.get("limit", 100), 200)  # Cap at 200
+            offset = args.get("offset", 0)
             item_class_raw = (args.get("item_class") or "").strip()
 
             if generation_type not in ["PREFIX", "SUFFIX"]:
@@ -9636,67 +9838,23 @@ Could not extract account and character from URL.
                 except ValueError as e:
                     return [types.TextContent(type="text", text=f"Error: {e}")]
 
-            # Resolve the optional item-class filter against the SpawnTags map.
-            spawn_tags = {}
-            item_class = ""
+            rules = _get_item_mod_rules(DATA_DIR)
+            item = None
             if item_class_raw:
-                spawn_tags = _load_spawn_tags(DATA_DIR)
-                if not spawn_tags:
+                if not rules.available:
                     return [
                         types.TextContent(
                             type="text",
                             text=(
                                 "Error: item_class filtering needs data/game/mods/"
-                                "spawn_tags.json, which is absent. Update to a data "
-                                "release that includes it (or run "
-                                "scripts/extract_mod_spawn_tags.py)."
+                                "mod_rules.json and spawn_tags.json. Update to a data "
+                                "release that includes them."
                             ),
                         )
                     ]
-                item_class = _normalize_item_class(item_class_raw)
-                valid = set(_available_spawn_tags(DATA_DIR))
-                if item_class not in valid:
-                    # Suggest the equipment-relevant tags rather than the full set.
-                    equip = [
-                        t
-                        for t in sorted(valid)
-                        if any(
-                            k in t
-                            for k in (
-                                "wand",
-                                "sceptre",
-                                "staff",
-                                "bow",
-                                "mace",
-                                "axe",
-                                "sword",
-                                "dagger",
-                                "claw",
-                                "spear",
-                                "flail",
-                                "crossbow",
-                                "quiver",
-                                "focus",
-                                "shield",
-                                "ring",
-                                "amulet",
-                                "belt",
-                                "helmet",
-                                "glove",
-                                "boot",
-                                "armour",
-                            )
-                        )
-                    ]
-                    return [
-                        types.TextContent(
-                            type="text",
-                            text=(
-                                f"Error: unknown item_class '{item_class_raw}'. "
-                                f"Try one of these spawn tags:\n" + ", ".join(equip)
-                            ),
-                        )
-                    ]
+                item = rules.find_item(item_class_raw)
+                if item is None:
+                    return [self._unknown_item_error(item_class_raw, rules)]
 
             # Load mods from JSON file
             mods_file = _find_mods_file(DATA_DIR)
@@ -9708,8 +9866,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Filter mods
             available_mods = []
@@ -9718,10 +9875,8 @@ Could not extract account and character from URL.
                     continue
                 if mod.get("level_requirement", 0) > max_level:
                     continue
-                if item_class:
-                    tags = spawn_tags.get(mod.get("mod_id", ""))
-                    if not tags or item_class not in tags:
-                        continue
+                if item is not None and not rules.can_roll(mod, item):
+                    continue
                 available_mods.append(mod)
 
             # Sort by level requirement
@@ -9731,21 +9886,19 @@ Could not extract account and character from URL.
             families = {}
             for mod in available_mods:
                 mod_id = mod.get("mod_id", "")
-                family = mod_id.rstrip("0123456789")
-                if not family:
-                    family = mod_id
+                family = mod_id.rstrip("0123456789_") or mod_id
 
                 if family not in families:
                     families[family] = []
                 families[family].append(mod)
 
             # Apply limit to families
-            limited_families = list(families.items())[:limit]
+            limited_families = list(families.items())[offset : offset + limit]
 
             # Format response
             response = f"# Available {generation_type} Mods\n\n"
-            if item_class:
-                response += f"**Item class filter:** `{item_class}` (SpawnTags membership)\n"
+            if item is not None:
+                response += f"**Item class filter:** {item.label} (rules: {_MOD_RULES_SOURCE})\n"
             response += f"**Total families:** {len(families)}\n"
             response += f"**Total mods:** {len(available_mods)}\n"
             response += f"**Max level filter:** {max_level}\n"
@@ -9765,12 +9918,8 @@ Could not extract account and character from URL.
                         f"{generation_type.lower()} mods.*\n"
                     )
             response += "\n"
-            if item_class and not available_mods:
-                response += (
-                    f"*No {generation_type} mods roll on `{item_class}`. "
-                    "Check the tag spelling, or this slot may only take "
-                    "implicits/uniques for this stat.*\n"
-                )
+            if item is not None and not available_mods:
+                response += f"*No {generation_type} mods roll on {item.label}.*\n"
 
             response += "## Mod Families\n\n"
 
@@ -9779,10 +9928,22 @@ Could not extract account and character from URL.
                 response += f"### {family}\n"
                 response += f"- Tiers: {len(mods)}\n"
                 response += f"- Level range: {mods[0].get('level_requirement', 0)} - {highest_tier.get('level_requirement', 0)}\n"
-                response += f"- Best tier: {highest_tier.get('mod_id')}\n\n"
+                response += f"- Best tier: {highest_tier.get('mod_id')}\n"
+                text = rules.describe(highest_tier["mod_id"])
+                if text:
+                    response += f"- Text: {text}\n"
+                response += f"- Excludes: other {', '.join(rules.mod_families(highest_tier['mod_id']))} mods\n\n"
 
-            if len(families) > limit:
-                response += f"\n*Showing {limit} of {len(families)} families. Increase limit to see more.*\n"
+            next_offset = offset + len(limited_families)
+            if families and not limited_families:
+                response += f"*No more families: offset {offset} is past the last one.*\n"
+            elif len(limited_families) < len(families):
+                response += f"\n*Showing {offset + 1}-{next_offset} of {len(families)} families."
+                if next_offset < len(families):
+                    response += f" Use offset={next_offset} for more."
+                    if item is None:
+                        response += " Pass item_class to list only what one item can roll."
+                response += "*\n"
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9791,11 +9952,7 @@ Could not extract account and character from URL.
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def _handle_get_live_game_state(self, args: dict) -> List[types.TextContent]:
-        """Read current in-game state from the local PoE2 client log (Client.txt).
-
-        Local file read only — no API. Surfaces live character/level/area so the
-        AI knows who/where the player is without poe.ninja (broken for 0.5).
-        """
+        """Read who and where the player is from the local client log (Client.txt)."""
         try:
             include_events = args.get("include_recent_events", False)
             event_limit = min(int(args.get("event_limit", 25)), 200)
@@ -9817,11 +9974,31 @@ Could not extract account and character from URL.
                 )
                 return [types.TextContent(type="text", text=response)]
 
-            state = reader.get_current_state()
+            # A search far back can read up to 64 MB; keep the event loop free.
+            state = await asyncio.to_thread(reader.get_current_state)
 
-            response = "# Live Game State\n\n"
-            response += "*Source: local PoE2 client log (Client.txt) — no network*\n\n"
-            response += f"- **Character:** {state.get('character') or '(unknown)'}\n"
+            live = state["is_live"]
+            idle = state["idle_minutes"]
+            if live:
+                response = "# Live Game State\n\n"
+            else:
+                response = "# Last Known Game State\n\n"
+                if idle is None:
+                    response += ":warning: **The game log is empty.** Start the game once.\n\n"
+                else:
+                    age = f"{idle / 1440:.0f} days" if idle >= 2880 else f"{idle / 60:.1f} hours"
+                    response += (
+                        f":warning: **Not live:** the game last wrote to its log {age} ago, so "
+                        "it is probably closed. The player may have changed since.\n\n"
+                    )
+            response += f"- **Character:** {state.get('character') or '(unknown)'}"
+            seen, session = state["character_seen_at"], state["session_start"]
+            if seen and session and seen < session:
+                response += (
+                    f" *(last seen {seen}, before the game was last started — "
+                    "check with the player if they switched characters)*"
+                )
+            response += "\n"
             response += (
                 f"- **Class / Ascendancy:** {state.get('ascendancy_or_class') or '(unknown)'}\n"
             )
@@ -9829,11 +10006,11 @@ Could not extract account and character from URL.
 
             area_code = state.get("area_code")
             if area_code:
+                name = f"{state['area_name']} (`{area_code}`)" if state["area_name"] else None
                 response += (
-                    f"- **Current area:** `{area_code}` "
-                    f"(monster level {state.get('area_level')}, seed {state.get('area_seed')})\n"
+                    f"- **{'Current' if live else 'Last'} area:** {name or f'`{area_code}`'}, "
+                    f"monster level {state.get('area_level')}, seed {state.get('area_seed')}\n"
                 )
-                response += "  *(area code is the game's internal id, not the display name)*\n"
                 if state.get("area_level") is not None:
                     try:
                         penalty = get_resistance_penalty(state["area_level"])
@@ -9850,19 +10027,20 @@ Could not extract account and character from URL.
                 response += f"- **Instance server:** {state['instance_server']}\n"
             if state.get("afk") is not None:
                 response += f"- **AFK:** {'ON' if state['afk'] else 'OFF'}\n"
-            response += f"- **Deaths (recent window):** {state.get('deaths_in_window', 0)}\n"
-            response += f"- **Last log event:** {state.get('last_event_time') or '(none)'}\n"
-            response += f"- **Events scanned:** {state.get('event_count', 0)}\n"
+            if state["deaths_since"]:
+                response += f"- **Deaths since {state['deaths_since']}:** {state['deaths']}\n"
+            response += f"- **Last log entry:** {state['last_activity'] or '(none)'}\n"
             response += f"\n*Log: `{state.get('log_path')}`*\n"
 
             if include_events:
-                events = reader.get_recent_events(limit=event_limit)
+                events = await asyncio.to_thread(reader.get_recent_events, event_limit)
                 response += f"\n## Recent events ({len(events)})\n\n"
                 for ev in events:
                     parts = [f"`{ev['timestamp']}`", f"**{ev['kind']}**"]
-                    detail = {
-                        k: v for k, v in ev.items() if k not in ("timestamp", "kind", "log_level")
-                    }
+                    hidden = {"timestamp", "kind", "log_level"}
+                    if ev["kind"] == "whisper" and not args.get("include_whispers"):
+                        hidden |= {"who", "text"}
+                    detail = {k: v for k, v in ev.items() if k not in hidden}
                     parts.append(", ".join(f"{k}={v}" for k, v in detail.items()))
                     response += "- " + " — ".join(p for p in parts if p) + "\n"
 

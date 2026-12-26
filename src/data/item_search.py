@@ -18,7 +18,8 @@ arguments so it can be unit-tested without touching the provider singleton.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Optional
+import unicodedata
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 MAX_QUERY_LENGTH = 100
 DEFAULT_LIMIT: Optional[int] = None  # None = return every match
@@ -47,8 +48,9 @@ _ANY_TAG = re.compile(r"\{[a-z]+:[^}]*\}")
 
 
 def _norm(text: str) -> str:
-    """Lowercase, drop punctuation, collapse whitespace (Arvil's -> arvils)."""
-    text = re.sub(r"[^a-z0-9\s]", "", (text or "").lower())
+    """Lowercase, drop accents and punctuation, collapse whitespace (Arvil's -> arvils)."""
+    text = unicodedata.normalize("NFKD", text or "")
+    text = re.sub(r"[^a-z0-9\s]", "", text.lower())
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -65,6 +67,60 @@ def _class_matches(wanted: str, *candidates: str) -> bool:
         if c and (c == w or c == f"{w}s" or f"{c}s" == w):
             return True
     return False
+
+
+_SLOT_WORDS = {
+    "body armour": "body",
+    "body armor": "body",
+    "chest": "body",
+    "helm": "helmet",
+    "tower shield": "shield",
+    "crest shield": "shield",
+    "targe": "shield",
+    "buckler": "shield",
+    "quarterstaff": "staff",
+}
+_WEAPON_SLOTS = frozenset(
+    ("mace", "staff", "sword", "bow", "wand", "sceptre", "spear", "crossbow", "talisman", "dagger")
+)
+# Slot words that name one class of a slot with several.
+_SLOT_CLASSES = {
+    "one hand mace": "One Hand Mace",
+    "two hand mace": "Two Hand Mace",
+    "one hand sword": "One Hand Sword",
+    "two hand sword": "Two Hand Sword",
+    "tower shield": "TowerShield",
+    "crest shield": "CrestShield",
+    "targe": "Targe",
+    "buckler": "Buckler",
+    "quarterstaff": "Warstaff",
+}
+
+
+def resolve_unique_slot(wanted: str, uniques: Iterable[Dict[str, Any]]) -> Tuple[Set[str], str]:
+    """(slots, item class or "") for a slot word: "Body Armour", "helmets", "weapon".
+
+    Raises ValueError with the known slots when the word is none of them.
+    """
+    known = {str(u.get("slot")).lower() for u in uniques if u.get("slot")}
+    word = _norm(wanted).replace("handed", "hand")
+    for text in (word, word[:-1] if word.endswith("s") else word):
+        if text in known:
+            return {text}, ""
+        if text == "weapon":
+            return set(_WEAPON_SLOTS & known), ""
+        slot = _SLOT_WORDS.get(text) or text.replace("one hand ", "").replace("two hand ", "")
+        if slot in known:
+            return {slot}, _SLOT_CLASSES.get(text, "")
+    raise ValueError(
+        f"unknown slot '{wanted}'. Use weapon, a class such as 'Two Hand Mace', "
+        f"or one of: {', '.join(sorted(known))}"
+    )
+
+
+def base_classes_by_name(base_items: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
+    """Lowercase base name -> item class."""
+    return {(b.get("name") or "").lower(): b.get("item_class") or "" for b in base_items.values()}
 
 
 def current_unique_mods(record: Dict[str, Any]) -> List[str]:
@@ -196,12 +252,20 @@ def search_items(
             )
         kinds = _RARITY_KINDS[rarity]
     item_class = str(filters.get("item_class") or "").strip()
-    slot = _norm(str(filters.get("slot") or ""))
+    slots: Set[str] = set()
+    if str(filters.get("slot") or "").strip():
+        uniques = list(uniques)
+        slots, slot_class = resolve_unique_slot(str(filters["slot"]), uniques)
+        item_class = item_class or slot_class
 
     hits: List[tuple] = []
 
-    if "base" in kinds and not slot:
+    if "base" in kinds and not slots:
         for item_id, item in base_items.items():
+            # Currency, gems and the like have no normal/magic/rare version.
+            if rarity in ("normal", "magic", "rare"):
+                if item.get("item_class") not in EQUIPMENT_CLASSES:
+                    continue
             if item_class and not _class_matches(
                 item_class, item.get("item_class", ""), item.get("item_class_name", "")
             ):
@@ -237,7 +301,7 @@ def search_items(
                 item_class, rec["item_class"], rec["item_class_name"]
             ):
                 continue
-            if slot and _norm(rec["slot"]) != slot:
+            if slots and _norm(rec["slot"]) not in slots:
                 continue
             haystack = _norm(
                 " ".join(

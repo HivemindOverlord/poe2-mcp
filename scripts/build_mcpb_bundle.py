@@ -41,6 +41,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -118,6 +119,15 @@ def assemble() -> None:
             shutil.copy2(src, SERVER_DIR / name)
         else:
             print(f"  warn: root file missing, skipped: {name}", file=sys.stderr)
+
+    # 2a. Which commit this is, so check_for_updates can tell old from current.
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+    )
+    if head.returncode == 0:
+        (SERVER_DIR / "build_info.json").write_text(
+            json.dumps({"commit": head.stdout.strip()}), encoding="utf-8"
+        )
 
     # 2b. Live PoB bridge addon — ship the Lua addon + install scripts so the
     # MCP can deploy it (src/pob/installer.py locates pob_addon/src/Addons here).

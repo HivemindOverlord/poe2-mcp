@@ -102,7 +102,7 @@ async def test_get_available_mods_filters_by_wand(mcp):
         {"generation_type": "PREFIX", "item_class": "Wand", "limit": 50}
     )
     text = r[0].text
-    assert "Item class filter" in text and "wand" in text
+    assert "**Item class filter:** Wand" in text
     # Spell/elemental damage prefixes are the signature wand rolls.
     assert "SpellDamageOnWeapon" in text or "DamagePrefixOnWeapon" in text
 
@@ -126,7 +126,7 @@ async def test_get_available_mods_unknown_class_suggests(mcp):
     )
     text = r[0].text
     assert "unknown item_class" in text.lower()
-    assert "wand" in text  # suggestion list includes real tags
+    assert "Wand" in text and "Two Hand Sword" in text  # suggests real classes
 
 
 @pytest.mark.asyncio

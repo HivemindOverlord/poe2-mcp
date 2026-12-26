@@ -15,6 +15,7 @@ process CWD at C:\\WINDOWS\\system32 and exposed four failure modes:
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -146,6 +147,8 @@ def test_launch_usage_instructions_stdout_clean_and_repo_anchored(capsys, monkey
     launch.show_usage_instructions()
     captured = capsys.readouterr()
     assert captured.out == ""
-    expected = str(Path(launch.__file__).parent / "src" / "mcp_server.py")
-    assert expected in captured.err
+    # What the player pastes must be valid JSON, backslashes included.
+    start = captured.err.index("{\n")
+    config, _ = json.JSONDecoder().raw_decode(captured.err[start:])
+    assert config["mcpServers"]["poe2-optimizer"]["args"] == [str(Path(launch.__file__).resolve())]
     assert str(tmp_path) not in captured.err

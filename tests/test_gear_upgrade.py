@@ -612,9 +612,9 @@ def test_affix_pool_unknown_base(data):
 def test_mod_shape_and_types(data):
     assert gu.mod_shape("{crafted}26% increased Cast Speed") == "#% increased Cast Speed"
     assert gu.mod_shape("(10-15)% increased Cast Speed") == "#% increased Cast Speed"
-    types = data.mod_types()
-    assert types["#% increased Cast Speed"] == "Suffix"
-    assert types["#% increased Spell Damage"] == "Prefix"
+    shapes = data.affix_shapes()
+    assert (frozenset({"#% increased Cast Speed"}), "Suffix") in shapes
+    assert (frozenset({"#% increased Spell Damage"}), "Prefix") in shapes
 
 
 def test_split_item_rare_and_magic():
@@ -812,7 +812,7 @@ def test_rare_ceiling_greedy_fill(data):
 
 
 def test_reroll_keeps_specials(data):
-    xml = build_xml({"Weapon 2": FOCUS_ITEM})
+    xml = build_xml({"Weapon 2": FOCUS_ITEM.replace("Corrupted\n", "")})
     client = FakeClient(open_xml=xml)
     rep = gu.find_gear_upgrade(
         client, "Weapon 2", "reroll_keep_specials", 5, data=data, measurer=make_measurer(client)
@@ -822,10 +822,10 @@ def test_reroll_keeps_specials(data):
         "{desecrated}+77 to maximum Energy Shield",
         "{crafted}26% increased Cast Speed",
     ]
-    # plain lines: "84% increased Spell Damage" (prefix), "+21% to Fire Resistance" (suffix)
-    assert (rep["prefixes"], rep["suffixes"]) == (1, 1)
+    # 3 + 3 less the kept mods, never more than 3 new ones on top of the 3 kept
+    assert (rep["prefixes"], rep["suffixes"]) == (2, 2)
     best = rep["candidates"][0]
-    assert len(best["affixes"]) == 2
+    assert 1 <= len(best["affixes"]) <= 3
     for kept in rep["kept"]:
         assert kept in best["text"]
     # Cast Speed is already a kept (crafted) line: its group leaves the pool

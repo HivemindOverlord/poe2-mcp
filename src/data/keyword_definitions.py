@@ -104,6 +104,12 @@ class KeywordDefinitions:
             self._by_key[_norm(kid)] = kw
 
     @property
+    def terms(self) -> List[str]:
+        """The words players see, for suggestions."""
+        self._load()
+        return [kw["term"] for kw in self._by_id.values() if kw.get("term")]
+
+    @property
     def available(self) -> bool:
         self._load()
         return bool(self._by_id)

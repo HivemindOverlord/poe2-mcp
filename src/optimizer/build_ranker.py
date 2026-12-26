@@ -78,8 +78,35 @@ EXCLUDED_TYPES = frozenset(
         "Warcry",
         "Retaliation",
         "HasUsageCondition",
+        "DualWieldOnly",
     }
 )
+
+# Skills that cannot keep hitting one healthy boss, by effect id. The reason is
+# from the gem's own 1.0 description; no stat or skill type marks these.
+NOT_SUSTAINED: Dict[str, str] = {
+    "LightningWarpPlayer": "only explodes an enemy low enough on life to be Culled, and the "
+    "explosion damages the enemies around it",
+    "LivingBombPlayer": "one bomb at a time, and it explodes only after enough damage is dealt "
+    "to the enemy or it dies",
+    "SnapPlayer": "needs a Frozen, Shocked or Ignited enemy and consumes the ailment",
+    "WyvernDevourPlayer": "needs a Corpse or an enemy low enough on life to be Culled",
+    "DetonateDeadPlayer": "needs a Corpse",
+}
+
+
+def not_ranked_reason(spec: SkillSpec) -> Optional[str]:
+    """Why hit x uses per second is not this skill's boss damage, or None."""
+    if spec.effect_id in NOT_SUSTAINED:
+        return NOT_SUSTAINED[spec.effect_id]
+    excluded = sorted(spec.skill_types & EXCLUDED_TYPES)
+    if excluded:
+        return f"not a plain repeatable hit ({', '.join(excluded)})"
+    if spec.fake_hit:
+        return "its damage is burning, not hits"
+    if spec.kind == "attack" and not spec.weapon_classes:
+        return "its weapon type is not modelled (unarmed or shield skill)"
+    return None
 
 
 @dataclass
@@ -254,9 +281,7 @@ def candidate_skills(
         spec = resolve_skill(eid, gem_level)
         if spec is None or spec.kind not in kinds or spec.name in seen:
             continue
-        if spec.skill_types & EXCLUDED_TYPES:
-            continue
-        if spec.kind == "attack" and not spec.weapon_classes:
+        if not_ranked_reason(spec):
             continue
         if (meta.get("tier") or 0) < 1:
             continue
@@ -279,8 +304,20 @@ def rank_builds(
     """Top builds by sustained single-target hit DPS, with stated assumptions."""
     t0 = time.time()
     resist = enemy_resistance or {}
+    skipped: List[Dict[str, str]] = []
     if skills:
-        specs = [s for s in (resolve_skill(n, gem_level) for n in skills) if s]
+        specs = []
+        for name in skills:
+            spec = resolve_skill(name, gem_level)
+            reason = not_ranked_reason(spec) if spec else "no player skill with a hit has this name"
+            if reason:
+                skipped.append({"skill": spec.name if spec else str(name), "reason": reason})
+            elif spec.kind in kinds:
+                specs.append(spec)
+            else:
+                skipped.append(
+                    {"skill": spec.name, "reason": f"left out by kinds ({', '.join(kinds)})"}
+                )
     else:
         specs = candidate_skills(kinds, gem_level)
 
@@ -340,6 +377,7 @@ def rank_builds(
             {"skill": s.name, "kind": s.kind, "dps": round(d, 1)} for d, s in screened[:30]
         ],
         "skills_considered": len(specs),
+        "skipped": skipped,
         "seconds": round(time.time() - t0, 1),
         "assumptions": ASSUMPTIONS,
     }
@@ -366,6 +404,9 @@ ASSUMPTIONS: List[str] = [
     " Empowerment, Chronomancer Now and Again). Granted skills and charge/stack effects do not.",
     "Skills: main hit only (first statSet); cooldown, channelled, triggered, minion, totem"
     " and persistent skills are not ranked.",
+    "Also not ranked, because one healthy boss cannot be hit with them repeatedly: "
+    + "; ".join(f"{k.replace('Player', '')} ({v})" for k, v in NOT_SUSTAINED.items())
+    + ".",
 ]
 
 

@@ -46,6 +46,7 @@ share/python-wheels/
 MANIFEST
 
 # Virtual Environments
+.packages/
 venv/
 env/
 ENV/
@@ -341,6 +342,7 @@ scripts/extract_*.py
 !scripts/extract_balance_tables_v1.py
 !scripts/extract_uniques_data.py
 !scripts/extract_base_items_v1.py
+!scripts/extract_base_item_details_v1.py
 !scripts/extract_keyword_popups_v1.py
 !scripts/extract_resistance_penalty_v1.py
 # 1.0 extraction pipeline (reproducibility: these regenerate data/game/*)
@@ -348,6 +350,7 @@ scripts/extract_*.py
 !scripts/extract_fresh_gamedata.py
 !scripts/extract_gameconstants_v1.py
 !scripts/extract_gems_datc64_v3.py
+!scripts/extract_mod_rules_v1.py
 !scripts/extract_mod_spawn_tags.py
 !scripts/extract_mods_datc64_v2.py
 !scripts/extract_passive_tree_v2.py
@@ -356,6 +359,7 @@ scripts/extract_*.py
 !scripts/extract_skill_gems_v2.py
 !scripts/extract_stat_descriptions.py
 !scripts/extract_stats_v2.py
+!scripts/extract_support_rules_v1.py
 scripts/generate_*.py
 scripts/improve_*.py
 scripts/test_*.py
@@ -395,3 +399,9 @@ data/extracted_0_5_backup/
 # PoB import-code lists contain player character names: never commit them
 docs/PoE2LaunchConquerorsOfWraeclastListOfImportCodesForPoB.txt
 docs/*ImportCodes*.txt
+
+# Installed by the game-data download (src/data/data_distributor.py)
+data/version.json
+data/complete_models/passive_tree_complete.json
+poe2-data.zip
+.bundle-*/

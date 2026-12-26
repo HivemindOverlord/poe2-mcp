@@ -242,14 +242,14 @@ MAJOR CHANGES from PoE1:
         self.mechanics["chaos_damage"] = MechanicExplanation(
             name="Chaos Damage",
             category=MechanicCategory.DAMAGE,
-            short_description="The fifth damage type - mitigated only by Chaos Resistance, end of the conversion chain",
+            short_description="The fifth damage type - mitigated only by Chaos Resistance",
             detailed_explanation="""
 Chaos damage is one of the five damage types in Path of Exile 2 (physical, fire,
 cold, lightning, chaos). It is mitigated by Chaos Resistance only - armor and
 elemental resistances do nothing against it.
 
-Chaos damage sits at the END of the damage conversion chain: other damage types
-can be converted TO chaos, but chaos can never be converted to anything else.
+Like any other type, chaos damage can be converted to or from another type
+(see 'damage_conversion').
 
 Chaos is the damage type of poison (the ailment deals chaos DoT regardless of
 what damage applied it) and of chaos-DoT skills like Essence Drain. Chaos DoT
@@ -261,9 +261,8 @@ chaos-damage amplification tool (see the 'wither' mechanic).
             how_it_works="""
 1. Chaos damage from hits is reduced by the target's Chaos Resistance
 2. Players have heavily negative chaos resistance by default in PoE2 unless geared
-3. Chaos cannot be converted to other damage types (end of chain)
-4. Poison deals chaos damage over time and bypasses Energy Shield
-5. Withered stacks amplify chaos damage taken by the target
+3. Poison deals chaos damage over time and bypasses Energy Shield
+4. Withered stacks amplify chaos damage taken by the target
 """,
             calculation_formula="""
 Chaos Damage Taken = Chaos Damage x (1 - Chaos Resistance / 100)
@@ -275,13 +274,12 @@ Chaos Damage Taken = Chaos Damage x (1 - Chaos Resistance / 100)
             ],
             common_questions={
                 "Does chaos damage bypass Energy Shield?": "Chaos DoT from poison bypasses ES and damages life directly. For chaos HITS, check the in-game tooltip - the ES interaction is balance-sensitive and patch-dependent.",
-                "Can I convert chaos damage to fire?": "No. Chaos is the end of the conversion chain - it cannot be converted to anything else.",
+                "Can I convert chaos damage to fire?": "Yes, if you have a modifier that does it. PoE2 has no fixed conversion order.",
                 "What amplifies chaos damage?": "Withered stacks (increased chaos damage taken), curses like Despair, and reducing enemy chaos resistance.",
             },
             related_mechanics=["wither", "poison", "damage_conversion", "resistances"],
             important_notes=[
                 "Mitigated ONLY by chaos resistance - armor does nothing",
-                "End of the conversion chain - cannot be converted away",
                 "Withered is the primary chaos-damage amplifier (see 'wither')",
                 "Query stat_ids like 'chaos_damage_+%' for canonical game text",
             ],
@@ -886,13 +884,16 @@ The only exception: Boss skills with a RED FLASH cannot be evaded.
 6. Uses entropy system - not pure RNG
 """,
             calculation_formula="""
-Evade Chance = Based on (Your Evasion / Enemy Accuracy)
-Higher monster level = higher accuracy needed to evade
+Evade Chance = 0.95 x Evasion / (Evasion + 4 x Monster Accuracy)
+Limited to 95% (gameconstants DefaultMaxEvadeChancePercent)
 
-The exact formula hasn't been fully published, but:
-- Significantly more evasion than monster accuracy = high evade chance
-- Equal evasion to accuracy = roughly 50% evade
-- Less evasion than accuracy = low evade chance
+SOURCE: per PoB src/Modules/CalcDefence.lua, commit 76a451c47
+(calcs.monsterHitChance). The game files do not ship the formula.
+
+- Evasion equal to monster accuracy: 19% evade
+- Evasion 4 times monster accuracy: 47.5% evade
+- Evasion 10 times monster accuracy: 68% evade
+- Higher level monsters have more accuracy, so the same Evasion evades less
 
 CANNOT EVADE: Boss skills with red flash indicator
 """,
@@ -1108,7 +1109,10 @@ and modifiers. Dual wielding grants no block: the game states it confers no
 passive benefits. Blocking skills (raising a shield, Parry) block regardless
 of Chance to Block.
 
-NOT VERIFIED against 1.0 data: the 50% cap and the area-damage rule below.
+The 50% default maximum and the 90% limit are per PoB (src/Modules/CalcSetup.lua and
+Data.lua, commit 76a451c47).
+
+NOT VERIFIED against 1.0 data: the area-damage rule below.
 
 NOTE: Glancing Blows in PoE2 works DIFFERENTLY than PoE1. It now affects
 Evade/Deflect mechanics, not Block.
@@ -1116,14 +1120,14 @@ Evade/Deflect mechanics, not Block.
             how_it_works="""
 1. Shields provide Chance to Block (value depends on the base type)
 2. Dual wielding provides no block chance
-3. Block is capped at 50% maximum (not verified against 1.0 data)
+3. Maximum Block chance is 50% by default; modifiers can raise it, up to 90% (per PoB)
 4. Successful block = zero damage taken, but you still take the Stun
 5. Cannot block while Stunned or Frozen; red-glow boss skills are unblockable
 6. Does NOT work against area damage by default (not verified against 1.0 data)
 """,
             calculation_formula="""
-Block Chance = Shield base block + modifiers
-Capped at 50%
+Block Chance = (Shield block + added Block chance) x (1 + increased Block chance / 100)
+Maximum = 50% + modifiers to maximum Block chance, never above 90%   (per PoB)
 
 On successful block:
 - Take 0 damage from the hit
@@ -1134,13 +1138,13 @@ NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
 - Makes Deflect chance Lucky
 """,
             examples=[
-                "50% block cap - solid defense layer",
+                "25% shield block with 60% increased Block chance = 40% block",
                 "Shields provide base block chance, set per base type",
                 "Blocked hits still stun",
                 "Glancing Blows in PoE2 affects Evade/Deflect, not Block",
             ],
             common_questions={
-                "What's the block cap?": "50% maximum block chance.",
+                "What's the block cap?": "50% by default. Modifiers to maximum Block chance raise it, up to 90% (per PoB).",
                 "Can I block spells?": "Yes, if you have spell block chance from sources like shields or passives.",
                 "Does block work against area damage?": "Not by default. Some items/passives add this.",
                 "What is Glancing Blows in PoE2?": "In PoE2, Glancing Blows makes Evade Unlucky and Deflect Lucky. It no longer affects block.",
@@ -1148,7 +1152,7 @@ NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
             },
             related_mechanics=["armor", "evasion", "deflect", "spell_block"],
             important_notes=[
-                "50% cap on block chance",
+                "50% default maximum Block chance; modifiers can raise it to 90% at most (per PoB)",
                 "Successful block = 0 damage, but Stun still applies",
                 "Does NOT work against area by default",
                 "Dual wielding grants no block chance in 1.0",
@@ -1402,10 +1406,10 @@ Recovery Duration = 1 second (base, modifiable by 'leech faster/slower')
 Recovery Per Second = Leech_Amount / Recovery_Duration
 
 Example:
-- 5% physical leech, 2000 damage hit, monster has 30% leech resistance
+- 5% physical leech, 2000 damage hit, level 80 monster (92% leech resistance)
 - Base leech = 2000 × 0.05 = 100 life
-- Effective leech = 100 × (1 - 0.30) = 70 life
-- Recovery = 70 life over 1 second = 70 life/sec per instance
+- Effective leech = 100 x (1 - 0.92) = 8 life
+- Recovery = 8 life over 1 second = 8 life/sec
 
 Hits above 40,000 damage count as 40,000 for the leech amount.
 Only one Life Leech instance recovers at a time, so hit rate does not stack
@@ -4084,11 +4088,13 @@ CHANGES from PoE1:
 Accuracy is the stat that determines whether your attacks hit enemies. In PoE2,
 accuracy is checked against the target's evasion rating to determine hit chance.
 
-The formula is: Hit Chance = Accuracy / (Accuracy + Evasion/4)
+The formula for your attacks is:
+Hit Chance = 1.25 x Accuracy / (Accuracy + 0.3 x Evasion)
 
-NOT VERIFIED against 1.0 data: the formula above and the 5%-100% clamp are
-hand-authored. The in-game definition only says Accuracy "is checked against the
-target's Evasion to determine that chance".
+SOURCE: the formula and the 5%-100% limits are per PoB src/Modules/CalcDefence.lua, commit 76a451c47
+(calcs.hitChance). The game files do not ship them: the in-game definition only
+says Accuracy "is checked against the target's Evasion to determine that chance".
+Monsters attacking you use a different formula: see "evasion".
 
 DISTANCE PENALTY (keywordpopups.datc64, 1.0): player Attacks incur an Accuracy
 penalty based on distance to the target: none within 2 metres, up to 90% less
@@ -4102,7 +4108,7 @@ Resolute Technique (1.0 passive tree): "Accuracy Rating is Doubled" and
 """,
             how_it_works="""
 1. When you attack, the game calculates your hit chance
-2. Formula: Hit Chance = Accuracy / (Accuracy + Evasion/4)
+2. Formula: Hit Chance = 1.25 x Accuracy / (Accuracy + 0.3 x Evasion)
 3. Hit chance is clamped between 5% and 100%
 4. If the roll succeeds, your attack hits
 5. If the roll fails, the attack misses completely (no damage, no effects)
@@ -4119,27 +4125,27 @@ ACCURACY SOURCES:
 - Support gems and auras (like Precision)
 """,
             calculation_formula="""
-Hit Chance = Accuracy / (Accuracy + Evasion/4)
+Hit Chance = 1.25 x Accuracy / (Accuracy + 0.3 x Evasion)   (per PoB)
 Clamped to range [5%, 100%]
 
 Example calculations:
-- 1000 accuracy vs 1000 evasion: 1000 / (1000 + 250) = 80% hit chance
-- 2000 accuracy vs 2000 evasion: 2000 / (2000 + 500) = 80% hit chance
-- 500 accuracy vs 2000 evasion: 500 / (500 + 500) = 50% hit chance
-- 4000 accuracy vs 1000 evasion: 4000 / (4000 + 250) = 94% hit chance
+- 1000 accuracy vs 1000 evasion: 1250 / (1000 + 300) = 96% hit chance
+- 2000 accuracy vs 5000 evasion: 2500 / (2000 + 1500) = 71% hit chance
+- 500 accuracy vs 2000 evasion: 625 / (500 + 600) = 57% hit chance
+- 4000 accuracy vs 1000 evasion: above 100%, so 100% hit chance
 
 To achieve specific hit chances vs enemy evasion E:
-- 80% hit: Need Accuracy = E (4:1 ratio to evasion/4)
-- 90% hit: Need Accuracy = 2.25 x E
-- 95% hit: Need Accuracy = 4.75 x E
-- 100% hit: Need Accuracy = infinity under this formula
+- 80% hit: Need Accuracy = 0.53 x E
+- 90% hit: Need Accuracy = 0.77 x E
+- 95% hit: Need Accuracy = 0.95 x E
+- 100% hit: Need Accuracy = 1.2 x E
 
 Dexterity bonus:
 - Every 1 Dexterity = +2 Accuracy
 - 100 DEX = +200 Accuracy
 """,
             examples=[
-                "1000 accuracy vs 1000 evasion = 80% hit chance",
+                "1000 accuracy vs 1000 evasion = 96% hit chance",
                 "Resolute Technique doubles Accuracy Rating but you never deal Critical Hits",
                 "Dexterity gives +2 accuracy per point",
                 "Precision aura grants flat accuracy to you and allies",
@@ -4155,7 +4161,7 @@ Dexterity bonus:
             },
             related_mechanics=["evasion", "crit", "resolute_technique", "dexterity"],
             important_notes=[
-                "Formula and 5%-100% clamp are hand-authored, not verified against 1.0 data",
+                "Formula and 5%-100% limits are per PoB; the game files do not ship them",
                 "Distance penalty: none within 2m, up to 90% less Accuracy beyond 9m (keywordpopups.datc64, 1.0)",
                 "Only affects ATTACKS, not spells",
                 "Dexterity grants +2 accuracy per point",
@@ -4164,8 +4170,7 @@ Dexterity bonus:
             ],
             changed_from_poe1="""
 CHANGES from PoE1:
-- Core formula similar but values may differ
-- PoE2 enemies may have different evasion scaling
+- Different formula, and monsters attacking you use another one (see "evasion")
 - Resolute Technique now doubles Accuracy Rating instead of making hits unevadable
 - Player Attacks have a distance-based Accuracy penalty
 - Accuracy remains attack-only (spells still always hit)
@@ -4393,95 +4398,42 @@ CHANGES from PoE1:
         self.mechanics["damage_conversion"] = MechanicExplanation(
             name="Damage Conversion",
             category=MechanicCategory.DAMAGE,
-            short_description="Converting damage types - Physical > Lightning > Cold > Fire > Chaos chain",
+            short_description="Turning one damage type into another; the result scales only with the new type",
             detailed_explanation="""
-Damage conversion changes damage from one type to another BEFORE it hits the enemy.
-This is extremely powerful because converted damage benefits from modifiers to BOTH
-the original type AND the final type.
+In-game definition (keywordpopups.datc64, 1.0): "Damage can be converted from one
+type to another. This causes it to deal the new damage type, scale with modifiers
+to the new damage type, and no longer scale with modifiers to the old damage type.
+... Conversion is a two step process. Conversion inherent to Skills occurs first,
+then Conversion from all other sources. Damage over time cannot be converted."
 
-CONVERSION CHAIN (one-way only):
-Physical -> Lightning -> Cold -> Fire -> Chaos
-
-You can ONLY convert forward in this chain. You cannot convert Fire back to Cold,
-or Chaos to anything else.
-
-KEY CONCEPTS:
-- Conversion happens BEFORE damage is dealt
-- Converted damage gains bonuses from both types
-- Over 100% conversion is normalized (proportionally reduced)
-- "Added as" is different from conversion (creates extra damage)
+Any type can be converted to any other. There is no fixed order as in PoE1: the
+game's own example converts Fire to Lightning.
 """,
             how_it_works="""
-1. Start with base damage of a type
-2. Apply conversion effects (changes damage type)
-3. Converted damage benefits from BOTH type modifiers
-4. Deal final damage of the converted type
+1. Start with base damage, including added damage
+2. Apply the conversion built into the skill
+3. Apply conversion from everything else to the result
+4. Add 'gained as extra' damage; it leaves the original damage unchanged
+5. Apply each type's own 'increased' and 'more' modifiers
 
-CONVERSION CHAIN:
-Physical -> Lightning -> Cold -> Fire -> Chaos
-- Can skip steps (Physical -> Fire directly is valid)
-- Cannot go backwards (Fire -> Cold is impossible)
-- Chaos is the end - cannot convert chaos to anything
-
-OVER 100% CONVERSION:
-- If total conversion exceeds 100%, it's normalized
-- Example: 60% Phys to Fire + 60% Phys to Cold = 120% total
-- Normalized: 60/120 = 50% each, so 50% Fire + 50% Cold
-
-"ADDED AS" VS CONVERSION:
-- Conversion: Changes damage type (doesn't increase total base)
-- "Added as": Creates EXTRA damage of another type
-- Example: "Gain 20% of Physical as Extra Fire"
-  - 100 physical stays 100 physical
-  - PLUS 20 extra fire damage = 120 total
-
-DOUBLE-DIPPING (how it benefits you):
-- 100 physical damage, 50% increased physical, 50% increased fire
-- Convert 100% physical to fire
-- Physical bonus applies first: 100 x 1.5 = 150
-- Fire bonus applies to converted: 150 x 1.5 = 225 final fire damage
-- Without conversion, only physical bonus = 150 damage
+If conversions from one type add up to more than 100% within a step, they are
+scaled down: 60% to Fire + 60% to Cold becomes 50% each.
 """,
             calculation_formula="""
-CONVERSION ORDER:
-1. Base damage of original type
-2. Apply "added as extra" (creates additional damage)
-3. Apply conversion (changes damage type, normalized if >100%)
-4. Apply damage modifiers to each damage type
-
-Example - Full Physical to Fire conversion:
-- 100 base physical damage
-- 50% increased physical damage
-- 50% increased fire damage
-- 100% physical converted to fire
-
-Step 1: Physical damage = 100 x (1 + 0.5) = 150 (from phys bonus)
-Step 2: Converted to fire = 150 fire damage
-Step 3: Fire bonus applies = 150 x (1 + 0.5) = 225 final fire damage
-
-Over 100% Normalization Example:
-- 70% phys to lightning + 50% phys to cold = 120% total
-- Lightning: 70/120 = 58.3% of physical -> lightning
-- Cold: 50/120 = 41.7% of physical -> cold
-- 100 physical = 58.3 lightning + 41.7 cold
-
-"Added As" Example:
-- 100 physical, 30% of physical added as fire
-- Result: 100 physical + 30 fire = 130 total damage (two types)
+100 physical, 50% converted to cold, 50% increased Physical, 100% increased Cold:
+Physical: 50 x 1.5 = 75
+Cold:     50 x 2.0 = 100 (the Physical bonus does not apply)
+Total:    175
 """,
             examples=[
-                "100% phys to lightning + 100% lightning to cold = all cold",
-                "Avatar of Fire converts 50% of all damage to fire",
-                "Hatred adds cold damage based on physical (added as, not conversion)",
-                "Winter Spirit notable: 40% physical converted to cold",
-                "Cannot convert chaos damage to anything - it's the end of chain",
+                "100% Fire converted to Cold: Cold modifiers apply, Fire modifiers do not",
+                "Gain 20% of Physical as Extra Fire: 100 physical stays, plus 20 fire",
             ],
             common_questions={
-                "Can I convert Fire to Cold?": "NO! Conversion only goes forward: Phys -> Light -> Cold -> Fire -> Chaos. Cannot reverse.",
-                "What happens with over 100% conversion?": "It's normalized proportionally. 60% to A + 60% to B becomes 50% each.",
-                "Does converted damage benefit from both types?": "YES! This is why conversion is powerful. Get double-dipping from both damage type modifiers.",
-                "What's the difference between 'converted to' and 'added as'?": "Conversion changes type (same total base). Added as creates extra damage (increases total).",
-                "Why can't I convert chaos damage?": "Chaos is the end of the chain. It cannot be converted to anything else by design.",
+                "Can I convert Fire to Cold?": "Yes, with a modifier that does it. Any type can become any other.",
+                "What happens with over 100% conversion?": "It is scaled down to 100%: 60% to A + 60% to B becomes 50% each.",
+                "Does converted damage benefit from both types?": "No. In PoE2 it only scales with modifiers to the new type.",
+                "What's the difference between 'converted to' and 'gained as extra'?": "Conversion changes the type of existing damage. 'Gained as extra' adds new damage.",
             },
             related_mechanics=[
                 "physical_damage",
@@ -4490,20 +4442,14 @@ Over 100% Normalization Example:
                 "added_damage",
             ],
             important_notes=[
-                "Chain: Physical -> Lightning -> Cold -> Fire -> Chaos",
-                "One-way only - cannot convert backwards",
-                "Over 100% conversion is normalized proportionally",
-                "Converted damage benefits from BOTH type modifiers",
-                "'Added as' creates extra damage, conversion changes type",
-                "Chaos cannot be converted to anything",
+                "Converted damage scales only with its new type",
+                "No fixed conversion order",
+                "Damage over time cannot be converted",
             ],
             changed_from_poe1="""
 CHANGES from PoE1:
-- Core conversion mechanics identical
-- Same conversion chain order
-- Same over 100% normalization rules
-- Some specific conversion sources may differ
-- Double-dipping mechanics similar
+- Converted damage no longer uses the old type's modifiers
+- Damage can be converted in any direction
 """,
         )
 

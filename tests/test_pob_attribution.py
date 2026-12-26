@@ -409,7 +409,7 @@ def test_resolve_main_group_follows_live_skill_name():
     idx, warning = attribution.resolve_main_group(prof, "Test Strike")
     assert idx == 2 and "XML group 2" in warning
     idx, warning = attribution.resolve_main_group(prof, "Support-Granted Explosion")
-    assert idx == 1 and "not a gem" in warning
+    assert idx == 1 and "created by another gem" in warning
 
 
 # ---------------------------------------------------------------------------

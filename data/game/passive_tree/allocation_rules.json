@@ -1,0 +1,2520 @@
+{
+  "metadata": {
+    "source": "passiveskills.datc64 ConstraintNode @327, AscendancyUnlock @343, IsOnlyImage @84",
+    "unlocks": "Every node in `requires` must be allocated first",
+    "image_only": "Mastery art: linked on the tree but never allocatable",
+    "patch_version": "1.0"
+  },
+  "unlocks": {
+    "479": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "483": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "761": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "829": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "1628": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "1887": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "2024": {
+      "requires": [
+        {
+          "node_id": 10451,
+          "name": "Teachings of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "2349": {
+      "requires": [
+        {
+          "node_id": 20051,
+          "name": "Brinerot"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "2733": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "3281": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "3544": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "3681": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "3896": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "4621": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "4663": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "4681": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "4873": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "5252": {
+      "requires": [
+        {
+          "node_id": 20051,
+          "name": "Brinerot"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "6088": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "6100": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "6874": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "6999": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "7066": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "7258": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "7553": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "8107": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "8248": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "8423": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "8693": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "8723": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "9029": {
+      "requires": [
+        {
+          "node_id": 20051,
+          "name": "Brinerot"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "9212": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "9414": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "9554": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "10451": {
+      "requires": [
+        {
+          "node_id": 20677,
+          "name": "Oath of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "10636": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "10713": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11160": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11428": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11464": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11580": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11666": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11861": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "11984": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "12080": {
+      "requires": [
+        {
+          "node_id": 20677,
+          "name": "Oath of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "12601": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "12610": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "12683": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "12940": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "13108": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "13228": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "13468": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "13691": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "13950": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "14432": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "14980": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "15141": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "15234": {
+      "requires": [
+        {
+          "node_id": 19007,
+          "name": "Redblade"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "15479": {
+      "requires": [
+        {
+          "node_id": 19007,
+          "name": "Redblade"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "15580": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "15672": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "15842": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "16332": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "16615": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "16947": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "17059": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "17587": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "17729": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "17894": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "18081": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "18353": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "18441": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "18713": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "18972": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "19162": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "19953": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "19966": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "20391": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "20445": {
+      "requires": [
+        {
+          "node_id": 10451,
+          "name": "Teachings of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "20496": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "20637": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "20963": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "21218": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "21374": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "21549": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "21809": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "22133": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "22221": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "22247": {
+      "requires": [
+        {
+          "node_id": 8827,
+          "name": "Readied Recovery"
+        },
+        {
+          "node_id": 6475,
+          "name": "Vial of Blood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "23436": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "23708": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "23932": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "24929": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "24993": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "25058": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "25226": {
+      "requires": [
+        {
+          "node_id": 20677,
+          "name": "Oath of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "25337": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "25570": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "25678": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "26228": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "26300": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "26959": {
+      "requires": [
+        {
+          "node_id": 19993,
+          "name": "Mutewind"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "27096": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "27405": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "27512": {
+      "requires": [
+        {
+          "node_id": 28272,
+          "name": "Autumn Forest"
+        },
+        {
+          "node_id": 1594,
+          "name": "Spring Forest"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "27572": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "28201": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "28223": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "28254": {
+      "requires": [
+        {
+          "node_id": 41401,
+          "name": "Vivid Stampede"
+        },
+        {
+          "node_id": 62743,
+          "name": "Wild Protector"
+        },
+        {
+          "node_id": 46070,
+          "name": "Primal Bounty"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "28489": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "28770": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "29066": {
+      "requires": [
+        {
+          "node_id": 19007,
+          "name": "Redblade"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "29126": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "29197": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "29663": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "29985": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "30781": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "31554": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "31757": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "32768": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "33203": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "33423": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "34143": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "34181": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "34490": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "34769": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "34940": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "34990": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "35393": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "35720": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "35745": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "35965": {
+      "requires": [
+        {
+          "node_id": 10451,
+          "name": "Teachings of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "35980": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "36025": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "36197": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "36408": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "37694": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "37778": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "37888": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "38214": {
+      "requires": [
+        {
+          "node_id": 19993,
+          "name": "Mutewind"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "38474": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "38697": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "39102": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "39857": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "40171": {
+      "requires": [
+        {
+          "node_id": 20677,
+          "name": "Oath of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "40511": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "40578": {
+      "requires": [
+        {
+          "node_id": 19993,
+          "name": "Mutewind"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "42078": {
+      "requires": [
+        {
+          "node_id": 59657,
+          "name": "First Teachings of the Keeper"
+        },
+        {
+          "node_id": 49356,
+          "name": "First Principle of the Hollow"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "42762": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "43324": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "43385": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "43486": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "43721": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "44309": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "44452": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "44485": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "44560": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "45226": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "45400": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "45422": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "46069": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "47633": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "48079": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "48160": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "48549": {
+      "requires": [
+        {
+          "node_id": 24344,
+          "name": "Viridi's Will"
+        },
+        {
+          "node_id": 29530,
+          "name": "Solaris' Wrath"
+        },
+        {
+          "node_id": 53835,
+          "name": "Lunaris' Despair"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "48761": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "48828": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "48935": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "49153": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "49258": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "49543": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "49769": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "49819": {
+      "requires": [
+        {
+          "node_id": 10451,
+          "name": "Teachings of the Brotherhood"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "49929": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "50142": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "50184": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "50908": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "51454": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "51618": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "51850": {
+      "requires": [
+        {
+          "node_id": 50239,
+          "name": "Mutewind Agility"
+        },
+        {
+          "node_id": 9535,
+          "name": "Brinerot Ferocity"
+        },
+        {
+          "node_id": 61309,
+          "name": "Redblade Discipline"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "52115": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "52449": {
+      "requires": [
+        {
+          "node_id": 19007,
+          "name": "Redblade"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "52993": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "53910": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "54289": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "54297": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "54380": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "54987": {
+      "requires": [
+        {
+          "node_id": 19993,
+          "name": "Mutewind"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "55033": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "55483": {
+      "requires": [
+        {
+          "node_id": 23537,
+          "name": "Champion of Theopolis"
+        },
+        {
+          "node_id": 43370,
+          "name": "Champion of Sarn"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "55897": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "56090": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "56174": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "56320": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "56466": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "56890": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "57002": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "57079": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "57202": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "57386": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "57596": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "58058": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "58197": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "58368": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "59039": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "59136": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "59908": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "60014": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "60267": {
+      "requires": [
+        {
+          "node_id": 19195,
+          "name": "Grounded Chalice"
+        },
+        {
+          "node_id": 4914,
+          "name": "Deep Chalice"
+        },
+        {
+          "node_id": 56156,
+          "name": "Tempered Chalice"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "60708": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "61113": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "61367": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "61471": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "61811": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "61974": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "61977": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "62321": {
+      "requires": [
+        {
+          "node_id": 20051,
+          "name": "Brinerot"
+        }
+      ],
+      "ascendancy": ""
+    },
+    "62378": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "63170": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "63243": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "63772": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "64083": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "64139": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "64239": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    },
+    "65192": {
+      "requires": [
+        {
+          "node_id": 5571,
+          "name": "The Unseen Path"
+        }
+      ],
+      "ascendancy": "Oracle"
+    }
+  },
+  "image_only": [
+    240,
+    259,
+    292,
+    347,
+    857,
+    1121,
+    1205,
+    1215,
+    1220,
+    1416,
+    1477,
+    1514,
+    1825,
+    1922,
+    2074,
+    2097,
+    2102,
+    2350,
+    2461,
+    2733,
+    2841,
+    2946,
+    2978,
+    3042,
+    3471,
+    4139,
+    4492,
+    4663,
+    4788,
+    4853,
+    4956,
+    5348,
+    5374,
+    5407,
+    5681,
+    5726,
+    5826,
+    6161,
+    6338,
+    6502,
+    6570,
+    6588,
+    6912,
+    6988,
+    7023,
+    7333,
+    7488,
+    7949,
+    8154,
+    8460,
+    8556,
+    8606,
+    8629,
+    8732,
+    8785,
+    8872,
+    9040,
+    9083,
+    9212,
+    9221,
+    9393,
+    9458,
+    9698,
+    10058,
+    10162,
+    10245,
+    10429,
+    10495,
+    10729,
+    10738,
+    10841,
+    11014,
+    11032,
+    11505,
+    11596,
+    11785,
+    12005,
+    12125,
+    12169,
+    12382,
+    12518,
+    12786,
+    13387,
+    13691,
+    13857,
+    13862,
+    13882,
+    14113,
+    14272,
+    14505,
+    14601,
+    14832,
+    14923,
+    14980,
+    15270,
+    15842,
+    15984,
+    16088,
+    16114,
+    16123,
+    16647,
+    17216,
+    17283,
+    17380,
+    17411,
+    17587,
+    17745,
+    17906,
+    18121,
+    18218,
+    18713,
+    18917,
+    19074,
+    19542,
+    19749,
+    19750,
+    19764,
+    19846,
+    20015,
+    20119,
+    20140,
+    20199,
+    20390,
+    20637,
+    20641,
+    20675,
+    20736,
+    20744,
+    20758,
+    20894,
+    21127,
+    21324,
+    21374,
+    21397,
+    22959,
+    23013,
+    23094,
+    23105,
+    23186,
+    23737,
+    23879,
+    24129,
+    24224,
+    24299,
+    24481,
+    24551,
+    24855,
+    24888,
+    24889,
+    24929,
+    24948,
+    25011,
+    25029,
+    25031,
+    25186,
+    25281,
+    25446,
+    25528,
+    25793,
+    25857,
+    25934,
+    26148,
+    26473,
+    26608,
+    26697,
+    26895,
+    27234,
+    27274,
+    27307,
+    27492,
+    27603,
+    27733,
+    28096,
+    28476,
+    28623,
+    28638,
+    28680,
+    28718,
+    28735,
+    28862,
+    28863,
+    28903,
+    29065,
+    29370,
+    29663,
+    29797,
+    29993,
+    30077,
+    30088,
+    30393,
+    30459,
+    30553,
+    30663,
+    31039,
+    31284,
+    31291,
+    31292,
+    31757,
+    31779,
+    32040,
+    32096,
+    32241,
+    32274,
+    32278,
+    32323,
+    32509,
+    32523,
+    32777,
+    32877,
+    33221,
+    33244,
+    33514,
+    33590,
+    33604,
+    33618,
+    33904,
+    33980,
+    34084,
+    34317,
+    34366,
+    34401,
+    34443,
+    34487,
+    34552,
+    34782,
+    34927,
+    34984,
+    35085,
+    35118,
+    35156,
+    35492,
+    35859,
+    35977,
+    35980,
+    36071,
+    36495,
+    36759,
+    37434,
+    37532,
+    37616,
+    37641,
+    37795,
+    37971,
+    38235,
+    38320,
+    38358,
+    38377,
+    38415,
+    38430,
+    38474,
+    38568,
+    38579,
+    38679,
+    38745,
+    38921,
+    39116,
+    39155,
+    39416,
+    40196,
+    40271,
+    40395,
+    40550,
+    40620,
+    40626,
+    41016,
+    41062,
+    41163,
+    41180,
+    41225,
+    41298,
+    41415,
+    41522,
+    41821,
+    42205,
+    42361,
+    42533,
+    42593,
+    42604,
+    42737,
+    42802,
+    43142,
+    43283,
+    43471,
+    43579,
+    43601,
+    43647,
+    43818,
+    44074,
+    44179,
+    44298,
+    44316,
+    44359,
+    44423,
+    44540,
+    44608,
+    44612,
+    44685,
+    44850,
+    44875,
+    44948,
+    45019,
+    45576,
+    46051,
+    46343,
+    46385,
+    46421,
+    46561,
+    46665,
+    46761,
+    47173,
+    47212,
+    47242,
+    47469,
+    47517,
+    47606,
+    48007,
+    48267,
+    48290,
+    48505,
+    48508,
+    48544,
+    48660,
+    48717,
+    48761,
+    48859,
+    49111,
+    49259,
+    49376,
+    49391,
+    49633,
+    49820,
+    50146,
+    50177,
+    50290,
+    50383,
+    50403,
+    50540,
+    50616,
+    50757,
+    50767,
+    50877,
+    51210,
+    51454,
+    51485,
+    51708,
+    51812,
+    51974,
+    52003,
+    52038,
+    52060,
+    52220,
+    52445,
+    52462,
+    52592,
+    52875,
+    53188,
+    53216,
+    53533,
+    53696,
+    54100,
+    54198,
+    54340,
+    54380,
+    54413,
+    54783,
+    54849,
+    54887,
+    55011,
+    55152,
+    55235,
+    55348,
+    55349,
+    55491,
+    55843,
+    56023,
+    56320,
+    56472,
+    56571,
+    56595,
+    56599,
+    56701,
+    56926,
+    56934,
+    57320,
+    57775,
+    57966,
+    58058,
+    58138,
+    58302,
+    58563,
+    58674,
+    58855,
+    58884,
+    59335,
+    59355,
+    59356,
+    59393,
+    59501,
+    59988,
+    60116,
+    60170,
+    60210,
+    60313,
+    60488,
+    60809,
+    60916,
+    61432,
+    61891,
+    61974,
+    61992,
+    62015,
+    62020,
+    62023,
+    62044,
+    62235,
+    62581,
+    62588,
+    62628,
+    62661,
+    62670,
+    62748,
+    62779,
+    62948,
+    63268,
+    63482,
+    63559,
+    63608,
+    63710,
+    64023,
+    64683,
+    64726,
+    65042,
+    65154,
+    65226,
+    65353
+  ]
+}

@@ -29,9 +29,10 @@ https://github.com/HivemindOverlord/poe2-mcp
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 logger = logging.getLogger(__name__)
 
@@ -47,8 +48,47 @@ ADDON_LOADER_MARKER = "Addons/init.lua"
 # This is stable across PoB versions.
 PATCH_ANCHOR = "self:ShowErrMsg(\"In 'Init': %s\", errMsg)"
 
+ADDON_FILES = (
+    "init.lua",
+    "MCPBridge/bridge.lua",
+    "MCPBridge/commands.lua",
+    "MCPBridge/config.lua",
+)
+
 # Copy of PoB's unpatched Launch.lua, kept next to it.
 LAUNCH_BACKUP_NAME = "Launch.lua.mcp_backup"
+
+
+# PoB names itself in Launch.lua; the PoE1 program has no "PoE2" in it.
+_APP_NAME = re.compile(r'^APP_NAME\s*=\s*"([^"]*)"', re.MULTILINE)
+
+
+def _read_lua(path: Path) -> str:
+    """File text with every byte kept: line endings, and bytes that are not UTF-8."""
+    return path.read_bytes().decode("utf-8", "surrogateescape")
+
+
+def _write_lua(path: Path, text: str) -> None:
+    path.write_bytes(text.encode("utf-8", "surrogateescape"))
+
+
+def normalize_pob_path(raw: Union[str, Path]) -> Path:
+    """The install root for what people paste: quoted, with ~, PoB's .exe, Launch.lua or src/."""
+    path = Path(str(raw).strip().strip("\"'")).expanduser()
+    if path.is_file():
+        path = path.parent
+    if path.name.lower() == "src" and (path / "Launch.lua").is_file():
+        path = path.parent
+    return path
+
+
+def _is_poe1(pob_path: Path) -> bool:
+    """True for the Path of Exile 1 program, which our addon does not support."""
+    try:
+        name = _APP_NAME.search(_read_lua(_launch_lua_path(pob_path)))
+    except OSError:
+        return False
+    return bool(name) and "PoE2" not in name.group(1)
 
 
 def _candidate_install_paths() -> List[Path]:
@@ -101,7 +141,7 @@ def _pob_layout(path: Path) -> Optional[str]:
 
 def _is_pob_root(path: Path) -> bool:
     """A PoB install root contains Launch.lua, in either supported layout."""
-    return _pob_layout(path) is not None
+    return _pob_layout(path) is not None and not _is_poe1(path)
 
 
 def _launch_lua_path(pob_path: Path, layout: Optional[str] = None) -> Path:
@@ -134,10 +174,10 @@ def find_pob_installation(extra_paths: Optional[List[Path]] = None) -> Optional[
 
     search: List[Path] = []
     if extra_paths:
-        search.extend(Path(p) for p in extra_paths)
+        search.extend(normalize_pob_path(p) for p in extra_paths)
     env_path = os.environ.get("POB_PATH") or os.environ.get("POE2_POB_PATH")
     if env_path:
-        search.append(Path(env_path))
+        search.append(normalize_pob_path(env_path))
     search.extend(_candidate_install_paths())
 
     for path in search:
@@ -168,6 +208,31 @@ def _bundled_addon_source() -> Optional[Path]:
     return None
 
 
+def outdated_addon_files(pob_path: Path, source_dir: Optional[Path] = None) -> List[str]:
+    """Deployed addon files that differ from the ones this server ships (line endings aside)."""
+    source_dir = source_dir or _bundled_addon_source()
+    if source_dir is None:
+        return []
+    addons = _addons_dir(pob_path)
+    old = []
+    for name in ADDON_FILES:
+        have, want = addons / name, Path(source_dir) / name
+        if have.is_file() and want.is_file():
+            if have.read_bytes().split() != want.read_bytes().split():
+                old.append(name)
+    return old
+
+
+def bundled_addon_version() -> Optional[str]:
+    """MCPConfig.VERSION of the addon this server ships."""
+    source_dir = _bundled_addon_source()
+    if source_dir is None:
+        return None
+    text = _read_lua(source_dir / "MCPBridge" / "config.lua")
+    found = re.search(r'^MCPConfig\.VERSION\s*=\s*"([^"]+)"', text, re.MULTILINE)
+    return found.group(1) if found else None
+
+
 def is_addon_installed(pob_path: Path) -> Dict[str, object]:
     """
     Report addon deployment state for a given PoB install.
@@ -179,12 +244,7 @@ def is_addon_installed(pob_path: Path) -> Dict[str, object]:
         missing: list[str]   — which expected files are absent
     """
     addons = _addons_dir(pob_path)
-    expected = [
-        addons / "init.lua",
-        addons / "MCPBridge" / "bridge.lua",
-        addons / "MCPBridge" / "commands.lua",
-        addons / "MCPBridge" / "config.lua",
-    ]
+    expected = [addons / name for name in ADDON_FILES]
     missing = [str(p) for p in expected if not p.is_file()]
     files_present = not missing
 
@@ -213,7 +273,7 @@ def _patch_launch_lua(launch: Path) -> str:
     Returns one of: "already_patched", "patched", "anchor_not_found".
     Caller is responsible for backups.
     """
-    text = launch.read_text(encoding="utf-8", errors="replace")
+    text = _read_lua(launch)
     if ADDON_LOADER_MARKER in text:
         return "already_patched"
 
@@ -234,7 +294,7 @@ def _patch_launch_lua(launch: Path) -> str:
     if lines and lines[insert_at - 1].endswith("\r\n"):
         newline = "\r\n"
     lines.insert(insert_at, ADDON_LOADER_LINE + newline)
-    launch.write_text("".join(lines), encoding="utf-8")
+    _write_lua(launch, "".join(lines))
     return "patched"
 
 
@@ -248,20 +308,18 @@ def _backup_and_patch_launch_lua(launch: Path) -> str:
     left a pre-update Launch.lua in the backup after every PoB update.
     """
     backup = launch.with_name(LAUNCH_BACKUP_NAME)
-    text = launch.read_text(encoding="utf-8", errors="replace")
-    if ADDON_LOADER_MARKER not in text:
+    if ADDON_LOADER_MARKER not in _read_lua(launch):
         shutil.copy2(launch, backup)
     return _patch_launch_lua(launch)
 
 
 def _strip_loader_line(launch: Path) -> bool:
     """Remove the addon loader line from Launch.lua. Returns True if one was removed."""
-    text = launch.read_text(encoding="utf-8", errors="replace")
-    lines = text.splitlines(keepends=True)
+    lines = _read_lua(launch).splitlines(keepends=True)
     kept = [ln for ln in lines if ADDON_LOADER_MARKER not in ln]
     if len(kept) == len(lines):
         return False
-    launch.write_text("".join(kept), encoding="utf-8")
+    _write_lua(launch, "".join(kept))
     return True
 
 
@@ -291,13 +349,19 @@ def install_addon(
             "message": "Path of Building installation not found. "
             "Set POB_PATH or pass pob_path explicitly.",
         }
-    pob_path = Path(pob_path)
+    pob_path = normalize_pob_path(pob_path)
     layout = _pob_layout(pob_path)
     if layout is None:
         return {
             "success": False,
             "message": f"Not a PoB install (no Launch.lua found, checked src/ and "
             f"root layouts): {pob_path}",
+        }
+    if _is_poe1(pob_path):
+        return {
+            "success": False,
+            "message": f"That is Path of Building for Path of Exile 1, nothing was changed: "
+            f"{pob_path}. The addon needs Path of Building (PoE2).",
         }
 
     if source_dir is None:
@@ -375,6 +439,8 @@ def uninstall_addon(pob_path: Optional[Path] = None) -> Dict[str, object]:
     if init_lua.exists():
         init_lua.unlink()
         removed.append(str(init_lua))
+    if addons_root.is_dir() and not any(addons_root.iterdir()):
+        addons_root.rmdir()
 
     # Strip only the loader line rather than restoring the backup: if PoB
     # updated since the backup was taken, restoring it would put an older
@@ -472,7 +538,9 @@ def get_bridge_status(
         "pob_installed": pob_path is not None,
         "pob_path": str(pob_path) if pob_path else None,
         "addon_installed": False,
+        "files_present": False,
         "launch_patched": False,
+        "outdated_files": [],
         "bridge_reachable": False,
         "ping": None,
     }
@@ -480,6 +548,11 @@ def get_bridge_status(
     if pob_path is not None:
         deploy = is_addon_installed(Path(pob_path))
         result["addon_installed"] = deploy["installed"]
+        result["files_present"] = deploy["files_present"]
+        try:
+            result["outdated_files"] = outdated_addon_files(Path(pob_path))
+        except OSError as e:
+            logger.warning("Could not compare addon files: %s", e)
         result["launch_patched"] = deploy["launch_patched"]
 
     # Probe the live bridge regardless of detected install (user may run a
