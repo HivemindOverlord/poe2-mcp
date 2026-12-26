@@ -201,6 +201,7 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
 
           {name, base_damage_min, base_damage_max, damage_effectiveness,
            base_crit_chance, base_cast_time, damage_types,
+           base_damage_by_type, cooldown,
            _v2_meta: {skill_id, statset_label, gem_level, source}}
 
         Returns None when:
@@ -232,6 +233,7 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
 
     labels = {n: ss.get("label") or f"Set {n}" for n, ss in enumerate(statsets, 1)}
     other_hits = []
+    base_damage_by_type = None
     game = get_base_damage(skill_id, gem_level)
     if game and game.hit:
         # Game-file base damage, all damage types of the hit summed.
@@ -242,6 +244,7 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
         # by the first one. skillTypes also lists types a skill can only gain
         # (Spark is tagged Cold) or deals elsewhere.
         damage_types = sorted(game.hit, key=lambda dtype: -sum(game.hit[dtype]))
+        base_damage_by_type = {dtype: (lo + hi) / 2 for dtype, (lo, hi) in game.hit.items()}
         other_hits = [
             {
                 "label": labels.get(n, f"Set {n}"),
@@ -265,13 +268,22 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
         damage_types = _derive_damage_types(record)
         damage_source = "data/game/skill_gems/skill_gems_v2.json (PoB oracle, first damage pair)"
 
-    # crit chance lives on the gem-level entry (record.levels[N].critChance)
+    skill_types = record.get("skillTypes") or []
+    stat_names = [
+        stat[0] if isinstance(stat, list) else stat
+        for ss in statsets
+        for stat in [*(ss.get("constantStats") or []), *(ss.get("stats") or [])]
+    ]
+
+    # crit chance and cooldown live on the gem-level entry (record.levels[N].critChance)
     base_crit_chance = 0.0
+    cooldown = 0.0
     record_levels = record.get("levels")
     if isinstance(record_levels, list) and record_levels:
         idx = max(0, min(level_idx, len(record_levels) - 1))
         lvl_entry = record_levels[idx]
         if isinstance(lvl_entry, dict):
+            cooldown = float(lvl_entry.get("cooldown") or 0)
             try:
                 base_crit_chance = float(lvl_entry.get("critChance", 0) or 0)
             except (ValueError, TypeError):
@@ -293,10 +305,15 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
         "base_crit_chance": base_crit_chance,
         "base_cast_time": base_cast_time,
         "damage_types": damage_types,
+        "base_damage_by_type": base_damage_by_type,
+        "cooldown": cooldown,
         "_v2_meta": {
             "skill_id": skill_id,
             "statset_label": statset_label,
             "other_hits": other_hits,
+            "is_channelled": "Channel" in skill_types,
+            "is_triggered": "Triggered" in skill_types,
+            "uses_corpse_life": any(str(s).startswith("corpse_explosion_") for s in stat_names),
             "gem_level": gem_level,
             "source": "data/game/skill_gems/skill_gems_v2.json",
             "damage_source": damage_source,

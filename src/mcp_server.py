@@ -1424,7 +1424,7 @@ class PoE2BuildOptimizerMCP:
                                     "Override spell base stats. Shape: "
                                     "{base_damage_min, base_damage_max, "
                                     "damage_effectiveness, base_crit_chance, "
-                                    "base_cast_time, damage_types (list)}."
+                                    "base_cast_time, damage_types (list), cooldown (seconds)}."
                                 ),
                             },
                             "increased_spell_damage": {
@@ -1452,6 +1452,13 @@ class PoE2BuildOptimizerMCP:
                                 "type": "number",
                                 "description": "Sum of all %increased cast speed. Default 0.",
                             },
+                            "increased_cooldown_recovery": {
+                                "type": "number",
+                                "description": (
+                                    "Sum of all %increased cooldown recovery rate, for spells "
+                                    "with a cooldown (e.g. Frost Wall). Default 0."
+                                ),
+                            },
                             "increased_crit_chance": {
                                 "type": "number",
                                 "description": "Sum of all %increased crit chance. Default 0.",
@@ -1469,11 +1476,14 @@ class PoE2BuildOptimizerMCP:
                             },
                             "max_mana": {
                                 "type": "number",
-                                "description": "Maximum mana pool (for Archmage). Default 0.",
+                                "description": "Maximum mana (for Archmage: +4% lightning per full 100). Default 0.",
                             },
                             "has_archmage": {
                                 "type": "boolean",
-                                "description": "Whether Archmage support is active. Default false.",
+                                "description": (
+                                    "Whether Archmage is active. No effect on channelled "
+                                    "spells. Default false."
+                                ),
                             },
                             "enemy": {
                                 "type": "object",
@@ -5092,6 +5102,7 @@ Consider:
             spell_name = (args.get("spell_name") or "").strip()
             spell_stats_override = args.get("spell_stats") or {}
             other_hits: list = []
+            v2_meta: dict = {}
             gem_level = int(args.get("gem_level") or 20)
 
             if spell_stats_override:
@@ -5105,6 +5116,7 @@ Consider:
                     base_crit_chance=float(spell_stats_override.get("base_crit_chance", 0)),
                     base_cast_time=float(spell_stats_override.get("base_cast_time", 1.0)),
                     damage_types=list(spell_stats_override.get("damage_types") or []),
+                    cooldown=float(spell_stats_override.get("cooldown", 0)),
                 )
                 spell_source = "caller-supplied spell_stats"
             elif spell_name:
@@ -5150,6 +5162,8 @@ Consider:
                         base_crit_chance=v2["base_crit_chance"],
                         base_cast_time=v2["base_cast_time"],
                         damage_types=v2["damage_types"],
+                        base_damage_by_type=v2["base_damage_by_type"],
+                        cooldown=v2["cooldown"],
                     )
                     spell_source = (
                         f"data/game/skill_gems/skill_gems_v2.json -> "
@@ -5174,6 +5188,7 @@ Consider:
             char_mods = CharacterModifiers(
                 increased_spell_damage=float(args.get("increased_spell_damage", 0)),
                 increased_cast_speed=float(args.get("increased_cast_speed", 0)),
+                increased_cooldown_recovery=float(args.get("increased_cooldown_recovery", 0)),
                 increased_crit_damage=float(args.get("increased_crit_damage", 0)),
                 more_multipliers=[float(m) for m in (args.get("more_multipliers") or [])],
                 added_fire=float(added.get("fire", 0)),
@@ -5184,7 +5199,8 @@ Consider:
                 added_crit_bonus=float(args.get("added_crit_bonus", 100)),
                 increased_crit_chance=float(args.get("increased_crit_chance", 0)),
                 maximum_mana=float(args.get("max_mana", 0)),
-                has_archmage=bool(args.get("has_archmage", False)),
+                has_archmage=bool(args.get("has_archmage", False))
+                and not v2_meta.get("is_channelled"),
             )
 
             # ---- Build enemy stats ----
@@ -5217,14 +5233,12 @@ Consider:
                         AilmentInput,
                         DoTCalculator,
                         SkillDoTInput,
-                        split_expected_hit_by_type,
                     )
                 except ImportError:
                     from src.calculator.dot_calculator import (
                         AilmentInput,
                         DoTCalculator,
                         SkillDoTInput,
-                        split_expected_hit_by_type,
                     )
 
                 dot_calc = DoTCalculator()
@@ -5238,19 +5252,7 @@ Consider:
                     for k, v_ in (dot_in.get("hit_damage_by_type") or {}).items()
                 }
                 if not hit_by_type:
-                    hit_by_type = split_expected_hit_by_type(
-                        expected_hit=float(breakdown.get("expected_hit", 0.0)),
-                        base_damage=float(breakdown.get("base_damage", 0.0)),
-                        primary_type=(spell.damage_types[0] if spell.damage_types else None),
-                        added_by_type={
-                            "fire": char_mods.added_fire,
-                            "cold": char_mods.added_cold,
-                            "lightning": char_mods.added_lightning,
-                            "chaos": char_mods.added_chaos,
-                            "physical": char_mods.added_physical,
-                        },
-                        damage_effectiveness=spell.damage_effectiveness,
-                    )
+                    hit_by_type = dict(breakdown.get("expected_hit_by_type") or {})
 
                 hits_per_second = float(result.get("casts_per_second", 0.0))
 
@@ -5351,6 +5353,31 @@ Consider:
                     lines.append(f"- Increased: ×{mults.get('increased', 1.0)}")
                     lines.append(f"- More (multiplicative): ×{mults.get('more', 1.0)}")
                     lines.append(f"- Crit: ×{mults.get('crit', 1.0)}")
+                lines.append("")
+
+            notes = []
+            if result.get("cooldown_limited"):
+                notes.append(f"Limited by its {spell.cooldown:g}s cooldown, not by cast speed.")
+            if v2_meta.get("is_triggered"):
+                notes.append(
+                    "This skill is triggered, not cast. The rate above is the most it could "
+                    "do; the real rate depends on its trigger."
+                )
+            if v2_meta.get("uses_corpse_life"):
+                notes.append(
+                    "It also deals damage based on the corpse's life, which is NOT included "
+                    "and is usually most of its damage. Use pob_get_calcs for the real number."
+                )
+            if v2_meta.get("is_channelled") and args.get("has_archmage"):
+                notes.append("Archmage was ignored: it does not affect channelled spells.")
+            if spell_name and not spell_stats_override:
+                notes.append(
+                    "Counts one hit per cast: extra projectiles, repeated hits and stages "
+                    "are not included."
+                )
+            if notes:
+                lines.append("## Notes")
+                lines.extend(f"- {note}" for note in notes)
                 lines.append("")
 
             if other_hits:
