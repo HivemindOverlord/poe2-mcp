@@ -105,6 +105,7 @@ The bridge accepts JSON-RPC commands on port `49085`.
 | Command | Description |
 |---------|-------------|
 | `get_items` | Equipped items + mods |
+| `check_item` | Modifier lines of an item text (`raw`) that PoB cannot calculate (1.6.0) |
 | `get_config` / `set_config` / `set_config_input` | Read / write config inputs |
 | `list_config_options` | Enumerate available config options + values |
 | `get_custom_mods` / `set_custom_mods` | Read / write custom modifier text |

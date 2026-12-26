@@ -1513,6 +1513,49 @@ def _over_rune_limit(
     return out
 
 
+# Lines that raise how many totems, storms, minions... can be active. PoB reads them, but
+# its DPS is mostly for one of them, so they change nothing there.
+_LIMIT_LINE = re.compile(
+    r"^(?!.*curse limit)[^\n]*(?:\bto (?:[A-Z]\w+ )*Limit\b|maximum number of (?:Summoned|Spectres)"
+    r"|Companions of different types)",
+    re.IGNORECASE,
+)
+# Uncounted lines that say nothing about fighting, and Bonded ones, which most characters
+# cannot use.
+_NO_COMBAT = re.compile(
+    r"^(?:Bonded: |Can roll |Can have .* Crafted |Destroys all |Transforms all |Corrupting will )"
+    r"|Quantity of Gold"
+)
+
+
+def uncounted_lines(client: Any, text: str) -> List[str]:
+    """Combat lines of an item that PoB's DPS and EHP leave out, as PoB's parser sees it."""
+    plain = [re.sub(r"\{[^}]*\}", "", ln).strip() for ln in text.splitlines()]
+    lines = [ln for ln in plain if _LIMIT_LINE.search(ln)]
+    try:
+        lines += (client.check_item(text) or {}).get("uncounted") or []
+    except Exception as e:  # noqa: BLE001 - older addon: the limit lines are still known
+        logger.info(f"PoB did not check the item: {e}")
+    return [ln for ln in dict.fromkeys(lines) if not _NO_COMBAT.search(ln)]
+
+
+def uncounted_changes(
+    client: Any, swaps: Iterable[Tuple[str, str, str]]
+) -> List[Tuple[str, List[str], List[str]]]:
+    """(label, uncounted lines lost, uncounted lines gained) per (label, old text, new text)."""
+    known: Dict[str, List[str]] = {}
+    out = []
+    for label, old, new in swaps:
+        for text in (old, new):
+            if text not in known:
+                known[text] = uncounted_lines(client, text)
+        lost = [ln for ln in known[old] if ln not in known[new]]
+        gained = [ln for ln in known[new] if ln not in known[old]]
+        if lost or gained:
+            out.append((label, lost, gained))
+    return out
+
+
 def sweep_all_slots(
     run: _Runner, data: PoBItemData, mode: str, src: str, base_out: Dict[str, float]
 ) -> Dict[str, Any]:
@@ -1735,6 +1778,12 @@ def find_gear_upgrade(
         current = (
             {"rarity": parts.rarity, "name": parts.name, "base": parts.base} if parts else None
         )
+        if sweep:
+            items = (detail.get("combined") or {}).get("items") or {}
+            swaps = [(s, slot_item_text(src, s), text) for s, text in items.items()]
+        else:
+            swaps = [(r["name"], old_text, r["text"]) for r in rows[:top_n] if r.get("text")]
+        report["uncounted"] = uncounted_changes(client, swaps) if old_text or sweep else []
         report.update(
             {
                 "skill": m.skill,
@@ -1779,6 +1828,26 @@ def _verdict(r: Dict[str, Any]) -> str:
 
 def _item_block(title: str, text: str) -> List[str]:
     return ["", title, "```", text, "```"]
+
+
+def _format_uncounted(changes: List[Tuple[str, List[str], List[str]]]) -> List[str]:
+    """Item lines missing from the numbers above; the same loss for every item is said once."""
+    if not changes:
+        return []
+    out = [
+        "",
+        "**Not in the DPS and EHP above**, because PoB cannot calculate these lines. Check them "
+        "before you swap:",
+    ]
+    shared = changes[0][1] if all(lost == changes[0][1] for _, lost, _ in changes) else None
+    if shared:
+        out.append(f"- You would lose: {'; '.join(shared)}")
+    for label, lost, gained in changes:
+        if lost and not shared:
+            out.append(f"- {label}, you would lose: {'; '.join(lost)}")
+        if gained:
+            out.append(f"- {label}, you would gain: {'; '.join(gained)}")
+    return out
 
 
 def _format_jewels(report: Dict[str, Any]) -> List[str]:
@@ -2017,6 +2086,7 @@ def format_gear_report(report: Dict[str, Any]) -> str:
             )
         else:
             out += ["", "No candidate passes the rules for this slot."]
+    out += _format_uncounted(report.get("uncounted") or [])
     if report.get("restored") is False:
         out += ["", f"Warning: the original build was not reloaded: {report.get('restore_error')}"]
     return "\n".join(out)

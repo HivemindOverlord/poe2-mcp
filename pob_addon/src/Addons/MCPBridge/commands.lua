@@ -1026,6 +1026,27 @@ function MCPCommands.get_items(params)
     return { items = items }
 end
 
+-- Modifier lines of an item text that PoB cannot calculate (red in PoB's item tooltip).
+-- Reads the text with PoB's own item parser; the open build is not touched.
+function MCPCommands.check_item(params)
+    if type(params.raw) ~= "string" or params.raw == "" then
+        return nil, "raw item text is required"
+    end
+    local ok, item = pcall(function() return new("Item"):Item(params.raw) end)
+    if not ok or not item or not item.base then
+        return nil, "PoB could not read this item text"
+    end
+    local lines = {}
+    for _, kind in ipairs({ "enchantModLines", "runeModLines", "implicitModLines", "explicitModLines" }) do
+        for _, modLine in ipairs(item[kind] or {}) do
+            if modLine.extra and (not item.CheckModLineVariant or item:CheckModLineVariant(modLine)) then
+                table.insert(lines, (modLine.line:gsub("%s*\n%s*", " ")))
+            end
+        end
+    end
+    return { uncounted = lines }
+end
+
 -------------------------------------------------------------------------------
 -- CONFIG COMMANDS
 -------------------------------------------------------------------------------
