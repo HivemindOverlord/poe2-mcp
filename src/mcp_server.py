@@ -74,7 +74,10 @@ try:
     from .optimizer.passive_optimizer import PassiveOptimizer
     from .optimizer.skill_optimizer import SkillOptimizer
     from .optimizer.support_validation import (
+        describe_type_expression,
+        load_rule_data,
         support_damage_multiplier,
+        template_gem_name,
         validate_support_rules,
     )
 
@@ -137,7 +140,10 @@ except ImportError:
     from src.optimizer.passive_optimizer import PassiveOptimizer
     from src.optimizer.skill_optimizer import SkillOptimizer
     from src.optimizer.support_validation import (
+        describe_type_expression,
+        load_rule_data,
         support_damage_multiplier,
+        template_gem_name,
         validate_support_rules,
     )
 
@@ -6023,8 +6029,11 @@ Consider:
             for skill in result.get("active_skills") or []:
                 response += (
                     f"\nActive skill {skill['name']} ({skill['effect_id']}, {skill['source']})\n"
-                    f"  Skill types: {', '.join(skill['skill_types'])}\n"
+                    + (f"  Granted by: {skill['granted_by']}\n" if skill["granted_by"] else "")
+                    + f"  Skill types: {', '.join(skill['skill_types'])}\n"
                 )
+                if skill["minion_types"]:
+                    response += f"  Its minions' skill types: {', '.join(skill['minion_types'])}\n"
                 added = sorted(set(skill["skill_types_with_supports"]) - set(skill["skill_types"]))
                 if added:
                     response += f"  Types added by supports: {', '.join(added)}\n"
@@ -6042,8 +6051,9 @@ Consider:
                 source=(
                     "src/optimizer/support_validation.py::validate_support_rules — "
                     "data/game/support_gems/support_gems.json (gem_family, "
-                    "require_skill_types, exclude_skill_types, add_skill_types) and "
-                    "skill_gems.json / skill_gems_v2.json skill types; type expressions "
+                    "require_skill_types, exclude_skill_types, add_skill_types), "
+                    "skill_gems.json / skill_gems_v2.json skill types and "
+                    "support_rules.json (minion types, further skills); type expressions "
                     "evaluated per PoB CalcTools.lua doesTypeExpressionMatch (76a451c47)"
                 ),
             )
@@ -6274,8 +6284,26 @@ Consider:
 
             # Compatibility
             req_tags = support_data.get("compatible_with", [])
-            if req_tags:
+            required = support_data.get("require_skill_types") or []
+            excluded = support_data.get("exclude_skill_types") or []
+            if required:
+                response += f"**Compatible With**: skills with {describe_type_expression(required)}"
+                rule = load_rule_data().find_support(support_data.get("id") or support_name) or {}
+                response += (
+                    "\n" if rule.get("ignore_minion_types") else ", or whose minions have them\n"
+                )
+            elif req_tags:
                 response += f"**Compatible With**: {', '.join(req_tags)}\n"
+            elif "require_skill_types" in support_data:
+                response += "**Compatible With**: any skill\n"
+            if excluded:
+                response += f"**Never Works With**: {describe_type_expression(excluded)}\n"
+            family = support_data.get("gem_family") or []
+            if family:
+                response += (
+                    f"**Gem Family**: {', '.join(family)} "
+                    "(a skill can hold only one support of a family)\n"
+                )
 
             # Restrictions
             restrictions = support_data.get("restrictions", [])
@@ -6362,8 +6390,9 @@ Consider:
                 gems = new_data.get("skill_gems", []) + [
                     {**g, "variant_id": g.get("effect_id")} for g in load_granted_skills()
                 ]
+                # "Companion: Plague Harvester" -> the "Companion: {0}" record
                 ranked = rank_name_matches(
-                    spell_name,
+                    template_gem_name(spell_name),
                     gems,
                     name_of=lambda g: g.get("name") or "",
                     ids_of=lambda g: (
