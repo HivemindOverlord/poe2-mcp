@@ -4,12 +4,15 @@ PoE2 Build Optimizer - Quick Launch Script
 Handles setup and launches the MCP server
 """
 
-import builtins
-import os
-import sys
-import io
 import asyncio
+import builtins
+import importlib
+import importlib.util
+import io
+import os
+import site
 import subprocess
+import sys
 from pathlib import Path
 
 # Fix Windows encoding issues. reconfigure() keeps the same stream objects —
@@ -40,6 +43,29 @@ def print(*args, **kwargs):  # noqa: A001 — intentional module-level shadow
     """
     kwargs.setdefault("file", sys.stderr)
     builtins.print(*args, **kwargs)
+
+# Packages go here when the Python running us refuses an install (Homebrew and
+# Debian mark theirs as "externally managed"). One folder per Python version:
+# compiled packages don't load in another one.
+PRIVATE_PACKAGES = ROOT_DIR / ".packages" / f"py{sys.version_info[0]}.{sys.version_info[1]}"
+
+
+def activate_packages():
+    """Make packages installed by this process importable without a restart.
+
+    addsitedir also runs the .pth files in a folder. pywin32, which mcp needs
+    on Windows, can't be imported until its .pth file has run.
+    """
+    folders = [Path(p) for p in site.getsitepackages()]
+    folders += [Path(site.getusersitepackages()), PRIVATE_PACKAGES]
+    for folder in folders:
+        if folder.is_dir():
+            site.addsitedir(str(folder))
+    importlib.invalidate_caches()
+
+
+if PRIVATE_PACKAGES.is_dir():
+    activate_packages()
 
 # Load .env into os.environ so launcher-level flags (POE2_MCP_AUTO_UPDATE,
 # POE2_MCP_NO_CODE_CHECK, POE2_MCP_NO_DATA_FETCH) are picked up before any
@@ -96,61 +122,81 @@ def print_error(text):
 
 def check_python_version():
     """Check if Python version is sufficient"""
-    if sys.version_info < (3, 9):
-        print_error(f"Python 3.9+ required. You have {sys.version}")
+    if sys.version_info < (3, 10):
+        print_error(f"Python 3.10+ required. You have {sys.version}")
         return False
     print_success(f"Python {sys.version_info.major}.{sys.version_info.minor} detected")
     return True
 
 
-def check_dependencies():
-    """Check if required packages are installed"""
-    required_packages = [
-        'fastapi',
-        'uvicorn',
-        'sqlalchemy',
-        'httpx',
-        'pydantic',
-        'mcp'
+# Import name of every package in requirements.txt. greenlet comes with
+# sqlalchemy[asyncio], and is missing when plain sqlalchemy was installed.
+REQUIRED_MODULES = [
+    'mcp',
+    'pydantic',
+    'pydantic_settings',
+    'sqlalchemy',
+    'greenlet',
+    'aiosqlite',
+    'httpx',
+    'bs4',
+    'anthropic',
+    'dotenv',
+    'yaml',
+]
+
+
+def missing_modules():
+    """Names from REQUIRED_MODULES that can't be found."""
+    return [name for name in REQUIRED_MODULES if importlib.util.find_spec(name) is None]
+
+
+def install_requirements(req_file):
+    """Install requirements.txt; True when everything can be imported afterwards.
+
+    stdout carries the MCP protocol and stdin holds the client's first message,
+    so pip gets neither.
+    """
+    command = [
+        sys.executable, '-m', 'pip', 'install',
+        '--disable-pip-version-check', '--no-input', '-r', str(req_file),
     ]
-
-    missing = []
-    for package in required_packages:
+    for extra in ([], ['--target', str(PRIVATE_PACKAGES)]):
+        if extra:
+            print_info(f"Trying again with a private folder: {PRIVATE_PACKAGES}")
         try:
-            __import__(package)
-        except ImportError:
-            missing.append(package)
-
-    if missing:
-        print_warning(f"Missing packages: {', '.join(missing)}")
-        # Anchor requirements.txt to THIS script's directory, not the CWD.
-        # Claude Desktop launches the .mcpb from a foreign working directory,
-        # so a bare 'requirements.txt' isn't found and the auto-install dies
-        # with "Could not open requirements file" (server disconnects).
-        req_file = ROOT_DIR / "requirements.txt"
-        if not req_file.is_file():
-            print_error(f"requirements.txt not found at {req_file}")
-            print_info(f"Please run: pip install -r \"{req_file}\"")
-            return False
-        print_info(f"Installing missing dependencies from {req_file}...")
-        try:
-            subprocess.check_call([
-                sys.executable,
-                '-m',
-                'pip',
-                'install',
-                '-r',
-                str(req_file),
-            ])
-            print_success("Dependencies installed successfully")
+            subprocess.run(
+                command + extra, stdin=subprocess.DEVNULL, stdout=sys.stderr, check=True
+            )
+        except (subprocess.CalledProcessError, OSError) as e:
+            print_warning(f"pip did not finish: {e}")
+            continue
+        activate_packages()
+        if not missing_modules():
             return True
-        except subprocess.CalledProcessError:
-            print_error("Failed to install dependencies")
-            print_info(f"Please run: pip install -r \"{req_file}\"")
-            return False
-    else:
+    return False
+
+
+def check_dependencies():
+    """Check that the required packages are there, and install them if not"""
+    missing = missing_modules()
+    if not missing:
         print_success("All dependencies installed")
         return True
+
+    print_warning(f"Missing packages: {', '.join(missing)}")
+    # Anchored to THIS script's directory: clients launch us from elsewhere.
+    req_file = ROOT_DIR / "requirements.txt"
+    if not req_file.is_file():
+        print_error(f"requirements.txt not found at {req_file}")
+        return False
+    print_info(f"Installing missing dependencies from {req_file} (first launch only)...")
+    if install_requirements(req_file):
+        print_success("Dependencies installed successfully")
+        return True
+    print_error("Failed to install dependencies")
+    print_info(f'Please run: "{sys.executable}" -m pip install -r "{req_file}"')
+    return False
 
 
 def setup_directories():
@@ -242,8 +288,8 @@ def show_usage_instructions():
     print("The server is now running. Use the MCP protocol to interact with it.")
 
     print(f"\n{Colors.OKGREEN}{Colors.BOLD}Example Queries (in Claude Desktop):{Colors.ENDC}")
-    print("  • Analyze my PoE2 character: AccountName/CharacterName")
-    print("  • How can I increase my DPS?")
+    print("  • Import this Path of Building code and review my build: eNrtW...")
+    print("  • Which supports fit Fireball best?")
     print("  • What gear should I upgrade next?")
     print("  • Optimize my passive tree for survivability")
 
@@ -315,7 +361,7 @@ async def main():
     print_header("Pre-flight Checks")
 
     if not check_python_version():
-        return
+        sys.exit(1)
 
     # Code freshness check (may fast-forward main; runs BEFORE deps so any new
     # requirements introduced by the update get installed on this same launch).
@@ -323,7 +369,7 @@ async def main():
 
     if not check_dependencies():
         print_error("Please install dependencies first")
-        return
+        sys.exit(1)
 
     setup_directories()
     check_env_file()

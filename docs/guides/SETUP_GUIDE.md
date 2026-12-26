@@ -211,7 +211,7 @@ pip install -e .
 
 ## Requirements
 
-- Python 3.9 or higher
+- Python 3.10 or higher
 - 50MB disk space (100MB+ with .mcpb bundle)
 - Internet connection for character data
 

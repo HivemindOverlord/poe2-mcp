@@ -6,7 +6,7 @@
 
 ### Prerequisites
 ```bash
-python --version  # 3.9+ required
+python --version  # 3.10+ required
 pip --version
 git --version
 ```
