@@ -712,6 +712,18 @@ def slot_item_text(xml_text: str, slot: str) -> str:
     return (item.text or "") if item is not None else ""
 
 
+def _set_item_text(item: ET.Element, text: str) -> None:
+    """Replace an <Item>'s text together with the old item's <ModRange> tags.
+
+    PoB saves the roll of line N as <ModRange id="N" range="0.5"/> and applies it after
+    reading the text (Classes/ItemsTab.lua Load), so a tag left behind overrides the new
+    line's own {range:1} and a maximum roll is measured as an average one.
+    """
+    for tag in item.findall("ModRange"):
+        item.remove(tag)
+    item.text = text
+
+
 def with_item(xml_text: str, slot: str, text: str) -> str:
     """Build XML with ``slot``'s item text replaced ("" when the slot is empty)."""
     root = ET.fromstring(xml_text)
@@ -721,7 +733,7 @@ def with_item(xml_text: str, slot: str, text: str) -> str:
     item = next((i for i in items.findall("Item") if i.get("id") == s.get("itemId")), None)
     if item is None:
         return ""
-    item.text = text
+    _set_item_text(item, text)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -733,7 +745,7 @@ def with_item_id(xml_text: str, item_id: str, text: str) -> str:
         raise GearSearchError("Build XML has no <Items> section")
     for item in items.findall("Item"):
         if item.get("id") == item_id:
-            item.text = text
+            _set_item_text(item, text)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -1781,9 +1793,12 @@ def find_gear_upgrade(
         if sweep:
             items = (detail.get("combined") or {}).get("items") or {}
             swaps = [(s, slot_item_text(src, s), text) for s, text in items.items()]
+        elif mode == "jewel_ceiling":
+            worn = {item_id: text for item_id, _, text in tree_jewels(src)}
+            swaps = [(r["name"], worn[r["item_id"]], r["text"]) for r in rows if r["upgraded"]]
         else:
             swaps = [(r["name"], old_text, r["text"]) for r in rows[:top_n] if r.get("text")]
-        report["uncounted"] = uncounted_changes(client, swaps) if old_text or sweep else []
+        report["uncounted"] = uncounted_changes(client, swaps)
         report.update(
             {
                 "skill": m.skill,
