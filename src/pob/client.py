@@ -8,6 +8,7 @@ https://github.com/HivemindOverlord/poe2-mcp
 import json
 import logging
 import socket
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, Optional, Union
 
 try:
@@ -16,6 +17,10 @@ except ImportError:  # direct execution
     from src.pob import frame_pump
 
 logger = logging.getLogger(__name__)
+
+# PoB runs on this PC, where a listening port accepts at once even while PoB is
+# busy calculating. Windows takes about 2 seconds to refuse a closed port.
+CONNECT_TIMEOUT = 0.5
 
 
 class PoBConnectionError(Exception):
@@ -91,8 +96,17 @@ class PoBClient:
         frame_pump.keepalive(self.timeout + frame_pump.LINGER_S, port=self.port)
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(min(CONNECT_TIMEOUT, self.timeout))
+                try:
+                    sock.connect((self.host, self.port))
+                except OSError as e:
+                    self._connected = False
+                    self._last_error = (
+                        f"Path of Building does not answer on port {self.port}. "
+                        "It is closed, or the MCP Bridge addon is not loaded"
+                    )
+                    raise PoBConnectionError(self._last_error) from e
                 sock.settimeout(self.timeout)
-                sock.connect((self.host, self.port))
 
                 # Send request
                 request_bytes = (json.dumps(request) + "\n").encode("utf-8")
@@ -152,7 +166,18 @@ class PoBClient:
         Returns a connected PoBClient on the first port that answers ping(), or
         None if nothing is reachable. Use this instead of assuming 49085.
         """
-        for port in ports or cls.BRIDGE_PORTS:
+        ports = tuple(ports or cls.BRIDGE_PORTS)
+
+        def is_open(port: int) -> bool:
+            try:
+                with socket.create_connection((host, port), timeout=CONNECT_TIMEOUT):
+                    return True
+            except OSError:
+                return False
+
+        with ThreadPoolExecutor(max_workers=len(ports)) as pool:
+            open_ports = [port for port, is_up in zip(ports, pool.map(is_open, ports)) if is_up]
+        for port in open_ports:
             client = cls(host=host, port=port, timeout=timeout)
             if client.is_connected():
                 return client

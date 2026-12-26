@@ -163,6 +163,7 @@ def get_data_status(allow_network: bool = True) -> Dict[str, Any]:
         "local_tag": local_tag,
         "is_bootstrap": local is None,
         "latest_tag": None,
+        "checked": False,  # True once compared with the newest release
         "update_available": False,
         "reason": "",
     }
@@ -170,8 +171,11 @@ def get_data_status(allow_network: bool = True) -> Dict[str, Any]:
         status["reason"] = "freshness check skipped (network off or POE2_MCP_NO_DATA_FETCH)"
         return status
     remote = _dd.get_latest_release_info()
-    if remote:
-        status["latest_tag"] = remote.get("tag_name")
+    if not remote:
+        status["reason"] = "could not get the release list from GitHub (offline?)"
+        return status
+    status["checked"] = True
+    status["latest_tag"] = remote.get("tag_name")
     update, reason = _dd.needs_update()
     status["update_available"] = update
     status["reason"] = reason
@@ -185,6 +189,7 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
         "layer": "code",
         "install_kind": kind,
         "consent_mode": consent_mode("code"),
+        "checked": False,  # True once compared with the newest code
         "update_available": False,
         "can_self_apply": kind == "git",
         "current": None,
@@ -208,6 +213,7 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
         if _git("fetch", "--quiet", "origin", "main", timeout=30) is None:
             status["reason"] = "could not fetch origin (offline?)"
             return status
+        status["checked"] = True
         remote_head = _git("rev-parse", "origin/main")
         local_head = _git("rev-parse", "HEAD")
         if remote_head and local_head and remote_head != local_head:
@@ -230,6 +236,7 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
         return status
     rel = _latest_code_release()
     if rel:
+        status["checked"] = True
         status["latest"] = rel.get("tag_name")
         # Packaged installs can't reliably semver-compare a rolling tag, so we
         # only flag availability; the user decides whether to reinstall.
@@ -239,7 +246,7 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
             f".mcpb to update (a running packaged server can't replace itself)"
         )
     else:
-        status["reason"] = "no published code release found"
+        status["reason"] = "could not get the release list from GitHub (offline?)"
     return status
 
 
@@ -250,6 +257,7 @@ def get_update_status(allow_network: bool = True) -> Dict[str, Any]:
     any_update = bool(data["update_available"] or code["update_available"])
     return {
         "update_available": any_update,
+        "checked": data["checked"] and code["checked"],
         "data": data,
         "code": code,
         "recommended_action": _recommend(data, code),
@@ -282,6 +290,13 @@ def _recommend(data: Dict[str, Any], code: Dict[str, Any]) -> str:
             parts.append("code behind but working tree dirty — `git pull` manually")
         else:
             parts.append(f"newer build '{code['latest']}' — reinstall the .mcpb to update")
+    unchecked = [
+        name
+        for name, status in (("game data", data), ("server code", code))
+        if not status.get("checked", True)
+    ]
+    if unchecked:
+        parts.append(f"not checked: {' and '.join(unchecked)} (reason under Status)")
     if not parts:
         return "Everything is current."
     return "; ".join(parts)

@@ -9,6 +9,7 @@ import os
 import sys
 import io
 import asyncio
+import json
 import subprocess
 from pathlib import Path
 
@@ -227,15 +228,12 @@ def show_usage_instructions():
     print(f"{Colors.OKCYAN}")
     # Anchor to the repo, not CWD — MCP clients launch with arbitrary
     # working directories (Claude Desktop uses C:\WINDOWS\system32, #157)
-    config_path = Path(__file__).parent / "src" / "mcp_server.py"
-    print('{')
-    print('  "mcpServers": {')
-    print('    "poe2-optimizer": {')
-    print('      "command": "python",')
-    print(f'      "args": ["{config_path}"]')
-    print('    }')
-    print('  }')
-    print('}')
+    config = {
+        "mcpServers": {
+            "poe2-optimizer": {"command": "python", "args": [str(ROOT_DIR / "launch.py")]}
+        }
+    }
+    print(json.dumps(config, indent=2, ensure_ascii=False))
     print(f"{Colors.ENDC}")
 
     print(f"\n{Colors.OKGREEN}{Colors.BOLD}Option 2: Run Standalone{Colors.ENDC}")
