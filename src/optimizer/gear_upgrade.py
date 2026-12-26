@@ -66,6 +66,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
     from ..pob.attribution import (
+        TOTEM_NOTE,
         LiveMeasurer,
         config_of,
         main_skill_info,
@@ -78,6 +79,7 @@ try:
 except ImportError:  # pragma: no cover - direct execution fallback
     from src.optimizer.unique_variants import variant_choices  # type: ignore
     from src.pob.attribution import (  # type: ignore
+        TOTEM_NOTE,
         LiveMeasurer,
         config_of,
         main_skill_info,
@@ -821,8 +823,10 @@ def _short(o: Dict[str, Any], attr: str) -> float:
 
 
 def minion_dps_note(client: Any) -> str:
-    """Whose DPS the report shows when the main skill summons a minion, else ""."""
+    """Whose DPS the report shows when a minion or totem deals it, else ""."""
     info = main_skill_info(client)
+    if info.get("used_by_totem"):
+        return TOTEM_NOTE
     if not info.get("minion_name"):
         return ""
     return minion_note(info["minion_name"], info.get("minion_limit"))

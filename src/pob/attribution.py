@@ -739,6 +739,9 @@ def minion_note(name: str, limit: Any = None) -> str:
     return f"The damage is that of ONE minion, {name}{count}, not of the character."
 
 
+TOTEM_NOTE = "The damage is that of ONE totem; more totems at once multiply it."
+
+
 def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) -> Dict[str, Any]:
     """Label what PoB's CombinedDPS means for this skill (``output`` may name the minion).
 
@@ -786,6 +789,8 @@ def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) ->
         )
     if kind != "none" and output.get("MinionName"):
         meaning += " " + minion_note(output["MinionName"], output.get("ActiveMinionLimit"))
+    if kind != "none" and output.get("UsedByTotem"):
+        meaning += " " + TOTEM_NOTE
     return {"kind": kind, "meaning": meaning, "show_average": bool(show_average)}
 
 
@@ -1050,6 +1055,7 @@ def run_attribution(
                     **baseline,
                     "MinionName": skill.get("minion_name"),
                     "ActiveMinionLimit": skill.get("minion_limit"),
+                    "UsedByTotem": skill.get("used_by_totem"),
                 },
                 skill.get("show_average"),
             ),

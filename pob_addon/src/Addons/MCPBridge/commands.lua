@@ -167,6 +167,11 @@ local function getMainSkillInfo(b)
         info.skill_part = effect.srcInstance and effect.srcInstance.skillPart or nil
         info.show_average = (mainSkill.skillData and mainSkill.skillData.showAverage) and true or false
         info.is_minion = mainSkill.minion and true or false
+        -- PoB calculates one totem, whatever the limit
+        local types = mainSkill.skillTypes or {}
+        if SkillType and (types[SkillType.UsedByTotem] or types[SkillType.SummonsTotem]) then
+            info.used_by_totem = true
+        end
         if minionDamage(b) then
             local minion = mainSkill.minion or env.minion
             local data = minion and minion.minionData
@@ -430,6 +435,7 @@ function MCPCommands.get_calcs(params)
         MainSocketGroup = mainInfo.main_socket_group,
         ShowAverage = mainInfo.show_average,
         MinionName = mainInfo.minion_name,
+        UsedByTotem = mainInfo.used_by_totem,
         ActiveMinionLimit = mainInfo.minion_limit,
 
         -- Offensive stats
