@@ -18,10 +18,12 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import mcp.server.stdio
 import mcp.types as types
 from mcp.server import NotificationOptions, Server
+from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.server.models import InitializationOptions
 
 # Import with fallback for both direct and module execution
 try:
+    from . import mcp_content
     from .ai.query_handler import QueryHandler
     from .ai.recommendation_engine import RecommendationEngine
     from .analyzer.character_comparator import CharacterComparator
@@ -85,6 +87,7 @@ try:
     from .utils.tool_arguments import add_minimums, normalize_arguments
 except ImportError:
     # Fallback for direct execution
+    from src import mcp_content
     from src.ai.query_handler import QueryHandler
     from src.ai.recommendation_engine import RecommendationEngine
     from src.analyzer.character_comparator import CharacterComparator
@@ -2122,87 +2125,35 @@ class PoE2BuildOptimizerMCP:
             return await self.handle_call_tool(name, arguments)
 
     def _register_resources(self):
-        """Register MCP resources"""
+        """Register MCP resources (content in src/mcp_content.py)"""
 
         @self.server.list_resources()
         async def handle_list_resources() -> List[types.Resource]:
             """List available resources"""
-            return [
-                types.Resource(
-                    uri="poe2://game-data/items",
-                    name="Item Database",
-                    description="Complete PoE2 item database",
-                    mimeType="application/json",
-                ),
-                types.Resource(
-                    uri="poe2://game-data/passives",
-                    name="Passive Tree",
-                    description="Complete passive skill tree data",
-                    mimeType="application/json",
-                ),
-                types.Resource(
-                    uri="poe2://game-data/skills",
-                    name="Skill Gems",
-                    description="All skill gem data",
-                    mimeType="application/json",
-                ),
-            ]
+            return mcp_content.RESOURCES
 
         @self.server.read_resource()
-        async def handle_read_resource(uri: str) -> str:
-            """Read resource data"""
-            if uri == "poe2://game-data/items":
-                # Canonical 1.0 base items (the ORM Item table is never populated
-                # with current data).
-                base_items = get_fresh_data_provider().get_all_base_items()
-                items = [
-                    {
-                        "id": item_id,
-                        "name": d.get("name", item_id),
-                        "type": d.get("item_class_name") or d.get("item_class", ""),
-                    }
-                    for item_id, d in base_items.items()
-                ]
-                return json.dumps(items, indent=2)
-            elif uri == "poe2://game-data/passives":
-                passives = await self.db_manager.get_passive_tree()
-                return json.dumps(passives, indent=2)
-            elif uri == "poe2://game-data/skills":
-                skills = await self.db_manager.get_all_skills()
-                return json.dumps(skills, indent=2)
-            else:
-                raise ValueError(f"Unknown resource: {uri}")
+        async def handle_read_resource(uri: Any) -> List[ReadResourceContents]:
+            """Read resource data. The SDK passes a URL object, not a string."""
+            text = await asyncio.to_thread(
+                mcp_content.read_resource, str(uri), self.passive_tree_resolver
+            )
+            return [ReadResourceContents(content=text, mime_type=mcp_content.MARKDOWN)]
 
     def _register_prompts(self):
-        """Register MCP prompts"""
+        """Register MCP prompts (text in src/mcp_content.py)"""
 
         @self.server.list_prompts()
         async def handle_list_prompts() -> List[types.Prompt]:
             """List available prompts"""
-            return [
-                types.Prompt(
-                    name="analyze_build",
-                    description="Comprehensive build analysis prompt",
-                    arguments=[
-                        types.PromptArgument(
-                            name="character_data",
-                            description="Character data to analyze",
-                            required=True,
-                        )
-                    ],
-                ),
-                types.Prompt(
-                    name="optimize_for_goal",
-                    description="Goal-specific build optimization",
-                    arguments=[
-                        types.PromptArgument(
-                            name="goal",
-                            description="Optimization goal (dps, defense, etc.)",
-                            required=True,
-                        )
-                    ],
-                ),
-            ]
+            return mcp_content.PROMPTS
+
+        @self.server.get_prompt()
+        async def handle_get_prompt(
+            name: str, arguments: Optional[Dict[str, str]]
+        ) -> types.GetPromptResult:
+            """Fill in a prompt"""
+            return mcp_content.get_prompt(name, arguments)
 
     # Tool Implementation Methods
 
