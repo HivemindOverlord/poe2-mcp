@@ -765,7 +765,7 @@ class SkillMeasurer:
 
     def measure(self, xml_text: str) -> Dict[str, float]:
         """Outputs of the main skill; {} when PoB no longer shows that skill."""
-        self.loader.load(xml_text)
+        self.loader.load(xml_text, settle=False)  # set_displayed_skill below recalculates
         if self.skill is None:
             info = main_skill_info(self.client)
             self.skill = info.get("skill_name")

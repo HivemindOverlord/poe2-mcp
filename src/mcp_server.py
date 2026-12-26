@@ -2835,6 +2835,11 @@ class PoE2BuildOptimizerMCP:
         """Pull computed stats from PoB's calc engine."""
         try:
             client = await asyncio.to_thread(self._get_pob_client)
+            try:
+                from .pob.client import settle_numbers
+            except ImportError:
+                from src.pob.client import settle_numbers
+            await asyncio.to_thread(settle_numbers, client)
             calcs = await asyncio.to_thread(client.get_calcs)
             try:
                 from .pob.attribution import describe_dps
