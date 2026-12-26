@@ -729,8 +729,14 @@ def _num(value: Any) -> Optional[float]:
         return None
 
 
+def minion_note(name: str, limit: Any = None) -> str:
+    """Whose damage a summoner's DPS is; PoB calculates it for a single minion."""
+    count = f" (the build can have {limit:g})" if (_num(limit) or 0) > 1 else ""
+    return f"The damage is that of ONE minion, {name}{count}, not of the character."
+
+
 def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) -> Dict[str, Any]:
-    """Label what PoB's CombinedDPS means for this skill.
+    """Label what PoB's CombinedDPS means for this skill (``output`` may name the minion).
 
     PoB sets CombinedDPS = AverageDamage (no rate, no DoT) for skills it shows
     as an average hit (skillData.showAverage). Ranking those by "DPS" silently
@@ -774,6 +780,8 @@ def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) ->
             f" PoB itself shows one average hit ({_fmt(avg_dmg)}) for this skill; here it is "
             "turned into damage per second."
         )
+    if kind != "none" and output.get("MinionName"):
+        meaning += " " + minion_note(output["MinionName"], output.get("ActiveMinionLimit"))
     return {"kind": kind, "meaning": meaning, "show_average": bool(show_average)}
 
 
@@ -1033,7 +1041,14 @@ def run_attribution(
             "first_load": first,
             "noise_floor_pct": round(noise_floor, 2),
             "main_skill": skill,
-            "dps_meaning": describe_dps(baseline, skill.get("show_average")),
+            "dps_meaning": describe_dps(
+                {
+                    **baseline,
+                    "MinionName": skill.get("minion_name"),
+                    "ActiveMinionLimit": skill.get("minion_limit"),
+                },
+                skill.get("show_average"),
+            ),
             "variants": rows,
             "skipped_variants": skipped,
             "average_hit_from_damage": bool(m.average_hit_from_damage),

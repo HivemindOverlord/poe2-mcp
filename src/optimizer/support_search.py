@@ -28,7 +28,7 @@ skill already uses, and untiered supports no player has been seen with.
 
 Every candidate must pass the gear search's validity rules against the build
 as it was before the search (gear_upgrade.reject_reason): EHP >= 90%, no new
-attribute shortfall, skill costs still sustained.
+attribute or Spirit shortfall, skill costs still sustained.
 
 Data flow:
     data/game/support_gems/support_gems.json + skill_gems (support_validation)
@@ -56,7 +56,9 @@ try:
         GearSearchError,
         MeasureFailure,
         SkillMeasurer,
+        minion_dps_note,
         per_second,
+        quest_spirit,
         reject_reason,
     )
     from .support_validation import SupportRuleData, load_rule_data, support_applies
@@ -68,7 +70,9 @@ except ImportError:  # pragma: no cover - direct execution fallback
         GearSearchError,
         MeasureFailure,
         SkillMeasurer,
+        minion_dps_note,
         per_second,
+        quest_spirit,
         reject_reason,
     )
     from src.optimizer.support_validation import (  # type: ignore
@@ -396,6 +400,8 @@ def find_best_supports(
         base_out = m.measure(src)
         if not _dps(base_out):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
+        base_out["QuestSpirit"] = quest_spirit(src)
+        report["minion_note"] = minion_dps_note(client)
         group, skill = int(m.group or 1), str(m.skill)
         current, locked, others = _live_supports(client, group, known)
         slots = max(len(current), max_supports - len(locked))
@@ -486,6 +492,8 @@ def format_support_report(report: Dict[str, Any]) -> str:
         f"Current build: {base['dps']:,} DPS, {base['ehp']:,} EHP. Socket group "
         f"{report['group']}, {report['slots']} support slots searched.",
     ]
+    if report.get("minion_note"):
+        out.append(report["minion_note"])
     if report["per_hit_in_pob"]:
         out.append(PER_HIT_NOTE)
     if report["locked"]:
@@ -529,7 +537,7 @@ def format_support_report(report: Dict[str, Any]) -> str:
             ]
     out += [
         "",
-        "Rules, against the build before the search: EHP >= 90%, no new attribute shortfall, "
+        "Rules, against the build before the search: EHP >= 90%, no new attribute or Spirit shortfall, "
         "skill costs still sustained.",
     ]
     top = report["screen_top"][:10]

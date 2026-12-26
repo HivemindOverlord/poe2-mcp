@@ -113,6 +113,38 @@ local function jsonSafe(v, depth, seen)
     return nil  -- functions, userdata, threads: drop
 end
 
+-- Damage numbers of the main skill. For a skill that summons (companions, spectres,
+-- skeletons) PoB leaves these at 0 for the player and keeps the minion's own in
+-- mainOutput.Minion.
+local DAMAGE_STATS = {}
+for _, stat in ipairs({
+    "CombinedDPS", "TotalDPS", "AverageDamage", "AverageHit", "Speed", "HitChance", "Accuracy",
+    "CritChance", "CritMultiplier", "TotalDot", "TotalDotDPS", "WithDotDPS", "PoisonDPS",
+    "IgniteDPS", "BleedDPS", "ImpaleDPS", "CullingDPS", "ReservationDpsMultiplier",
+}) do DAMAGE_STATS[stat] = true end
+
+-- The minion's output table when the main skill's damage is the minion's, else nil.
+local function minionDamage(b)
+    local out = b.calcsTab and b.calcsTab.mainOutput
+    local minion = out and out.Minion
+    if type(minion) == "table" and (out.CombinedDPS or 0) == 0 and (minion.CombinedDPS or 0) > 0 then
+        return minion
+    end
+    return nil
+end
+
+-- mainOutput as the caller should read it: the minion's damage where the damage is
+-- the minion's, the player's life, defences and costs everywhere.
+local function skillOutput(b)
+    local out = b.calcsTab.mainOutput or {}
+    local minion = minionDamage(b)
+    if not minion then return out end
+    return setmetatable({}, { __index = function(_, stat)
+        if DAMAGE_STATS[stat] then return minion[stat] end
+        return out[stat]
+    end })
+end
+
 -- PoB's main skill as calculated. Read build.mainSocketGroup (PoB keeps it
 -- pointing at the right group after it adds/removes item-granted groups on
 -- load) and the calculated mainSkill, never the XML group number: the XML
@@ -135,6 +167,15 @@ local function getMainSkillInfo(b)
         info.skill_part = effect.srcInstance and effect.srcInstance.skillPart or nil
         info.show_average = (mainSkill.skillData and mainSkill.skillData.showAverage) and true or false
         info.is_minion = mainSkill.minion and true or false
+        if minionDamage(b) then
+            local minion = mainSkill.minion or env.minion
+            local data = minion and minion.minionData
+            local own = minion and minion.mainSkill and minion.mainSkill.skillData
+            info.minion_name = data and data.name or "minion"
+            local limit = b.calcsTab.mainOutput.ActiveMinionLimit
+            info.minion_limit = limit and limit > 0 and limit or nil  -- 0 for companions: no limit stat
+            info.show_average = own and own.showAverage and true or false
+        end
     end
     return info
 end
@@ -373,7 +414,7 @@ function MCPCommands.get_calcs(params)
         return nil, "Build has no calcsTab - calculation not available"
     end
 
-    local output = activeBuild.calcsTab.mainOutput or {}
+    local output = skillOutput(activeBuild)
     local calcsOutput = activeBuild.calcsTab.calcsOutput or {}
     local mainInfo = getMainSkillInfo(activeBuild)
 
@@ -388,6 +429,8 @@ function MCPCommands.get_calcs(params)
         MainSkill = mainInfo.skill_name,
         MainSocketGroup = mainInfo.main_socket_group,
         ShowAverage = mainInfo.show_average,
+        MinionName = mainInfo.minion_name,
+        ActiveMinionLimit = mainInfo.minion_limit,
 
         -- Offensive stats
         TotalDPS = output.TotalDPS,
@@ -546,7 +589,7 @@ function MCPCommands.get_skill_dps(params)
     end
 
     local skills = {}
-    local mainOutput = activeBuild.calcsTab.mainOutput or {}
+    local mainOutput = skillOutput(activeBuild)
 
     -- Get DPS for each skill group
     for i, socketGroup in ipairs(activeBuild.skillsTab.socketGroupList) do
@@ -1382,7 +1425,7 @@ end
 function MCPCommands.get_output(params)
     local activeBuild, err = ensureBuildReady()
     if not activeBuild then return nil, err end
-    local out = activeBuild.calcsTab.mainOutput or {}
+    local out = skillOutput(activeBuild)
     local result = {}
     local keys = params.keys
     if not keys then
