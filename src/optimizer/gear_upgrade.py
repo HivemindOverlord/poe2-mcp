@@ -65,7 +65,14 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
-    from ..pob.attribution import LiveMeasurer, config_of, main_skill_info, per_second, show_skill
+    from ..pob.attribution import (
+        LiveMeasurer,
+        config_of,
+        main_skill_info,
+        minion_note,
+        per_second,
+        show_skill,
+    )
     from ..pob.importer import QUEST_REWARD_CONFIG
     from .unique_variants import variant_choices
 except ImportError:  # pragma: no cover - direct execution fallback
@@ -74,6 +81,7 @@ except ImportError:  # pragma: no cover - direct execution fallback
         LiveMeasurer,
         config_of,
         main_skill_info,
+        minion_note,
         per_second,
         show_skill,
     )
@@ -810,6 +818,14 @@ def sustain_ok(o: Dict[str, Any], base_deficit: float, base_regen: float = 0.0) 
 
 def _short(o: Dict[str, Any], attr: str) -> float:
     return (o.get(f"Req{attr}") or 0) - (o.get(attr) or 0)
+
+
+def minion_dps_note(client: Any) -> str:
+    """Whose DPS the report shows when the main skill summons a minion, else ""."""
+    info = main_skill_info(client)
+    if not info.get("minion_name"):
+        return ""
+    return minion_note(info["minion_name"], info.get("minion_limit"))
 
 
 def quest_spirit(xml_text: str) -> float:
@@ -1689,6 +1705,7 @@ def find_gear_upgrade(
         if not base_out.get("CombinedDPS"):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
         base_out["QuestSpirit"] = quest_spirit(src)
+        report["minion_note"] = minion_dps_note(client)
         if sweep:
             detail = sweep_all_slots(run, data, mode, src, base_out)
         elif mode == "jewel_ceiling":
@@ -1963,6 +1980,8 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         f"{report.get('seconds', 0)} s.",
         "",
     ]
+    if report.get("minion_note"):
+        out += [report["minion_note"], ""]
     if report.get("per_hit_in_pob"):
         out += [PER_HIT_NOTE, ""]
     if report.get("slot_note"):
