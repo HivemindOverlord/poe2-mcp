@@ -673,15 +673,10 @@ class PassiveTreeResolver:
             nearest_notables = self.find_nearest_notables(node_ids, limit=5, exclude=node_set)
 
         # Determine likely class start
-        class_start = None
-        for class_id, class_name in self.CLASS_STARTS.items():
-            path = self.find_path(class_id, node_ids[0] if node_ids else 0)
-            if path and all(nid in node_set or nid == class_id for nid in path.path[:3]):
-                class_start = class_name
-                break
+        all_resolved = keystones + notables + small_nodes + jewel_sockets
+        class_start = self._identify_class(node_set, all_resolved, ascendancy)
 
         # Estimate tree region based on node coordinates
-        all_resolved = keystones + notables + small_nodes + jewel_sockets
         tree_region = self.estimate_tree_region(all_resolved)
 
         # Generate connectivity note
@@ -707,6 +702,31 @@ class PassiveTreeResolver:
             tree_region=tree_region,
             connectivity_note=connectivity_note,
         )
+
+    def _identify_class(
+        self, node_set: Set[int], nodes: List[ResolvedNode], ascendancy: Optional[str]
+    ) -> Optional[str]:
+        """Name the class that allocated these nodes, or None.
+
+        Two classes share each start node, so only an ascendancy names one for
+        certain. Without it both are given ("Duelist or Mercenary").
+        """
+        for name in [ascendancy, *(n.ascendancy for n in nodes)]:
+            if name in self.ASCENDANCY_TO_CLASS:
+                return self.ASCENDANCY_TO_CLASS[name].title()
+
+        starts = [s for s in self.CLASS_STARTS if s in node_set]
+        if not starts:
+            # Some sources leave the start node out: accept a neighbour of it.
+            starts = [
+                s
+                for s in self.CLASS_STARTS
+                if any(n in node_set for n in self._adjacency.get(s, ()))
+            ]
+        if len(starts) != 1:
+            return None
+        sharing = [c.title() for c, s in self.CLASS_TO_START_NODE.items() if s == starts[0]]
+        return " or ".join(sorted(sharing))
 
     def _check_connectivity(self, node_ids: List[int]) -> bool:
         """

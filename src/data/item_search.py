@@ -23,6 +23,16 @@ from typing import Any, Dict, Iterable, List, Optional
 MAX_QUERY_LENGTH = 100
 DEFAULT_LIMIT: Optional[int] = None  # None = return every match
 
+# Item classes a character can equip or socket.
+EQUIPMENT_CLASSES = frozenset(
+    (
+        "Amulet|Belt|Body Armour|Boots|Bow|Buckler|Claw|CrestShield|Crossbow|Dagger|Flail|Focus|"
+        "Gloves|Helmet|Jewel|LifeFlask|ManaFlask|One Hand Axe|One Hand Mace|One Hand Sword|"
+        "Quiver|Ring|Sceptre|Spear|Staff|Talisman|Targe|TowerShield|TrapTool|Two Hand Axe|"
+        "Two Hand Mace|Two Hand Sword|UtilityFlask|Wand|Warstaff"
+    ).split("|")
+)
+
 # Rarity filter values -> which record kinds they select.
 _RARITY_KINDS = {
     "unique": {"unique"},
