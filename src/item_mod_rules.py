@@ -106,6 +106,7 @@ class ItemModRules:
         self.spawn_weights: Dict[str, List[list]] = spawn.get("spawn_weights", {})
         self._kinds: Dict[str, ItemKind] = {}
         self._categories: List[str] = []
+        self.bases_by_tags: Dict[FrozenSet[str], List[str]] = {}
         if self._type_tags and self.spawn_weights:
             self._index_items(_read_json(game / "base_items" / "base_items.json"))
 
@@ -134,6 +135,7 @@ class ItemModRules:
             name = base.get("name") or ""
             if not tags or not name or "DNT" in name:
                 continue
+            self.bases_by_tags.setdefault(tags, []).append(name)
             domain = base.get("mod_domain") or DOMAIN_ITEM
             classes = {
                 base.get(k) for k in ("item_class", "item_class_name", "item_class_category")

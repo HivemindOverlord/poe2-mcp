@@ -209,6 +209,7 @@ try:
     from .mod_data import legacy_mods_path as _legacy_mods_path
     from .mod_data import load_stat_lookup as _load_stat_lookup
     from .mod_data import mod_value_range as _mod_value_range
+    from .mod_tiers import describe_mod_tiers as _describe_mod_tiers
 except ImportError:
     from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from src.affix_limits import check_affix_counts as _check_affix_counts
@@ -224,6 +225,7 @@ except ImportError:
     from src.mod_data import legacy_mods_path as _legacy_mods_path
     from src.mod_data import load_stat_lookup as _load_stat_lookup
     from src.mod_data import mod_value_range as _mod_value_range
+    from src.mod_tiers import describe_mod_tiers as _describe_mod_tiers
 
 # Opt-in error reporting (`report_error` tool). Helper module keeps the capture
 # buffer + report/link builders unit-testable without full server init.
@@ -1971,14 +1973,22 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="get_mod_tiers",
-                    description="Get all tier variations of a mod family (e.g., IncreasedLife1-13). Shows progression from T1 to highest tier with level requirements and values.",
+                    description=(
+                        "Show the tiers of a rolled item mod, best first (Tier 1 is the best, "
+                        "numbered per PoB), with item level, roll and which item types can roll it. "
+                        "Tiers depend on the item, so pass item_type when it is known."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "mod_base": {
                                 "type": "string",
-                                "description": "Base mod name without tier number (e.g., 'IncreasedLife', 'FireResist')",
-                            }
+                                "description": "Words from the item text ('maximum life'), a line copied from an item ('+38% to Fire Resistance', its tier is marked) or a mod ID, with or without its number ('IncreasedLife', 'FireResist8')",
+                            },
+                            "item_type": {
+                                "type": "string",
+                                "description": "Optional item class or base name, such as 'Boots', 'Two Hand Sword' or 'Vile Robe'",
+                            },
                         },
                         "required": ["mod_base"],
                     },
@@ -9430,91 +9440,29 @@ Could not extract account and character from URL.
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def _handle_get_mod_tiers(self, args: dict) -> List[types.TextContent]:
-        """Get all tiers of a mod family.
-
-        Reads inline-resolved stat values from data/game/mods/mods.json (#118).
-        """
+        """Show a mod's tiers on one item type, or on every type that rolls it."""
         try:
-            mod_base = args.get("mod_base", "").strip()
-
-            if not mod_base:
+            mod_name = str(args.get("mod_base") or "").strip()
+            item_type = str(args.get("item_type") or "").strip()
+            if not mod_name:
                 return [types.TextContent(type="text", text="Error: mod_base is required")]
 
-            # Prefer canonical data/game/mods/, fall back to legacy path (#118).
             mods_file = _canonical_mods_path(DATA_DIR)
-            if not mods_file.exists():
-                mods_file = _legacy_mods_path(DATA_DIR)
-            if not mods_file.exists():
+            rules = _get_item_mod_rules(DATA_DIR)
+            if not mods_file.exists() or not rules.available:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. Run `git pull` or scripts/extract_mods_datc64_v2.py.",
+                        text="Error: the mod data is missing or too old. Run `check_for_updates`.",
                     )
                 ]
 
-            mods_data = _load_mods(mods_file)
-
-            # Find all mods matching the base name
-            tier_mods = []
-            mod_base_lower = mod_base.lower()
-
-            for mod in mods_data.get("mods", []):
-                mod_id = mod.get("mod_id", "")
-                mod_id_lower = mod_id.lower()
-
-                # Check if this mod belongs to the family
-                # Match pattern: base name followed by optional number
-                if mod_id_lower.startswith(mod_base_lower):
-                    # Extract the part after base name
-                    suffix = mod_id[len(mod_base) :]
-                    # Check if it's empty or a number
-                    if not suffix or suffix.isdigit():
-                        tier_mods.append(mod)
-
-            if not tier_mods:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"# No Mod Tiers Found\n\nNo mods found with base name '{mod_base}'.\n\nTry using `list_all_mods` to browse available mods.",
-                    )
-                ]
-
-            # Sort by level requirement (which usually correlates with tier)
-            tier_mods.sort(key=lambda m: m.get("level_requirement", 0))
-
-            # Format response
-            response = f"# Mod Tiers: {mod_base}\n\n"
-            response += f"**Total tiers found:** {len(tier_mods)}\n"
-
-            # Show generation type if consistent
-            gen_types = set(m.get("generation_type_name") for m in tier_mods)
-            if len(gen_types) == 1:
-                response += f"**Generation Type:** {gen_types.pop()}\n"
-
-            response += "\n## Tier Progression\n\n"
-
-            for i, mod in enumerate(tier_mods, 1):
-                tier_label = f"T{i}"
-                response += f"### {tier_label}: {mod['mod_id']}"
-                if mod.get("display_name"):
-                    response += f" — *{mod['display_name']}*"
-                response += "\n"
-                response += f"- Level Requirement: {mod.get('level_requirement', 0)}\n"
-                text = _get_item_mod_rules(DATA_DIR).describe(mod["mod_id"])
-                if text:
-                    response += f"- Text: {text}\n"
-                # Value range from canonical inline schema (#118)
-                rng = _mod_value_range(mod)
-                if rng is not None:
-                    if rng["min"] == rng["max"]:
-                        response += f"- Value: {rng['min']}\n"
-                    else:
-                        response += f"- Value: {rng['min']} to {rng['max']}\n"
-                response += f"- Type: {mod.get('generation_type_name', 'Unknown')}\n\n"
-
+            response = _describe_mod_tiers(
+                rules, _load_mods(mods_file)["mods"], mod_name, item_type
+            )
             response += "\n" + format_provenance(
                 CANONICAL,
-                source=f"{mods_file.relative_to(DATA_DIR.parent).as_posix()}",
+                source=f"{mods_file.relative_to(DATA_DIR.parent).as_posix()}, {_MOD_RULES_SOURCE}",
             )
             return [types.TextContent(type="text", text=response)]
 

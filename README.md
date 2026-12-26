@@ -248,7 +248,7 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 | `inspect_mod` | Get complete details for a specific mod by ID |
 | `list_all_mods` | List mods with filtering by type (PREFIX/SUFFIX/IMPLICIT) |
 | `search_mods_by_stat` | Search for mods by keyword (e.g., "fire", "life") |
-| `get_mod_tiers` | Show all tier variations of a mod family |
+| `get_mod_tiers` | Show the tiers of an item mod, best first, for one item type or all |
 | `validate_item_mods` | Check if mods can legally exist together on an item |
 | `get_available_mods` | List all mods available for a generation type |
 
