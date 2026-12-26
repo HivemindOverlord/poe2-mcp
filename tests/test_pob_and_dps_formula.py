@@ -89,6 +89,7 @@ def test_the_entry_names_every_step():
     for step in ("Skill_Damage%", "Enemy_Taken", "Hit_Chance", "Hits_Per_Use", "Crit_Factor"):
         assert step in text, step
     assert "(Min + 2 × Max) / 3" in text
+    assert "changes only Min or only Max" in text
 
 
 def test_the_gem_tool_shows_the_skill_damage_the_entry_asks_for():

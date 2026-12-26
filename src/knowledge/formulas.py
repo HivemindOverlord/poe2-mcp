@@ -27,6 +27,7 @@ STEP 1 - base damage of each type
   Spell:   Base = Gem_Damage + Added_Spell_Damage      (weapon damage does not count)
   Then apply conversion and 'gain as extra' (get_formula 'conversion').
   Average of a roll = (Min + Max) / 2;  Lucky damage = (Min + 2 × Max) / 3
+  'More minimum' or 'more maximum' damage changes only Min or only Max: apply it before averaging
 
 STEP 2 - for EACH damage type
   Hit[type] = Base[type] × (1 + sum(Increased%)) × product(1 + More%) × Enemy_Taken[type]
