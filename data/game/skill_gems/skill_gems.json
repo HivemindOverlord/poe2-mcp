@@ -47,6 +47,675 @@
       "datc64_values": true
     },
     {
+      "gem_id": "Metadata/Items/Gems/SkillGemAbyssalPact",
+      "variant_id": "AbyssalPact",
+      "name": "Abyssal Pact",
+      "base_type_name": "Abyssal Pact",
+      "gem_type": "Spell",
+      "tier": 0,
+      "natural_max_level": 20,
+      "requirements": {
+        "str": 0,
+        "dex": 0,
+        "int": 100
+      },
+      "weapon_requirements": null,
+      "tags": [
+        "intelligence",
+        "grants_active_skill",
+        "spell",
+        "minion",
+        "area",
+        "physical",
+        "repeatable"
+      ],
+      "tag_string": "Minion, AoE, Physical, Repeatable",
+      "additional_stat_sets": [],
+      "granted_effect": {
+        "effect_id": "AbyssalPactPlayer",
+        "skill_types": [
+          "Spell",
+          "Hit",
+          "Totemable",
+          "Area",
+          "Triggerable",
+          "Multicastable",
+          "Physical",
+          "Minion",
+          "Unleashable",
+          "AreaSpell",
+          "UsableWhileMoving"
+        ],
+        "cast_time": 0.7,
+        "levels": {
+          "1": {
+            "crit_chance": 14.0,
+            "level_requirement": 0.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 1,
+              "spell_maximum_base_physical_damage": 3
+            }
+          },
+          "2": {
+            "crit_chance": 14.0,
+            "level_requirement": 3.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 2,
+              "spell_maximum_base_physical_damage": 3
+            }
+          },
+          "3": {
+            "crit_chance": 14.0,
+            "level_requirement": 6.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 3,
+              "spell_maximum_base_physical_damage": 5
+            }
+          },
+          "4": {
+            "crit_chance": 14.0,
+            "level_requirement": 10.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 3,
+              "spell_maximum_base_physical_damage": 6
+            }
+          },
+          "5": {
+            "crit_chance": 14.0,
+            "level_requirement": 14.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 4,
+              "spell_maximum_base_physical_damage": 8
+            }
+          },
+          "6": {
+            "crit_chance": 14.0,
+            "level_requirement": 18.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 5,
+              "spell_maximum_base_physical_damage": 10
+            }
+          },
+          "7": {
+            "crit_chance": 14.0,
+            "level_requirement": 22.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 6,
+              "spell_maximum_base_physical_damage": 12
+            }
+          },
+          "8": {
+            "crit_chance": 14.0,
+            "level_requirement": 26.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 7,
+              "spell_maximum_base_physical_damage": 14
+            }
+          },
+          "9": {
+            "crit_chance": 14.0,
+            "level_requirement": 31.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 9,
+              "spell_maximum_base_physical_damage": 16
+            }
+          },
+          "10": {
+            "crit_chance": 14.0,
+            "level_requirement": 36.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 10,
+              "spell_maximum_base_physical_damage": 19
+            }
+          },
+          "11": {
+            "crit_chance": 14.0,
+            "level_requirement": 41.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 12,
+              "spell_maximum_base_physical_damage": 23
+            }
+          },
+          "12": {
+            "crit_chance": 14.0,
+            "level_requirement": 46.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 14,
+              "spell_maximum_base_physical_damage": 26
+            }
+          },
+          "13": {
+            "crit_chance": 14.0,
+            "level_requirement": 52.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 16,
+              "spell_maximum_base_physical_damage": 30
+            }
+          },
+          "14": {
+            "crit_chance": 14.0,
+            "level_requirement": 58.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 19,
+              "spell_maximum_base_physical_damage": 35
+            }
+          },
+          "15": {
+            "crit_chance": 14.0,
+            "level_requirement": 64.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 21,
+              "spell_maximum_base_physical_damage": 40
+            }
+          },
+          "16": {
+            "crit_chance": 14.0,
+            "level_requirement": 66.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 25,
+              "spell_maximum_base_physical_damage": 46
+            }
+          },
+          "17": {
+            "crit_chance": 14.0,
+            "level_requirement": 72.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 28,
+              "spell_maximum_base_physical_damage": 52
+            }
+          },
+          "18": {
+            "crit_chance": 14.0,
+            "level_requirement": 78.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 32,
+              "spell_maximum_base_physical_damage": 60
+            }
+          },
+          "19": {
+            "crit_chance": 14.0,
+            "level_requirement": 84.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 37,
+              "spell_maximum_base_physical_damage": 68
+            }
+          },
+          "20": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 42,
+              "spell_maximum_base_physical_damage": 77
+            }
+          },
+          "21": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 47,
+              "spell_maximum_base_physical_damage": 88
+            }
+          },
+          "22": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 54,
+              "spell_maximum_base_physical_damage": 100
+            }
+          },
+          "23": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 61,
+              "spell_maximum_base_physical_damage": 114
+            }
+          },
+          "24": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 69,
+              "spell_maximum_base_physical_damage": 129
+            }
+          },
+          "25": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 79,
+              "spell_maximum_base_physical_damage": 146
+            }
+          },
+          "26": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 90,
+              "spell_maximum_base_physical_damage": 166
+            }
+          },
+          "27": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 102,
+              "spell_maximum_base_physical_damage": 189
+            }
+          },
+          "28": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 115,
+              "spell_maximum_base_physical_damage": 214
+            }
+          },
+          "29": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 131,
+              "spell_maximum_base_physical_damage": 244
+            }
+          },
+          "30": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 149,
+              "spell_maximum_base_physical_damage": 277
+            }
+          },
+          "31": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 170,
+              "spell_maximum_base_physical_damage": 315
+            }
+          },
+          "32": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 193,
+              "spell_maximum_base_physical_damage": 359
+            }
+          },
+          "33": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 220,
+              "spell_maximum_base_physical_damage": 408
+            }
+          },
+          "34": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 250,
+              "spell_maximum_base_physical_damage": 465
+            }
+          },
+          "35": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 286,
+              "spell_maximum_base_physical_damage": 530
+            }
+          },
+          "36": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 326,
+              "spell_maximum_base_physical_damage": 605
+            }
+          },
+          "37": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 372,
+              "spell_maximum_base_physical_damage": 691
+            }
+          },
+          "38": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 426,
+              "spell_maximum_base_physical_damage": 790
+            }
+          },
+          "39": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 487,
+              "spell_maximum_base_physical_damage": 904
+            }
+          },
+          "40": {
+            "crit_chance": 14.0,
+            "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 0
+            },
+            "costs": {
+              "Mana": 0
+            },
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 558,
+              "spell_maximum_base_physical_damage": 1036
+            }
+          }
+        },
+        "stat_sets": [
+          {
+            "index": 1,
+            "id": "AbyssalPactPlayer",
+            "label": "Abyssal Pact",
+            "base_effectiveness": 0.64,
+            "incremental_effectiveness": 0.13,
+            "damage_incremental_effectiveness": 0.0082,
+            "constant_stats": {
+              "movement_speed_+%_final_while_performing_action": -70,
+              "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
+              "movement_speed_while_performing_action_locked_duration_%": 50,
+              "active_skill_base_area_of_effect_radius": 25,
+              "active_skill_base_secondary_area_of_effect_radius": 25
+            }
+          }
+        ]
+      },
+      "datc64_values": true,
+      "granted_by": [
+        {
+          "type": "base_item",
+          "name": "Rotwood Oar"
+        }
+      ]
+    },
+    {
       "gem_id": "Metadata/Items/Gems/SkillGemAcrimonySupport",
       "variant_id": "AcrimonySupport",
       "name": "Acrimony",
@@ -3172,7 +3841,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsTriggerAnchorDrop1"
+          "mod_id": "UniqueGrantsTriggerAnchorDrop1",
+          "uniques": [
+            "Tidebreaker"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -3355,7 +4028,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueAncientGiftsSkill1"
+          "mod_id": "UniqueAncientGiftsSkill1",
+          "uniques": [
+            "The Hollow Mask"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -6150,7 +6827,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsArchmageSkill1"
+          "mod_id": "UniqueGrantsArchmageSkill1",
+          "uniques": [
+            "The Thaumic Draw"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         },
         {
           "type": "base_item",
@@ -7524,8 +8205,7 @@
               "movement_speed_+%_final_while_performing_action": -40,
               "cyclone_empower_duration_ms": 6000,
               "cyclone_sand_coating_disk_frequency_ms": 333,
-              "channel_start_lock_cancelling_of_attack_time_%": 230,
-              "channel_end_duration_as_%_of_use_time": 180,
+              "channel_start_lock_cancelling_of_attack_time_%": 135,
               "skill_specific_stat_description_mode": 1,
               "active_skill_attack_speed_+%_final_while_dual_wielding": -35,
               "twister_gain_%_elemental_damage_of_corresponding_type": 50,
@@ -7569,7 +8249,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsArcticCycloneSkill1"
+          "mod_id": "UniqueGrantsArcticCycloneSkill1",
+          "uniques": [
+            "Shiversting"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -7753,7 +8437,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueArcticTombSkill1"
+          "mod_id": "UniqueArcticTombSkill1",
+          "uniques": [
+            "Icetomb"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -11203,7 +11891,8 @@
               "base_skill_effect_duration": 8000,
               "skill_stealth_art_variation": 1,
               "base_skill_buff_movement_speed_+%_to_apply": 10,
-              "bloodstalker_%_maximum_life_recovered_on_marked_kill": 15
+              "bloodstalker_%_maximum_life_recovered_on_marked_kill": 15,
+              "active_skill_unscalable_area_of_effect_radius": 50
             }
           }
         ]
@@ -22129,7 +22818,8 @@
           "Cold",
           "Lightning",
           "Physical",
-          "AttackInPlace"
+          "AttackInPlace",
+          "MinionsAreUndamagable"
         ],
         "cast_time": 0.0,
         "levels": {
@@ -24917,7 +25607,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsBastionOfLight1"
+          "mod_id": "UniqueGrantsBastionOfLight1",
+          "uniques": [
+            "Obern's Bastion"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -25275,7 +25969,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueBatwingBrumeSkill1"
+          "mod_id": "UniqueBatwingBrumeSkill1",
+          "uniques": [
+            "Belmund's Bane"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -25829,7 +26527,7 @@
               "active_skill_base_area_of_effect_radius": 10,
               "gain_x_rage_on_attack_hit": 3,
               "base_minimum_channel_time_ms": 200,
-              "active_skill_aftershock_damage_+%_final": -70
+              "active_skill_aftershock_damage_+%_final": -40
             }
           }
         ]
@@ -26337,7 +27035,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueBearMaul1"
+          "mod_id": "UniqueBearMaul1",
+          "uniques": [
+            "Dreadroar"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -27114,7 +27816,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsBeetleSwarmSkill1"
+          "mod_id": "UniqueGrantsBeetleSwarmSkill1",
+          "uniques": [
+            "Beetlebite"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -31712,7 +32418,7 @@
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
-              "movement_speed_+%_final_while_performing_action": -70,
+              "movement_speed_+%_final_while_performing_action": -35,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
               "movement_speed_while_performing_action_locked_duration_%": 50,
               "active_skill_base_area_of_effect_radius": 60,
@@ -31743,7 +32449,7 @@
               "blade_vortex_spectral_blades_gain_damage_%_as_chaos": 50,
               "blade_vortex_poisoned_blades_have_poison_effect_+%_final": 500,
               "blade_vortex_damage_+%_final_per_additional_impale_extracted": 100,
-              "blade_vortex_blade_hits_vs_normal_and_magic_monsters_use_+%_durability": -65,
+              "blade_vortex_blade_hits_vs_normal_and_magic_monsters_use_+%_durability": -85,
               "skill_specific_stat_description_mode": 1
             }
           },
@@ -31764,7 +32470,7 @@
               "blade_vortex_spectral_blades_gain_damage_%_as_chaos": 50,
               "blade_vortex_poisoned_blades_have_poison_effect_+%_final": 500,
               "blade_vortex_damage_+%_final_per_additional_impale_extracted": 100,
-              "blade_vortex_blade_hits_vs_normal_and_magic_monsters_use_+%_durability": -65,
+              "blade_vortex_blade_hits_vs_normal_and_magic_monsters_use_+%_durability": -85,
               "skill_specific_stat_description_mode": 1
             }
           }
@@ -32045,204 +32751,364 @@
         "cast_time": 1.0,
         "levels": {
           "1": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 0.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 11,
+              "spell_maximum_base_fire_damage": 16
+            }
           },
           "2": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 3.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 14,
+              "spell_maximum_base_fire_damage": 22
+            }
           },
           "3": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 6.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 20,
+              "spell_maximum_base_fire_damage": 30
+            }
           },
           "4": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 10.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 26,
+              "spell_maximum_base_fire_damage": 39
+            }
           },
           "5": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 14.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 33,
+              "spell_maximum_base_fire_damage": 49
+            }
           },
           "6": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 18.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 41,
+              "spell_maximum_base_fire_damage": 61
+            }
           },
           "7": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 22.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 49,
+              "spell_maximum_base_fire_damage": 74
+            }
           },
           "8": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 26.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 59,
+              "spell_maximum_base_fire_damage": 89
+            }
           },
           "9": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 31.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 71,
+              "spell_maximum_base_fire_damage": 106
+            }
           },
           "10": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 36.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 84,
+              "spell_maximum_base_fire_damage": 126
+            }
           },
           "11": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 41.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 98,
+              "spell_maximum_base_fire_damage": 148
+            }
           },
           "12": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 46.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 115,
+              "spell_maximum_base_fire_damage": 173
+            }
           },
           "13": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 52.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 134,
+              "spell_maximum_base_fire_damage": 201
+            }
           },
           "14": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 58.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 156,
+              "spell_maximum_base_fire_damage": 233
+            }
           },
           "15": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 64.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 180,
+              "spell_maximum_base_fire_damage": 270
+            }
           },
           "16": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 66.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 208,
+              "spell_maximum_base_fire_damage": 312
+            }
           },
           "17": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 72.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 240,
+              "spell_maximum_base_fire_damage": 360
+            }
           },
           "18": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 78.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 276,
+              "spell_maximum_base_fire_damage": 415
+            }
           },
           "19": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 84.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 318,
+              "spell_maximum_base_fire_damage": 477
+            }
           },
           "20": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 366,
+              "spell_maximum_base_fire_damage": 548
+            }
           },
           "21": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 420,
+              "spell_maximum_base_fire_damage": 630
+            }
           },
           "22": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 482,
+              "spell_maximum_base_fire_damage": 724
+            }
           },
           "23": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 554,
+              "spell_maximum_base_fire_damage": 831
+            }
           },
           "24": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 636,
+              "spell_maximum_base_fire_damage": 954
+            }
           },
           "25": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 731,
+              "spell_maximum_base_fire_damage": 1096
+            }
           },
           "26": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 840,
+              "spell_maximum_base_fire_damage": 1260
+            }
           },
           "27": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 965,
+              "spell_maximum_base_fire_damage": 1448
+            }
           },
           "28": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 1110,
+              "spell_maximum_base_fire_damage": 1666
+            }
           },
           "29": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 1278,
+              "spell_maximum_base_fire_damage": 1917
+            }
           },
           "30": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 1472,
+              "spell_maximum_base_fire_damage": 2208
+            }
           },
           "31": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 1696,
+              "spell_maximum_base_fire_damage": 2545
+            }
           },
           "32": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 1957,
+              "spell_maximum_base_fire_damage": 2936
+            }
           },
           "33": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 2260,
+              "spell_maximum_base_fire_damage": 3390
+            }
           },
           "34": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 2612,
+              "spell_maximum_base_fire_damage": 3918
+            }
           },
           "35": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 3023,
+              "spell_maximum_base_fire_damage": 4534
+            }
           },
           "36": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 3501,
+              "spell_maximum_base_fire_damage": 5252
+            }
           },
           "37": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 4061,
+              "spell_maximum_base_fire_damage": 6091
+            }
           },
           "38": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 4715,
+              "spell_maximum_base_fire_damage": 7073
+            }
           },
           "39": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 5482,
+              "spell_maximum_base_fire_damage": 8223
+            }
           },
           "40": {
-            "crit_chance": 5.0,
+            "crit_chance": 7.0,
             "level_requirement": 90.0,
-            "cooldown": 1.0
+            "cooldown": 1.0,
+            "base_damage": {
+              "spell_minimum_base_fire_damage": 6382,
+              "spell_maximum_base_fire_damage": 9572
+            }
           }
         },
         "stat_sets": [
@@ -32250,9 +33116,9 @@
             "index": 1,
             "id": "BlazingGlarePlayer",
             "label": "Blazing Glare",
-            "base_effectiveness": 2.26,
+            "base_effectiveness": 3.44,
             "incremental_effectiveness": 0.13,
-            "damage_incremental_effectiveness": 0.0082,
+            "damage_incremental_effectiveness": 0.0096,
             "constant_stats": {
               "active_skill_base_area_of_effect_radius": 30,
               "global_chance_to_blind_on_hit_%": 100,
@@ -32265,7 +33131,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsBlazingGlareSkill1"
+          "mod_id": "UniqueGrantsBlazingGlareSkill1",
+          "uniques": [
+            "Solerai's Radiance"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -33084,7 +33954,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueBlazingVortexSkill1"
+          "mod_id": "UniqueBlazingVortexSkill1",
+          "uniques": [
+            "The Flame of Hope"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -33765,7 +34639,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsBlessingOfLunaris1"
+          "mod_id": "UniqueGrantsBlessingOfLunaris1",
+          "uniques": [
+            "The Everlasting Gaze"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -34793,7 +35671,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueBloodHarvest1"
+          "mod_id": "UniqueBloodHarvest1",
+          "uniques": [
+            "Sable Edge"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -36232,7 +37114,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsBloodSacrifice1"
+          "mod_id": "UniqueGrantsBloodSacrifice1",
+          "uniques": [
+            "Viper's Pledge"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -37818,7 +38704,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsFrostflame1"
+          "mod_id": "UniqueGrantsFrostflame1",
+          "uniques": [
+            "Blueflame Bracers"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -41000,7 +41890,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsBonespearFieldSkill1"
+          "mod_id": "UniqueGrantsBonespearFieldSkill1",
+          "uniques": [
+            "The Infinite Pursuit"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -42707,7 +43601,9 @@
           "Cooldown",
           "TriggersOtherSkill",
           "Lightning",
-          "ObjectDurability"
+          "ObjectDurability",
+          "Melee",
+          "Hit"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -42887,7 +43783,7 @@
               "movement_speed_+%_final_while_performing_action": -50,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
               "movement_speed_while_performing_action_locked_duration_%": 50,
-              "active_skill_base_secondary_area_of_effect_radius": 50
+              "active_skill_base_secondary_area_of_effect_radius": 26
             }
           },
           {
@@ -43932,7 +44828,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSkillBunkerbuster1"
+          "mod_id": "UniqueGrantsSkillBunkerbuster1",
+          "uniques": [
+            "Siegebreaker"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -44466,7 +45366,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueByrnabasColdVariation1"
+          "mod_id": "UniqueByrnabasColdVariation1",
+          "uniques": [
+            "Byrnabas"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -44861,7 +45765,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueByrnabasLightningVariation1"
+          "mod_id": "UniqueByrnabasLightningVariation1",
+          "uniques": [
+            "Byrnabas"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -45900,7 +46808,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsCandlemakersIncinerate1"
+          "mod_id": "UniqueGrantsCandlemakersIncinerate1",
+          "uniques": [
+            "Candlemaker"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -47974,49 +48886,6 @@
           {
             "index": 1,
             "id": "SupportCatalysingElementsPlayer",
-            "label": null,
-            "base_effectiveness": 1.0,
-            "incremental_effectiveness": 0.055,
-            "damage_incremental_effectiveness": 0.0,
-            "constant_stats": {}
-          }
-        ]
-      },
-      "datc64_values": true
-    },
-    {
-      "gem_id": "Metadata/Items/Gems/SkillGemCatharsisSupport",
-      "variant_id": "CatharsisSupport",
-      "name": "Catharsis",
-      "base_type_name": null,
-      "gem_type": "Support",
-      "tier": 0,
-      "natural_max_level": 1,
-      "requirements": {
-        "str": 0,
-        "dex": 0,
-        "int": 100
-      },
-      "weapon_requirements": null,
-      "tags": [
-        "support",
-        "conditional"
-      ],
-      "tag_string": "Conditional",
-      "additional_stat_sets": [],
-      "granted_effect": {
-        "effect_id": "SupportCatharsisPlayer",
-        "skill_types": [],
-        "cast_time": null,
-        "levels": {
-          "1": {
-            "level_requirement": 0.0
-          }
-        },
-        "stat_sets": [
-          {
-            "index": 1,
-            "id": "SupportCatharsisPlayer",
             "label": null,
             "base_effectiveness": 1.0,
             "incremental_effectiveness": 0.055,
@@ -52321,7 +53190,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueChayulasGraspSkill1"
+          "mod_id": "UniqueChayulasGraspSkill1",
+          "uniques": [
+            "Dreamer's Benediction"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -53692,7 +54565,8 @@
           "Attack",
           "TriggersOtherSkill",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -58967,13 +59841,14 @@
         "attack",
         "trigger",
         "trap",
+        "projectile",
         "area",
         "duration",
         "payoff",
         "hazard",
         "wind"
       ],
-      "tag_string": "Trigger, Trap, AoE, Duration, Payoff, Hazard, Wind",
+      "tag_string": "Trigger, Trap, Projectile, AoE, Duration, Payoff, Hazard, Wind",
       "additional_stat_sets": [],
       "granted_effect": {
         "effect_id": "ConcussiveTrapThrowPlayer",
@@ -58984,7 +59859,8 @@
           "Duration",
           "TriggersOtherSkill",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -61212,7 +62088,7 @@
               "movement_speed_+%_final_while_performing_action": -50,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
               "movement_speed_while_performing_action_locked_duration_%": 50,
-              "contingency_plan_additional_traps_to_attempt_to_throw": 1,
+              "contingency_plan_additional_traps_to_attempt_to_throw": 2,
               "contingency_plan_additional_max_number_of_active_traps": 4
             }
           }
@@ -67349,7 +68225,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueCurtainCall1"
+          "mod_id": "UniqueCurtainCall1",
+          "uniques": [
+            "Fidelio"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -67418,7 +68298,7 @@
               "ManaPerMinute": 438
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.18,
+            "base_multiplier": 0.23,
             "stat_set_base_multiplier": {
               "2": 0.1,
               "3": 0.7
@@ -67434,7 +68314,7 @@
               "ManaPerMinute": 506
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.2,
+            "base_multiplier": 0.25,
             "stat_set_base_multiplier": {
               "2": 0.11,
               "3": 0.77
@@ -67450,7 +68330,7 @@
               "ManaPerMinute": 580
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.22,
+            "base_multiplier": 0.28,
             "stat_set_base_multiplier": {
               "2": 0.12,
               "3": 0.85
@@ -67466,7 +68346,7 @@
               "ManaPerMinute": 659
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.24,
+            "base_multiplier": 0.3,
             "stat_set_base_multiplier": {
               "2": 0.13,
               "3": 0.92
@@ -67482,7 +68362,7 @@
               "ManaPerMinute": 743
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.26,
+            "base_multiplier": 0.33,
             "stat_set_base_multiplier": {
               "2": 0.14
             }
@@ -67497,7 +68377,7 @@
               "ManaPerMinute": 833
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.28,
+            "base_multiplier": 0.35,
             "stat_set_base_multiplier": {
               "2": 0.15,
               "3": 1.07
@@ -67513,7 +68393,7 @@
               "ManaPerMinute": 930
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.29,
+            "base_multiplier": 0.38,
             "stat_set_base_multiplier": {
               "2": 0.16,
               "3": 1.15
@@ -67529,7 +68409,7 @@
               "ManaPerMinute": 1034
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.31,
+            "base_multiplier": 0.4,
             "stat_set_base_multiplier": {
               "2": 0.17,
               "3": 1.22
@@ -67545,7 +68425,7 @@
               "ManaPerMinute": 1144
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.33,
+            "base_multiplier": 0.42,
             "stat_set_base_multiplier": {
               "2": 0.18,
               "3": 1.28
@@ -67561,7 +68441,7 @@
               "ManaPerMinute": 1262
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.34,
+            "base_multiplier": 0.44,
             "stat_set_base_multiplier": {
               "2": 0.19,
               "3": 1.34
@@ -67577,7 +68457,7 @@
               "ManaPerMinute": 1387
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.36,
+            "base_multiplier": 0.46,
             "stat_set_base_multiplier": {
               "2": 0.2,
               "3": 1.41
@@ -67593,7 +68473,7 @@
               "ManaPerMinute": 1521
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.38,
+            "base_multiplier": 0.49,
             "stat_set_base_multiplier": {
               "2": 0.21,
               "3": 1.48
@@ -67609,7 +68489,7 @@
               "ManaPerMinute": 1664
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.4,
+            "base_multiplier": 0.51,
             "stat_set_base_multiplier": {
               "2": 0.22,
               "3": 1.55
@@ -67625,7 +68505,7 @@
               "ManaPerMinute": 1817
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.42,
+            "base_multiplier": 0.54,
             "stat_set_base_multiplier": {
               "2": 0.23,
               "3": 1.63
@@ -67641,7 +68521,7 @@
               "ManaPerMinute": 1979
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.44,
+            "base_multiplier": 0.56,
             "stat_set_base_multiplier": {
               "2": 0.24,
               "3": 1.71
@@ -67657,7 +68537,7 @@
               "ManaPerMinute": 2151
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.46,
+            "base_multiplier": 0.59,
             "stat_set_base_multiplier": {
               "2": 0.26,
               "3": 1.8
@@ -67673,7 +68553,7 @@
               "ManaPerMinute": 2334
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.48,
+            "base_multiplier": 0.62,
             "stat_set_base_multiplier": {
               "2": 0.27,
               "3": 1.89
@@ -67689,7 +68569,7 @@
               "ManaPerMinute": 2529
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.51,
+            "base_multiplier": 0.65,
             "stat_set_base_multiplier": {
               "2": 0.28,
               "3": 1.98
@@ -67705,7 +68585,7 @@
               "ManaPerMinute": 2737
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.53,
+            "base_multiplier": 0.68,
             "stat_set_base_multiplier": {
               "2": 0.3,
               "3": 2.08
@@ -67721,7 +68601,7 @@
               "ManaPerMinute": 2957
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.56,
+            "base_multiplier": 0.72,
             "stat_set_base_multiplier": {
               "2": 0.31,
               "3": 2.18
@@ -67737,7 +68617,7 @@
               "ManaPerMinute": 3191
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.59,
+            "base_multiplier": 0.75,
             "stat_set_base_multiplier": {
               "2": 0.33,
               "3": 2.29
@@ -67753,7 +68633,7 @@
               "ManaPerMinute": 3439
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.62,
+            "base_multiplier": 0.79,
             "stat_set_base_multiplier": {
               "2": 0.34,
               "3": 2.41
@@ -67769,7 +68649,7 @@
               "ManaPerMinute": 3703
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.65,
+            "base_multiplier": 0.83,
             "stat_set_base_multiplier": {
               "2": 0.36,
               "3": 2.53
@@ -67785,7 +68665,7 @@
               "ManaPerMinute": 3982
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.68,
+            "base_multiplier": 0.87,
             "stat_set_base_multiplier": {
               "2": 0.38,
               "3": 2.65
@@ -67801,7 +68681,7 @@
               "ManaPerMinute": 4279
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.72,
+            "base_multiplier": 0.92,
             "stat_set_base_multiplier": {
               "2": 0.4,
               "3": 2.79
@@ -67817,7 +68697,7 @@
               "ManaPerMinute": 4594
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.75,
+            "base_multiplier": 0.96,
             "stat_set_base_multiplier": {
               "2": 0.42,
               "3": 2.93
@@ -67833,7 +68713,7 @@
               "ManaPerMinute": 4927
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.79,
+            "base_multiplier": 1.01,
             "stat_set_base_multiplier": {
               "2": 0.44,
               "3": 3.07
@@ -67849,7 +68729,7 @@
               "ManaPerMinute": 5280
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.83,
+            "base_multiplier": 1.06,
             "stat_set_base_multiplier": {
               "2": 0.46,
               "3": 3.23
@@ -67865,7 +68745,7 @@
               "ManaPerMinute": 5654
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.87,
+            "base_multiplier": 1.11,
             "stat_set_base_multiplier": {
               "2": 0.48,
               "3": 3.39
@@ -67881,7 +68761,7 @@
               "ManaPerMinute": 6051
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.91,
+            "base_multiplier": 1.17,
             "stat_set_base_multiplier": {
               "2": 0.51,
               "3": 3.56
@@ -67897,7 +68777,7 @@
               "ManaPerMinute": 6471
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 0.96,
+            "base_multiplier": 1.23,
             "stat_set_base_multiplier": {
               "2": 0.53,
               "3": 3.73
@@ -67913,7 +68793,7 @@
               "ManaPerMinute": 6915
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.01,
+            "base_multiplier": 1.29,
             "stat_set_base_multiplier": {
               "2": 0.56,
               "3": 3.92
@@ -67929,7 +68809,7 @@
               "ManaPerMinute": 7385
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.06,
+            "base_multiplier": 1.35,
             "stat_set_base_multiplier": {
               "2": 0.59,
               "3": 4.12
@@ -67945,7 +68825,7 @@
               "ManaPerMinute": 7882
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.11,
+            "base_multiplier": 1.42,
             "stat_set_base_multiplier": {
               "2": 0.62,
               "3": 4.32
@@ -67961,7 +68841,7 @@
               "ManaPerMinute": 8409
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.17,
+            "base_multiplier": 1.49,
             "stat_set_base_multiplier": {
               "2": 0.65,
               "3": 4.54
@@ -67977,7 +68857,7 @@
               "ManaPerMinute": 8965
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.23,
+            "base_multiplier": 1.57,
             "stat_set_base_multiplier": {
               "2": 0.68,
               "3": 4.77
@@ -67993,7 +68873,7 @@
               "ManaPerMinute": 9554
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.29,
+            "base_multiplier": 1.64,
             "stat_set_base_multiplier": {
               "2": 0.71,
               "3": 5.0
@@ -68009,7 +68889,7 @@
               "ManaPerMinute": 10176
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.35,
+            "base_multiplier": 1.73,
             "stat_set_base_multiplier": {
               "2": 0.75,
               "3": 5.25
@@ -68025,7 +68905,7 @@
               "ManaPerMinute": 10833
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.42,
+            "base_multiplier": 1.81,
             "stat_set_base_multiplier": {
               "2": 0.79,
               "3": 5.52
@@ -68041,7 +68921,7 @@
               "ManaPerMinute": 11528
             },
             "attack_speed_multiplier": 230,
-            "base_multiplier": 1.49,
+            "base_multiplier": 1.9,
             "stat_set_base_multiplier": {
               "2": 0.83,
               "3": 5.79
@@ -68060,8 +68940,7 @@
               "movement_speed_+%_final_while_performing_action": -40,
               "cyclone_empower_duration_ms": 6000,
               "cyclone_sand_coating_disk_frequency_ms": 333,
-              "channel_start_lock_cancelling_of_attack_time_%": 230,
-              "channel_end_duration_as_%_of_use_time": 180,
+              "channel_start_lock_cancelling_of_attack_time_%": 135,
               "skill_specific_stat_description_mode": 1,
               "active_skill_attack_speed_+%_final_while_dual_wielding": -35,
               "twister_gain_%_elemental_damage_of_corresponding_type": 50,
@@ -68322,7 +69201,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSkillDancingMirages1"
+          "mod_id": "UniqueGrantsSkillDancingMirages1",
+          "uniques": [
+            "Vow of Naoma"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -69064,6 +69947,51 @@
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {}
+          }
+        ]
+      },
+      "datc64_values": true
+    },
+    {
+      "gem_id": "Metadata/Items/Gems/SkillGemDazedBreakSupport",
+      "variant_id": "DazedBreakSupport",
+      "name": "Break Posture",
+      "base_type_name": null,
+      "gem_type": "Support",
+      "tier": 3,
+      "natural_max_level": 1,
+      "requirements": {
+        "str": 0,
+        "dex": 100,
+        "int": 0
+      },
+      "weapon_requirements": null,
+      "tags": [
+        "support",
+        "attack"
+      ],
+      "tag_string": "Attack",
+      "additional_stat_sets": [],
+      "granted_effect": {
+        "effect_id": "SupportDazedBreakPlayer",
+        "skill_types": [],
+        "cast_time": null,
+        "levels": {
+          "1": {
+            "level_requirement": 0.0
+          }
+        },
+        "stat_sets": [
+          {
+            "index": 1,
+            "id": "SupportDazedBreakPlayer",
+            "label": null,
+            "base_effectiveness": 1.0,
+            "incremental_effectiveness": 0.055,
+            "damage_incremental_effectiveness": 0.0,
+            "constant_stats": {
+              "support_daze_break_duration_ms": 8000
+            }
           }
         ]
       },
@@ -71630,7 +72558,7 @@
       "variant_id": "Detonate",
       "name": "Detonate",
       "base_type_name": "Detonate",
-      "gem_type": "Trap",
+      "gem_type": "Spell",
       "tier": 9,
       "natural_max_level": 20,
       "requirements": {
@@ -71643,15 +72571,17 @@
         "dexterity",
         "intelligence",
         "grants_active_skill",
+        "spell",
         "trap",
         "detonator"
       ],
-      "tag_string": "Detonator",
+      "tag_string": "Trap, Detonator",
       "additional_stat_sets": [],
       "granted_effect": {
         "effect_id": "DetonatePlayer",
         "skill_types": [
-          "Detonator"
+          "Detonator",
+          "Spell"
         ],
         "cast_time": 0.5,
         "levels": {
@@ -72067,7 +72997,8 @@
             "constant_stats": {
               "movement_speed_+%_final_while_performing_action": -70,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
-              "movement_speed_while_performing_action_locked_duration_%": 50
+              "movement_speed_while_performing_action_locked_duration_%": 50,
+              "active_skill_base_area_of_effect_radius": 55
             }
           }
         ]
@@ -80518,7 +81449,8 @@
           "TriggersOtherSkill",
           "Lightning",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -84698,7 +85630,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsEmpoweredMedallion1"
+          "mod_id": "UniqueGrantsEmpoweredMedallion1",
+          "uniques": [
+            "Rondel of Fragility"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -85018,7 +85954,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueEnduringLegacySkill1"
+          "mod_id": "UniqueEnduringLegacySkill1",
+          "uniques": [
+            "The Fallen Formation"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -86964,7 +87904,8 @@
           "Duration",
           "Attack",
           "Hit",
-          "GeneratesRemnants"
+          "GeneratesRemnants",
+          "DoesNotBreakStealth"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -91226,7 +92167,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueEternalScreamsSkill1"
+          "mod_id": "UniqueEternalScreamsSkill1",
+          "uniques": [
+            "Screamcatcher"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -94539,11 +95484,10 @@
       "requirements": {
         "str": 0,
         "dex": 0,
-        "int": 100
+        "int": 0
       },
       "weapon_requirements": null,
       "tags": [
-        "intelligence",
         "grants_active_skill",
         "spell",
         "physical",
@@ -97267,7 +98211,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueFangsOfAgnarSkill1"
+          "mod_id": "UniqueFangsOfAgnarSkill1",
+          "uniques": [
+            "Agnar"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -99674,7 +100622,8 @@
           "TriggersOtherSkill",
           "Fire",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -105081,7 +106030,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsFlamewalker1"
+          "mod_id": "UniqueGrantsFlamewalker1",
+          "uniques": [
+            "Birth of Fury"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -107254,7 +108207,7 @@
               "active_skill_base_area_of_effect_radius": 10,
               "base_skill_effect_duration": 8000,
               "active_skill_base_physical_damage_%_to_convert_to_fire": 70,
-              "active_skill_aftershock_damage_+%_final": -70
+              "active_skill_aftershock_damage_+%_final": -40
             }
           },
           {
@@ -110373,7 +111326,8 @@
           "TriggersOtherSkill",
           "Cold",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -117062,7 +118016,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueFungalTerrainSkill1"
+          "mod_id": "UniqueFungalTerrainSkill1",
+          "uniques": [
+            "Ervig's Cane"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -117924,7 +118882,7 @@
           "type": "item_mod",
           "mod_id": "ForesightUnique__1",
           "uniques": [
-            "Hinekora's Sight"
+            "Hinekora's Will"
           ],
           "uniques_source": "pob2_export_mod_ids"
         }
@@ -121539,7 +122497,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsTriggeredGeyserSkill1"
+          "mod_id": "UniqueGrantsTriggeredGeyserSkill1",
+          "uniques": [
+            "Keelhaul"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -124369,7 +125331,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsGravenStakesSkill1"
+          "mod_id": "UniqueGrantsGravenStakesSkill1",
+          "uniques": [
+            "Penance"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -126456,7 +127422,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsGuillotineDrop1"
+          "mod_id": "UniqueGrantsGuillotineDrop1",
+          "uniques": [
+            "Apron of Emiran"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -129059,7 +130029,8 @@
           "AffectsPresence",
           "Cold",
           "Spell",
-          "AttackInPlace"
+          "AttackInPlace",
+          "Hit"
         ],
         "cast_time": 0.0,
         "levels": {
@@ -129362,7 +130333,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsHeartOfIce1"
+          "mod_id": "UniqueGrantsHeartOfIce1",
+          "uniques": [
+            "The Pandemonius"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         },
         {
           "type": "item_mod",
@@ -135697,7 +136672,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueHolyflameLink1"
+          "mod_id": "UniqueHolyflameLink1",
+          "uniques": [
+            "The Hallowed Monarch"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -136526,7 +137505,7 @@
               "base_skill_detonation_time": 2500,
               "base_number_of_projectiles": 3,
               "skill_fragment_min_firing_distance": 1,
-              "skill_fragment_max_firing_distance": 40,
+              "skill_fragment_max_firing_distance": 12,
               "active_skill_projectile_speed_+%_final": 60
             }
           }
@@ -140561,7 +141540,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsIdleHands1"
+          "mod_id": "UniqueGrantsIdleHands1",
+          "uniques": [
+            "Idle Hands"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -141404,7 +142387,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueImpuritySkill1"
+          "mod_id": "UniqueImpuritySkill1",
+          "uniques": [
+            "Duskblight"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         },
         {
           "type": "item_mod",
@@ -142254,7 +143241,7 @@
               "active_skill_base_area_of_effect_radius": 58,
               "incinerate_maximum_stages": 1,
               "base_minimum_channel_time_ms": 600,
-              "movement_speed_+%_final_while_performing_action": -70,
+              "movement_speed_+%_final_while_performing_action": -50,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
               "active_skill_override_turn_duration_ms": 360,
               "incinerate_damage_+%_final_per_stage": 0,
@@ -143799,7 +144786,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsInfernalStep1"
+          "mod_id": "UniqueGrantsInfernalStep1",
+          "uniques": [
+            "Oro's Sacrifice"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -144947,8 +145938,7 @@
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
               "movement_speed_while_performing_action_locked_duration_%": 50,
               "warcry_intimidate_for_ms": 8000,
-              "skill_specific_stat_description_mode": 1,
-              "insulting_cry_max_triggered_shockwaves_per_action": 5
+              "skill_specific_stat_description_mode": 1
             }
           }
         ]
@@ -147109,7 +148099,7 @@
       "variant_id": "KineticOverload",
       "name": "Kinetic Overload",
       "base_type_name": "Kinetic Overload",
-      "gem_type": "Attack",
+      "gem_type": "Blocking",
       "tier": 0,
       "natural_max_level": 20,
       "requirements": {
@@ -147120,13 +148110,14 @@
       "weapon_requirements": "Crossbow",
       "tags": [
         "grants_active_skill",
+        "active_blocking",
         "attack",
         "melee",
         "area",
         "physical",
         "channelling"
       ],
-      "tag_string": "Melee, AoE, Physical, Channelling",
+      "tag_string": "Attack, Melee, AoE, Physical, Channelling",
       "additional_stat_sets": [],
       "granted_effect": {
         "effect_id": "KineticOverloadPlayer",
@@ -147138,7 +148129,9 @@
           "Area",
           "Physical",
           "Melee",
-          "NotUsedByDuplicants"
+          "NotUsedByDuplicants",
+          "ActiveBlock",
+          "DoesNotBreakStealth"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -149330,7 +150323,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueLightlessStalker1"
+          "mod_id": "UniqueLightlessStalker1",
+          "uniques": [
+            "The Watcher in the Dark"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -153396,7 +154393,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSkillLiguriumSelfSacrifice1"
+          "mod_id": "UniqueGrantsSkillLiguriumSelfSacrifice1",
+          "uniques": [
+            "Ligurium Talisman"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -153658,7 +154659,8 @@
           "Duration",
           "GeneratesInfusion",
           "GeneratesRemnants",
-          "Triggerable"
+          "Triggerable",
+          "Cascadable"
         ],
         "cast_time": 0.6,
         "levels": {
@@ -154274,6 +155276,7 @@
             "constant_stats": {
               "base_skill_effect_duration": 15000,
               "active_skill_base_area_of_effect_radius": 25,
+              "active_skill_base_secondary_area_of_effect_radius": 20,
               "living_bomb_base_number_of_bombs_allowed": 1,
               "movement_speed_+%_final_while_performing_action": -70,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
@@ -158656,7 +159659,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsManaTempestSkill1"
+          "mod_id": "UniqueGrantsManaTempestSkill1",
+          "uniques": [
+            "The Thaumic Draw"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -162921,7 +163928,7 @@
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
               "active_skill_base_physical_damage_%_to_convert_to_fire": 100,
-              "active_skill_aftershock_damage_+%_final": -70
+              "active_skill_aftershock_damage_+%_final": -40
             }
           }
         ]
@@ -164704,7 +165711,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueMountainsWake1"
+          "mod_id": "UniqueMountainsWake1",
+          "uniques": [
+            "Kaom's Roots"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -165455,8 +166466,9 @@
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
-              "base_number_of_additional_traps_to_attempt_to_throw": 1,
-              "support_clustertrap_damage_+%_final": -30
+              "base_number_of_additional_traps_to_attempt_to_throw": 2,
+              "base_added_cooldown_count": -1,
+              "support_multithrow_damage_+%_final": -20
             }
           }
         ]
@@ -165640,7 +166652,9 @@
           "Cooldown",
           "TriggersOtherSkill",
           "Cold",
-          "ObjectDurability"
+          "ObjectDurability",
+          "Melee",
+          "Hit"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -166660,7 +167674,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueSoaringMidnightSkill1"
+          "mod_id": "UniqueSoaringMidnightSkill1",
+          "uniques": [
+            "Nightfall"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -167344,7 +168362,8 @@
           "TriggersOtherSkill",
           "Chaos",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -167987,7 +169006,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSkillFlameOaksworn1"
+          "mod_id": "UniqueGrantsSkillFlameOaksworn1",
+          "uniques": [
+            "Ashrend"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -171221,7 +172244,7 @@
         "dex": 0,
         "int": 0
       },
-      "weapon_requirements": null,
+      "weapon_requirements": "Buckler, Targe",
       "tags": [
         "grants_active_skill",
         "active_blocking",
@@ -174426,7 +175449,7 @@
               "perfect_strike_timing_window_base_ms": 300,
               "base_melee_dash_range": 60,
               "perfect_draw_minimum_dash_range": 20,
-              "active_skill_base_area_of_effect_radius": 26,
+              "active_skill_base_area_of_effect_radius": 16,
               "channel_end_duration_as_%_of_use_time": 61,
               "base_maximum_channel_time_ms": 2500
             }
@@ -174439,7 +175462,8 @@
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
-              "base_melee_dash_range": 40
+              "base_melee_dash_range": 40,
+              "melee_range_+": 10
             }
           }
         ]
@@ -174448,7 +175472,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniquePerfectDrawSkill1"
+          "mod_id": "UniquePerfectDrawSkill1",
+          "uniques": [
+            "Makoto"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -174969,7 +175997,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniquePerfectSquallSkill1"
+          "mod_id": "UniquePerfectSquallSkill1",
+          "uniques": [
+            "Windripper"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -179878,7 +180910,7 @@
             "stat_set_base_multiplier": {
               "2": 1.99,
               "3": 1.99,
-              "4": 0.38
+              "4": 0.39
             }
           },
           "7": {
@@ -179894,7 +180926,7 @@
             "stat_set_base_multiplier": {
               "2": 2.13,
               "3": 2.13,
-              "4": 0.41
+              "4": 0.42
             }
           },
           "8": {
@@ -179910,7 +180942,7 @@
             "stat_set_base_multiplier": {
               "2": 2.26,
               "3": 2.26,
-              "4": 0.43
+              "4": 0.44
             }
           },
           "9": {
@@ -179926,7 +180958,7 @@
             "stat_set_base_multiplier": {
               "2": 2.37,
               "3": 2.37,
-              "4": 0.46
+              "4": 0.47
             }
           },
           "10": {
@@ -179942,7 +180974,7 @@
             "stat_set_base_multiplier": {
               "2": 2.49,
               "3": 2.49,
-              "4": 0.48
+              "4": 0.49
             }
           },
           "11": {
@@ -179958,7 +180990,7 @@
             "stat_set_base_multiplier": {
               "2": 2.61,
               "3": 2.61,
-              "4": 0.5
+              "4": 0.52
             }
           },
           "12": {
@@ -179974,7 +181006,7 @@
             "stat_set_base_multiplier": {
               "2": 2.74,
               "3": 2.74,
-              "4": 0.53
+              "4": 0.55
             }
           },
           "13": {
@@ -179990,7 +181022,7 @@
             "stat_set_base_multiplier": {
               "2": 2.88,
               "3": 2.88,
-              "4": 0.55
+              "4": 0.59
             }
           },
           "14": {
@@ -180006,7 +181038,7 @@
             "stat_set_base_multiplier": {
               "2": 3.03,
               "3": 3.03,
-              "4": 0.58
+              "4": 0.62
             }
           },
           "15": {
@@ -180022,7 +181054,7 @@
             "stat_set_base_multiplier": {
               "2": 3.18,
               "3": 3.18,
-              "4": 0.61
+              "4": 0.66
             }
           },
           "16": {
@@ -180038,7 +181070,7 @@
             "stat_set_base_multiplier": {
               "2": 3.34,
               "3": 3.34,
-              "4": 0.64
+              "4": 0.7
             }
           },
           "17": {
@@ -180054,7 +181086,7 @@
             "stat_set_base_multiplier": {
               "2": 3.5,
               "3": 3.5,
-              "4": 0.67
+              "4": 0.75
             }
           },
           "18": {
@@ -180070,7 +181102,7 @@
             "stat_set_base_multiplier": {
               "2": 3.68,
               "3": 3.68,
-              "4": 0.71
+              "4": 0.8
             }
           },
           "19": {
@@ -180086,7 +181118,7 @@
             "stat_set_base_multiplier": {
               "2": 3.86,
               "3": 3.86,
-              "4": 0.74
+              "4": 0.85
             }
           },
           "20": {
@@ -180102,7 +181134,7 @@
             "stat_set_base_multiplier": {
               "2": 4.05,
               "3": 4.05,
-              "4": 0.78
+              "4": 0.91
             }
           },
           "21": {
@@ -180118,7 +181150,7 @@
             "stat_set_base_multiplier": {
               "2": 4.26,
               "3": 4.26,
-              "4": 0.82
+              "4": 0.97
             }
           },
           "22": {
@@ -180134,7 +181166,7 @@
             "stat_set_base_multiplier": {
               "2": 4.47,
               "3": 4.47,
-              "4": 0.86
+              "4": 1.03
             }
           },
           "23": {
@@ -180150,7 +181182,7 @@
             "stat_set_base_multiplier": {
               "2": 4.69,
               "3": 4.69,
-              "4": 0.9
+              "4": 1.1
             }
           },
           "24": {
@@ -180166,7 +181198,7 @@
             "stat_set_base_multiplier": {
               "2": 4.93,
               "3": 4.93,
-              "4": 0.95
+              "4": 1.17
             }
           },
           "25": {
@@ -180181,7 +181213,8 @@
             "base_multiplier": 3.98,
             "stat_set_base_multiplier": {
               "2": 5.17,
-              "3": 5.17
+              "3": 5.17,
+              "4": 1.25
             }
           },
           "26": {
@@ -180197,7 +181230,7 @@
             "stat_set_base_multiplier": {
               "2": 5.43,
               "3": 5.43,
-              "4": 1.04
+              "4": 1.33
             }
           },
           "27": {
@@ -180213,7 +181246,7 @@
             "stat_set_base_multiplier": {
               "2": 5.71,
               "3": 5.71,
-              "4": 1.1
+              "4": 1.42
             }
           },
           "28": {
@@ -180229,7 +181262,7 @@
             "stat_set_base_multiplier": {
               "2": 5.99,
               "3": 5.99,
-              "4": 1.15
+              "4": 1.52
             }
           },
           "29": {
@@ -180245,7 +181278,7 @@
             "stat_set_base_multiplier": {
               "2": 6.29,
               "3": 6.29,
-              "4": 1.21
+              "4": 1.62
             }
           },
           "30": {
@@ -180261,7 +181294,7 @@
             "stat_set_base_multiplier": {
               "2": 6.6,
               "3": 6.6,
-              "4": 1.27
+              "4": 1.73
             }
           },
           "31": {
@@ -180277,7 +181310,7 @@
             "stat_set_base_multiplier": {
               "2": 6.93,
               "3": 6.93,
-              "4": 1.33
+              "4": 1.84
             }
           },
           "32": {
@@ -180293,7 +181326,7 @@
             "stat_set_base_multiplier": {
               "2": 7.28,
               "3": 7.28,
-              "4": 1.4
+              "4": 1.96
             }
           },
           "33": {
@@ -180309,7 +181342,7 @@
             "stat_set_base_multiplier": {
               "2": 7.65,
               "3": 7.65,
-              "4": 1.47
+              "4": 2.09
             }
           },
           "34": {
@@ -180325,7 +181358,7 @@
             "stat_set_base_multiplier": {
               "2": 8.03,
               "3": 8.03,
-              "4": 1.54
+              "4": 2.23
             }
           },
           "35": {
@@ -180341,7 +181374,7 @@
             "stat_set_base_multiplier": {
               "2": 8.43,
               "3": 8.43,
-              "4": 1.62
+              "4": 2.38
             }
           },
           "36": {
@@ -180357,7 +181390,7 @@
             "stat_set_base_multiplier": {
               "2": 8.85,
               "3": 8.85,
-              "4": 1.7
+              "4": 2.54
             }
           },
           "37": {
@@ -180373,7 +181406,7 @@
             "stat_set_base_multiplier": {
               "2": 9.29,
               "3": 9.29,
-              "4": 1.79
+              "4": 2.71
             }
           },
           "38": {
@@ -180389,7 +181422,7 @@
             "stat_set_base_multiplier": {
               "2": 9.76,
               "3": 9.76,
-              "4": 1.88
+              "4": 2.89
             }
           },
           "39": {
@@ -180405,7 +181438,7 @@
             "stat_set_base_multiplier": {
               "2": 10.25,
               "3": 10.25,
-              "4": 1.97
+              "4": 3.08
             }
           },
           "40": {
@@ -180421,7 +181454,7 @@
             "stat_set_base_multiplier": {
               "2": 10.76,
               "3": 10.76,
-              "4": 2.07
+              "4": 3.29
             }
           }
         },
@@ -181113,7 +182146,7 @@
             "stat_set_base_multiplier": {
               "2": 1.99,
               "3": 1.99,
-              "4": 0.38
+              "4": 0.39
             }
           },
           "7": {
@@ -181129,7 +182162,7 @@
             "stat_set_base_multiplier": {
               "2": 2.13,
               "3": 2.13,
-              "4": 0.41
+              "4": 0.42
             }
           },
           "8": {
@@ -181145,7 +182178,7 @@
             "stat_set_base_multiplier": {
               "2": 2.26,
               "3": 2.26,
-              "4": 0.43
+              "4": 0.44
             }
           },
           "9": {
@@ -181161,7 +182194,7 @@
             "stat_set_base_multiplier": {
               "2": 2.37,
               "3": 2.37,
-              "4": 0.46
+              "4": 0.47
             }
           },
           "10": {
@@ -181177,7 +182210,7 @@
             "stat_set_base_multiplier": {
               "2": 2.49,
               "3": 2.49,
-              "4": 0.48
+              "4": 0.49
             }
           },
           "11": {
@@ -181193,7 +182226,7 @@
             "stat_set_base_multiplier": {
               "2": 2.61,
               "3": 2.61,
-              "4": 0.5
+              "4": 0.52
             }
           },
           "12": {
@@ -181209,7 +182242,7 @@
             "stat_set_base_multiplier": {
               "2": 2.74,
               "3": 2.74,
-              "4": 0.53
+              "4": 0.55
             }
           },
           "13": {
@@ -181225,7 +182258,7 @@
             "stat_set_base_multiplier": {
               "2": 2.88,
               "3": 2.88,
-              "4": 0.55
+              "4": 0.59
             }
           },
           "14": {
@@ -181241,7 +182274,7 @@
             "stat_set_base_multiplier": {
               "2": 3.03,
               "3": 3.03,
-              "4": 0.58
+              "4": 0.62
             }
           },
           "15": {
@@ -181257,7 +182290,7 @@
             "stat_set_base_multiplier": {
               "2": 3.18,
               "3": 3.18,
-              "4": 0.61
+              "4": 0.66
             }
           },
           "16": {
@@ -181273,7 +182306,7 @@
             "stat_set_base_multiplier": {
               "2": 3.34,
               "3": 3.34,
-              "4": 0.64
+              "4": 0.7
             }
           },
           "17": {
@@ -181289,7 +182322,7 @@
             "stat_set_base_multiplier": {
               "2": 3.5,
               "3": 3.5,
-              "4": 0.67
+              "4": 0.75
             }
           },
           "18": {
@@ -181305,7 +182338,7 @@
             "stat_set_base_multiplier": {
               "2": 3.68,
               "3": 3.68,
-              "4": 0.71
+              "4": 0.8
             }
           },
           "19": {
@@ -181321,7 +182354,7 @@
             "stat_set_base_multiplier": {
               "2": 3.86,
               "3": 3.86,
-              "4": 0.74
+              "4": 0.85
             }
           },
           "20": {
@@ -181337,7 +182370,7 @@
             "stat_set_base_multiplier": {
               "2": 4.05,
               "3": 4.05,
-              "4": 0.78
+              "4": 0.91
             }
           },
           "21": {
@@ -181353,7 +182386,7 @@
             "stat_set_base_multiplier": {
               "2": 4.26,
               "3": 4.26,
-              "4": 0.82
+              "4": 0.97
             }
           },
           "22": {
@@ -181369,7 +182402,7 @@
             "stat_set_base_multiplier": {
               "2": 4.47,
               "3": 4.47,
-              "4": 0.86
+              "4": 1.03
             }
           },
           "23": {
@@ -181385,7 +182418,7 @@
             "stat_set_base_multiplier": {
               "2": 4.69,
               "3": 4.69,
-              "4": 0.9
+              "4": 1.1
             }
           },
           "24": {
@@ -181401,7 +182434,7 @@
             "stat_set_base_multiplier": {
               "2": 4.93,
               "3": 4.93,
-              "4": 0.95
+              "4": 1.17
             }
           },
           "25": {
@@ -181416,7 +182449,8 @@
             "base_multiplier": 3.98,
             "stat_set_base_multiplier": {
               "2": 5.17,
-              "3": 5.17
+              "3": 5.17,
+              "4": 1.25
             }
           },
           "26": {
@@ -181432,7 +182466,7 @@
             "stat_set_base_multiplier": {
               "2": 5.43,
               "3": 5.43,
-              "4": 1.04
+              "4": 1.33
             }
           },
           "27": {
@@ -181448,7 +182482,7 @@
             "stat_set_base_multiplier": {
               "2": 5.71,
               "3": 5.71,
-              "4": 1.1
+              "4": 1.42
             }
           },
           "28": {
@@ -181464,7 +182498,7 @@
             "stat_set_base_multiplier": {
               "2": 5.99,
               "3": 5.99,
-              "4": 1.15
+              "4": 1.52
             }
           },
           "29": {
@@ -181480,7 +182514,7 @@
             "stat_set_base_multiplier": {
               "2": 6.29,
               "3": 6.29,
-              "4": 1.21
+              "4": 1.62
             }
           },
           "30": {
@@ -181496,7 +182530,7 @@
             "stat_set_base_multiplier": {
               "2": 6.6,
               "3": 6.6,
-              "4": 1.27
+              "4": 1.73
             }
           },
           "31": {
@@ -181512,7 +182546,7 @@
             "stat_set_base_multiplier": {
               "2": 6.93,
               "3": 6.93,
-              "4": 1.33
+              "4": 1.84
             }
           },
           "32": {
@@ -181528,7 +182562,7 @@
             "stat_set_base_multiplier": {
               "2": 7.28,
               "3": 7.28,
-              "4": 1.4
+              "4": 1.96
             }
           },
           "33": {
@@ -181544,7 +182578,7 @@
             "stat_set_base_multiplier": {
               "2": 7.65,
               "3": 7.65,
-              "4": 1.47
+              "4": 2.09
             }
           },
           "34": {
@@ -181560,7 +182594,7 @@
             "stat_set_base_multiplier": {
               "2": 8.03,
               "3": 8.03,
-              "4": 1.54
+              "4": 2.23
             }
           },
           "35": {
@@ -181576,7 +182610,7 @@
             "stat_set_base_multiplier": {
               "2": 8.43,
               "3": 8.43,
-              "4": 1.62
+              "4": 2.38
             }
           },
           "36": {
@@ -181592,7 +182626,7 @@
             "stat_set_base_multiplier": {
               "2": 8.85,
               "3": 8.85,
-              "4": 1.7
+              "4": 2.54
             }
           },
           "37": {
@@ -181608,7 +182642,7 @@
             "stat_set_base_multiplier": {
               "2": 9.29,
               "3": 9.29,
-              "4": 1.79
+              "4": 2.71
             }
           },
           "38": {
@@ -181624,7 +182658,7 @@
             "stat_set_base_multiplier": {
               "2": 9.76,
               "3": 9.76,
-              "4": 1.88
+              "4": 2.89
             }
           },
           "39": {
@@ -181640,7 +182674,7 @@
             "stat_set_base_multiplier": {
               "2": 10.25,
               "3": 10.25,
-              "4": 1.97
+              "4": 3.08
             }
           },
           "40": {
@@ -181656,7 +182690,7 @@
             "stat_set_base_multiplier": {
               "2": 10.76,
               "3": 10.76,
-              "4": 2.07
+              "4": 3.29
             }
           }
         },
@@ -187113,7 +188147,7 @@
             "stat_set_base_multiplier": {
               "2": 1.99,
               "3": 1.99,
-              "4": 0.38
+              "4": 0.39
             }
           },
           "7": {
@@ -187129,7 +188163,7 @@
             "stat_set_base_multiplier": {
               "2": 2.13,
               "3": 2.13,
-              "4": 0.41
+              "4": 0.42
             }
           },
           "8": {
@@ -187145,7 +188179,7 @@
             "stat_set_base_multiplier": {
               "2": 2.26,
               "3": 2.26,
-              "4": 0.43
+              "4": 0.44
             }
           },
           "9": {
@@ -187161,7 +188195,7 @@
             "stat_set_base_multiplier": {
               "2": 2.37,
               "3": 2.37,
-              "4": 0.46
+              "4": 0.47
             }
           },
           "10": {
@@ -187177,7 +188211,7 @@
             "stat_set_base_multiplier": {
               "2": 2.49,
               "3": 2.49,
-              "4": 0.48
+              "4": 0.49
             }
           },
           "11": {
@@ -187193,7 +188227,7 @@
             "stat_set_base_multiplier": {
               "2": 2.61,
               "3": 2.61,
-              "4": 0.5
+              "4": 0.52
             }
           },
           "12": {
@@ -187209,7 +188243,7 @@
             "stat_set_base_multiplier": {
               "2": 2.74,
               "3": 2.74,
-              "4": 0.53
+              "4": 0.55
             }
           },
           "13": {
@@ -187225,7 +188259,7 @@
             "stat_set_base_multiplier": {
               "2": 2.88,
               "3": 2.88,
-              "4": 0.55
+              "4": 0.59
             }
           },
           "14": {
@@ -187241,7 +188275,7 @@
             "stat_set_base_multiplier": {
               "2": 3.03,
               "3": 3.03,
-              "4": 0.58
+              "4": 0.62
             }
           },
           "15": {
@@ -187257,7 +188291,7 @@
             "stat_set_base_multiplier": {
               "2": 3.18,
               "3": 3.18,
-              "4": 0.61
+              "4": 0.66
             }
           },
           "16": {
@@ -187273,7 +188307,7 @@
             "stat_set_base_multiplier": {
               "2": 3.34,
               "3": 3.34,
-              "4": 0.64
+              "4": 0.7
             }
           },
           "17": {
@@ -187289,7 +188323,7 @@
             "stat_set_base_multiplier": {
               "2": 3.5,
               "3": 3.5,
-              "4": 0.67
+              "4": 0.75
             }
           },
           "18": {
@@ -187305,7 +188339,7 @@
             "stat_set_base_multiplier": {
               "2": 3.68,
               "3": 3.68,
-              "4": 0.71
+              "4": 0.8
             }
           },
           "19": {
@@ -187321,7 +188355,7 @@
             "stat_set_base_multiplier": {
               "2": 3.86,
               "3": 3.86,
-              "4": 0.74
+              "4": 0.85
             }
           },
           "20": {
@@ -187337,7 +188371,7 @@
             "stat_set_base_multiplier": {
               "2": 4.05,
               "3": 4.05,
-              "4": 0.78
+              "4": 0.91
             }
           },
           "21": {
@@ -187353,7 +188387,7 @@
             "stat_set_base_multiplier": {
               "2": 4.26,
               "3": 4.26,
-              "4": 0.82
+              "4": 0.97
             }
           },
           "22": {
@@ -187369,7 +188403,7 @@
             "stat_set_base_multiplier": {
               "2": 4.47,
               "3": 4.47,
-              "4": 0.86
+              "4": 1.03
             }
           },
           "23": {
@@ -187385,7 +188419,7 @@
             "stat_set_base_multiplier": {
               "2": 4.69,
               "3": 4.69,
-              "4": 0.9
+              "4": 1.1
             }
           },
           "24": {
@@ -187401,7 +188435,7 @@
             "stat_set_base_multiplier": {
               "2": 4.93,
               "3": 4.93,
-              "4": 0.95
+              "4": 1.17
             }
           },
           "25": {
@@ -187416,7 +188450,8 @@
             "base_multiplier": 3.98,
             "stat_set_base_multiplier": {
               "2": 5.17,
-              "3": 5.17
+              "3": 5.17,
+              "4": 1.25
             }
           },
           "26": {
@@ -187432,7 +188467,7 @@
             "stat_set_base_multiplier": {
               "2": 5.43,
               "3": 5.43,
-              "4": 1.04
+              "4": 1.33
             }
           },
           "27": {
@@ -187448,7 +188483,7 @@
             "stat_set_base_multiplier": {
               "2": 5.71,
               "3": 5.71,
-              "4": 1.1
+              "4": 1.42
             }
           },
           "28": {
@@ -187464,7 +188499,7 @@
             "stat_set_base_multiplier": {
               "2": 5.99,
               "3": 5.99,
-              "4": 1.15
+              "4": 1.52
             }
           },
           "29": {
@@ -187480,7 +188515,7 @@
             "stat_set_base_multiplier": {
               "2": 6.29,
               "3": 6.29,
-              "4": 1.21
+              "4": 1.62
             }
           },
           "30": {
@@ -187496,7 +188531,7 @@
             "stat_set_base_multiplier": {
               "2": 6.6,
               "3": 6.6,
-              "4": 1.27
+              "4": 1.73
             }
           },
           "31": {
@@ -187512,7 +188547,7 @@
             "stat_set_base_multiplier": {
               "2": 6.93,
               "3": 6.93,
-              "4": 1.33
+              "4": 1.84
             }
           },
           "32": {
@@ -187528,7 +188563,7 @@
             "stat_set_base_multiplier": {
               "2": 7.28,
               "3": 7.28,
-              "4": 1.4
+              "4": 1.96
             }
           },
           "33": {
@@ -187544,7 +188579,7 @@
             "stat_set_base_multiplier": {
               "2": 7.65,
               "3": 7.65,
-              "4": 1.47
+              "4": 2.09
             }
           },
           "34": {
@@ -187560,7 +188595,7 @@
             "stat_set_base_multiplier": {
               "2": 8.03,
               "3": 8.03,
-              "4": 1.54
+              "4": 2.23
             }
           },
           "35": {
@@ -187576,7 +188611,7 @@
             "stat_set_base_multiplier": {
               "2": 8.43,
               "3": 8.43,
-              "4": 1.62
+              "4": 2.38
             }
           },
           "36": {
@@ -187592,7 +188627,7 @@
             "stat_set_base_multiplier": {
               "2": 8.85,
               "3": 8.85,
-              "4": 1.7
+              "4": 2.54
             }
           },
           "37": {
@@ -187608,7 +188643,7 @@
             "stat_set_base_multiplier": {
               "2": 9.29,
               "3": 9.29,
-              "4": 1.79
+              "4": 2.71
             }
           },
           "38": {
@@ -187624,7 +188659,7 @@
             "stat_set_base_multiplier": {
               "2": 9.76,
               "3": 9.76,
-              "4": 1.88
+              "4": 2.89
             }
           },
           "39": {
@@ -187640,7 +188675,7 @@
             "stat_set_base_multiplier": {
               "2": 10.25,
               "3": 10.25,
-              "4": 1.97
+              "4": 3.08
             }
           },
           "40": {
@@ -187656,7 +188691,7 @@
             "stat_set_base_multiplier": {
               "2": 10.76,
               "3": 10.76,
-              "4": 2.07
+              "4": 3.29
             }
           }
         },
@@ -187863,7 +188898,7 @@
             "stat_set_base_multiplier": {
               "2": 1.99,
               "3": 1.99,
-              "4": 0.38
+              "4": 0.39
             }
           },
           "7": {
@@ -187880,7 +188915,7 @@
             "stat_set_base_multiplier": {
               "2": 2.13,
               "3": 2.13,
-              "4": 0.41
+              "4": 0.42
             }
           },
           "8": {
@@ -187897,7 +188932,7 @@
             "stat_set_base_multiplier": {
               "2": 2.26,
               "3": 2.26,
-              "4": 0.43
+              "4": 0.44
             }
           },
           "9": {
@@ -187914,7 +188949,7 @@
             "stat_set_base_multiplier": {
               "2": 2.37,
               "3": 2.37,
-              "4": 0.46
+              "4": 0.47
             }
           },
           "10": {
@@ -187931,7 +188966,7 @@
             "stat_set_base_multiplier": {
               "2": 2.49,
               "3": 2.49,
-              "4": 0.48
+              "4": 0.49
             }
           },
           "11": {
@@ -187948,7 +188983,7 @@
             "stat_set_base_multiplier": {
               "2": 2.61,
               "3": 2.61,
-              "4": 0.5
+              "4": 0.52
             }
           },
           "12": {
@@ -187965,7 +189000,7 @@
             "stat_set_base_multiplier": {
               "2": 2.74,
               "3": 2.74,
-              "4": 0.53
+              "4": 0.55
             }
           },
           "13": {
@@ -187982,7 +189017,7 @@
             "stat_set_base_multiplier": {
               "2": 2.88,
               "3": 2.88,
-              "4": 0.55
+              "4": 0.59
             }
           },
           "14": {
@@ -187999,7 +189034,7 @@
             "stat_set_base_multiplier": {
               "2": 3.03,
               "3": 3.03,
-              "4": 0.58
+              "4": 0.62
             }
           },
           "15": {
@@ -188016,7 +189051,7 @@
             "stat_set_base_multiplier": {
               "2": 3.18,
               "3": 3.18,
-              "4": 0.61
+              "4": 0.66
             }
           },
           "16": {
@@ -188033,7 +189068,7 @@
             "stat_set_base_multiplier": {
               "2": 3.34,
               "3": 3.34,
-              "4": 0.64
+              "4": 0.7
             }
           },
           "17": {
@@ -188050,7 +189085,7 @@
             "stat_set_base_multiplier": {
               "2": 3.5,
               "3": 3.5,
-              "4": 0.67
+              "4": 0.75
             }
           },
           "18": {
@@ -188067,7 +189102,7 @@
             "stat_set_base_multiplier": {
               "2": 3.68,
               "3": 3.68,
-              "4": 0.71
+              "4": 0.8
             }
           },
           "19": {
@@ -188084,7 +189119,7 @@
             "stat_set_base_multiplier": {
               "2": 3.86,
               "3": 3.86,
-              "4": 0.74
+              "4": 0.85
             }
           },
           "20": {
@@ -188101,7 +189136,7 @@
             "stat_set_base_multiplier": {
               "2": 4.05,
               "3": 4.05,
-              "4": 0.78
+              "4": 0.91
             }
           },
           "21": {
@@ -188118,7 +189153,7 @@
             "stat_set_base_multiplier": {
               "2": 4.26,
               "3": 4.26,
-              "4": 0.82
+              "4": 0.97
             }
           },
           "22": {
@@ -188135,7 +189170,7 @@
             "stat_set_base_multiplier": {
               "2": 4.47,
               "3": 4.47,
-              "4": 0.86
+              "4": 1.03
             }
           },
           "23": {
@@ -188152,7 +189187,7 @@
             "stat_set_base_multiplier": {
               "2": 4.69,
               "3": 4.69,
-              "4": 0.9
+              "4": 1.1
             }
           },
           "24": {
@@ -188169,7 +189204,7 @@
             "stat_set_base_multiplier": {
               "2": 4.93,
               "3": 4.93,
-              "4": 0.95
+              "4": 1.17
             }
           },
           "25": {
@@ -188185,7 +189220,8 @@
             "base_multiplier": 3.98,
             "stat_set_base_multiplier": {
               "2": 5.17,
-              "3": 5.17
+              "3": 5.17,
+              "4": 1.25
             }
           },
           "26": {
@@ -188202,7 +189238,7 @@
             "stat_set_base_multiplier": {
               "2": 5.43,
               "3": 5.43,
-              "4": 1.04
+              "4": 1.33
             }
           },
           "27": {
@@ -188219,7 +189255,7 @@
             "stat_set_base_multiplier": {
               "2": 5.71,
               "3": 5.71,
-              "4": 1.1
+              "4": 1.42
             }
           },
           "28": {
@@ -188236,7 +189272,7 @@
             "stat_set_base_multiplier": {
               "2": 5.99,
               "3": 5.99,
-              "4": 1.15
+              "4": 1.52
             }
           },
           "29": {
@@ -188253,7 +189289,7 @@
             "stat_set_base_multiplier": {
               "2": 6.29,
               "3": 6.29,
-              "4": 1.21
+              "4": 1.62
             }
           },
           "30": {
@@ -188270,7 +189306,7 @@
             "stat_set_base_multiplier": {
               "2": 6.6,
               "3": 6.6,
-              "4": 1.27
+              "4": 1.73
             }
           },
           "31": {
@@ -188287,7 +189323,7 @@
             "stat_set_base_multiplier": {
               "2": 6.93,
               "3": 6.93,
-              "4": 1.33
+              "4": 1.84
             }
           },
           "32": {
@@ -188304,7 +189340,7 @@
             "stat_set_base_multiplier": {
               "2": 7.28,
               "3": 7.28,
-              "4": 1.4
+              "4": 1.96
             }
           },
           "33": {
@@ -188321,7 +189357,7 @@
             "stat_set_base_multiplier": {
               "2": 7.65,
               "3": 7.65,
-              "4": 1.47
+              "4": 2.09
             }
           },
           "34": {
@@ -188338,7 +189374,7 @@
             "stat_set_base_multiplier": {
               "2": 8.03,
               "3": 8.03,
-              "4": 1.54
+              "4": 2.23
             }
           },
           "35": {
@@ -188355,7 +189391,7 @@
             "stat_set_base_multiplier": {
               "2": 8.43,
               "3": 8.43,
-              "4": 1.62
+              "4": 2.38
             }
           },
           "36": {
@@ -188372,7 +189408,7 @@
             "stat_set_base_multiplier": {
               "2": 8.85,
               "3": 8.85,
-              "4": 1.7
+              "4": 2.54
             }
           },
           "37": {
@@ -188389,7 +189425,7 @@
             "stat_set_base_multiplier": {
               "2": 9.29,
               "3": 9.29,
-              "4": 1.79
+              "4": 2.71
             }
           },
           "38": {
@@ -188406,7 +189442,7 @@
             "stat_set_base_multiplier": {
               "2": 9.76,
               "3": 9.76,
-              "4": 1.88
+              "4": 2.89
             }
           },
           "39": {
@@ -188423,7 +189459,7 @@
             "stat_set_base_multiplier": {
               "2": 10.25,
               "3": 10.25,
-              "4": 1.97
+              "4": 3.08
             }
           },
           "40": {
@@ -188440,7 +189476,7 @@
             "stat_set_base_multiplier": {
               "2": 10.76,
               "3": 10.76,
-              "4": 2.07
+              "4": 3.29
             }
           }
         },
@@ -189244,7 +190280,8 @@
           "Limit",
           "Cooldown",
           "Chaos",
-          "Fire"
+          "Fire",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -191077,7 +192114,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsPowerLeylines1"
+          "mod_id": "UniqueGrantsPowerLeylines1",
+          "uniques": [
+            "Powertread"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -194359,6 +195400,243 @@
       ]
     },
     {
+      "gem_id": "Metadata/Items/Gems/SkillGemQueensProcessionReservation",
+      "variant_id": "QueensProcessionReservation",
+      "name": "Queen's Procession",
+      "base_type_name": "Queen's Procession",
+      "gem_type": "Buff",
+      "tier": 0,
+      "natural_max_level": 20,
+      "requirements": {
+        "str": 0,
+        "dex": 0,
+        "int": 0
+      },
+      "weapon_requirements": null,
+      "tags": [
+        "buff",
+        "grants_active_skill",
+        "attack",
+        "persistent",
+        "area",
+        "physical"
+      ],
+      "tag_string": "Attack, Persistent, AoE, Physical",
+      "additional_stat_sets": [],
+      "granted_effect": {
+        "effect_id": "QueensProcessionReservationPlayer",
+        "skill_types": [
+          "OngoingSkill",
+          "HasReservation",
+          "Buff",
+          "Persistent",
+          "DodgeReplacement",
+          "AttackInPlace",
+          "Attack",
+          "Hit",
+          "Area",
+          "Physical",
+          "NoAttackOrCastTime",
+          "AffectedByCooldownRate"
+        ],
+        "cast_time": 1.0,
+        "levels": {
+          "1": {
+            "level_requirement": 0.0,
+            "base_multiplier": 0.21
+          },
+          "2": {
+            "level_requirement": 3.0,
+            "base_multiplier": 0.23
+          },
+          "3": {
+            "level_requirement": 6.0,
+            "base_multiplier": 0.25
+          },
+          "4": {
+            "level_requirement": 10.0,
+            "base_multiplier": 0.28
+          },
+          "5": {
+            "level_requirement": 14.0,
+            "base_multiplier": 0.3
+          },
+          "6": {
+            "level_requirement": 18.0,
+            "base_multiplier": 0.32
+          },
+          "7": {
+            "level_requirement": 22.0,
+            "base_multiplier": 0.34
+          },
+          "8": {
+            "level_requirement": 26.0,
+            "base_multiplier": 0.36
+          },
+          "9": {
+            "level_requirement": 31.0,
+            "base_multiplier": 0.38
+          },
+          "10": {
+            "level_requirement": 36.0,
+            "base_multiplier": 0.4
+          },
+          "11": {
+            "level_requirement": 41.0,
+            "base_multiplier": 0.42
+          },
+          "12": {
+            "level_requirement": 46.0,
+            "base_multiplier": 0.44
+          },
+          "13": {
+            "level_requirement": 52.0,
+            "base_multiplier": 0.47
+          },
+          "14": {
+            "level_requirement": 58.0,
+            "base_multiplier": 0.49
+          },
+          "15": {
+            "level_requirement": 64.0,
+            "base_multiplier": 0.51
+          },
+          "16": {
+            "level_requirement": 66.0,
+            "base_multiplier": 0.54
+          },
+          "17": {
+            "level_requirement": 72.0,
+            "base_multiplier": 0.57
+          },
+          "18": {
+            "level_requirement": 78.0,
+            "base_multiplier": 0.59
+          },
+          "19": {
+            "level_requirement": 84.0,
+            "base_multiplier": 0.62
+          },
+          "20": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.65
+          },
+          "21": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.69
+          },
+          "22": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.72
+          },
+          "23": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.76
+          },
+          "24": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.8
+          },
+          "25": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.84
+          },
+          "26": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.88
+          },
+          "27": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.92
+          },
+          "28": {
+            "level_requirement": 90.0,
+            "base_multiplier": 0.97
+          },
+          "29": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.02
+          },
+          "30": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.07
+          },
+          "31": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.12
+          },
+          "32": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.18
+          },
+          "33": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.24
+          },
+          "34": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.3
+          },
+          "35": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.36
+          },
+          "36": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.43
+          },
+          "37": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.5
+          },
+          "38": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.58
+          },
+          "39": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.66
+          },
+          "40": {
+            "level_requirement": 90.0,
+            "base_multiplier": 1.74
+          }
+        },
+        "stat_sets": [
+          {
+            "index": 1,
+            "id": "QueensProcessionReservationPlayer",
+            "label": "Queen's Procession",
+            "base_effectiveness": 2.0,
+            "incremental_effectiveness": 0.055,
+            "damage_incremental_effectiveness": 0.0,
+            "constant_stats": {
+              "skill_desired_amount_override": 1,
+              "locust_dash_additional_travel_distance": 5,
+              "active_skill_base_area_of_effect_radius": 35,
+              "locust_sprint_turn_rate": 300,
+              "active_skill_heavy_stun_decay_after_action_delay_ms": 4000,
+              "locust_dash_damage_+%_final_per_stack": 2,
+              "maximum_locust_stacks": 50,
+              "base_cooldown_modifiable_repeat_interval_ms": 300,
+              "locust_dash_self_hit_stun_multiplier_+%_final": 300,
+              "inflict_impale_X_times_on_hit": 2,
+              "active_skill_impale_magnitude_+%_final": 200
+            }
+          }
+        ]
+      },
+      "datc64_values": true,
+      "granted_by": [
+        {
+          "type": "passive",
+          "name": "Devotion to the King",
+          "passive_id": "AscendancyHuntress3Notable8",
+          "node_id": 38813
+        }
+      ]
+    },
+    {
       "gem_id": "Metadata/Items/Gems/SkillGemQuenchSupport",
       "variant_id": "QuenchSupport",
       "name": "Quench",
@@ -194797,7 +196075,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsRadianceSkill1"
+          "mod_id": "UniqueGrantsRadianceSkill1",
+          "uniques": [
+            "Radiant Grief"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -197087,7 +198369,7 @@
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
               "display_minion_monster_type": 1,
-              "zombie_decay_rate_increase_+%_final": 50,
+              "husk_decay_rate_increase_+%_final": 25,
               "base_number_of_husks_allowed": 10,
               "zombie_base_decay_rate_permyriad": 600,
               "movement_speed_+%_final_while_performing_action": -70,
@@ -197102,7 +198384,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsRaiseHuskSkill1"
+          "mod_id": "UniqueGrantsRaiseHuskSkill1",
+          "uniques": [
+            "Grasp of Undeath"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -199337,7 +200623,8 @@
           "Chaos",
           "AttackInPlace",
           "AffectedByCooldownRate",
-          "ReserveInAllSets"
+          "ReserveInAllSets",
+          "MinionsAreUndamagable"
         ],
         "cast_time": 0.0,
         "levels": {
@@ -200562,11 +201849,12 @@
         "grants_active_skill",
         "attack",
         "trigger",
+        "melee",
         "area",
         "fire",
         "duration"
       ],
-      "tag_string": "Trigger, AoE, Fire, Duration",
+      "tag_string": "Trigger, Melee, AoE, Fire, Duration",
       "additional_stat_sets": [
         "RedbladeForgeImpactExplosionPlayer"
       ],
@@ -200580,7 +201868,9 @@
           "Cooldown",
           "TriggersOtherSkill",
           "Fire",
-          "ObjectDurability"
+          "ObjectDurability",
+          "Melee",
+          "Hit"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -201692,7 +202982,7 @@
           "Spell",
           "AttackInPlace"
         ],
-        "cast_time": 1.0,
+        "cast_time": 12.0,
         "levels": {
           "1": {
             "level_requirement": 0.0
@@ -213779,7 +215069,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSerpentBearer1"
+          "mod_id": "UniqueGrantsSerpentBearer1",
+          "uniques": [
+            "Quatl's Molt"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -215195,7 +216489,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsShadowIllusion1"
+          "mod_id": "UniqueGrantsShadowIllusion1",
+          "uniques": [
+            "Gloomform"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -215700,7 +216998,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueShadowstepSkill1"
+          "mod_id": "UniqueShadowstepSkill1",
+          "uniques": [
+            "Nightwalker"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -218794,7 +220096,7 @@
         "dex": 50,
         "int": 0
       },
-      "weapon_requirements": null,
+      "weapon_requirements": "Buckler, Targe",
       "tags": [
         "strength",
         "dexterity",
@@ -222734,7 +224036,8 @@
           "Attack",
           "TriggersOtherSkill",
           "Limit",
-          "Cooldown"
+          "Cooldown",
+          "UsableWhileMoving"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -224677,7 +225980,8 @@
               "active_skill_consume_wind_blade_with_magnitude_+%_final_on_hit": 250,
               "sandstorm_waltz_stage_gain_delay_ms": 1000,
               "channel_start_duration_as_%_of_use_time": 81,
-              "channel_end_duration_as_%_of_use_time": 161
+              "channel_end_duration_as_%_of_use_time": 161,
+              "base_maximum_channel_time_ms": 3500
             }
           }
         ]
@@ -224686,7 +225990,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSiegeOfSands1"
+          "mod_id": "UniqueGrantsSiegeOfSands1",
+          "uniques": [
+            "Elysium"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -224949,7 +226257,8 @@
               "consume_x_time_infused_sand_to_trigger_sand_siege_time_freeze_on_use": 30,
               "damage_+%_final_if_this_skill_consumed_time_infused_sand": 100,
               "channel_start_duration_as_%_of_use_time": 85,
-              "channel_end_duration_as_%_of_use_time": 170
+              "channel_end_duration_as_%_of_use_time": 170,
+              "base_maximum_channel_time_ms": 3500
             }
           }
         ]
@@ -227024,7 +228333,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsSirensScalesSkill1"
+          "mod_id": "UniqueGrantsSirensScalesSkill1",
+          "uniques": [
+            "Nightscale"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -243694,7 +245007,7 @@
               "empyrean_descent_secondary_explosions_outer_radius": 60,
               "number_of_branching_fissures": 2,
               "active_skill_base_physical_damage_%_to_convert_to_cold": 70,
-              "active_skill_aftershock_damage_+%_final": -70
+              "active_skill_aftershock_damage_+%_final": -40
             }
           },
           {
@@ -244171,7 +245484,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsStoneWard1"
+          "mod_id": "UniqueGrantsStoneWard1",
+          "uniques": [
+            "Titanrot Cataphract"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -246513,7 +247830,8 @@
           "Cooldown",
           "Sustained",
           "Jumping",
-          "Limit"
+          "Limit",
+          "Wolf"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -248577,7 +249895,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueSummonSpiritOfNgamahu1"
+          "mod_id": "UniqueSummonSpiritOfNgamahu1",
+          "uniques": [
+            "Ashcaller"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -250190,7 +251512,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueTriggerSuspendInTimeOnSpellCast1"
+          "mod_id": "UniqueTriggerSuspendInTimeOnSpellCast1",
+          "uniques": [
+            "The Sands of Time"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -251859,7 +253185,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueTasaliosChargeSkill1"
+          "mod_id": "UniqueTasaliosChargeSkill1",
+          "uniques": [
+            "Riptide"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -252675,7 +254005,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsTearThroughReality1"
+          "mod_id": "UniqueGrantsTearThroughReality1",
+          "uniques": [
+            "Benevolence"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -257083,7 +258417,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueThunderousImpact1"
+          "mod_id": "UniqueThunderousImpact1",
+          "uniques": [
+            "Thunderstep"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -264004,7 +265342,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueSkillBloodMoonCrystals1"
+          "mod_id": "UniqueSkillBloodMoonCrystals1",
+          "uniques": [
+            "Shattered Moon"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -264549,7 +265891,7 @@
               "base_skill_effect_duration": 8000,
               "base_secondary_skill_effect_duration": 4000,
               "active_skill_base_area_of_effect_radius": 10,
-              "base_maximum_number_of_blade_pillars_allowed": 10
+              "base_maximum_number_of_blade_pillars_allowed": 12
             }
           }
         ]
@@ -275969,6 +277311,13 @@
         "levels": {
           "1": {
             "level_requirement": 0.0,
+            "cost": {
+              "type": "Mana",
+              "value": 9
+            },
+            "costs": {
+              "Mana": 9
+            },
             "attack_speed_multiplier": -30,
             "stat_set_base_multiplier": {
               "2": 0.7
@@ -275976,6 +277325,13 @@
           },
           "2": {
             "level_requirement": 3.0,
+            "cost": {
+              "type": "Mana",
+              "value": 10
+            },
+            "costs": {
+              "Mana": 10
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.1,
             "stat_set_base_multiplier": {
@@ -275984,6 +277340,13 @@
           },
           "3": {
             "level_requirement": 6.0,
+            "cost": {
+              "type": "Mana",
+              "value": 12
+            },
+            "costs": {
+              "Mana": 12
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.21,
             "stat_set_base_multiplier": {
@@ -275992,6 +277355,13 @@
           },
           "4": {
             "level_requirement": 10.0,
+            "cost": {
+              "type": "Mana",
+              "value": 14
+            },
+            "costs": {
+              "Mana": 14
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.32,
             "stat_set_base_multiplier": {
@@ -276000,11 +277370,25 @@
           },
           "5": {
             "level_requirement": 14.0,
+            "cost": {
+              "type": "Mana",
+              "value": 15
+            },
+            "costs": {
+              "Mana": 15
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.42
           },
           "6": {
             "level_requirement": 18.0,
+            "cost": {
+              "type": "Mana",
+              "value": 17
+            },
+            "costs": {
+              "Mana": 17
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.53,
             "stat_set_base_multiplier": {
@@ -276013,6 +277397,13 @@
           },
           "7": {
             "level_requirement": 22.0,
+            "cost": {
+              "type": "Mana",
+              "value": 19
+            },
+            "costs": {
+              "Mana": 19
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.64,
             "stat_set_base_multiplier": {
@@ -276021,6 +277412,13 @@
           },
           "8": {
             "level_requirement": 26.0,
+            "cost": {
+              "type": "Mana",
+              "value": 22
+            },
+            "costs": {
+              "Mana": 22
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.74,
             "stat_set_base_multiplier": {
@@ -276029,6 +277427,13 @@
           },
           "9": {
             "level_requirement": 31.0,
+            "cost": {
+              "type": "Mana",
+              "value": 24
+            },
+            "costs": {
+              "Mana": 24
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.82,
             "stat_set_base_multiplier": {
@@ -276037,6 +277442,13 @@
           },
           "10": {
             "level_requirement": 36.0,
+            "cost": {
+              "type": "Mana",
+              "value": 27
+            },
+            "costs": {
+              "Mana": 27
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 1.91,
             "stat_set_base_multiplier": {
@@ -276045,6 +277457,13 @@
           },
           "11": {
             "level_requirement": 41.0,
+            "cost": {
+              "type": "Mana",
+              "value": 29
+            },
+            "costs": {
+              "Mana": 29
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.01,
             "stat_set_base_multiplier": {
@@ -276053,6 +277472,13 @@
           },
           "12": {
             "level_requirement": 46.0,
+            "cost": {
+              "type": "Mana",
+              "value": 32
+            },
+            "costs": {
+              "Mana": 32
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.11,
             "stat_set_base_multiplier": {
@@ -276061,6 +277487,13 @@
           },
           "13": {
             "level_requirement": 52.0,
+            "cost": {
+              "type": "Mana",
+              "value": 35
+            },
+            "costs": {
+              "Mana": 35
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.22,
             "stat_set_base_multiplier": {
@@ -276069,6 +277502,13 @@
           },
           "14": {
             "level_requirement": 58.0,
+            "cost": {
+              "type": "Mana",
+              "value": 38
+            },
+            "costs": {
+              "Mana": 38
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.33,
             "stat_set_base_multiplier": {
@@ -276077,6 +277517,13 @@
           },
           "15": {
             "level_requirement": 64.0,
+            "cost": {
+              "type": "Mana",
+              "value": 42
+            },
+            "costs": {
+              "Mana": 42
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.44,
             "stat_set_base_multiplier": {
@@ -276085,6 +277532,13 @@
           },
           "16": {
             "level_requirement": 66.0,
+            "cost": {
+              "type": "Mana",
+              "value": 46
+            },
+            "costs": {
+              "Mana": 46
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.57,
             "stat_set_base_multiplier": {
@@ -276093,6 +277547,13 @@
           },
           "17": {
             "level_requirement": 72.0,
+            "cost": {
+              "type": "Mana",
+              "value": 50
+            },
+            "costs": {
+              "Mana": 50
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.69,
             "stat_set_base_multiplier": {
@@ -276101,6 +277562,13 @@
           },
           "18": {
             "level_requirement": 78.0,
+            "cost": {
+              "type": "Mana",
+              "value": 54
+            },
+            "costs": {
+              "Mana": 54
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.83,
             "stat_set_base_multiplier": {
@@ -276109,6 +277577,13 @@
           },
           "19": {
             "level_requirement": 84.0,
+            "cost": {
+              "type": "Mana",
+              "value": 58
+            },
+            "costs": {
+              "Mana": 58
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 2.97,
             "stat_set_base_multiplier": {
@@ -276117,6 +277592,13 @@
           },
           "20": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 63
+            },
+            "costs": {
+              "Mana": 63
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 3.12,
             "stat_set_base_multiplier": {
@@ -276125,6 +277607,13 @@
           },
           "21": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 68
+            },
+            "costs": {
+              "Mana": 68
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 3.27,
             "stat_set_base_multiplier": {
@@ -276133,6 +277622,13 @@
           },
           "22": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 73
+            },
+            "costs": {
+              "Mana": 73
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 3.44,
             "stat_set_base_multiplier": {
@@ -276141,6 +277637,13 @@
           },
           "23": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 79
+            },
+            "costs": {
+              "Mana": 79
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 3.61,
             "stat_set_base_multiplier": {
@@ -276149,6 +277652,13 @@
           },
           "24": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 85
+            },
+            "costs": {
+              "Mana": 85
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 3.79,
             "stat_set_base_multiplier": {
@@ -276157,6 +277667,13 @@
           },
           "25": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 91
+            },
+            "costs": {
+              "Mana": 91
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 3.98,
             "stat_set_base_multiplier": {
@@ -276165,6 +277682,13 @@
           },
           "26": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 98
+            },
+            "costs": {
+              "Mana": 98
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 4.18,
             "stat_set_base_multiplier": {
@@ -276173,6 +277697,13 @@
           },
           "27": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 105
+            },
+            "costs": {
+              "Mana": 105
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 4.39,
             "stat_set_base_multiplier": {
@@ -276181,6 +277712,13 @@
           },
           "28": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 113
+            },
+            "costs": {
+              "Mana": 113
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 4.61,
             "stat_set_base_multiplier": {
@@ -276189,6 +277727,13 @@
           },
           "29": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 121
+            },
+            "costs": {
+              "Mana": 121
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 4.84,
             "stat_set_base_multiplier": {
@@ -276197,6 +277742,13 @@
           },
           "30": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 129
+            },
+            "costs": {
+              "Mana": 129
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 5.08,
             "stat_set_base_multiplier": {
@@ -276205,6 +277757,13 @@
           },
           "31": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 138
+            },
+            "costs": {
+              "Mana": 138
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 5.33,
             "stat_set_base_multiplier": {
@@ -276213,6 +277772,13 @@
           },
           "32": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 148
+            },
+            "costs": {
+              "Mana": 148
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 5.6,
             "stat_set_base_multiplier": {
@@ -276221,6 +277787,13 @@
           },
           "33": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 158
+            },
+            "costs": {
+              "Mana": 158
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 5.88,
             "stat_set_base_multiplier": {
@@ -276229,6 +277802,13 @@
           },
           "34": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 169
+            },
+            "costs": {
+              "Mana": 169
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 6.18,
             "stat_set_base_multiplier": {
@@ -276237,6 +277817,13 @@
           },
           "35": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 180
+            },
+            "costs": {
+              "Mana": 180
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 6.48,
             "stat_set_base_multiplier": {
@@ -276245,6 +277832,13 @@
           },
           "36": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 192
+            },
+            "costs": {
+              "Mana": 192
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 6.81,
             "stat_set_base_multiplier": {
@@ -276253,6 +277847,13 @@
           },
           "37": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 205
+            },
+            "costs": {
+              "Mana": 205
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 7.15,
             "stat_set_base_multiplier": {
@@ -276261,6 +277862,13 @@
           },
           "38": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 218
+            },
+            "costs": {
+              "Mana": 218
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 7.51,
             "stat_set_base_multiplier": {
@@ -276269,6 +277877,13 @@
           },
           "39": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 232
+            },
+            "costs": {
+              "Mana": 232
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 7.88,
             "stat_set_base_multiplier": {
@@ -276277,6 +277892,13 @@
           },
           "40": {
             "level_requirement": 90.0,
+            "cost": {
+              "type": "Mana",
+              "value": 247
+            },
+            "costs": {
+              "Mana": 247
+            },
             "attack_speed_multiplier": -30,
             "base_multiplier": 8.28,
             "stat_set_base_multiplier": {
@@ -278532,7 +280154,7 @@
               "active_skill_attack_speed_+%_final_while_dual_wielding": -30,
               "volcanic_fissure_base_maximum_number_of_fissures": 8,
               "number_of_branching_fissures": 2,
-              "active_skill_aftershock_damage_+%_final": -70,
+              "active_skill_aftershock_damage_+%_final": -40,
               "attack_maximum_action_distance_+": 50
             }
           }
@@ -282940,7 +284562,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueGrantsWarmthSkill1"
+          "mod_id": "UniqueGrantsWarmthSkill1",
+          "uniques": [
+            "Igniferis"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -283744,7 +285370,8 @@
           "Triggerable",
           "InbuiltTrigger",
           "Duration",
-          "Sustained"
+          "Sustained",
+          "CreatesSandDisk"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -283957,10 +285584,11 @@
         "attack",
         "trigger",
         "melee",
+        "area",
         "sustained",
         "duration"
       ],
-      "tag_string": "Trigger, Melee, Sustained, Duration",
+      "tag_string": "Trigger, Melee, AoE, Sustained, Duration",
       "additional_stat_sets": [
         "TriggeredBladePillarZapPlayer"
       ],
@@ -283979,7 +285607,8 @@
           "Duration",
           "BuriedBlade",
           "SpecialAncestralBoost",
-          "Cooldown"
+          "Cooldown",
+          "Area"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -284596,7 +286225,7 @@
               "base_skill_effect_duration": 8000,
               "base_secondary_skill_effect_duration": 4000,
               "active_skill_base_area_of_effect_radius": 10,
-              "base_maximum_number_of_blade_pillars_allowed": 10,
+              "base_maximum_number_of_blade_pillars_allowed": 12,
               "skill_specific_stat_description_mode": 1
             }
           },
@@ -285302,7 +286931,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueWerewolfPackSkill1"
+          "mod_id": "UniqueWerewolfPackSkill1",
+          "uniques": [
+            "Alpha's Howl"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -294992,7 +296625,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueWerewolfShred1"
+          "mod_id": "UniqueWerewolfShred1",
+          "uniques": [
+            "Nighthowl"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },
@@ -295053,10 +296690,10 @@
               "Mana": 20
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 0.8,
+            "base_multiplier": 0.92,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 130
+                "base_physical_damage_to_deal_per_minute": 181
               }
             },
             "stat_set_base_multiplier": {
@@ -295073,10 +296710,10 @@
               "Mana": 24
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 0.88,
+            "base_multiplier": 1.01,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 189
+                "base_physical_damage_to_deal_per_minute": 265
               }
             },
             "stat_set_base_multiplier": {
@@ -295093,10 +296730,10 @@
               "Mana": 27
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 0.97,
+            "base_multiplier": 1.11,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 276
+                "base_physical_damage_to_deal_per_minute": 386
               }
             },
             "stat_set_base_multiplier": {
@@ -295113,10 +296750,10 @@
               "Mana": 31
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.06,
+            "base_multiplier": 1.22,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 376
+                "base_physical_damage_to_deal_per_minute": 526
               }
             },
             "stat_set_base_multiplier": {
@@ -295133,10 +296770,10 @@
               "Mana": 35
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.15,
+            "base_multiplier": 1.32,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 492
+                "base_physical_damage_to_deal_per_minute": 688
               }
             },
             "stat_set_base_multiplier": {
@@ -295153,10 +296790,10 @@
               "Mana": 39
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.24,
+            "base_multiplier": 1.42,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 626
+                "base_physical_damage_to_deal_per_minute": 876
               }
             },
             "stat_set_base_multiplier": {
@@ -295173,10 +296810,10 @@
               "Mana": 44
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.33,
+            "base_multiplier": 1.53,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 781
+                "base_physical_damage_to_deal_per_minute": 1093
               }
             },
             "stat_set_base_multiplier": {
@@ -295193,10 +296830,10 @@
               "Mana": 49
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.42,
+            "base_multiplier": 1.63,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 961
+                "base_physical_damage_to_deal_per_minute": 1345
               }
             },
             "stat_set_base_multiplier": {
@@ -295213,10 +296850,10 @@
               "Mana": 54
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.5,
+            "base_multiplier": 1.72,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 1169
+                "base_physical_damage_to_deal_per_minute": 1637
               }
             },
             "stat_set_base_multiplier": {
@@ -295233,10 +296870,10 @@
               "Mana": 59
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.58,
+            "base_multiplier": 1.82,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 1411
+                "base_physical_damage_to_deal_per_minute": 1975
               }
             },
             "stat_set_base_multiplier": {
@@ -295253,10 +296890,10 @@
               "Mana": 65
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.67,
+            "base_multiplier": 1.92,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 1691
+                "base_physical_damage_to_deal_per_minute": 2368
               }
             },
             "stat_set_base_multiplier": {
@@ -295273,10 +296910,10 @@
               "Mana": 72
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.77,
+            "base_multiplier": 2.04,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 2017
+                "base_physical_damage_to_deal_per_minute": 2824
               }
             },
             "stat_set_base_multiplier": {
@@ -295293,10 +296930,10 @@
               "Mana": 79
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.88,
+            "base_multiplier": 2.16,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 2397
+                "base_physical_damage_to_deal_per_minute": 3355
               }
             },
             "stat_set_base_multiplier": {
@@ -295313,10 +296950,10 @@
               "Mana": 86
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 1.99,
+            "base_multiplier": 2.29,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 2838
+                "base_physical_damage_to_deal_per_minute": 3974
               }
             },
             "stat_set_base_multiplier": {
@@ -295333,10 +296970,10 @@
               "Mana": 93
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 2.12,
+            "base_multiplier": 2.43,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 3353
+                "base_physical_damage_to_deal_per_minute": 4695
               }
             },
             "stat_set_base_multiplier": {
@@ -295353,10 +296990,10 @@
               "Mana": 102
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 2.25,
+            "base_multiplier": 2.59,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 3955
+                "base_physical_damage_to_deal_per_minute": 5537
               }
             },
             "stat_set_base_multiplier": {
@@ -295373,10 +297010,10 @@
               "Mana": 110
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 2.39,
+            "base_multiplier": 2.75,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 4658
+                "base_physical_damage_to_deal_per_minute": 6521
               }
             },
             "stat_set_base_multiplier": {
@@ -295393,10 +297030,10 @@
               "Mana": 120
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 2.55,
+            "base_multiplier": 2.93,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 5481
+                "base_physical_damage_to_deal_per_minute": 7674
               }
             },
             "stat_set_base_multiplier": {
@@ -295413,10 +297050,10 @@
               "Mana": 129
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 2.72,
+            "base_multiplier": 3.12,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 6447
+                "base_physical_damage_to_deal_per_minute": 9025
               }
             },
             "stat_set_base_multiplier": {
@@ -295433,10 +297070,10 @@
               "Mana": 140
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 2.9,
+            "base_multiplier": 3.33,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 7580
+                "base_physical_damage_to_deal_per_minute": 10612
               }
             },
             "stat_set_base_multiplier": {
@@ -295453,10 +297090,10 @@
               "Mana": 151
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 3.09,
+            "base_multiplier": 3.55,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 8912
+                "base_physical_damage_to_deal_per_minute": 12477
               }
             },
             "stat_set_base_multiplier": {
@@ -295473,10 +297110,10 @@
               "Mana": 163
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 3.3,
+            "base_multiplier": 3.79,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 10482
+                "base_physical_damage_to_deal_per_minute": 14674
               }
             },
             "stat_set_base_multiplier": {
@@ -295493,10 +297130,10 @@
               "Mana": 175
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 3.52,
+            "base_multiplier": 4.04,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 12332
+                "base_physical_damage_to_deal_per_minute": 17265
               }
             },
             "stat_set_base_multiplier": {
@@ -295513,10 +297150,10 @@
               "Mana": 189
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 3.75,
+            "base_multiplier": 4.31,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 14519
+                "base_physical_damage_to_deal_per_minute": 20327
               }
             },
             "stat_set_base_multiplier": {
@@ -295533,10 +297170,10 @@
               "Mana": 203
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 4.0,
+            "base_multiplier": 4.6,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 17107
+                "base_physical_damage_to_deal_per_minute": 23949
               }
             },
             "stat_set_base_multiplier": {
@@ -295553,10 +297190,10 @@
               "Mana": 218
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 4.27,
+            "base_multiplier": 4.91,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 20174
+                "base_physical_damage_to_deal_per_minute": 28243
               }
             },
             "stat_set_base_multiplier": {
@@ -295573,10 +297210,10 @@
               "Mana": 233
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 4.55,
+            "base_multiplier": 5.23,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 23815
+                "base_physical_damage_to_deal_per_minute": 33342
               }
             },
             "stat_set_base_multiplier": {
@@ -295593,10 +297230,10 @@
               "Mana": 250
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 4.85,
+            "base_multiplier": 5.58,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 28147
+                "base_physical_damage_to_deal_per_minute": 39406
               }
             },
             "stat_set_base_multiplier": {
@@ -295613,10 +297250,10 @@
               "Mana": 268
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 5.18,
+            "base_multiplier": 5.95,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 33308
+                "base_physical_damage_to_deal_per_minute": 46631
               }
             },
             "stat_set_base_multiplier": {
@@ -295633,10 +297270,10 @@
               "Mana": 287
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 5.52,
+            "base_multiplier": 6.35,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 39468
+                "base_physical_damage_to_deal_per_minute": 55255
               }
             },
             "stat_set_base_multiplier": {
@@ -295653,10 +297290,10 @@
               "Mana": 307
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 5.89,
+            "base_multiplier": 6.77,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 46835
+                "base_physical_damage_to_deal_per_minute": 65569
               }
             },
             "stat_set_base_multiplier": {
@@ -295673,10 +297310,10 @@
               "Mana": 328
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 6.28,
+            "base_multiplier": 7.23,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 55660
+                "base_physical_damage_to_deal_per_minute": 77924
               }
             },
             "stat_set_base_multiplier": {
@@ -295693,10 +297330,10 @@
               "Mana": 350
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 6.7,
+            "base_multiplier": 7.71,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 66254
+                "base_physical_damage_to_deal_per_minute": 92755
               }
             },
             "stat_set_base_multiplier": {
@@ -295713,10 +297350,10 @@
               "Mana": 374
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 7.15,
+            "base_multiplier": 8.22,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 78993
+                "base_physical_damage_to_deal_per_minute": 110590
               }
             },
             "stat_set_base_multiplier": {
@@ -295733,10 +297370,10 @@
               "Mana": 399
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 7.62,
+            "base_multiplier": 8.77,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 94342
+                "base_physical_damage_to_deal_per_minute": 132079
               }
             },
             "stat_set_base_multiplier": {
@@ -295753,10 +297390,10 @@
               "Mana": 425
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 8.13,
+            "base_multiplier": 9.35,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 112873
+                "base_physical_damage_to_deal_per_minute": 158023
               }
             },
             "stat_set_base_multiplier": {
@@ -295773,10 +297410,10 @@
               "Mana": 453
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 8.67,
+            "base_multiplier": 9.97,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 135289
+                "base_physical_damage_to_deal_per_minute": 189404
               }
             },
             "stat_set_base_multiplier": {
@@ -295793,10 +297430,10 @@
               "Mana": 483
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 9.25,
+            "base_multiplier": 10.64,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 162458
+                "base_physical_damage_to_deal_per_minute": 227441
               }
             },
             "stat_set_base_multiplier": {
@@ -295813,10 +297450,10 @@
               "Mana": 514
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 9.87,
+            "base_multiplier": 11.35,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 195454
+                "base_physical_damage_to_deal_per_minute": 273636
               }
             },
             "stat_set_base_multiplier": {
@@ -295833,10 +297470,10 @@
               "Mana": 547
             },
             "attack_time_ms": 2666,
-            "base_multiplier": 10.52,
+            "base_multiplier": 12.1,
             "stat_set_damage": {
               "2": {
-                "base_physical_damage_to_deal_per_minute": 235611
+                "base_physical_damage_to_deal_per_minute": 329855
               }
             },
             "stat_set_base_multiplier": {
@@ -295866,7 +297503,7 @@
             "index": 2,
             "id": "WorldcutterBloodPlayer",
             "label": "Blood-Enhanced",
-            "base_effectiveness": 2.0,
+            "base_effectiveness": 2.8,
             "incremental_effectiveness": 0.17,
             "damage_incremental_effectiveness": 0.0126,
             "constant_stats": {
@@ -297763,7 +299400,11 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueWyvernRend1"
+          "mod_id": "UniqueWyvernRend1",
+          "uniques": [
+            "Fellflight"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ]
     },

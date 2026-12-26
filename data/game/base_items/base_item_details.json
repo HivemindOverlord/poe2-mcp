@@ -1906,7 +1906,7 @@
   },
   "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12": {
    "implicits": [
-    "Skills which Throw Traps have +1 Cooldown Use",
+    "Skills which Throw Traps have +1 Cooldown use",
     "Grants Skill: Shrapnel Trap"
    ],
    "level": 57
@@ -1994,7 +1994,7 @@
   },
   "Metadata/Items/Weapons/TwoHandWeapons/Traps/FourTrap12Endgame": {
    "implicits": [
-    "Skills which Throw Traps have +1 Cooldown Use",
+    "Skills which Throw Traps have +1 Cooldown use",
     "Grants Skill: Shrapnel Trap"
    ],
    "level": 79
@@ -3368,6 +3368,18 @@
     "This item gains bonuses from Socketed Items as though it was a Helmet"
    ],
    "level": 40
+  },
+  "Metadata/Items/Amulets/FourAmuletVampire1": {
+   "implicits": [
+    "Regenerate (1.5-3)% of maximum Life per second"
+   ],
+   "level": 52
+  },
+  "Metadata/Items/Amulets/FourAmuletVampire2": {
+   "implicits": [
+    "(5-7)% increased maximum Life"
+   ],
+   "level": 52
   },
   "Metadata/Items/Rings/FourRing1": {
    "implicits": [
@@ -7162,6 +7174,9 @@
   "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSwordVerisium6": {
    "level": 48
   },
+  "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSwordVerisium6b": {
+   "level": 48
+  },
   "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMaceVerisium1a": {
    "implicits": [
     "(20-30)% increased Area of Effect for Attacks"
@@ -7542,6 +7557,12 @@
    ],
    "level": 55
   },
+  "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbowVerisium10": {
+   "implicits": [
+    "Bolts Pierce 1 additional target"
+   ],
+   "level": 65
+  },
   "Metadata/Items/Weapons/TwoHandWeapons/Talismans/TalismanVerisium1": {
    "level": 38
   },
@@ -7760,6 +7781,53 @@
     "+(30-50) to maximum Runic Ward"
    ],
    "level": 65
+  },
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium1a": {
+   "implicits": [
+    "Grants Skill: Parry"
+   ],
+   "level": 48
+  },
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium1b": {
+   "implicits": [
+    "Grants Skill: Parry"
+   ],
+   "level": 48
+  },
+  "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSwordVerisium3": {
+   "implicits": [
+    "Grants Skill: Parry"
+   ],
+   "level": 50
+  },
+  "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium1": {
+   "weapon_damage": {
+    "cold": [
+     30,
+     56
+    ]
+   },
+   "level": 50
+  },
+  "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium2": {
+   "weapon_damage": {
+    "physical": [
+     20,
+     41
+    ],
+    "cold": [
+     6,
+     13
+    ]
+   },
+   "level": 48
+  },
+  "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDaggerVerisium8": {
+   "implicits": [
+    "Ambushing Hits with this Weapon inflict Corrupted Blood on",
+    "Hit equal to (21-37)% of Damage dealt"
+   ],
+   "level": 50
   },
   "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow2Endgame": {
    "level": 67
@@ -8279,6 +8347,9 @@
    ],
    "level": 65
   },
+  "Metadata/Items/Armours/BodyArmours/FourBodyStrDexVerisium1Unique1": {
+   "level": 65
+  },
   "Metadata/Items/Armours/BodyArmours/FourBodyStrInt1VerisiumUnique1": {
    "level": 38
   },
@@ -8680,7 +8751,7 @@
    "level": 38
   },
   "Metadata/Items/Armours/Boots/FourBootsDex4VerisiumUnique1": {
-   "level": 40
+   "level": 48
   },
   "Metadata/Items/Armours/Boots/FourBootsDex5VerisiumUnique1": {
    "level": 40
@@ -8989,6 +9060,72 @@
   },
   "Metadata/Items/Armours/BodyArmours/FourBodyDexIntUnique1VerisiumUnique1": {
    "level": 80
+  },
+  "Metadata/Items/Armours/BodyArmours/FourBodyStr10VerisiumUnique1": {
+   "implicits": [
+    "+20 to Spirit"
+   ],
+   "level": 65
+  },
+  "Metadata/Items/Armours/BodyArmours/FourBodyStrDex9VerisiumUnique1": {
+   "implicits": [
+    "(15-20)% increased Cooldown Recovery Rate"
+   ],
+   "level": 65
+  },
+  "Metadata/Items/Armours/BodyArmours/FourBodyStrDex10VerisiumUnique1": {
+   "implicits": [
+    "Generate 1 Glory when Hit by an Enemy"
+   ],
+   "level": 65
+  },
+  "Metadata/Items/Armours/BodyArmours/FourBodyDexInt8VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Helmets/FourHelmetStr10VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Helmets/FourHelmetStrDex6VerisiumUnique1": {
+   "level": 55
+  },
+  "Metadata/Items/Armours/Helmets/FourHelmetStrInt7VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Helmets/FourHelmetDexInt7VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Gloves/FourGlovesStr8VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Gloves/FourGlovesDexInt3VerisiumUnique2": {
+   "level": 48
+  },
+  "Metadata/Items/Armours/Boots/FourBootsStr6VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Boots/FourBootsStr7VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Boots/FourBootsStrDex6VerisiumUnique1": {
+   "level": 65
+  },
+  "Metadata/Items/Armours/Boots/FourBootsDexInt1VerisiumUnique1": {
+   "implicits": [
+    "5% increased Movement Speed"
+   ],
+   "level": 48
+  },
+  "Metadata/Items/Armours/Shields/FourShieldStrInt11VerisiumUnique1": {
+   "implicits": [
+    "Grants Skill: Raise Shield"
+   ],
+   "level": 65
+  },
+  "Metadata/Items/Armours/Shields/FourShieldDex9VerisiumUnique1": {
+   "implicits": [
+    "Grants Skill: Parry"
+   ],
+   "level": 65
   }
  }
 }

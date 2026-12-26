@@ -22,6 +22,8 @@ sums to exactly 500 bytes. Only the columns this repo consumes are pinned:
     @102  key   Ascendancy            (16B: u64 row into ascendancy.datc64,
                                        0xFEFE.. = null)
     @118  bool  AscendancyStart
+    @123  bool  IsMultipleChoice       (the player picks one of the linked option nodes)
+    @124  bool  IsMultipleChoiceOption (one of those options, a tree node of its own)
     @119  i32   PassivePointsGranted
     @125  i32   Stat5
     @305  key   GrantedSkill          (-> skillgems.datc64 -> BaseItemType name)
@@ -95,6 +97,8 @@ OFF_ASCENDANCY_UNLOCK = 343
 OFF_STAT6 = 403
 OFF_STAT7 = 407
 OFF_VARIANT_TYPE = 419
+OFF_MULTIPLE_CHOICE = 123
+OFF_MULTIPLE_CHOICE_OPTION = 124
 
 
 class DatTable:
@@ -188,6 +192,8 @@ def read_passive_skills(balance_dir: Path) -> List[Dict[str, Any]]:
                 "is_jewel_socket": bool(t.u8(i, OFF_JEWEL_SOCKET)),
                 "ascendancy_key": t.key(i, OFF_ASCENDANCY),
                 "is_ascendancy_start": bool(t.u8(i, OFF_ASCENDANCY_START)),
+                "is_multiple_choice": bool(t.u8(i, OFF_MULTIPLE_CHOICE)),
+                "is_multiple_choice_option": bool(t.u8(i, OFF_MULTIPLE_CHOICE_OPTION)),
                 "passive_points_granted": t.i32(i, OFF_POINTS_GRANTED),
                 "granted_skill_key": t.key(i, OFF_GRANTED_SKILL),
                 "weapon_points_granted": t.i32(i, OFF_WEAPON_POINTS),

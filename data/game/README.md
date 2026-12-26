@@ -7,18 +7,18 @@ This directory is the **repo-as-source-of-truth** for game data the MCP consumes
 ```
 data/game/
 ├── version.json                  # Global manifest: patch version, datasets, revisions
-├── schema_fingerprints.json      # Per-table .datc64 geometry baseline (1,105 tables, 1.0)
+├── schema_fingerprints.json      # Per-table .datc64 geometry baseline (1,107 tables, 1.0.1)
 ├── README.md                     # This file
-├── mods/                         # 18,697 mods (1.0) — stat_ids inline-resolved; spawn_tags.json
-├── stats/                        # 30,149 stat IDs (1.0 renumbered rows — always resolve here)
-├── passive_tree/                 # 10,948 passiveskills rows (5,613 graph nodes, 38 keystones)
+├── mods/                         # 18,770 mods (1.0.1) — stat_ids inline-resolved; spawn_tags.json
+├── stats/                        # 30,201 stat IDs (1.0 renumbered rows — always resolve here)
+├── passive_tree/                 # 10,953 passiveskills rows (5,631 graph nodes, 38 keystones)
 ├── ascendancies/                 # 37 rows / 27 active (Duelist + Shadow return); nodes.json
-├── support_gems/                 # 706 supports (datc64-sourced, with stat effects)
-├── skill_gems/                   # 1,244 gems (PoB view + datc64 cost/spirit/level overlay); v2 = PoB oracle view
-├── stat_descriptions/            # 27 top-level .csd families + 826 per-skill files
-├── base_items/                   # 5,855 base item types (NEW; [DNT] rows excluded)
-├── gameconstants/                # 257 engine constants (Id, Value, Divisor); src/data/game_constants.py
-└── uniques/                      # 514 uniques (mod text rendered from game files; mod membership from PoB Export)
+├── support_gems/                 # 708 supports (datc64-sourced, with stat effects)
+├── skill_gems/                   # 1,246 gems (PoB view + datc64 cost/spirit/level overlay); v2 = PoB oracle view
+├── stat_descriptions/            # 27 top-level .csd families + 823 per-skill files
+├── base_items/                   # 5,891 base item types (NEW; [DNT] rows excluded)
+├── gameconstants/                # 261 engine constants (Id, Value, Divisor); src/data/game_constants.py
+└── uniques/                      # 511 uniques (mod text rendered from game files; mod membership from PoB Export)
 ```
 
 Each dataset folder has at minimum a data JSON and a `metadata.json` describing what's inside, when it was extracted, and a SHA-256 for integrity. The `record_count` and per-dataset notes in the global `version.json` are the authoritative summary; the layout block above is informational.
@@ -54,9 +54,9 @@ When a patch ships:
 
 The previous GitHub Releases zip distribution model (`src/data/data_distributor.py`, `scripts/publish_data_release.py` from PR #66) is now redundant for the canonical path and will be repurposed or removed in a follow-up — it stays no-op-functional in the meantime.
 
-## Current status — 1.0 Full Release
+## Current status — 1.0.1
 
-Released as `data-v1.0.0-1` (extracted 2026-12-12 from the 2026-12-11 1.0 install). Every dataset is 1.0-fresh; see `version.json` for per-dataset counts and notes.
+Prepared as `data-v1.0.1-1` (extracted 2026-12-26 from Steam build 27643583). Every dataset is 1.0.1-fresh; `steam_build_id` in `version.json` lets `health_check` say when the installed game is newer; see `version.json` for per-dataset counts and notes.
 
 | Dataset | 0.5 | 1.0 |
 |---|---|---|

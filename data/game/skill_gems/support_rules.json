@@ -1524,7 +1524,8 @@
     "Projectile",
     "Duration",
     "Area",
-    "CreatesGroundEffect"
+    "CreatesGroundEffect",
+    "CreatesGasCloud"
    ]
   },
   "SummonSkeletalFrostMagesPlayer": {
@@ -4944,7 +4945,8 @@
     "Cooldown",
     "Sustained",
     "Jumping",
-    "Limit"
+    "Limit",
+    "Wolf"
    ]
   },
   "ShieldBlockPlayer": {
@@ -5968,7 +5970,8 @@
     "Chaos",
     "AttackInPlace",
     "AffectedByCooldownRate",
-    "ReserveInAllSets"
+    "ReserveInAllSets",
+    "MinionsAreUndamagable"
    ],
    "minion_types": [
     "Attack",
@@ -6796,7 +6799,8 @@
     "AffectsPresence",
     "Cold",
     "Spell",
-    "AttackInPlace"
+    "AttackInPlace",
+    "Hit"
    ]
   },
   "PrimalAvatarPlayer": {
@@ -7565,7 +7569,8 @@
     "InbuiltTrigger",
     "Area",
     "Cold",
-    "Cooldown"
+    "Cooldown",
+    "Wolf"
    ]
   },
   "BlessingOfLunarisBeamSpellPlayer": {
@@ -7994,7 +7999,9 @@
     "Area",
     "Physical",
     "Melee",
-    "NotUsedByDuplicants"
+    "NotUsedByDuplicants",
+    "ActiveBlock",
+    "DoesNotBreakStealth"
    ]
   },
   "ChaosFrogExplosionPlayer": {
@@ -9492,7 +9499,8 @@
     "Attack",
     "TriggersOtherSkill",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "ShrapnelTrapPlayer": {
@@ -9517,7 +9525,8 @@
     "Limit",
     "Cooldown",
     "Chaos",
-    "Fire"
+    "Fire",
+    "UsableWhileMoving"
    ]
   },
   "PoisonTrapPlayer": {
@@ -9547,7 +9556,8 @@
     "TriggersOtherSkill",
     "Fire",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "FireTrapPlayer": {
@@ -9573,7 +9583,8 @@
     "Duration",
     "TriggersOtherSkill",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "ConcussiveTrapPlayer": {
@@ -9589,7 +9600,9 @@
     "InbuiltTrigger",
     "Wind",
     "CreatesGroundEffect",
-    "SkillConsumesFreeze"
+    "SkillConsumesFreeze",
+    "Projectile",
+    "ProjectilesNotFromUser"
    ]
   },
   "ElectrocutionTrapThrowPlayer": {
@@ -9601,7 +9614,8 @@
     "TriggersOtherSkill",
     "Lightning",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "ElectrocutionTrapPlayer": {
@@ -9626,7 +9640,8 @@
     "TriggersOtherSkill",
     "Cold",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "FreezingTrapPlayer": {
@@ -9732,7 +9747,8 @@
   "DetonatePlayer": {
    "name": "Detonate",
    "types": [
-    "Detonator"
+    "Detonator",
+    "Spell"
    ]
   },
   "SummonSpiritOfNgamahuPlayer": {
@@ -9996,7 +10012,8 @@
     "Duration",
     "Attack",
     "Hit",
-    "GeneratesRemnants"
+    "GeneratesRemnants",
+    "DoesNotBreakStealth"
    ]
   },
   "EngulfedInDarknessFromHitWithChaosSkillsPlayer": {
@@ -10009,7 +10026,8 @@
     "Duration",
     "Attack",
     "Hit",
-    "GeneratesRemnants"
+    "GeneratesRemnants",
+    "DoesNotBreakStealth"
    ]
   },
   "ShadowAssaultPlayer": {
@@ -10111,7 +10129,8 @@
     "TriggersOtherSkill",
     "Chaos",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "ClusterTrapPlayer": {
@@ -10140,7 +10159,8 @@
     "Attack",
     "TriggersOtherSkill",
     "Limit",
-    "Cooldown"
+    "Cooldown",
+    "UsableWhileMoving"
    ]
   },
   "TriggeredExplosiveRetreatPlayer": {
@@ -10645,7 +10665,8 @@
     "Storm",
     "Triggerable",
     "Triggered",
-    "InbuiltTrigger"
+    "InbuiltTrigger",
+    "Wolf"
    ]
   },
   "PoisonCoatingPlayer": {
@@ -10667,7 +10688,9 @@
     "Cooldown",
     "TriggersOtherSkill",
     "Fire",
-    "ObjectDurability"
+    "ObjectDurability",
+    "Melee",
+    "Hit"
    ]
   },
   "MutewindTempestPlayer": {
@@ -10680,7 +10703,9 @@
     "Cooldown",
     "TriggersOtherSkill",
     "Cold",
-    "ObjectDurability"
+    "ObjectDurability",
+    "Melee",
+    "Hit"
    ]
   },
   "MutewindTempestSnowballPlayer": {
@@ -10706,7 +10731,8 @@
     "Fire",
     "Triggerable",
     "Triggered",
-    "InbuiltTrigger"
+    "InbuiltTrigger",
+    "Melee"
    ]
   },
   "RedbladeForgeEruptionPlayer": {
@@ -10720,7 +10746,8 @@
     "Triggerable",
     "Triggered",
     "InbuiltTrigger",
-    "Cooldown"
+    "Cooldown",
+    "Melee"
    ]
   },
   "BrinerotConduitPlayer": {
@@ -10733,7 +10760,9 @@
     "Cooldown",
     "TriggersOtherSkill",
     "Lightning",
-    "ObjectDurability"
+    "ObjectDurability",
+    "Melee",
+    "Hit"
    ]
   },
   "BrinerotLivingLightningPlayer": {
@@ -10976,7 +11005,8 @@
     "Triggerable",
     "InbuiltTrigger",
     "Duration",
-    "Sustained"
+    "Sustained",
+    "CreatesSandDisk"
    ]
   },
   "AssassinsMarkPlayer": {
@@ -11008,7 +11038,8 @@
     "Duration",
     "BuriedBlade",
     "SpecialAncestralBoost",
-    "Cooldown"
+    "Cooldown",
+    "Area"
    ]
   },
   "CloudOfVipersAttackPlayer": {
@@ -11447,7 +11478,7 @@
    ]
   },
   "TriggeredManaFlareAttackPlayer": {
-   "name": "Mana Flare(<<support_context_attack>>)",
+   "name": "Mana Flare (<<support_context_attack>>)",
    "types": [
     "Attack",
     "Hit",
@@ -11478,7 +11509,7 @@
    ]
   },
   "TriggeredManaFlareTwoAttackPlayer": {
-   "name": "Mana Flare(<<support_context_attack>>)",
+   "name": "Mana Flare (<<support_context_attack>>)",
    "types": [
     "Attack",
     "Hit",
@@ -12527,7 +12558,8 @@
     "Duration",
     "GeneratesInfusion",
     "GeneratesRemnants",
-    "Triggerable"
+    "Triggerable",
+    "Cascadable"
    ]
   },
   "AbyssalLivingBomb": {
@@ -12542,7 +12574,8 @@
     "Physical",
     "UsableWhileMoving",
     "Duration",
-    "Triggerable"
+    "Triggerable",
+    "Cascadable"
    ]
   },
   "StampedePlayer": {
@@ -13925,7 +13958,8 @@
     "Cold",
     "Lightning",
     "Physical",
-    "AttackInPlace"
+    "AttackInPlace",
+    "MinionsAreUndamagable"
    ],
    "minion_types": [
     "Attack",
@@ -13998,8 +14032,6 @@
     "Hit",
     "Area",
     "Physical",
-    "UseGlobalStats",
-    "NonWeaponAttack",
     "NoAttackOrCastTime",
     "AffectedByCooldownRate"
    ]

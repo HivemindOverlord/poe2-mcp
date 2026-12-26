@@ -4073,6 +4073,11 @@ Consider:
                     response += f"✓ {name}: {count:,}\n"
                     successes.append(f"{name} loaded")
 
+            newer = await asyncio.to_thread(self._game_is_newer_note)
+            if newer:
+                response += f"⚠ {newer}.\n"
+                warnings.append(f"{newer}. Run `check_for_updates` to see if newer data is out")
+
             # Check 3: database and cache (both only store results; no game data)
             response += "\n## Storage\n\n"
             if self.db_manager:
@@ -4163,6 +4168,15 @@ Consider:
                     text=f"Health check failed with error: {str(e)}\n\nTraceback:\n{traceback.format_exc()}",
                 )
             ]
+
+    @staticmethod
+    def _game_is_newer_note() -> Optional[str]:
+        """Sentence saying the installed game is newer than our data, else None."""
+        try:
+            from .data.installed_game import note_if_game_is_newer
+        except ImportError:
+            from src.data.installed_game import note_if_game_is_newer
+        return note_if_game_is_newer()
 
     async def _handle_check_tree_freshness(self, args: dict) -> List[types.TextContent]:
         """Self-diagnostic: compare local data/game/version.json against poe.ninja's current PassiveTree tag.
@@ -4273,11 +4287,16 @@ Consider:
                 )
                 response += f"- **PassiveTree tag:** `{live_passive_tree}`\n\n"
 
-            # 3. Verdict
+            # 3. Verdict. The installed game comes first: the tree tag stays the
+            #    same over small patches (1.0.1 kept "PassiveTree-1.0").
             response += "## Verdict\n\n"
+            newer = await asyncio.to_thread(self._game_is_newer_note)
             if not local_version:
                 response += ":x: **Cannot verify** — no local version manifest found at `data/game/version.json` or `data/version.json`.\n\n"
                 response += "Fix: pull the latest from main (`git pull`) or run `python -m src.data.data_distributor` to fetch the data bundle from GitHub Releases.\n"
+            elif newer:
+                response += f":warning: **Behind your game.** {newer}.\n\n"
+                response += "Fix: run `check_for_updates`; it says whether newer data has been published and how to get it.\n"
             elif not live_passive_tree:
                 response += ":grey_question: **Cannot fully verify** — local patch `{local_patch}` is loaded, but the live PassiveTree tag from poe.ninja couldn't be fetched. Local data may or may not be current; try again later.\n".format(
                     local_patch=local_patch
