@@ -1625,8 +1625,9 @@ class PoE2BuildOptimizerMCP:
                         "flags. Pass `pob_build` = import_pob output (preferred) or a "
                         "legacy poe.ninja `char_model`. Max hit is computed the way "
                         "PoB does: pools (unreserved life, energy shield, ward, mana "
-                        "under Mind Over Matter) through resistances and armour, with "
-                        "no evasion or block. PoB's TotalEHP is a composite of all "
+                        "taken before life) through resistances, the enemy penetration "
+                        "in the PoB config, and armour (including armour that also "
+                        "applies to other damage types), with no evasion or block. PoB's TotalEHP is a composite of all "
                         "damage types with avoidance and is shown, not compared."
                     ),
                     inputSchema={
@@ -1635,7 +1636,7 @@ class PoE2BuildOptimizerMCP:
                             "pob_build": {
                                 "type": "object",
                                 "description": (
-                                    "import_pob output (uses stats.player and keystones)."
+                                    "import_pob output (uses stats.player, config, tree and items)."
                                 ),
                             },
                             "char_model": {
@@ -1651,7 +1652,9 @@ class PoE2BuildOptimizerMCP:
                                     "Override the share of damage taken from mana "
                                     "before life. Default: 100 when the build has the "
                                     "Mind Over Matter keystone (1.0 text: 'All Damage "
-                                    "is taken from Mana before Life'), else 0."
+                                    "is taken from Mana before Life'), else the sum of "
+                                    "the build's unconditional '% of Damage is taken "
+                                    "from Mana before Life' modifiers."
                                 ),
                             },
                             "tolerance_pct": {
@@ -7868,18 +7871,47 @@ Consider:
                 text += "\n"
         return text
 
+    def _pob_build_stat_lines(self, pob_build: Dict[str, Any]) -> List[str]:
+        """Stat lines of a PoB build's allocated passives (active weapon set
+        only) and equipped items."""
+        tree = pob_build.get("tree") or {}
+        active_set = str(pob_build.get("active_weapon_set") or 1)
+        set_nodes = tree.get("weapon_set_nodes") or {}
+        other_set: set = set()
+        for set_id, nodes in set_nodes.items():
+            if str(set_id) != active_set:
+                other_set.update(nodes)
+        other_set -= set(set_nodes.get(active_set) or [])
+
+        lines: List[str] = []
+        if self.passive_tree_resolver:
+            node_ids = [n for n in tree.get("allocated_nodes") or [] if n not in other_set]
+            for node in self.passive_tree_resolver.resolve_many(
+                node_ids, ascendancy=pob_build.get("ascendancy")
+            ):
+                lines.extend(node.stats or [])
+        for item in pob_build.get("items") or []:
+            if not isinstance(item, dict) or not item.get("equipped"):
+                continue
+            if item.get("weapon_set") not in (None, "") and str(item["weapon_set"]) != active_set:
+                continue
+            lines.extend(mod for mod in item.get("mods") or [] if isinstance(mod, str))
+        return lines
+
     async def _handle_reconcile_defensive_stats(self, args: dict) -> List[types.TextContent]:
         """Reconcile the local max-hit model against Path of Building's own
         saved max hits (import_pob output), or a legacy poe.ninja charModel."""
         try:
             try:
                 from .calculator.reconcile_poe_ninja import (
+                    defence_modifiers,
                     format_report,
                     reconcile_defensive_stats,
                     reconcile_pob_stats,
                 )
             except ImportError:
                 from src.calculator.reconcile_poe_ninja import (
+                    defence_modifiers,
                     format_report,
                     reconcile_defensive_stats,
                     reconcile_pob_stats,
@@ -7907,10 +7939,27 @@ Consider:
                         )
                     ]
                 mom = self._coerce_optional_number(args.get("mind_over_matter_percent"))
+                items = [
+                    item
+                    for item in pob_build.get("items") or []
+                    if isinstance(item, dict) and item.get("equipped")
+                ]
+                modifiers = defence_modifiers(
+                    self._pob_build_stat_lines(pob_build),
+                    pob_build.get("config"),
+                    has_body_armour=any(item.get("slot") == "Body Armour" for item in items),
+                )
                 if mom is None:
                     keystones = (pob_build.get("keystones") or {}).get("all") or []
-                    mom = 100.0 if "Mind Over Matter" in keystones else 0.0
-                report = reconcile_pob_stats(player, mom_percent=mom, tolerance_pct=tolerance_pct)
+                    mom = (
+                        100.0 if "Mind Over Matter" in keystones else modifiers.mana_before_life_pct
+                    )
+                report = reconcile_pob_stats(
+                    player,
+                    mom_percent=mom,
+                    tolerance_pct=tolerance_pct,
+                    modifiers=modifiers,
+                )
                 source = (
                     "Oracle: Path of Building's own <Type>MaximumHitTaken, as last "
                     "calculated by PoB at export (import_pob stats.player)."

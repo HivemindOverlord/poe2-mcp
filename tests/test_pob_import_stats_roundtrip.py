@@ -26,6 +26,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.calculator.reconcile_poe_ninja import (  # noqa: E402
+    defence_modifiers,
     hit_pool,
     max_hit_taken,
     reconcile_pob_stats,
@@ -306,7 +307,12 @@ def test_mind_over_matter_pool():
 
 
 def test_reconcile_pob_stats_like_for_like(build):
-    report = reconcile_pob_stats(build["stats"]["player"], mom_percent=100)
+    # The fixture's max hits were written for an enemy without penetration
+    report = reconcile_pob_stats(
+        build["stats"]["player"],
+        mom_percent=100,
+        modifiers=defence_modifiers([], {"enemyIsBoss": "None"}),
+    )
     by_stat = {d.stat: d for d in report.deltas}
     assert by_stat["fire_max_hit"].our_value == 16666
     assert by_stat["cold_max_hit"].our_value == 20000
@@ -322,8 +328,10 @@ async def test_reconcile_handler_reads_import_output(build):
     from src.mcp_server import PoE2BuildOptimizerMCP
 
     server = PoE2BuildOptimizerMCP.__new__(PoE2BuildOptimizerMCP)
+    server.passive_tree_resolver = None
+    build = {**build, "config": {**build["config"], "enemyIsBoss": "None"}}
     text = (await server._handle_reconcile_defensive_stats({"pob_build": build}))[0].text
-    assert "Mind Over Matter: 100%" in text  # taken from the tree keystone
+    assert "100% of damage taken from Mana before Life" in text  # taken from the tree keystone
     assert "All compared max hits within tolerance" in text
     # Without MoM the pool drops by the 1000 mana and fire misses tolerance
     text = (
@@ -343,6 +351,6 @@ def test_reconcile_uses_es_recovery_cap():
         "FireResist": 75,
         "FireMaximumHitTaken": 12000,
     }
-    report = reconcile_pob_stats(player)
+    report = reconcile_pob_stats(player, modifiers=defence_modifiers([], {"enemyIsBoss": "None"}))
     fire = next(d for d in report.deltas if d.stat == "fire_max_hit")
     assert fire.our_value == 12000

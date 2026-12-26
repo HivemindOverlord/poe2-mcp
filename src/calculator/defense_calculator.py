@@ -36,8 +36,14 @@ class DefenseConstants:
     # Minimum hit chance (%) = 100 - gameconstants DefaultMaxEvadeChancePercent (95)
     EVASION_MIN_HIT_CHANCE = 100.0 - get_game_constant("DefaultMaxEvadeChancePercent", 95)
     EVASION_MAX_HIT_CHANCE = 100.0  # Maximum hit chance (%)
-    EVASION_ACCURACY_MULTIPLIER = 1.25  # Accuracy multiplier in formula
-    EVASION_DIVISOR = 0.3  # Evasion divisor in formula
+    # The game files do not ship the formula. Monsters attacking a player use a
+    # different one from players attacking a monster; both are per PoB:
+    # src/Modules/CalcDefence.lua calcs.monsterHitChance / calcs.hitChance
+    # (commit 76a451c47).
+    MONSTER_HIT_EVASION_WEIGHT = 0.95  # per PoB, calcs.monsterHitChance
+    MONSTER_HIT_ACCURACY_WEIGHT = 4.0  # per PoB, calcs.monsterHitChance
+    PLAYER_HIT_ACCURACY_MULTIPLIER = 1.25  # per PoB, calcs.hitChance
+    PLAYER_HIT_EVASION_WEIGHT = 0.3  # per PoB, calcs.hitChance
 
     # Energy Shield
     ES_BASE_RECHARGE_RATE = 12.5  # Base recharge rate (%/second) - PoE2 specific
@@ -291,11 +297,14 @@ class DefenseCalculator:
 
     def calculate_evasion_chance(self, evasion: float, attacker_accuracy: float) -> EvasionResult:
         """
-        Calculate chance to evade using PoE2 formula.
+        Calculate a player's chance to evade a monster's hit.
 
-        PoE2 Formula:
-            Hit_Chance = (Accuracy × 1.25 × 100) / (Accuracy + Evasion × 0.3)
+        Per PoB src/Modules/CalcDefence.lua calcs.monsterHitChance (commit
+        76a451c47), unrounded:
+            Hit_Chance = (1 - 0.95 × Evasion / (Evasion + 4 × Accuracy)) × 100
             Caps: 5% min, 100% max
+
+        For a player attacking a monster use ``calculate_player_hit_chance``.
 
         Args:
             evasion: Total evasion rating
@@ -327,18 +336,19 @@ class DefenseCalculator:
                 is_hit_capped=False,
             )
 
-        # PoE2 formula: Hit_Chance = (Accuracy × 1.25 × 100) / (Accuracy + Evasion × 0.3)
-        numerator = attacker_accuracy * DefenseConstants.EVASION_ACCURACY_MULTIPLIER * 100
-        denominator = attacker_accuracy + (evasion * DefenseConstants.EVASION_DIVISOR)
-
-        hit_chance_percent = numerator / denominator if denominator > 0 else 100.0
+        hit_chance_percent = 100.0 * (
+            1.0
+            - DefenseConstants.MONSTER_HIT_EVASION_WEIGHT
+            * evasion
+            / (evasion + DefenseConstants.MONSTER_HIT_ACCURACY_WEIGHT * attacker_accuracy)
+        )
 
         # Apply caps
         is_hit_capped = False
         if hit_chance_percent < DefenseConstants.EVASION_MIN_HIT_CHANCE:
             hit_chance_percent = DefenseConstants.EVASION_MIN_HIT_CHANCE
             is_hit_capped = True
-        elif hit_chance_percent > DefenseConstants.EVASION_MAX_HIT_CHANCE:
+        elif hit_chance_percent >= DefenseConstants.EVASION_MAX_HIT_CHANCE:
             hit_chance_percent = DefenseConstants.EVASION_MAX_HIT_CHANCE
             is_hit_capped = True
 
@@ -357,14 +367,38 @@ class DefenseCalculator:
             is_hit_capped=is_hit_capped,
         )
 
+    def calculate_player_hit_chance(self, accuracy: float, enemy_evasion: float) -> float:
+        """
+        Chance (%) for a player's attack to hit a monster.
+
+        Per PoB src/Modules/CalcDefence.lua calcs.hitChance (commit 76a451c47),
+        unrounded:
+            Hit_Chance = (Accuracy × 1.25) / (Accuracy + Evasion × 0.3) × 100
+            Caps: 5% min, 100% max
+
+        ``accuracy`` is after the distance penalty.
+        """
+        if accuracy <= 0:
+            return DefenseConstants.EVASION_MIN_HIT_CHANCE
+        raw = (
+            100.0
+            * accuracy
+            * DefenseConstants.PLAYER_HIT_ACCURACY_MULTIPLIER
+            / (accuracy + max(enemy_evasion, 0.0) * DefenseConstants.PLAYER_HIT_EVASION_WEIGHT)
+        )
+        return min(
+            max(raw, DefenseConstants.EVASION_MIN_HIT_CHANCE),
+            DefenseConstants.EVASION_MAX_HIT_CHANCE,
+        )
+
     def evasion_needed_for_hit_chance(
         self, target_hit_chance_percent: float, attacker_accuracy: float
     ) -> float:
         """
-        Calculate evasion needed to reduce hit chance to target value.
+        Calculate evasion needed to reduce a monster's hit chance to a target.
 
-        Rearranged PoE2 formula:
-            E = (Accuracy × 1.25 × 100 - Hit_Chance × Accuracy) / (Hit_Chance × 0.3)
+        ``calculate_evasion_chance`` solved for evasion:
+            E = 4 × Accuracy × Evade / (0.95 - Evade), Evade = 1 - Hit_Chance / 100
 
         Args:
             target_hit_chance_percent: Target hit chance (%)
@@ -392,16 +426,13 @@ class DefenseCalculator:
             logger.warning("Attacker accuracy <= 0, cannot calculate evasion needed")
             return 0.0
 
-        # Rearrange: Hit = (Acc × 1.25 × 100) / (Acc + Eva × 0.3)
-        # -> E = (Acc × 1.25 × 100 - Hit × Acc) / (Hit × 0.3)
-        numerator = (
-            attacker_accuracy * DefenseConstants.EVASION_ACCURACY_MULTIPLIER * 100
-            - target_hit_chance_percent * attacker_accuracy
+        evade = 1.0 - target_hit_chance_percent / 100.0
+        evasion_needed = (
+            DefenseConstants.MONSTER_HIT_ACCURACY_WEIGHT
+            * attacker_accuracy
+            * evade
+            / (DefenseConstants.MONSTER_HIT_EVASION_WEIGHT - evade)
         )
-        denominator = target_hit_chance_percent * DefenseConstants.EVASION_DIVISOR
-
-        evasion_needed = numerator / denominator if denominator > 0 else 0.0
-        evasion_needed = max(0.0, evasion_needed)
 
         logger.debug(
             f"Evasion needed: {evasion_needed:.0f} for {target_hit_chance_percent}% "

@@ -84,7 +84,7 @@ EHP ≈ Life × Armor_Factor × Resistance_Factor × Other_Mitigation
         "variables": {
             "Life": "Maximum life pool",
             "Armor_Reduction": "Physical damage reduction from armor (vs specific hit size)",
-            "Resistance": "Elemental resistance (capped at 90% in PoE2)",
+            "Resistance": "Elemental resistance (maximum 75% by default, 90% at most)",
             "Other_Mitigation": "Additional damage reduction sources (e.g. damage taken modifiers)",
         },
         "calculation_order": [
@@ -98,7 +98,7 @@ EHP ≈ Life × Armor_Factor × Resistance_Factor × Other_Mitigation
             "50% reduction + 50% reduction = 75% total (not 100%)",
             "Formula: 1 - (1-0.5) × (1-0.5) = 1 - 0.25 = 0.75",
             "Armor effectiveness varies by hit size",
-            "Resistance cap is 90% in PoE2 (was 75% base in PoE1)",
+            "Maximum resistance is 75% by default; modifiers can raise it to 90% at most",
         ],
         "example": {
             "scenario": "3000 life, 50% armor reduction (vs 1000 hit), 75% fire resistance",
@@ -590,35 +590,38 @@ DoT = 100 × (1 + 2.0) × (1 + 0.5)
     # =========================================================================
     "block": {
         "name": "Block Chance",
-        "formula": "Block_Chance = Base_Block + Increased_Block",
+        "formula": "Block_Chance = min((Shield_Block + Added_Block) × (1 + Increased_Block/100), Max_Block)",
         "expanded": """
-Block completely negates a hit (in PoE2, may have partial block)
-Spell block is separate from attack block
-Shield is primary source of block
+In-game definition (keywordpopups.datc64, 1.0, "Block"): "Blocking completely
+prevents the damage of an incoming Hit. You will still take any Stun from the
+Blocked hit. You can't Block while Stunned or Frozen. Some Skills used by Bosses
+cannot be blocked."
+
+The chance and its limits are per PoB src/Modules/CalcDefence.lua, commit 76a451c47:
+Block_Chance = (Shield_Block + Added_Block) × (1 + Increased_Block/100)
+Max_Block    = 50% + modifiers to maximum Block chance, never above 90%
 """,
         "variables": {
-            "Base_Block": "Block from shield or other sources",
-            "Increased_Block": "Additional block chance",
-            "Max_Block": "Block cap (usually 75%)",
-            "Spell_Block": "Separate chance to block spells",
+            "Shield_Block": "Block chance of the equipped shield",
+            "Added_Block": "Modifiers of the form '+X% to Block chance'",
+            "Increased_Block": "Sum of '% increased Block chance' modifiers",
+            "Max_Block": "50% by default; raised by '+X% to maximum Block chance', 90% at most",
         },
         "key_rules": [
-            "Block is checked before damage calculation",
-            "Blocked hits deal 0 damage (full block)",
-            "Attack block and spell block are separate",
-            "Block cap is typically 75%",
-            "Glancing Blows: double block chance but take 65% damage on block",
-            "Recovery on block exists (life/ES gained when blocking)",
+            "A blocked hit deals no damage, but its Stun still applies",
+            "You can't Block while Stunned or Frozen",
+            "Boss skills with a red glow cannot be blocked",
+            "Default maximum Block chance is 50%, not PoE1's 75%",
+            "'Increased' Block chance scales the shield's Block chance; it is not added to it",
+            "Glancing Blows no longer affects Block: Evade is Unlucky, Deflect is Lucky (1.0 tree)",
         ],
         "example": {
-            "scenario": "30% base block (shield), +20% block from passives",
+            "scenario": "25% shield Block chance, 60% increased Block chance",
             "calculation": """
-Total Block = 30% + 20% = 50%
-Capped at 75%, so Block = 50%
-
-With 50% block: Half of incoming attacks are negated
+Block = 25% × (1 + 60/100) = 40%
+Maximum is 50%, so nothing is lost
 """,
-            "result": "50% attack block chance",
+            "result": "40% Block chance",
         },
     },
     # =========================================================================
@@ -668,36 +671,40 @@ Without that modifier, holding 3 Frenzy Charges grants nothing by itself
     # =========================================================================
     "accuracy": {
         "name": "Accuracy and Hit Chance",
-        "formula": "Hit_Chance = Accuracy / (Accuracy + (Enemy_Evasion / 4))",
+        "formula": "Hit_Chance = 1.25 × Accuracy / (Accuracy + 0.3 × Enemy_Evasion)",
         "expanded": """
-Hit Chance is calculated as:
-Hit% = Attacker_Accuracy / (Attacker_Accuracy + Defender_Evasion/4)
+Players and monsters use different formulas. The game files do not ship them;
+both are per PoB src/Modules/CalcDefence.lua, commit 76a451c47.
 
-Capped at 100% (always hit) and floored at 5% (always 5% minimum)
+You attacking a monster (calcs.hitChance):
+Hit% = 1.25 × Accuracy / (Accuracy + 0.3 × Monster_Evasion) × 100
+
+A monster attacking you (calcs.monsterHitChance):
+Hit%   = (1 - 0.95 × Your_Evasion / (Your_Evasion + 4 × Monster_Accuracy)) × 100
+Evade% = 100 - Hit%
+
+Both are limited to 5%-100%.
 """,
         "variables": {
-            "Accuracy": "Your accuracy rating",
+            "Accuracy": "The attacker's accuracy rating, after the distance penalty",
             "Enemy_Evasion": "Target's evasion rating",
             "Hit_Chance": "Probability of hitting (5% to 100%)",
-            "Level_Penalty": "Higher level enemies have more evasion",
         },
         "key_rules": [
-            "Attacks can miss, spells always hit (unless dodged)",
-            "Minimum hit chance is 5%",
-            "Maximum hit chance is 100%",
-            "Resolute Technique: Always hit but never crit",
+            "Hit chance is between 5% and 100%",
+            "You always hit once Accuracy is at least 1.2 × the monster's Evasion",
+            "Player Attacks lose Accuracy with distance: none within 2 metres, up to 90% less "
+            "beyond 9 metres (keywordpopups.datc64, 1.0)",
+            "Resolute Technique (1.0 tree): Accuracy Rating is Doubled, Never deal Critical Hits",
             "Accuracy scales with Dexterity",
-            "Level difference affects effective evasion",
         ],
         "example": {
-            "scenario": "2000 accuracy vs enemy with 1000 evasion",
+            "scenario": "You: 1000 accuracy vs 1000 evasion. Monster: 1000 accuracy vs your 1000 evasion",
             "calculation": """
-Hit Chance = 2000 / (2000 + 1000/4)
-           = 2000 / (2000 + 250)
-           = 2000 / 2250
-           = 0.889 (88.9%)
+You hit:     1.25 × 1000 / (1000 + 0.3 × 1000) = 1250 / 1300 = 96%
+Monster hits: 1 - 0.95 × 1000 / (1000 + 4 × 1000) = 1 - 0.19 = 81%
 """,
-            "result": "88.9% chance to hit",
+            "result": "96% chance to hit; 19% chance to evade",
         },
     },
 }
