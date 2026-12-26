@@ -1579,6 +1579,9 @@ class PoE2BuildOptimizerMCP:
                         "directly to check Path of Building's own saved stats. PoB "
                         "builds whose config leaves quest rewards off are not marked "
                         "CRITICAL for Spirit that the missing quest Spirit would cover. "
+                        "If a PoB build still reserves too much Spirit, the skills that "
+                        "reserve it are listed: PoB counts socketed buffs as active even "
+                        "when the character has them switched off. "
                         "Life/ES, max hit and EHP are reported without a pass/fail "
                         "threshold. Fields not provided are SKIPPED and reported as "
                         "such — never validated as zero; if nothing could be checked "
@@ -7683,6 +7686,11 @@ Consider:
                             "message": f"{label} is below minimum (-60%): {res_value:g}%",
                         }
                     )
+                elif res_value < 75 and overcap > 0:
+                    notes.append(
+                        f"{label}: {res_value:g}% is this build's own maximum (lowered below "
+                        f"75%), with {overcap:g}% to spare; more resistance would not help"
+                    )
                 elif res_value < 75:
                     if bonus and quests_completed is None and res_value + bonus >= 75:
                         violations.append(
@@ -7771,6 +7779,19 @@ Consider:
                                 ),
                             }
                         )
+                    elif pob_flat is not None:
+                        violations.append(
+                            {
+                                "severity": "HIGH",
+                                "category": "Spirit",
+                                "message": self._pob_spirit_message(
+                                    character_data,
+                                    spirit_reserved,
+                                    spirit,
+                                    quest_spirit if quests_completed is None else 0,
+                                ),
+                            }
+                        )
                     else:
                         violations.append(
                             {
@@ -7852,6 +7873,35 @@ Consider:
         if num(data.get("total_ehp")) is not None:
             lines.append(f"PoB TotalEHP: {num(data.get('total_ehp')):,.0f}")
         return lines
+
+    @staticmethod
+    def _pob_spirit_message(
+        build: Dict[str, Any], reserved: float, available: float, quest_spirit: float
+    ) -> str:
+        """Why a PoB build reserves more Spirit than it has. 19 of 80 real 1.0
+        characters did: they keep more buff gems socketed than they switch on,
+        and PoB counts every socketed one as active."""
+        try:
+            from .pob.spirit_usage import spirit_skills
+        except ImportError:
+            from src.pob.spirit_usage import spirit_skills
+
+        quest = f" (+{quest_spirit:g} quest Spirit PoB left out)" if quest_spirit else ""
+        text = (
+            f"Spirit overflow in PoB: {reserved:g} reserved > {available:g} available{quest}. "
+            "These skills cannot all be on at once. That does not make the character illegal: "
+            "gems can stay socketed while switched off in game, but PoB counts each enabled "
+            "one as active, so its DPS and defences may be too high. Disable the unused ones "
+            "in PoB and export again."
+        )
+        uses = spirit_skills(build)
+        if uses:
+            text += (
+                " Skills reserving Spirit (with their supports, before cost multipliers and efficiency): "
+                + ", ".join(map(str, uses))
+                + "."
+            )
+        return text
 
     @staticmethod
     def _format_violations(violations: List[Dict[str, str]]) -> str:
