@@ -146,15 +146,15 @@ def needs_update() -> Tuple[bool, str]:
             f"no local data/version.json (fresh install) — latest is {remote.get('tag_name')}",
         )
     if not local and not remote:
-        # Project hasn't published any data-* releases yet; nothing to do
         return (
             False,
-            "no local data/version.json and no data-* releases published yet — using whatever is in data/",
+            "could not get the release list from GitHub (offline?) — using the data that is here",
         )
     if local and not remote:
         return (
             False,
-            f"keeping local data {local.get('release_tag', '?')!r} (no newer data-* release found upstream)",
+            f"keeping local data {local.get('release_tag', '?')!r}: could not get the release list "
+            "from GitHub (offline?)",
         )
 
     local_tag = local.get("release_tag")

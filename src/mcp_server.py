@@ -2861,7 +2861,7 @@ class PoE2BuildOptimizerMCP:
     async def _handle_pob_get_passive_tree(self, args: dict) -> List[types.TextContent]:
         """Pull allocated passive tree from a running PoB."""
         try:
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
             tree = await asyncio.to_thread(client.get_passive_tree)
             try:
                 from .pob import live_build
@@ -2882,7 +2882,7 @@ class PoE2BuildOptimizerMCP:
         """Pull the current build from a running PoB as code or xml."""
         try:
             fmt = args.get("format", "code")
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
             result = await asyncio.to_thread(client.get_build, fmt)
             if fmt == "code":
                 return [
@@ -2926,7 +2926,7 @@ class PoE2BuildOptimizerMCP:
                 build_xml = live_build.checked_xml(xml or code)
             except ValueError as e:
                 return [types.TextContent(type="text", text=f"Not loaded, PoB is unchanged. {e}")]
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
             text = await asyncio.to_thread(live_build.load_and_check, client, build_xml, name)
             return [types.TextContent(type="text", text=text)]
         except Exception as e:
@@ -2941,7 +2941,7 @@ class PoE2BuildOptimizerMCP:
     async def _handle_pob_get_calcs(self, args: dict) -> List[types.TextContent]:
         """Pull computed stats from PoB's calc engine."""
         try:
-            client = self._get_pob_client()
+            client = await asyncio.to_thread(self._get_pob_client)
             calcs = await asyncio.to_thread(client.get_calcs)
             try:
                 from .pob.attribution import describe_dps
@@ -3007,7 +3007,7 @@ class PoE2BuildOptimizerMCP:
             if xml_text and not xml_text.lstrip().startswith("<"):
                 xml_text = attribution.decode_pob_code(xml_text)
 
-            found = self._get_pob_client()
+            found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
                 return [
                     types.TextContent(
@@ -3061,7 +3061,7 @@ class PoE2BuildOptimizerMCP:
             if args.get("port") is not None:
                 found = PoBClient(port=int(args["port"]), timeout=2.0)
             else:
-                found = self._get_pob_client()
+                found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
                 return [
                     types.TextContent(
@@ -3108,7 +3108,7 @@ class PoE2BuildOptimizerMCP:
             if args.get("port") is not None:
                 found = PoBClient(port=int(args["port"]), timeout=2.0)
             else:
-                found = self._get_pob_client()
+                found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
                 return [
                     types.TextContent(
@@ -4262,7 +4262,10 @@ Consider:
             status = await asyncio.to_thread(um.get_update_status, True)
 
             response = "# Update Check\n\n"
-            response += f"**Update available:** {'yes' if status['update_available'] else 'no'}\n"
+            available = "yes" if status["update_available"] else "no"
+            if not status["update_available"] and not status["checked"]:
+                available = "unknown"
+            response += f"**Update available:** {available}\n"
             response += f"**Recommended:** {status['recommended_action']}\n\n"
 
             d = status["data"]
