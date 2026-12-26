@@ -1346,13 +1346,13 @@ class PoE2BuildOptimizerMCP:
                 # Formulas - Claude does the math
                 types.Tool(
                     name="get_formula",
-                    description="Get PoE2 calculation formulas for Claude to use. Covers DPS, EHP and maximum hit, armour, resistance, energy shield recharge, deflection, leech, spirit, stun, crit, penetration, area, conversion, ailments, DoT, block, charges, accuracy. Claude performs calculations using these formulas.",
+                    description="Get PoE2 calculation formulas for Claude to use. Covers DPS, EHP and maximum hit, armour, resistance, energy shield recharge, deflection, leech, spirit, stun, freeze and electrocute buildup, crit, penetration, area, conversion, ailments, DoT, block, charges, accuracy. Claude performs calculations using these formulas.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "formula_type": {
                                 "type": "string",
-                                "description": "Formula type: dps, ehp, armor, resistance, recharge, deflection, leech, spirit, stun, crit, penetration, area, conversion, ailment, dot, block, charges, accuracy. Other words work too (armour, max hit, energy shield, ignite, evasion). Leave empty to list all.",
+                                "description": "Formula type: dps, ehp, armor, resistance, recharge, deflection, leech, spirit, stun, buildup, crit, penetration, area, conversion, ailment, dot, block, charges, accuracy. Other words work too (armour, max hit, energy shield, ignite, freeze, evasion). Leave empty to list all.",
                             }
                         },
                     },

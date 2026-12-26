@@ -368,9 +368,16 @@ Duration = 1 second, so the second hit replaces the first instead of adding to i
         "name": "Spirit Reservation",
         "formula": "Available_Spirit = Total_Spirit - sum(Reserved_Spirit)",
         "expanded": """
-Total_Spirit    = (Quest_Spirit + Gear_Spirit + Passive_Spirit) × (1 + Increased_Spirit)
-Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_Reservation) / (1 + Reservation_Efficiency))
+Total_Spirit    = (Quest_Spirit + Gear_Spirit + Passive_Spirit) × (1 + Increased_Spirit) × More_Spirit
+Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_Reservation) × More_Reservation / (1 + Reservation_Efficiency) / More_Efficiency)
                   worked out for each Persistent skill, then added up
+
+Skill_Spirit for skills without a fixed amount:
+  Blasphemy:                60 for each Curse socketed in it
+  Several minions per gem:  the rounded result × number of minions
+  Companions:               a percentage of Total_Spirit. Use the same steps on the percentage
+                            (2 decimals, not rounded to a whole number), then ceil(Total_Spirit × percentage)
+Atziri's Communion reserves Life instead: 0.66% of maximum Life per point of Spirit, same steps.
 """,
         "variables": {
             "Quest_Spirit": "Permanent campaign rewards: +30, +30 and +40, so 100 once all are done",
@@ -378,12 +385,18 @@ Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_R
             "Passive_Spirit": "Spirit from the passive tree and ascendancy",
             "Skill_Spirit": "The gem's Spirit Reservation, plus any Spirit its Supports add (see inspect_spell_gem)",
             "Reservation_Efficiency": "Sum of 'increased Reservation Efficiency' modifiers",
+            "More_Spirit": "'less Spirit' or 'more Spirit' modifiers, for example 0.5 for '50% less Spirit' (1 without any)",
+            "More_Reservation": "For example 0.5 for 'Skills reserve 50% less Spirit' (1 without any)",
+            "More_Efficiency": "'more/less Reservation Efficiency', for example 0.8 for 20% less (1 without any)",
         },
         "key_rules": [
             "You cannot reserve more Spirit than you have",
             "Characters have no Spirit from level or class: it starts at 0",
             "Reservation Efficiency divides: 25% increased efficiency turns 30 Spirit into 24, not 22.5",
             "Each skill's reservation is rounded to a whole number",
+            "'You have no Spirit' and 'Removes all Spirit' set the total to 0, whatever else you have",
+            "'50% less Reservation' halves the cost; '50% less Reservation Efficiency' doubles it",
+            "Supports that reserve Spirit add it to Skill_Spirit, also on skills that reserve nothing themselves",
             "The two Weapon Sets can have different amounts of Spirit",
         ],
         "example": {
@@ -416,7 +429,8 @@ LIGHT STUN (a chance on every hit, against players and monsters)
   'Gain additional Stun Threshold equal to X% of Energy Shield' counts as added.
 
 HEAVY STUN (a bar on the monster that fills with each hit)
-  Buildup = 0.58 × Damage_Dealt / Poise_Threshold × Stun_Bonuses × (1 + Increased_Stun_Buildup)
+  Buildup = 0.58 × Damage_Dealt / Poise_Threshold × Stun_Bonuses × (1 + Increased_Stun_Buildup) × More_Stun_Buildup
+  Leave Cold damage out of Damage_Dealt: Cold cannot build up Heavy Stun.
   Heavy Stun when the bar reaches 100%. Hits_Needed = ceil(1 / Buildup), ignoring decay
 
 Stun_Bonuses multiply together:
@@ -427,14 +441,16 @@ Stun_Bonuses multiply together:
             "Damage_Dealt": "Damage the hit deals, after mitigation. The Physical bonus counts only for the Physical part",
             "Stun_Threshold": "Yours equals your maximum Life by default",
             "Poise_Threshold": "The monster's threshold for Heavy Stun, set by its level (table below)",
-            "Increased_Stun_Buildup": "Sum of your 'increased Stun Buildup' modifiers",
+            "Increased_Stun_Buildup": "Sum of your 'increased Stun Buildup' and 'increased Immobilisation buildup' modifiers",
+            "More_Stun_Buildup": "'more Stun Buildup' modifiers, many of them on the skill itself; 1.5 on a Dazed enemy (1 without any)",
         },
         "key_rules": [
             "The chance is linear: a hit equal to the whole Stun Threshold always Light Stuns",
             "Stuns depend on damage dealt, so mitigation also protects you from Stun",
             "Players usually cannot be Heavy Stunned, except while blocking with a raised Shield, Parrying or riding a mount",
-            "Heavy Stunned monsters are harder to Heavy Stun again for a short time",
-            "Unique monsters have 6 times the Poise Threshold; bosses have more on top",
+            "Cold hits build up Freeze instead of Heavy Stun (get_formula 'buildup')",
+            "Heavy Stunned monsters are harder to Heavy Stun again: +500% Poise Threshold for 16.5 seconds",
+            "Unique monsters have 6 times the Poise Threshold, map bosses 18.78 times, pinnacle bosses 56.28 times",
             "Primed for Stun: 40% bar on Normal, 50% Magic, 60% Rare, 70% Unique monsters",
         ],
         "reference_table": """
@@ -457,7 +473,7 @@ Heavy Stun buildup: 0.58 × 40000 / 213635 × 1.5 × 1.5 = 24.4% per hit
             "result": "44% chance to be Light Stunned; the monster is Heavy Stunned on the 5th hit",
         },
         "sources": [
-            "Game: keywordpopups.datc64 'Stun', 'Light Stun', 'Heavy Stun', 'Stun Threshold', 'Primed for Stun'",
+            "Game: keywordpopups.datc64 'Stun', 'Light Stun', 'Heavy Stun', 'Stun Threshold', 'Primed for Stun', 'Cold Damage' (cannot build up Heavy Stun)",
             "Game: gameconstants.datc64 LightStunMinimumChance = 15, HeavyStunDamageScale = 0.58; defaultmonsterstats.datc64 PoiseThreshold",
             "The game's 'Stun Threshold' text says 10% where 'Light Stun' and the constant say 15%; 15% is used here",
             "Per PoB: src/Modules/CalcOffence.lua poise buildup block, src/Modules/CalcDefence.lua StunThreshold, src/Modules/ConfigOptions.lua (Unique +500% more Poise Threshold) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
@@ -654,6 +670,60 @@ Total: 75 + 100 = 175
         "sources": [
             "Game: keywordpopups.datc64 'Damage Conversion' (new type's modifiers only, two steps, no damage over time)",
             "Per PoB: src/Modules/CalcOffence.lua processDamageConversion and calcDamage — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
+    },
+    # =========================================================================
+    # FREEZE, ELECTROCUTE AND PIN BUILDUP
+    # =========================================================================
+    "buildup": {
+        "name": "Freeze, Electrocute and Pin Buildup",
+        "formula": "Buildup = Scale × Damage_Dealt / Poise_Threshold × (1 + Increased_Buildup) × More_Buildup",
+        "expanded": """
+Effect      | Scale | From this damage of the Hit             | Lasts on monsters | Harder to repeat for
+------------|-------|-----------------------------------------|-------------------|---------------------
+Freeze      | 2.1   | Cold                                    | 4 s               | 14 s
+Electrocute | 1.7   | Lightning, only from specific skills    | 5 s               | 15 s
+Pin         | 4.2   | Only from specific skills and effects   | 3 s               | 13 s
+Heavy Stun  | 0.58  | All but Cold (see get_formula 'stun')   |                   | 16.5 s
+
+The effect happens when the bar reaches 100%. Hits_Needed = ceil(1 / Buildup), ignoring decay
+Monster_Factor multiplies Poise_Threshold: Normal 1, Unique 6, map boss 18.78, pinnacle boss 56.28
+"Harder to repeat": +500% Poise Threshold for that long
+""",
+        "variables": {
+            "Damage_Dealt": "Damage of the types above that the hit deals, after the monster's mitigation; use the average of hits and crits",
+            "Poise_Threshold": "The monster's threshold, set by its level (table below), × Monster_Factor",
+            "Increased_Buildup": "Sum of 'increased Freeze/Electrocute/Pin Buildup' and 'increased Immobilisation buildup'",
+            "More_Buildup": "'more Buildup' modifiers multiplied together (1 without any)",
+        },
+        "key_rules": [
+            "The threshold is not the Ailment Threshold: Freeze and Electrocute use the same one as Heavy Stun",
+            "One big hit and many small hits with the same total damage fill the bar equally",
+            "Lightning damage builds up Electrocution only if the skill or a modifier says so",
+            "The Physical and Melee bonuses of Stun do not apply here",
+        ],
+        "reference_table": """
+Monster level | Poise_Threshold | Cold damage to Freeze: Normal | Map boss
+--------------|-----------------|-------------------------------|-----------
+50            | 4,387           | 2,089                         | 39,232
+65            | 26,703          | 12,716                        | 238,801
+70            | 53,405          | 25,431                        | 477,593
+75            | 106,973         | 50,940                        | 956,644
+80            | 213,635         | 101,731                       | 1,910,507
+85            | 271,810         | 129,433                       | 2,430,758
+""",
+        "example": {
+            "scenario": "Hits of 40,000 Cold damage after mitigation, 50% increased Freeze Buildup, level 80 monsters",
+            "calculation": """
+Normal monster: 2.1 × 40000 / 213635 × 1.5 = 59.0%
+Map boss: 2.1 × 40000 / (213635 × 18.78) × 1.5 = 3.14%
+""",
+            "result": "2 hits to Freeze a Normal monster, 32 for a map boss",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Freeze', 'Electrocution', 'Pinned', 'Cold Damage'",
+            "Game: gameconstants.datc64 FreezeDamageScale 2.1, ElectrocuteDamageScale 1.7, PinDamageScale 4.2, *ThresholdModifier 500, *ModifierDuration; defaultmonsterstats.datc64 PoiseThreshold",
+            "Per PoB: src/Modules/CalcOffence.lua poise buildup block, src/Modules/ConfigOptions.lua (boss Poise Threshold) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
         ],
     },
     # =========================================================================
@@ -905,6 +975,15 @@ Monster hits: 1 - 0.95 × 1000 / (1000 + 4 × 1000) = 1 - 0.19 = 81%
 
 # Other words for the same formula: the game's own spelling and what players call things.
 FORMULA_ALIASES: Dict[str, str] = {
+    "freeze": "buildup",
+    "electrocute": "buildup",
+    "electrocution": "buildup",
+    "pin": "buildup",
+    "freeze buildup": "buildup",
+    "electrocute buildup": "buildup",
+    "pin buildup": "buildup",
+    "immobilisation": "buildup",
+    "immobilisation buildup": "buildup",
     "armour": "armor",
     "physical damage reduction": "armor",
     "damage": "dps",
