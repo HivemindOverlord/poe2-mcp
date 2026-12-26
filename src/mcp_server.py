@@ -55,6 +55,7 @@ try:
     from .data.fresh_data_provider import get_fresh_data_provider
     from .data.item_search import EQUIPMENT_CLASSES, format_search_results
     from .data.item_search import search_items as search_canonical_items
+    from .data.keyword_definitions import get_keyword_definitions
     from .data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from .data.skill_damage import (
         SkillBaseDamage,
@@ -65,6 +66,7 @@ try:
     )
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from .name_matching import NameMatcher, name_key
     from .optimizer.gear_optimizer import GearOptimizer
     from .optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
     from .optimizer.gear_upgrade import MODES as GEAR_UPGRADE_MODES
@@ -123,6 +125,7 @@ except ImportError:
     from src.data.fresh_data_provider import get_fresh_data_provider
     from src.data.item_search import EQUIPMENT_CLASSES, format_search_results
     from src.data.item_search import search_items as search_canonical_items
+    from src.data.keyword_definitions import get_keyword_definitions
     from src.data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from src.data.skill_damage import (
         SkillBaseDamage,
@@ -133,6 +136,7 @@ except ImportError:
     )
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from src.name_matching import NameMatcher, name_key
     from src.optimizer.gear_optimizer import GearOptimizer
     from src.optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
     from src.optimizer.gear_upgrade import MODES as GEAR_UPGRADE_MODES
@@ -339,6 +343,7 @@ class PoE2BuildOptimizerMCP:
         # Redacted ring buffer of recent handler errors, packaged on demand by
         # the `report_error` tool. Stores arg keys only — never arg values.
         self._error_recorder = ErrorRecorder()
+        self._name_matcher = self._create_name_matcher()
 
         self._register_tools()
         self._register_resources()
@@ -518,7 +523,8 @@ class PoE2BuildOptimizerMCP:
         handler `Error:` response into the redacted buffer for `report_error`.
         Capture must never break a tool call, so it is fully guarded.
         """
-        arguments = normalize_arguments(arguments or {})
+        typed = normalize_arguments(arguments or {})
+        arguments = self._name_matcher.correct(name, typed)
         result = await self._dispatch_tool(name, arguments)
         # Shorten the page rather than the text: the tool then states the right
         # total and the offset of the next page itself.
@@ -529,12 +535,54 @@ class PoE2BuildOptimizerMCP:
                 break
             limit = max(1, int(limit * 0.9 * MAX_REPLY_CHARS / size))
             result = await self._dispatch_tool(name, {**arguments, "limit": limit})
+        if len(result) == 1 and isinstance(result[0], types.TextContent):
+            text = result[0].text
+            hinted = self._name_matcher.add_suggestions(name, arguments, text)
+            if hinted != text:
+                result = [types.TextContent(type="text", text=hinted)]
         if name != "report_error":  # don't let the reporter observe itself
             try:
                 self._error_recorder.observe(name, arguments, result)
             except Exception:  # pragma: no cover - defensive
                 pass
         return result
+
+    def _passive_names(self) -> List[str]:
+        resolver = self.passive_tree_resolver
+        return resolver.node_names() if resolver else []
+
+    @staticmethod
+    def _skill_names() -> List[str]:
+        path = DATA_DIR / "game" / "skill_gems" / "skill_gems.json"
+        gems = json.loads(path.read_text(encoding="utf-8"))["skill_gems"] if path.exists() else []
+        names = [g.get("name") or "" for g in gems if g.get("gem_type") != "Support"]
+        return names + [g.get("name") or "" for g in load_granted_skills()]
+
+    def _create_name_matcher(self) -> NameMatcher:
+        """Names per kind; each list is read when a tool first needs it."""
+
+        def supports() -> List[str]:
+            gems = get_fresh_data_provider().get_all_support_gems().values()
+            return [g.get("display_name") or g.get("name") or "" for g in gems]
+
+        def bases() -> List[str]:
+            items = get_fresh_data_provider().get_all_base_items().values()
+            return [i.get("name") or "" for i in items]
+
+        def uniques() -> List[str]:
+            return [u["name"] for u in get_fresh_data_provider().get_all_uniques()]
+
+        return NameMatcher(
+            {
+                "support": supports,
+                "skill": self._skill_names,
+                "node": self._passive_names,
+                "unique": uniques,
+                "base": bases,
+                "item": lambda: bases() + uniques(),
+                "mechanic": lambda: get_keyword_definitions().terms,
+            }
+        )
 
     async def _dispatch_tool(self, name: str, arguments: dict) -> List[types.TextContent]:
         """
@@ -5383,6 +5431,14 @@ Consider:
             lines = []
             lines.append(f"# {spell.name} DPS")
             lines.append("")
+            typed_name = str(args.get("spell_name") or "").strip()
+            if typed_name and not args.get("spell_stats"):
+                if name_key(typed_name) != name_key(spell.name):
+                    lines.append(
+                        f"> **Near match**: no spell is named exactly '{typed_name}'. "
+                        f"This is **{spell.name}**; check that it is the one you mean."
+                    )
+                    lines.append("")
             lines.append(f"- **Total DPS**: {result.get('total_dps', 0)}")
             lines.append(f"- **Average hit**: {result.get('average_hit', 0)}")
             lines.append(f"- **Casts/sec**: {result.get('casts_per_second', 0)}")
@@ -6077,7 +6133,15 @@ Consider:
                 response = f"Valid combination: {', '.join(support_gems)}\n\n"
                 response += f"Reason: {result['reason']}\n"
             else:
-                response = "Invalid combination\n\n"
+                unknown = any(
+                    e.startswith("Unknown ") for e in result.get("errors") or [result["reason"]]
+                )
+                # A name we can't find says nothing about whether the gems work.
+                response = (
+                    "Not checked: a gem or skill name was not found\n\n"
+                    if unknown
+                    else "Invalid combination\n\n"
+                )
                 response += "Problems:\n"
                 for err in result.get("errors") or [result["reason"]]:
                     response += f"  - {err}\n"
@@ -6549,8 +6613,9 @@ Consider:
                         types.TextContent(
                             type="text",
                             text=(
-                                f"Spell gem '{spell_name}' not found in data/game/skill_gems/ "
-                                "and no legacy pob_complete_skills.json fallback available."
+                                f"# Skill Not Found\n\nNo skill is named '{spell_name}'. "
+                                "`list_all_spells` lists them; support gems are in "
+                                "`inspect_support_gem`."
                             ),
                         )
                     ]
@@ -8641,7 +8706,11 @@ Could not extract account and character from URL.
             sort_by = args.get("sort_by", "name")
 
             # Get notables from PassiveTreeResolver
-            notables = self.passive_tree_resolver.get_all_notables()
+            notables = [
+                n
+                for n in self.passive_tree_resolver.get_all_notables()
+                if n and "UNUSED" not in " ".join([n.name, *n.stats])  # placeholders
+            ]
 
             # Filter by stat text if provided
             if filter_stat:
