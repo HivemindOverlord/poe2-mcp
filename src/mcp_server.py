@@ -944,7 +944,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="pob_get_passive_tree",
-                    description="Pull the allocated passive tree from the build currently open in a running Path of Building: class, ascendancy, every allocated node (id, name, keystone/notable flags, stats) and total points. Requires PoB running with the bridge addon and a build loaded.",
+                    description="Pull the allocated passive tree from the build currently open in a running Path of Building: class, ascendancy, every allocated node (id, name, stats; keystones, ascendancy and notables first) and total points. Requires PoB running with the bridge addon and a build loaded.",
                     inputSchema={"type": "object", "properties": {}, "required": []},
                 ),
                 types.Tool(
@@ -965,7 +965,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="pob_load_build",
-                    description="Load a build into a running Path of Building so the user can see it. Accepts a PoB share code (preferred — what players paste) or raw XML. PoB must be running with the bridge addon.",
+                    description="Load a build into a running Path of Building so the user can see it. Accepts a PoB share code (preferred — what players paste) or raw XML. Replaces the build that is open; that one is saved to a file first and the reply names it. Waits until PoB shows the build and reports its level, main skill and DPS. PoB must be running with the bridge addon.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -988,7 +988,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="pob_get_calcs",
-                    description="Pull computed stats (DPS, Life/ES, resistances, attributes, max hit taken) from PoB's own calculation engine for the build currently open in a running Path of Building.",
+                    description="Pull computed stats (DPS, Life/ES, resistances, evasion/deflection/block, unreserved life/mana/spirit, attributes and their requirements, max hit taken) from PoB's own calculation engine for the build currently open in a running Path of Building.",
                     inputSchema={"type": "object", "properties": {}, "required": []},
                 ),
                 types.Tool(
@@ -2805,13 +2805,11 @@ class PoE2BuildOptimizerMCP:
         try:
             client = self._get_pob_client()
             tree = await asyncio.to_thread(client.get_passive_tree)
-            nodes = tree.get("nodes", [])
-            header = (
-                f"Passive tree from PoB - class {tree.get('class')}, "
-                f"ascendancy {tree.get('ascendancy')}, "
-                f"{tree.get('totalPoints')} points, {len(nodes)} allocated nodes:"
-            )
-            return [types.TextContent(type="text", text=header + "\n" + json.dumps(tree, indent=2))]
+            try:
+                from .pob import live_build
+            except ImportError:
+                from src.pob import live_build
+            return [types.TextContent(type="text", text=live_build.format_tree(tree))]
         except Exception as e:
             logger.error(f"pob_get_passive_tree error: {e}", exc_info=True)
             return [
@@ -2862,14 +2860,17 @@ class PoE2BuildOptimizerMCP:
                         type="text", text="Provide a PoB 'code' (share code) or 'xml' to load."
                     )
                 ]
+            try:
+                from .pob import live_build
+            except ImportError:
+                from src.pob import live_build
+            try:
+                build_xml = live_build.checked_xml(xml or code)
+            except ValueError as e:
+                return [types.TextContent(type="text", text=f"Not loaded, PoB is unchanged. {e}")]
             client = self._get_pob_client()
-            result = await asyncio.to_thread(client.load_build, xml, code, name)
-            return [
-                types.TextContent(
-                    type="text",
-                    text=f"Loaded build '{name}' into Path of Building. {result.get('note', '')}".strip(),
-                )
-            ]
+            text = await asyncio.to_thread(live_build.load_and_check, client, build_xml, name)
+            return [types.TextContent(type="text", text=text)]
         except Exception as e:
             logger.error(f"pob_load_build error: {e}", exc_info=True)
             return [
@@ -2889,6 +2890,12 @@ class PoE2BuildOptimizerMCP:
             except ImportError:
                 from src.pob.attribution import describe_dps
             meaning = describe_dps(calcs, calcs.get("ShowAverage"))
+            try:
+                from .pob import live_build
+            except ImportError:
+                from src.pob import live_build
+            extra = await asyncio.to_thread(client.get_output, list(live_build.EXTRA_STATS))
+            calcs = live_build.tidy_stats(calcs, extra or {})
             header = "PoB calculation output"
             if calcs.get("MainSkill"):
                 header += (
