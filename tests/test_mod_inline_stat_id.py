@@ -213,6 +213,7 @@ async def test_get_mod_tiers_no_broken_zero_value(mcp):
     """get_mod_tiers should not display 'Value: 0' from the missing top-level field."""
     r = await mcp._handle_get_mod_tiers({"mod_base": "Strength"})
     text = r[0].text
+    assert "+(5-8) to Strength" in text
     # Should mention real value ranges, not just '0 - 0'. We can't pin exact
     # numbers without coupling to the data, but we can assert the 'Value: 0'
     # broken pattern (with no second number) is absent.
