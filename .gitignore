@@ -46,6 +46,7 @@ share/python-wheels/
 MANIFEST
 
 # Virtual Environments
+.packages/
 venv/
 env/
 ENV/

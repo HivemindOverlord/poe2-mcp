@@ -224,7 +224,7 @@ All list/enumeration tools support:
 
 | Component | Technology |
 |-----------|------------|
-| Language | Python 3.9+ |
+| Language | Python 3.10+ |
 | Protocol | Model Context Protocol (MCP) |
 | Database | SQLite + SQLAlchemy (async) |
 | HTTP | httpx, aiohttp |
