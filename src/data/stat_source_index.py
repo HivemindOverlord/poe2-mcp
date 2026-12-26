@@ -22,6 +22,7 @@ Index is built lazily on first query and cached for the process.
 
 import json
 import logging
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -36,6 +37,7 @@ class StatSourceIndex:
             data_dir = Path(__file__).parent.parent.parent / "data"
         self.data_dir = Path(data_dir)
         self._built = False
+        self._build_lock = threading.Lock()
         # stat_id -> sorted list of skill display names
         self._skill_index: Dict[str, List[str]] = {}
         # stat_id -> list of {mod_id, display_name, generation_type}
@@ -52,11 +54,18 @@ class StatSourceIndex:
     def _ensure_built(self):
         if self._built:
             return
-        self._built = True
-        self._build_skill_index()
-        self._build_mod_index()
-        self._build_passive_nodes()
-        self._build_ascendancy_nodes()
+        # Queries run in worker threads. _built is set last, so a second query
+        # waits for the index instead of searching a half-built one.
+        with self._build_lock:
+            if self._built:
+                return
+            try:
+                self._build_skill_index()
+                self._build_mod_index()
+                self._build_passive_nodes()
+                self._build_ascendancy_nodes()
+            finally:
+                self._built = True
         logger.info(
             f"StatSourceIndex built: {len(self._skill_index)} skill stat_ids, "
             f"{len(self._mod_index)} mod stat_ids, "
