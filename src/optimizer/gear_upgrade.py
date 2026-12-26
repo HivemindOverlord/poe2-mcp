@@ -146,6 +146,8 @@ JEWEL_SCREEN = 20  # jewel_ceiling: affixes kept after the single-affix screen
 JEWEL_PREFIXES = JEWEL_SUFFIXES = 2
 # A step in the jewel/rune modes must beat the current state by this factor (PoB noise).
 MIN_GAIN = 1.0005
+HELD_REPAIRS = 2  # rare modes: rule-breaking affixes for which a second, repairing swap is tried
+HELD_SHOWN = 3  # rare modes: rule-breaking affixes named in the report
 AFFIX_TYPES = ("Prefix", "Suffix")
 MAX_CONSECUTIVE_ERRORS = 5
 
@@ -1080,7 +1082,7 @@ def _screen(measure: Measure, pool: List[Dict]) -> List[Tuple]:
     screen = []
     for a in pool:
         out = measure([a])
-        screen.append((a, out.get("CombinedDPS") or 0, out.get("TotalEHP") or 0))
+        screen.append((a, out.get("CombinedDPS") or 0, out.get("TotalEHP") or 0, out))
     return screen
 
 
@@ -1091,6 +1093,7 @@ def _greedy(
     max_suffix: int,
     base_out: Dict[str, float],
     max_total: Optional[int] = None,
+    held: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Tuple[List, List]:
     """Add one affix at a time: the step closest to passing the rules, then the most DPS,
     then the most EHP (so a slot no affix raises DPS in is not wasted).
@@ -1134,7 +1137,7 @@ def _greedy(
             }
         )
     if chosen:
-        _swap(measure, cands, chosen, steps, base_out)
+        _swap(measure, cands, chosen, steps, base_out, held=held)
     return chosen, steps
 
 
@@ -1145,11 +1148,13 @@ def _swap(
     steps: List[Dict[str, Any]],
     base_out: Dict[str, float],
     passes: int = 2,
+    held: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> None:
     """Replace single affixes of ``chosen`` (in place) while that gains DPS within the rules.
 
     The greedy fill picks survival affixes first when a bare item breaks the rules, and
     those can become unnecessary once later affixes are on. ``cands`` is ordered by DPS.
+    ``held`` collects, per affix group, the least rule-breaking item that has more DPS.
     """
     out = measure(chosen)
     worst, dps = violation(out, base_out), out.get("CombinedDPS") or 0
@@ -1162,7 +1167,19 @@ def _swap(
                     continue
                 out = measure(chosen[:k] + [a] + chosen[k + 1 :])
                 new = out.get("CombinedDPS") or 0
-                if violation(out, base_out) > worst or new <= dps * MIN_GAIN:
+                broken = violation(out, base_out)
+                if broken > worst and new > dps * MIN_GAIN and held is not None:
+                    was = held.get(a["group"])
+                    if was is None or (-broken, new) > (-was["broken"], was["dps"]):
+                        item = chosen[:k] + [a] + chosen[k + 1 :]
+                        held[a["group"]] = {
+                            "affix": a,
+                            "item": item,
+                            "dps": new,
+                            "broken": broken,
+                            "out": out,
+                        }
+                if broken > worst or new <= dps * MIN_GAIN:
                     continue
                 steps.append(
                     {
@@ -1177,10 +1194,83 @@ def _swap(
             return
 
 
+RELIEF = ATTRS + tuple(
+    f"{res}{k}" for res in ("Life", "Mana") for k in ("RegenRecovery", "LeechGainRate", "OnHitRate")
+)
+
+
+def _relief_affixes(screen: List[Tuple], blank: Dict[str, float]) -> List[Dict]:
+    """Affixes that on their own raise an attribute or a recovery the rules look at."""
+    return [
+        a
+        for a, _, _, out in screen
+        if any((out.get(key) or 0) > (blank.get(key) or 0) for key in RELIEF)
+    ]
+
+
+def _repair(
+    measure: Measure,
+    relief: List[Dict],
+    chosen: List[Dict],
+    steps: List[Dict[str, Any]],
+    held: Dict[str, Dict[str, Any]],
+    base_out: Dict[str, float],
+) -> None:
+    """Make a rule-breaking affix legal by a second swap (attack speed plus mana leech), which
+    one swap at a time cannot find. Changes ``chosen`` in place when that gains DPS."""
+    out = measure(chosen)
+    dps, worst = out.get("CombinedDPS") or 0, violation(out, base_out)
+    for h in sorted(held.values(), key=lambda h: -h["dps"])[:HELD_REPAIRS]:
+        for k, old in enumerate(h["item"]):
+            for a in relief:
+                if old is h["affix"] or a in h["item"] or a["type"] != old["type"]:
+                    continue
+                item = h["item"][:k] + [a] + h["item"][k + 1 :]
+                out = measure(item)
+                new = out.get("CombinedDPS") or 0
+                if violation(out, base_out) > worst or new <= dps * MIN_GAIN:
+                    continue
+                steps.append(
+                    {
+                        "added": h["affix"]["lines"] + a["lines"],
+                        "type": "Two swaps at once",
+                        "dps": round(new),
+                        "ehp": round(out.get("TotalEHP") or 0),
+                    }
+                )
+                chosen[:], dps, worst = item, new, violation(out, base_out)
+
+
+def _held_back(
+    held: Dict[str, Dict[str, Any]], chosen: List[Dict], dps: float, base_out: Dict[str, float]
+) -> List[Dict[str, Any]]:
+    """Report rows for the affixes with more DPS than the result that a rule keeps out."""
+    rows = []
+    for h in sorted(held.values(), key=lambda h: -h["dps"]):
+        if h["affix"] in chosen or h["dps"] <= dps * MIN_GAIN:
+            continue
+        reason = reject_reason(h["out"], base_out)
+        if reason.startswith("cannot sustain"):
+            reason = (
+                f"costs exceed recovery by {sustain_deficit(h['out']):,.0f} life + mana per second "
+                f"(your build now: {sustain_deficit(base_out):,.0f})"
+            )
+        base_dps = base_out.get("CombinedDPS") or 0
+        rows.append(
+            {
+                "lines": h["affix"]["lines"],
+                "dps": round(h["dps"]),
+                "dps_change_pct": round((h["dps"] / base_dps - 1) * 100, 1) if base_dps else None,
+                "reason": reason,
+            }
+        )
+    return rows[:HELD_SHOWN]
+
+
 def _single_top(screen: List[Tuple], top_n: int) -> List[Dict[str, Any]]:
     return [
         {"type": a["type"], "lines": a["lines"], "dps": round(d), "ehp": round(e)}
-        for a, d, e in sorted(screen, key=lambda r: -r[1])[:top_n]
+        for a, d, e, _ in sorted(screen, key=lambda r: -r[1])[:top_n]
     ]
 
 
@@ -1210,7 +1300,10 @@ def search_rare_ceiling(
         rows = [r for r in screen if r[0]["type"] == typ]
         cands += [r[0] for r in sorted(rows, key=lambda r: -r[1])[:SCREEN_DPS]]
         cands += [r[0] for r in sorted(rows, key=lambda r: -r[2])[:SCREEN_EHP] if r[0] not in cands]
-    chosen, steps = _greedy(measure, cands, 3, 3, base_out)
+    held: Dict[str, Dict[str, Any]] = {}
+    chosen, steps = _greedy(measure, cands, 3, 3, base_out, held=held)
+    if held:
+        _repair(measure, _relief_affixes(screen, blank), chosen, steps, held, base_out)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -1228,6 +1321,7 @@ def search_rare_ceiling(
         "screened": len(cands),
         "blank_dps": round(blank.get("CombinedDPS") or 0),
         "steps": steps,
+        "held_back": _held_back(held, chosen, out.get("CombinedDPS") or 0, base_out),
         "single_affix_top": _single_top(screen, top_n),
     }
 
@@ -1269,7 +1363,10 @@ def search_reroll(
     measure = _item_measure(run, build)
     screen = _screen(measure, pool)
     cands = [r[0] for r in sorted(screen, key=lambda r: -r[1])[:REROLL_SCREEN]]
-    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out, n_all)
+    held: Dict[str, Dict[str, Any]] = {}
+    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out, n_all, held=held)
+    if held:
+        _repair(measure, _relief_affixes(screen, measure([])), chosen, steps, held, base_out)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -1289,6 +1386,7 @@ def search_reroll(
         "suffixes": n_suf,
         "pool": len(pool),
         "steps": steps,
+        "held_back": _held_back(held, chosen, out.get("CombinedDPS") or 0, base_out),
         "single_affix_top": _single_top(screen, top_n),
     }
 
@@ -2038,6 +2136,18 @@ def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
         for s in steps:
             out.append(
                 f"- {s['type']}: {' / '.join(s['added'])} -> {s['dps']:,} DPS, {s['ehp']:,} EHP"
+            )
+    held = report.get("held_back") or []
+    if held:
+        out += [
+            "",
+            "**Held back by a rule**: more DPS than the item above, if you solve the problem "
+            "elsewhere (another item, gem or flask):",
+        ]
+        for h in held:
+            out.append(
+                f"- {' / '.join(h['lines'])}: {h['dps']:,} DPS ({_pct(h['dps_change_pct'])}), "
+                f"but {h['reason']}"
             )
     single = report.get("single_affix_top") or []
     if single:
