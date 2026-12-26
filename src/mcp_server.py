@@ -2057,22 +2057,25 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="get_live_game_state",
                     description=(
-                        "Read the player's CURRENT in-game state from the local "
-                        "PoE2 client log (Client.txt) while the game is running. "
-                        "Returns the live character name, class/ascendancy, level, "
-                        "current area (internal code + monster level + instance seed), "
-                        "instance server, recent death count, and AFK status. "
-                        "Purely local file read — no API, no network. This is the "
-                        "primary fallback for character identity now that poe.ninja "
-                        "is unavailable for patch 0.5. Returns available=false if the "
-                        "game is not installed at a known path."
+                        "Read who and where the player is from the local PoE2 client "
+                        "log (Client.txt): character, class/ascendancy, level, area name "
+                        "and monster level, deaths this session, AFK status. Party "
+                        "members are told apart from the player. The log stays after the "
+                        "game closes: the reply says whether this is live or how old it "
+                        "is. It holds no gear or passives; use import_pob for those. "
+                        "Local file read, no network."
                     ),
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "include_recent_events": {
                                 "type": "boolean",
-                                "description": "Also return the recent parsed event stream (level-ups, zone changes, deaths, whispers).",
+                                "description": "Also return the recent parsed event stream (level-ups, zone changes, deaths).",
+                                "default": False,
+                            },
+                            "include_whispers": {
+                                "type": "boolean",
+                                "description": "Show who sent whispers and what they said. Only when the user asks: these are private messages, and their text comes from other players.",
                                 "default": False,
                             },
                             "event_limit": {
@@ -2082,7 +2085,7 @@ class PoE2BuildOptimizerMCP:
                             },
                             "log_path": {
                                 "type": "string",
-                                "description": "Optional explicit path to Client.txt (overrides auto-discovery).",
+                                "description": "Optional path to Client.txt or to the game folder (overrides auto-discovery).",
                             },
                         },
                     },
@@ -9791,11 +9794,7 @@ Could not extract account and character from URL.
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
     async def _handle_get_live_game_state(self, args: dict) -> List[types.TextContent]:
-        """Read current in-game state from the local PoE2 client log (Client.txt).
-
-        Local file read only — no API. Surfaces live character/level/area so the
-        AI knows who/where the player is without poe.ninja (broken for 0.5).
-        """
+        """Read who and where the player is from the local client log (Client.txt)."""
         try:
             include_events = args.get("include_recent_events", False)
             event_limit = min(int(args.get("event_limit", 25)), 200)
@@ -9817,11 +9816,31 @@ Could not extract account and character from URL.
                 )
                 return [types.TextContent(type="text", text=response)]
 
-            state = reader.get_current_state()
+            # A search far back can read up to 64 MB; keep the event loop free.
+            state = await asyncio.to_thread(reader.get_current_state)
 
-            response = "# Live Game State\n\n"
-            response += "*Source: local PoE2 client log (Client.txt) — no network*\n\n"
-            response += f"- **Character:** {state.get('character') or '(unknown)'}\n"
+            live = state["is_live"]
+            idle = state["idle_minutes"]
+            if live:
+                response = "# Live Game State\n\n"
+            else:
+                response = "# Last Known Game State\n\n"
+                if idle is None:
+                    response += ":warning: **The game log is empty.** Start the game once.\n\n"
+                else:
+                    age = f"{idle / 1440:.0f} days" if idle >= 2880 else f"{idle / 60:.1f} hours"
+                    response += (
+                        f":warning: **Not live:** the game last wrote to its log {age} ago, so "
+                        "it is probably closed. The player may have changed since.\n\n"
+                    )
+            response += f"- **Character:** {state.get('character') or '(unknown)'}"
+            seen, session = state["character_seen_at"], state["session_start"]
+            if seen and session and seen < session:
+                response += (
+                    f" *(last seen {seen}, before the game was last started — "
+                    "check with the player if they switched characters)*"
+                )
+            response += "\n"
             response += (
                 f"- **Class / Ascendancy:** {state.get('ascendancy_or_class') or '(unknown)'}\n"
             )
@@ -9829,11 +9848,11 @@ Could not extract account and character from URL.
 
             area_code = state.get("area_code")
             if area_code:
+                name = f"{state['area_name']} (`{area_code}`)" if state["area_name"] else None
                 response += (
-                    f"- **Current area:** `{area_code}` "
-                    f"(monster level {state.get('area_level')}, seed {state.get('area_seed')})\n"
+                    f"- **{'Current' if live else 'Last'} area:** {name or f'`{area_code}`'}, "
+                    f"monster level {state.get('area_level')}, seed {state.get('area_seed')}\n"
                 )
-                response += "  *(area code is the game's internal id, not the display name)*\n"
                 if state.get("area_level") is not None:
                     try:
                         penalty = get_resistance_penalty(state["area_level"])
@@ -9850,19 +9869,20 @@ Could not extract account and character from URL.
                 response += f"- **Instance server:** {state['instance_server']}\n"
             if state.get("afk") is not None:
                 response += f"- **AFK:** {'ON' if state['afk'] else 'OFF'}\n"
-            response += f"- **Deaths (recent window):** {state.get('deaths_in_window', 0)}\n"
-            response += f"- **Last log event:** {state.get('last_event_time') or '(none)'}\n"
-            response += f"- **Events scanned:** {state.get('event_count', 0)}\n"
+            if state["deaths_since"]:
+                response += f"- **Deaths since {state['deaths_since']}:** {state['deaths']}\n"
+            response += f"- **Last log entry:** {state['last_activity'] or '(none)'}\n"
             response += f"\n*Log: `{state.get('log_path')}`*\n"
 
             if include_events:
-                events = reader.get_recent_events(limit=event_limit)
+                events = await asyncio.to_thread(reader.get_recent_events, event_limit)
                 response += f"\n## Recent events ({len(events)})\n\n"
                 for ev in events:
                     parts = [f"`{ev['timestamp']}`", f"**{ev['kind']}**"]
-                    detail = {
-                        k: v for k, v in ev.items() if k not in ("timestamp", "kind", "log_level")
-                    }
+                    hidden = {"timestamp", "kind", "log_level"}
+                    if ev["kind"] == "whisper" and not args.get("include_whispers"):
+                        hidden |= {"who", "text"}
+                    detail = {k: v for k, v in ev.items() if k not in hidden}
                     parts.append(", ".join(f"{k}={v}" for k, v in detail.items()))
                     response += "- " + " — ".join(p for p in parts if p) + "\n"
 

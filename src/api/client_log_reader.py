@@ -4,12 +4,16 @@ Live PoE2 game-state reader — tails the client log (Client.txt).
 The PoE2 client appends a structured, timestamped event stream to
 `logs/Client.txt` while the game runs (verified via ProcMon: ~450 WriteFile
 ops per session). This is a LOCAL data source — no API, no network — and the
-only way to know the player's *current* character / zone without poe.ninja
-(which is broken for patch 0.5 per CLAUDE.md CRITICAL #4).
+only way to know the player's *current* character / zone without poe.ninja.
+
+The game writes the same "is now level" and "has been slain" lines for party
+members as for the player, so names seen joining or leaving an area are treated
+as other players. The log also stays on disk after the game closes: callers get
+`last_activity` and `is_live` to tell "now" from "two weeks ago".
 
 Data flow:
     Client.txt (118MB+, append-only)
-        -> _read_tail()        # seek to EOF, read last N bytes only (never the whole file)
+        -> _read_tail()        # read the last 1 MB; 8 or 64 MB if that isn't enough
         -> parse_line()        # regex each line into a typed event dict
         -> get_recent_events() # newest-first list of parsed events
         -> get_current_state() # collapse events into {character, level, area, ...}
@@ -56,11 +60,15 @@ _EVENT_PATTERNS = [
     (
         "area_change",
         re.compile(
-            r'Generating level (?P<area_level>\d+) area "(?P<area_code>[^"]+)" with seed (?P<seed>\d+)'
+            r'^Generating level (?P<area_level>\d+) area "(?P<area_code>[^"]+)" with seed (?P<seed>\d+)'
         ),
     ),
+    # "[SCENE] Set Source [The Riverbank]": the area's display name, or a map screen
+    ("scene", re.compile(r"^\[SCENE\] Set Source \[(?P<name>[^\]]+)\]$")),
+    # ": SomePlayer has joined the area."
+    ("party", re.compile(r"^: (?P<character>[^\s(]+) has (?P<change>joined|left) the area\.")),
     # "Connecting to instance server at 64.87.33.204:21360"
-    ("instance_connect", re.compile(r"Connecting to instance server at (?P<server>[\d.]+:\d+)")),
+    ("instance_connect", re.compile(r"^Connecting to instance server at (?P<server>[\d.]+:\d+)")),
     # ": TomawarTheSeventh has been slain."
     ("death", re.compile(r"^: (?P<character>[^\s(]+) has been slain\.")),
     # ": AFK mode is now ON. ..." / ": AFK mode is now OFF."
@@ -71,8 +79,32 @@ _EVENT_PATTERNS = [
     ("items_identified", re.compile(r"^: (?P<count>\d+) Items? identified")),
 ]
 
-# Events that establish "where/who" for current-state collapsing.
-_STATE_KINDS = {"level_up", "area_change", "instance_connect", "death", "afk"}
+# Bookkeeping lines: parsed, but not worth listing as events.
+_INTERNAL_KINDS = {"scene", "party"}
+_NO_AREA_NAME = {"(null)", "(unknown)"}
+_SESSION_START = "***** LOG FILE OPENING *****"
+
+# How far back to look, in steps. Chat fills the log quickly, and a character
+# at a high level can go days without a level-up line.
+_WIDER_WINDOWS = (8 * 1_048_576, 64 * 1_048_576)
+
+# A running game can be quiet for a while, but rarely for this long.
+_LIVE_MINUTES = 30
+
+
+def _steam_libraries() -> List[Path]:
+    """Steam library folders listed by Steam itself (games can be on any drive)."""
+    found: List[Path] = []
+    for steam in (r"C:\Program Files (x86)\Steam", r"C:\Program Files\Steam"):
+        try:
+            text = (Path(steam) / "steamapps" / "libraryfolders.vdf").read_text(
+                encoding="utf-8", errors="replace"
+            )
+        except OSError:
+            continue
+        for raw in re.findall(r'"path"\s+"([^"]+)"', text):
+            found.append(Path(raw.replace("\\\\", "\\")))
+    return found
 
 
 class ClientLogReader:
@@ -94,20 +126,36 @@ class ClientLogReader:
                 session's recent zone/level/death events).
         """
         self.default_tail_bytes = default_tail_bytes
-        self.log_path: Optional[Path] = Path(log_path) if log_path else self._discover_log_path()
+        self.log_path: Optional[Path] = (
+            self._resolve(log_path) if log_path else self._discover_log_path()
+        )
+
+    @staticmethod
+    def _resolve(log_path: str | Path) -> Path:
+        """Accept the log itself, the logs folder, or the game folder."""
+        path = Path(str(log_path).strip().strip("\"'")).expanduser()
+        for candidate in (path / "Client.txt", path / "logs" / "Client.txt"):
+            if candidate.is_file():
+                return candidate
+        return path
 
     @staticmethod
     def _discover_log_path() -> Optional[Path]:
-        """Return the first existing candidate Client.txt, or None."""
-        for candidate in _DEFAULT_LOG_CANDIDATES:
-            p = Path(candidate)
-            if p.exists():
-                return p
-        return None
+        """Return the most recently written Client.txt, or None.
+
+        Someone can have both the Steam and the standalone game installed; the
+        one last played is the one that matters.
+        """
+        candidates = [Path(c) for c in _DEFAULT_LOG_CANDIDATES] + [
+            lib / "steamapps" / "common" / "Path of Exile 2" / "logs" / "Client.txt"
+            for lib in _steam_libraries()
+        ]
+        existing = [p for p in candidates if p.is_file()]
+        return max(existing, key=lambda p: p.stat().st_mtime) if existing else None
 
     def is_available(self) -> bool:
         """True if a Client.txt was located and is readable."""
-        return self.log_path is not None and self.log_path.exists()
+        return self.log_path is not None and self.log_path.is_file()
 
     def _read_tail(self, max_bytes: Optional[int] = None) -> List[str]:
         """Read the last `max_bytes` of the log as decoded lines.
@@ -163,38 +211,43 @@ class ClientLogReader:
             return event
         return None
 
+    def _scan(self, max_bytes: Optional[int] = None) -> "_Scan":
+        """Scan the end of the log, looking further back until it is conclusive."""
+        windows = (max_bytes,) if max_bytes else (self.default_tail_bytes, *_WIDER_WINDOWS)
+        size = self.log_path.stat().st_size
+        for window in windows:
+            scan = _Scan(self._read_tail(window))
+            if window >= size or (scan.level_up and scan.session_start):
+                break
+        return scan
+
     def get_recent_events(
         self, limit: int = 50, kinds: Optional[List[str]] = None, max_bytes: Optional[int] = None
     ) -> List[Dict[str, Any]]:
         """Return up to `limit` most-recent parsed events (newest first).
+
+        Level-ups and deaths of other players carry `other_player: True`.
 
         Args:
             limit: max events to return.
             kinds: optional whitelist of event kinds to include.
             max_bytes: tail window size override.
         """
-        kind_filter = set(kinds) if kinds else None
-        events: List[Dict[str, Any]] = []
-        for line in self._read_tail(max_bytes):
-            ev = self.parse_line(line)
-            if ev is None:
-                continue
-            if kind_filter and ev["kind"] not in kind_filter:
-                continue
-            events.append(ev)
-        events.reverse()  # newest first
-        return events[:limit]
+        if not self.is_available():
+            return []
+        scan = self._scan(max_bytes)
+        events = [e for e in scan.events if e["kind"] in kinds] if kinds else scan.listed()
+        return events[::-1][:limit]
 
-    def get_current_state(self, max_bytes: Optional[int] = None) -> Dict[str, Any]:
-        """Collapse the recent event stream into the player's current state.
+    def get_current_state(
+        self, max_bytes: Optional[int] = None, now: Optional[datetime] = None
+    ) -> Dict[str, Any]:
+        """Collapse the recent event stream into the player's latest state.
 
-        Walks events oldest->newest so later events overwrite earlier ones,
-        yielding the most recent known value for each field. Character identity
-        falls back to death lines when no recent level-up is in the window.
+        The character is the last one that levelled up or died and isn't a
+        known party member; level and class come from its last level-up.
 
-        Returns a dict with: available, log_path, character, ascendancy_or_class,
-        level, area_code, area_level, area_seed, instance_server, afk,
-        deaths_in_window, last_event_time, event_count.
+        `now` is for tests; log timestamps are local time.
         """
         if not self.is_available():
             return {
@@ -204,50 +257,34 @@ class ClientLogReader:
                 "log_path": None,
             }
 
-        # Scan oldest->newest; tail window is already chronological.
-        state: Dict[str, Any] = {
+        scan = self._scan(max_bytes)
+        area = scan.last("area_change") or {}
+        level_up = scan.level_up or {}
+        afk = scan.last("afk")
+        last = self._parse_ts(scan.last_activity)
+        idle = ((now or datetime.now()) - last).total_seconds() / 60 if last else None
+        identity = scan.identity or {}
+        return {
             "available": True,
             "log_path": str(self.log_path),
-            "character": None,
-            "ascendancy_or_class": None,
-            "level": None,
-            "area_code": None,
-            "area_level": None,
-            "area_seed": None,
-            "instance_server": None,
-            "afk": None,
-            "deaths_in_window": 0,
-            "last_event_time": None,
-            "event_count": 0,
+            "character": identity.get("character"),
+            "character_seen_at": identity.get("timestamp"),
+            "ascendancy_or_class": level_up.get("klass"),
+            "level": level_up.get("level"),
+            "area_code": area.get("area_code"),
+            "area_name": area.get("area_name"),
+            "area_level": area.get("area_level"),
+            "area_seed": area.get("seed"),
+            "instance_server": (scan.last("instance_connect") or {}).get("server"),
+            "afk": afk["afk_state"] == "ON" if afk else None,
+            "deaths": scan.deaths,
+            "deaths_since": scan.session_start or scan.first_activity,
+            "session_start": scan.session_start,
+            "last_activity": scan.last_activity,
+            "idle_minutes": idle,
+            "is_live": idle is not None and idle <= _LIVE_MINUTES,
+            "event_count": len(scan.listed()),
         }
-
-        for line in self._read_tail(max_bytes):
-            ev = self.parse_line(line)
-            if ev is None:
-                continue
-            state["event_count"] += 1
-            state["last_event_time"] = ev["timestamp"]
-
-            kind = ev["kind"]
-            if kind == "level_up":
-                state["character"] = ev["character"]
-                state["ascendancy_or_class"] = ev["klass"]
-                state["level"] = ev["level"]
-            elif kind == "area_change":
-                state["area_code"] = ev["area_code"]
-                state["area_level"] = ev["area_level"]
-                state["area_seed"] = ev["seed"]
-            elif kind == "instance_connect":
-                state["instance_server"] = ev["server"]
-            elif kind == "afk":
-                state["afk"] = ev["afk_state"] == "ON"
-            elif kind == "death":
-                state["deaths_in_window"] += 1
-                # Fallback identity source when no level-up is in the window.
-                if not state["character"]:
-                    state["character"] = ev["character"]
-
-        return state
 
     @staticmethod
     def _parse_ts(ts: str) -> Optional[datetime]:
@@ -256,3 +293,63 @@ class ClientLogReader:
             return datetime.strptime(ts, "%Y/%m/%d %H:%M:%S")
         except (TypeError, ValueError):
             return None
+
+
+class _Scan:
+    """What one stretch of the log says, oldest line first."""
+
+    def __init__(self, lines: List[str]) -> None:
+        self.events: List[Dict[str, Any]] = []
+        self.session_start: Optional[str] = None
+        self.first_activity: Optional[str] = None
+        self.last_activity: Optional[str] = None
+        others = set()
+        unnamed_area: Optional[Dict[str, Any]] = None
+
+        for line in lines:
+            if not line[:4].isdigit():
+                continue
+            self.last_activity = line[:19]
+            self.first_activity = self.first_activity or line[:19]
+            if line.endswith(_SESSION_START):
+                self.session_start = line[:19]
+                continue
+            event = ClientLogReader.parse_line(line)
+            if event is None:
+                continue
+            kind = event["kind"]
+            if kind == "area_change":
+                unnamed_area = event
+            elif kind == "scene" and unnamed_area and event["name"] not in _NO_AREA_NAME:
+                # The first scene after loading is the area; later ones are map screens.
+                unnamed_area["area_name"] = event["name"]
+                unnamed_area = None
+            elif kind == "party":
+                others.add(event["character"])
+            self.events.append(event)
+
+        for event in self.events:
+            if event["kind"] in ("level_up", "death") and event["character"] in others:
+                event["other_player"] = True
+
+        own = [
+            e
+            for e in self.events
+            if e["kind"] in ("level_up", "death") and not e.get("other_player")
+        ]
+        self.identity = own[-1] if own else None
+        name = self.identity["character"] if self.identity else None
+        self.level_up = next(
+            (e for e in reversed(own) if e["kind"] == "level_up" and e["character"] == name),
+            None,
+        )
+        since = self.session_start or ""
+        self.deaths = sum(e["kind"] == "death" and e["timestamp"] >= since for e in own)
+
+    def last(self, kind: str) -> Optional[Dict[str, Any]]:
+        """The latest event of a kind, or None."""
+        return next((e for e in reversed(self.events) if e["kind"] == kind), None)
+
+    def listed(self) -> List[Dict[str, Any]]:
+        """Events worth showing to a reader."""
+        return [e for e in self.events if e["kind"] not in _INTERNAL_KINDS]
