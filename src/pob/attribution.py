@@ -363,6 +363,10 @@ def profile_build(xml_text: str) -> BuildProfile:
         inp.get("name") or "" for inp in (config.iter("Input") if config is not None else [])
     ]
     stats = {p.get("stat"): p.get("value") for p in build.findall("PlayerStat")}
+    minion = {p.get("stat"): p.get("value") for p in build.findall("MinionStat")}
+    if not _num(stats.get("CombinedDPS")) and _num(minion.get("CombinedDPS")):
+        # a summoner: the damage is the minion's, life and defences stay the character's
+        stats.update({k: minion.get(k) for k in ("CombinedDPS", "TotalDPS", "AverageHit")})
     try:
         xml_main = int(build.get("mainSocketGroup") or 1)
     except ValueError:

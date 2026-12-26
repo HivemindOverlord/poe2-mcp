@@ -4549,10 +4549,10 @@ Consider:
     async def _handle_find_best_supports(self, args: dict) -> List[types.TextContent]:
         """Best five supports for one skill, from the 1.0 support gem data."""
         try:
-            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
             from .optimizer.build_ranker import ASSUMPTIONS, optimize_skill
         except ImportError:
-            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
             from src.optimizer.build_ranker import ASSUMPTIONS, optimize_skill
 
         name = args.get("skill_name") or args.get("spell_name")
@@ -4565,7 +4565,8 @@ Consider:
             return [
                 types.TextContent(
                     type="text",
-                    text=(
+                    text=why_no_hit(name)
+                    or (
                         f"Could not resolve '{name}' as a 1.0 hit skill (spell or attack "
                         "with a modelled weapon). Check the name with list_all_spells."
                     ),
@@ -5077,6 +5078,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from .calculator.v2_skill_db import resolve_skill, why_no_hit
                 from .calculator.v2_spell_db import resolve_spell_from_v2
                 from .data.game_data import get_version
             except ImportError:
@@ -5086,6 +5088,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from src.calculator.v2_skill_db import resolve_skill, why_no_hit
                 from src.calculator.v2_spell_db import resolve_spell_from_v2
                 from src.data.game_data import get_version
 
@@ -5127,6 +5130,16 @@ Consider:
                     dot_only = self._dot_only_damage(spell_name, gem_level) if v2 is None else None
                     if dot_only:
                         return [types.TextContent(type="text", text=dot_only)]
+                    known = resolve_skill(spell_name) if v2 is None else None
+                    if known and known.kind == "attack":
+                        reason = (
+                            f"'{spell_name}' is an attack: its damage comes from the weapon, and "
+                            "this tool only calculates spells. Use find_best_supports or "
+                            "rank_damage_builds, which craft a weapon for it."
+                        )
+                        return [types.TextContent(type="text", text=reason)]
+                    if v2 is None and why_no_hit(spell_name):
+                        return [types.TextContent(type="text", text=why_no_hit(spell_name))]
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [
