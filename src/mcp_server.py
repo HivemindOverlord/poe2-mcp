@@ -1150,7 +1150,7 @@ class PoE2BuildOptimizerMCP:
                         "Find the best item upgrade for ONE gear slot (or the tree jewels) of the "
                         "build open in a running Path of Building: swaps candidate items in, "
                         "reloads, and ranks them by PoB's own DPS for the main skill. Modes: "
-                        "'unique' (every unique PoB knows for the slot's item class, rolls at max, "
+                        "'unique' (every unique PoB knows for the slot's item class, each variant, max rolls, "
                         "the slot's runes kept), 'rare_ceiling' (best-case rare on the slot's base: "
                         "greedy 3 prefixes + 3 suffixes, then single swaps, best tier <= ilvl 86, max rolls), "
                         "'reroll_keep_specials' (re-roll only the plain affixes of the slot's rare, "
@@ -1168,8 +1168,8 @@ class PoE2BuildOptimizerMCP:
                         "measured together and the best valid one reloaded to confirm. "
                         "A candidate is valid only if, "
                         "against the build as it was before the search, EHP stays >= 90%, no new "
-                        "attribute shortfall appears, and skill costs stay sustained. Slow: about "
-                        "1 s per PoB load; 'unique'/'corruption' 10-80 loads, 'runes' 20-150, the "
+                        "attribute or Spirit shortfall appears, and skill costs stay sustained. Slow: about "
+                        "1 s per PoB load; 'unique'/'corruption' 10-130 loads, 'runes' 20-150, the "
                         "rare modes 100-300, 'jewel_ceiling' about 100 per jewel, slot 'all' the "
                         "per-slot cost times the slots plus up to 63 combination loads. Reloads the "
                         "original build at the end."
@@ -1216,7 +1216,7 @@ class PoE2BuildOptimizerMCP:
                         "by another skill and supports without a tier are never added; the report "
                         "names them. Supports that "
                         "grant a skill stay in place. A set is valid only if, against the build "
-                        "before the search, EHP stays >= 90%, no new attribute shortfall appears, "
+                        "before the search, EHP stays >= 90%, no new attribute or Spirit shortfall appears, "
                         "and skill costs stay sustained. Supports are swapped in place (no reload "
                         "per try): about 300-1500 measurements, 1-5 minutes. Reloads the original "
                         "build at the end."
@@ -4549,10 +4549,10 @@ Consider:
     async def _handle_find_best_supports(self, args: dict) -> List[types.TextContent]:
         """Best five supports for one skill, from the 1.0 support gem data."""
         try:
-            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
             from .optimizer.build_ranker import ASSUMPTIONS, optimize_skill
         except ImportError:
-            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
             from src.optimizer.build_ranker import ASSUMPTIONS, optimize_skill
 
         name = args.get("skill_name") or args.get("spell_name")
@@ -4565,7 +4565,8 @@ Consider:
             return [
                 types.TextContent(
                     type="text",
-                    text=(
+                    text=why_no_hit(name)
+                    or (
                         f"Could not resolve '{name}' as a 1.0 hit skill (spell or attack "
                         "with a modelled weapon). Check the name with list_all_spells."
                     ),
@@ -5077,6 +5078,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from .calculator.v2_skill_db import resolve_skill, why_no_hit
                 from .calculator.v2_spell_db import resolve_spell_from_v2
                 from .data.game_data import get_version
             except ImportError:
@@ -5086,6 +5088,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from src.calculator.v2_skill_db import resolve_skill, why_no_hit
                 from src.calculator.v2_spell_db import resolve_spell_from_v2
                 from src.data.game_data import get_version
 
@@ -5127,6 +5130,16 @@ Consider:
                     dot_only = self._dot_only_damage(spell_name, gem_level) if v2 is None else None
                     if dot_only:
                         return [types.TextContent(type="text", text=dot_only)]
+                    known = resolve_skill(spell_name) if v2 is None else None
+                    if known and known.kind == "attack":
+                        reason = (
+                            f"'{spell_name}' is an attack: its damage comes from the weapon, and "
+                            "this tool only calculates spells. Use find_best_supports or "
+                            "rank_damage_builds, which craft a weapon for it."
+                        )
+                        return [types.TextContent(type="text", text=reason)]
+                    if v2 is None and why_no_hit(spell_name):
+                        return [types.TextContent(type="text", text=why_no_hit(spell_name))]
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [
