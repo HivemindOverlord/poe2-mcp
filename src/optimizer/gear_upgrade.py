@@ -7,11 +7,12 @@ the main skill. Six modes:
 
   unique                 every unique PoB knows for the slot's item class
                          (current variant, every range at its maximum roll)
-  rare_ceiling           best-case rare on the slot's own base: greedy fill of
+  rare_ceiling           strong rare on the slot's own base: greedy fill, then swaps, of
                          3 prefixes + 3 suffixes from the affixes the base can
                          roll (best tier <= item level 86, maximum roll)
-  reroll_keep_specials   re-roll only the plain affixes of the slot's rare and
-                         keep its {fractured}/{desecrated}/{crafted} lines
+  reroll_keep_specials   re-roll only the plain affixes of the slot's rare, keep its
+                         {fractured}/{desecrated}/{crafted} mods and fill up to 3
+                         prefixes + 3 suffixes with them counted in
   jewel_ceiling          every rare jewel socketed in the passive tree re-rolled
                          to 2 prefixes + 2 suffixes (ModJewel.lua), one jewel at
                          a time, each kept only if it beats the jewel it replaces
@@ -63,9 +64,14 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
-    from ..pob.attribution import LiveMeasurer, main_skill_info
+    from ..pob.attribution import LiveMeasurer, main_skill_info, per_second, show_skill
 except ImportError:  # pragma: no cover - direct execution fallback
-    from src.pob.attribution import LiveMeasurer, main_skill_info  # type: ignore
+    from src.pob.attribution import (  # type: ignore
+        LiveMeasurer,
+        main_skill_info,
+        per_second,
+        show_skill,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +125,7 @@ UNIQUE_FAMILIES = {
 ILVL = 86
 SCREEN_DPS, SCREEN_EHP = 25, 8  # rare_ceiling: candidates kept per affix type after the screen
 REROLL_SCREEN = 30  # reroll_keep_specials: candidates kept after the screen
+SWAP_POOL = 10  # affixes per type tried in place of each chosen one after the greedy fill
 JEWEL_SCREEN = 20  # jewel_ceiling: affixes kept after the single-affix screen
 JEWEL_PREFIXES = JEWEL_SUFFIXES = 2
 # A step in the jewel/rune modes must beat the current state by this factor (PoB noise).
@@ -141,6 +148,20 @@ OUTPUT_KEYS = (
         "ManaLeechGainRate",
         "ManaOnHitRate",
     ]
+    # Only read by per_second(), to undo PoB's damage-per-hit display.
+    + [
+        "TotalDPS",
+        "TotalDotDPS",
+        "AverageDamage",
+        "ImpaleDPS",
+        "Speed",
+        "CullingDPS",
+        "ReservationDpsMultiplier",
+    ]
+)
+PER_HIT_NOTE = (
+    "PoB shows this skill's damage per hit and leaves damage over time out. The DPS here "
+    "is per second: PoB's hit damage times its use rate, plus damage over time."
 )
 SPECIAL_PREFIXES = ("{fractured}", "{desecrated}", "{crafted}")
 _UNIQUE_SKIP = (
@@ -160,6 +181,13 @@ _MOD_LINE = re.compile(
 _MOD_TYPE_LINE = re.compile(
     r'\s*\["[^"]+"\] = \{ type = "(Prefix|Suffix)", affix = "[^"]*", (.*?), statOrder'
 )
+# Time-Lost jewel mods: PoB stores the plain stat and adds who gets it from nodeType
+# (Modules/Data.lua, 76a451c47).
+_NODE_TYPE = re.compile(r"\bnodeType = (\d)")
+RADIUS_GRANTS = {
+    "1": "Small Passive Skills in Radius also grant ",
+    "2": "Notable Passive Skills in Radius also grant ",
+}
 _LUA_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 _STRUCTURAL_RUNE = re.compile(r"additional (Crafted )?Modifier|Modifiers? allowed")
 _RUNE_ENTRY = re.compile(r'^\t\["([^"]+)"\] = \{(.*?)^\t\},', re.M | re.S)
@@ -244,6 +272,7 @@ def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
         typ = re.search(r'\btype = "([^"]*)"', chunk)
         sub = re.search(r'\bsubType = "([^"]*)"', chunk)
         tags = re.search(r"\btags = \{([^}]*)\}", chunk)
+        limit = re.search(r"\bsocketLimit = (\d+)", chunk)
         out.setdefault(
             name.group(1),
             {
@@ -252,6 +281,7 @@ def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
                 "tags": set(re.findall(r"(\w+) = true", tags.group(1))) if tags else set(),
                 "weapon": bool(re.search(r"^\s*weapon = \{", chunk, re.M)),
                 "armour": bool(re.search(r"^\s*armour = \{", chunk, re.M)),
+                "socket_limit": int(limit.group(1)) if limit else None,
             },
         )
     return out
@@ -279,9 +309,11 @@ def parse_affix_pool(
         if weight <= 0 or level > ilvl:
             continue
         if group not in best or level > best[group]["level"]:
+            node = _NODE_TYPE.search(line)
+            grant = RADIUS_GRANTS.get(node.group(1), "") if node else ""
             best[group] = {
                 "type": typ,
-                "lines": _LUA_STRING.findall(strings),
+                "lines": [grant + s for s in _LUA_STRING.findall(strings)],
                 "level": level,
                 "group": group,
             }
@@ -295,15 +327,54 @@ def mod_shape(line: str) -> str:
     return re.sub(r"-?\d+(\.\d+)?", "#", line).strip()
 
 
-def parse_mod_types(mod_text: str) -> Dict[str, str]:
-    """ModItem.lua -> mod shape -> "Prefix"/"Suffix" (first seen wins)."""
-    out: Dict[str, str] = {}
-    for line in mod_text.splitlines():
-        m = _MOD_TYPE_LINE.match(line)
-        if m:
-            for s in _LUA_STRING.findall(m.group(2)):
-                out.setdefault(mod_shape(s), m.group(1))
-    return out
+def parse_affix_shapes(*mod_texts: str) -> List[Tuple[frozenset, str]]:
+    """Mod*.lua files -> every (line shapes of one affix, "Prefix"/"Suffix"), once each."""
+    found: Dict[Tuple[frozenset, str], None] = {}
+    for text in mod_texts:
+        for line in text.splitlines():
+            m = _MOD_TYPE_LINE.match(line)
+            if m:
+                shapes = frozenset(mod_shape(s) for s in _LUA_STRING.findall(m.group(2)))
+                found.setdefault((shapes, m.group(1)))
+    return list(found)
+
+
+def open_affixes(
+    kept: List[str], affixes: List[Tuple[frozenset, str]], limit: int = 3
+) -> Tuple[int, int, int]:
+    """(prefixes, suffixes, affixes in total) a rare can still hold besides ``kept`` lines.
+
+    Lines with the same special mark that together form one hybrid affix count once. A line
+    that is unknown, or is a prefix on one item and a suffix on another, only counts
+    against the total.
+    """
+    by_mark: Dict[str, List[str]] = {}
+    for line in kept:
+        mark = "".join(re.findall(r"\{(?:fractured|desecrated|crafted)\}", line))
+        by_mark.setdefault(mark, []).append(mod_shape(line))
+    used = {"Prefix": 0, "Suffix": 0}
+    total = 0
+    for shapes in by_mark.values():
+        left = list(shapes)
+        while left:
+            fits = [
+                (group, typ)
+                for group, typ in affixes
+                if left[0] in group and all(s in left for s in group)
+            ]
+            size = max((len(group) for group, _ in fits), default=0)
+            types = {typ for group, typ in fits if len(group) == size}
+            group = next((g for g, _ in fits if len(g) == size), frozenset(left[:1]))
+            for shape in group:
+                left.remove(shape)
+            total += 1
+            if len(types) == 1:
+                used[types.pop()] += 1
+    return (
+        max(0, limit - used["Prefix"]),
+        max(0, limit - used["Suffix"]),
+        max(0, 2 * limit - total),
+    )
 
 
 def parse_runes(text: str) -> Dict[str, Dict[str, Any]]:
@@ -362,10 +433,10 @@ class PoBItemData:
     data_dir: Path
     _bases: Optional[Dict[str, Dict[str, Any]]] = field(default=None, repr=False)
     _mod_text: Optional[str] = field(default=None, repr=False)
-    _mod_types: Optional[Dict[str, str]] = field(default=None, repr=False)
     _uniques: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict, repr=False)
     _mod_files: Dict[str, str] = field(default_factory=dict, repr=False)
     _runes: Optional[Dict[str, Dict[str, Any]]] = field(default=None, repr=False)
+    _shapes: Optional[List[Tuple[frozenset, str]]] = field(default=None, repr=False)
 
     @classmethod
     def from_install(cls, pob_path: Optional[Path] = None) -> "PoBItemData":
@@ -408,10 +479,13 @@ class PoBItemData:
             self._mod_text = self._read("ModItem.lua")
         return self._mod_text
 
-    def mod_types(self) -> Dict[str, str]:
-        if self._mod_types is None:
-            self._mod_types = parse_mod_types(self.mod_text)
-        return self._mod_types
+    def affix_shapes(self) -> List[Tuple[frozenset, str]]:
+        """Affixes of ModItem.lua plus the desecrated ones of ModVeiled.lua (if present)."""
+        if self._shapes is None:
+            veiled = self.data_dir / "ModVeiled.lua"
+            extra = veiled.read_text(encoding="utf-8") if veiled.is_file() else ""
+            self._shapes = parse_affix_shapes(self.mod_text, extra)
+        return self._shapes
 
     def uniques(self, file_stem: str) -> List[Dict[str, Any]]:
         if file_stem not in self._uniques:
@@ -498,20 +572,53 @@ def split_item(text: str, known_bases: Optional[Iterable[str]] = None) -> Option
     return ItemParts(rarity, name, base, head, implicits, explicits)
 
 
-def socketables(old_text: str) -> Tuple[List[str], List[str]]:
-    """Sockets/Rune header lines and {enchant} implicit lines of the slot's current item.
+def socketables(
+    old_text: str,
+    limit: Optional[int] = None,
+    allowed: Optional[Callable[[str], bool]] = None,
+) -> Tuple[List[str], List[str]]:
+    """Sockets/Rune header lines and {enchant} implicit lines a replacement item can have.
 
-    Runes move to a new item in game; corruptions and mutated mods do not.
+    The same runes and anointment can be put on a new item; the old item's corruption
+    implicit (an {enchant} line that is neither) cannot. ``limit`` is the most sockets the
+    new item can have, ``allowed`` says whether a rune may go into it (else: empty socket).
     """
     lines = [line.strip() for line in (old_text or "").splitlines()]
     head = [line for line in lines if line.startswith(("Sockets:", "Rune:"))]
-    enchants = [line for line in lines if line.startswith("{enchant}")]
+    enchants = [
+        line
+        for line in lines
+        if line.startswith("{enchant}")
+        and ("{rune}" in line or re.sub(r"\{[^}]*\}", "", line).startswith("Allocates "))
+    ]
+    old = item_runes(old_text)
+    new = [r if allowed is None or r == "None" or allowed(r) else "None" for r in old]
+    if limit is not None:
+        new = new[:limit]
+    if new != old:
+        # PoB rebuilds the rune mod lines from the names, so the old lines can go.
+        head = ["Sockets: " + " ".join("S" * len(new))] + [f"Rune: {r}" for r in new]
+        enchants = [line for line in enchants if "{rune}" not in line]
     return head, enchants
 
 
-def unique_item_text(unique: Dict[str, Any], old_text: str = "", ilvl: int = ILVL) -> str:
-    """Item text PoB's parser accepts: ranges at max roll, the slot's runes carried over."""
-    head, enchants = socketables(old_text)
+def unique_item_text(
+    unique: Dict[str, Any],
+    old_text: str = "",
+    ilvl: int = ILVL,
+    limit: Optional[int] = None,
+    allowed: Optional[Callable[[str], bool]] = None,
+) -> str:
+    """Item text PoB's parser accepts: ranges at max roll, the slot's runes carried over.
+
+    A unique that states its own sockets keeps exactly those.
+    """
+    own = next((h for h in unique["header"] if h.startswith("Sockets:")), None)
+    if own is not None:
+        limit = own.count("S", len("Sockets:"))
+    head, enchants = socketables(old_text, limit, allowed)
+    if own is not None:
+        head = [own] + [line for line in head if line.startswith("Rune:")]
     lines = ["Rarity: UNIQUE", unique["name"], unique["base"], f"Item Level: {ilvl}", "Quality: 20"]
     lines += [h for h in unique["header"] if not h.startswith("Sockets:")] + head
     lines.append(f"Implicits: {len(enchants) + len(unique['implicits'])}")
@@ -630,6 +737,24 @@ def with_item_id(xml_text: str, item_id: str, text: str) -> str:
         if item.get("id") == item_id:
             item.text = text
     return ET.tostring(root, encoding="unicode")
+
+
+def weapon_set_note(xml_text: str, slot: str) -> str:
+    """A hint when ``slot`` belongs to the weapon set PoB is not using ("" otherwise)."""
+    m = re.match(r"^(Weapon [12])( Swap)?$", slot)
+    if not m:
+        return ""
+    root = ET.fromstring(xml_text)
+    items = root.find("Items")
+    if items is None or items.get("weaponSet") not in ("1", "2"):
+        return ""
+    active = " Swap" if items.get("weaponSet") == "2" else ""
+    if active == (m.group(2) or ""):
+        return ""
+    return (
+        f"PoB uses weapon set {items.get('weaponSet')} for this build, so {slot} may not affect "
+        f"the main skill. Search '{m.group(1)}{active}' for the weapon in use."
+    )
 
 
 def tree_jewels(xml_text: str) -> List[Tuple[str, str, str]]:
@@ -772,23 +897,12 @@ class SkillMeasurer:
             if not self.skill:
                 raise GearSearchError("PoB reports no main skill for this build")
             self.group = int(info.get("main_socket_group") or 1)
-        tried: Set[int] = set()
-        for grp in self._groups():
-            if grp in tried:
-                continue
-            tried.add(grp)
-            try:
-                skills = (self.client.get_skill_parts(grp) or {}).get("skills") or []
-            except Exception:  # noqa: BLE001 - group does not exist
-                continue
-            k = next((j + 1 for j, s in enumerate(skills) if s.get("name") == self.skill), None)
-            if k is None:
-                continue
-            self.group = grp
-            self.client.set_displayed_skill(grp, k)
-            out = self.client.get_output(OUTPUT_KEYS) or {}
-            return {q: (out.get(q) or 0) for q in OUTPUT_KEYS}
-        return {}
+        found = show_skill(self.client, self.skill, self._groups())
+        if found is None:
+            return {}
+        self.group = found
+        out = self.client.get_output(OUTPUT_KEYS) or {}
+        return per_second({q: (out.get(q) or 0) for q in OUTPUT_KEYS})
 
 
 class _Runner:
@@ -867,9 +981,15 @@ def search_uniques(
 ) -> Dict[str, Any]:
     files = unique_files_for(data, run.slot, parts.base)
     rows = []
+    runes = data.runes() if item_runes(old_text) else {}
+
+    def allowed(name: str) -> bool:
+        return name not in runes or bool(runes[name]["unique_ok"])
+
     for stem in files:
         for u in data.uniques(stem):
-            text = unique_item_text(u, old_text)
+            limit = (data.bases.get(u["base"]) or {}).get("socket_limit")
+            text = unique_item_text(u, old_text, limit=limit, allowed=allowed)
             out, err = run.item(text)
             rows.append(_row(u["name"], u["base"], out, base_out, text, err))
     return {"unique_files": list(files), "rows": rows}
@@ -897,8 +1017,10 @@ def _greedy(
     max_prefix: int,
     max_suffix: int,
     base_out: Dict[str, float],
+    max_total: Optional[int] = None,
 ) -> Tuple[List, List]:
-    """Add one affix at a time: the step closest to passing the rules, then the most DPS.
+    """Add one affix at a time: the step closest to passing the rules, then the most DPS,
+    then the most EHP (so a slot no affix raises DPS in is not wasted).
 
     Stops early when every remaining affix would break the rules further than the item
     already does: an open affix slot beats a forced affix that makes the item invalid.
@@ -906,7 +1028,8 @@ def _greedy(
     chosen: List[Dict] = []
     steps = []
     prev_v: Optional[float] = None
-    for _ in range(max_prefix + max_suffix):
+    total = max_prefix + max_suffix
+    for _ in range(total if max_total is None else min(total, max_total)):
         n_pre = sum(a["type"] == "Prefix" for a in chosen)
         n_suf = len(chosen) - n_pre
         best = None
@@ -918,7 +1041,11 @@ def _greedy(
             ):
                 continue
             out = measure(chosen + [a])
-            key = (-violation(out, base_out), out.get("CombinedDPS") or 0)
+            key = (
+                -violation(out, base_out),
+                round(out.get("CombinedDPS") or 0),
+                out.get("TotalEHP") or 0,
+            )
             if best is None or key > best[0]:
                 best = (key, a, out)
         if best is None or (prev_v is not None and -best[0][0] > prev_v):
@@ -933,7 +1060,48 @@ def _greedy(
                 "ehp": round(best[2].get("TotalEHP") or 0),
             }
         )
+    if chosen:
+        _swap(measure, cands, chosen, steps, base_out)
     return chosen, steps
+
+
+def _swap(
+    measure: Measure,
+    cands: List[Dict],
+    chosen: List[Dict],
+    steps: List[Dict[str, Any]],
+    base_out: Dict[str, float],
+    passes: int = 2,
+) -> None:
+    """Replace single affixes of ``chosen`` (in place) while that gains DPS within the rules.
+
+    The greedy fill picks survival affixes first when a bare item breaks the rules, and
+    those can become unnecessary once later affixes are on. ``cands`` is ordered by DPS.
+    """
+    out = measure(chosen)
+    worst, dps = violation(out, base_out), out.get("CombinedDPS") or 0
+    for _ in range(passes):
+        improved = False
+        for k in range(len(chosen)):
+            same = [a for a in cands if a["type"] == chosen[k]["type"]][:SWAP_POOL]
+            for a in same:
+                if a in chosen:
+                    continue
+                out = measure(chosen[:k] + [a] + chosen[k + 1 :])
+                new = out.get("CombinedDPS") or 0
+                if violation(out, base_out) > worst or new <= dps * MIN_GAIN:
+                    continue
+                steps.append(
+                    {
+                        "added": a["lines"],
+                        "type": f"{a['type']} instead of {' / '.join(chosen[k]['lines'])}",
+                        "dps": round(new),
+                        "ehp": round(out.get("TotalEHP") or 0),
+                    }
+                )
+                chosen[k], dps, worst, improved = a, new, violation(out, base_out), True
+        if not improved:
+            return
 
 
 def _single_top(screen: List[Tuple], top_n: int) -> List[Dict[str, Any]]:
@@ -944,12 +1112,22 @@ def _single_top(screen: List[Tuple], top_n: int) -> List[Dict[str, Any]]:
 
 
 def search_rare_ceiling(
-    run: _Runner, data: PoBItemData, parts: ItemParts, base_out: Dict[str, float], top_n: int
+    run: _Runner,
+    data: PoBItemData,
+    parts: ItemParts,
+    old_text: str,
+    base_out: Dict[str, float],
+    top_n: int,
 ) -> Dict[str, Any]:
     pool = list(data.affix_pool(parts.base).values())
+    # A new item: the old one's corruption implicit and extra sockets do not come along.
+    limit = data.bases[parts.base].get("socket_limit")
+    sockets, enchants = socketables(old_text, limit)
+    head = [line for line in parts.head if line.startswith("Quality:")] + sockets
+    implicits = enchants + [line for line in parts.implicits if not line.startswith("{enchant}")]
 
     def build(affixes: List[Dict]) -> str:
-        return rare_item_text(parts.base, parts.head, parts.implicits, affixes)
+        return rare_item_text(parts.base, head, implicits, affixes)
 
     measure = _item_measure(run, build)
     blank = measure([])
@@ -982,17 +1160,25 @@ def search_rare_ceiling(
 
 
 def search_reroll(
-    run: _Runner, data: PoBItemData, parts: ItemParts, base_out: Dict[str, float], top_n: int
+    run: _Runner,
+    data: PoBItemData,
+    parts: ItemParts,
+    old_text: str,
+    base_out: Dict[str, float],
+    top_n: int,
 ) -> Dict[str, Any]:
     if parts.rarity != "RARE":
         raise GearSearchError(
             f"reroll_keep_specials needs a rare in the slot (it holds a {parts.rarity.lower()} item)"
         )
-    types = data.mod_types()
+    if is_corrupted(old_text):
+        raise GearSearchError(
+            f"The item in {run.slot} is corrupted (or mirrored); its affixes cannot be changed. "
+            "Use mode 'rare_ceiling' for a new rare on the same base"
+        )
     kept = [line for line in parts.explicits if line.startswith(SPECIAL_PREFIXES)]
     plain = [line for line in parts.explicits if not line.startswith(SPECIAL_PREFIXES)]
-    n_pre = sum(types.get(mod_shape(line)) == "Prefix" for line in plain)
-    n_suf = len(plain) - n_pre
+    n_pre, n_suf, n_all = open_affixes(kept, data.affix_shapes())
     if not plain:
         raise GearSearchError("The rare has no plain affixes to re-roll")
     kept_shapes = {mod_shape(line) for line in kept}
@@ -1010,7 +1196,7 @@ def search_reroll(
     measure = _item_measure(run, build)
     screen = _screen(measure, pool)
     cands = [r[0] for r in sorted(screen, key=lambda r: -r[1])[:REROLL_SCREEN]]
-    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out)
+    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out, n_all)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -1072,8 +1258,11 @@ def search_jewels(
             skipped.append({"item_id": item_id, "name": parts.name, "reason": "no jewel affixes"})
             continue
 
-        def build(affixes: List[Dict], base: str = jewel_base) -> str:
-            return rare_item_text(base, [], [], affixes, title="Jewel Ceiling")
+        # PoB ignores a radius jewel's mods when the text has no radius; a new one is Small.
+        jewel_head = ["Radius: Small"] if "radius_jewel" in data.bases[jewel_base]["tags"] else []
+
+        def build(affixes: List[Dict], base: str = jewel_base, head: List[str] = jewel_head) -> str:
+            return rare_item_text(base, head, [], affixes, title="Jewel Ceiling")
 
         def measure(affixes: List[Dict], iid: str = item_id, b: Any = build) -> Dict[str, float]:
             return run.xml(with_item_id(run.src, iid, b(affixes)))[0]
@@ -1446,7 +1635,8 @@ def find_gear_upgrade(
     parts = split_item(old_text, data.bases.keys()) if old_text.strip() else None
     if parts is None and mode not in SLOTLESS_MODES and not sweep:
         raise GearSearchError(
-            f"{slot} is empty in this build (a two-handed weapon leaves Weapon 2 empty)"
+            f"{slot} is empty in this build (a two-handed weapon leaves Weapon 2 empty). "
+            f"{weapon_set_note(src, slot)}".strip()
         )
 
     m = measurer or SkillMeasurer(client, load_timeout=load_timeout)
@@ -1466,9 +1656,9 @@ def find_gear_upgrade(
             if mode == "unique":
                 detail = search_uniques(run, data, parts, old_text, base_out)
             elif mode == "rare_ceiling":
-                detail = search_rare_ceiling(run, data, parts, base_out, top_n)
+                detail = search_rare_ceiling(run, data, parts, old_text, base_out, top_n)
             elif mode == "reroll_keep_specials":
-                detail = search_reroll(run, data, parts, base_out, top_n)
+                detail = search_reroll(run, data, parts, old_text, base_out, top_n)
             elif mode == "runes":
                 detail = search_runes(run, data, parts, old_text, base_out)
             else:
@@ -1488,6 +1678,8 @@ def find_gear_upgrade(
                     "dps": round(base_out.get("CombinedDPS") or 0),
                     "ehp": round(base_out.get("TotalEHP") or 0),
                 },
+                "per_hit_in_pob": bool(base_out.get("PerHitInPoB")),
+                "slot_note": weapon_set_note(src, slot),
                 "current_item": current,
                 "tried": tried,
                 "valid": n_valid,
@@ -1550,7 +1742,9 @@ def _format_jewels(report: Dict[str, Any]) -> List[str]:
             f"{final['ehp']:,} EHP, {_verdict(final)}.",
         ]
     upgraded = [r for r in rows if r.get("upgraded")]
-    if not upgraded:
+    if not rows:
+        out += ["", "Nothing was searched: the tree holds no rare jewel to re-roll."]
+    elif not upgraded:
         out += ["", "No re-rolled jewel beats the jewels you have."]
     for r in upgraded:
         out += _item_block(
@@ -1673,8 +1867,8 @@ def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
     out: List[str] = []
     if report["mode"] == "reroll_keep_specials":
         out += [
-            f"Kept {len(report.get('kept') or [])} special lines; re-rolled "
-            f"{report.get('prefixes')} prefixes / {report.get('suffixes')} suffixes.",
+            f"Kept {len(report.get('kept') or [])} special lines; room for "
+            f"up to {report.get('prefixes')} prefixes / {report.get('suffixes')} suffixes.",
             "",
         ]
     cands = report.get("candidates") or []
@@ -1684,9 +1878,15 @@ def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
             f"**{best['name']}**: {best['dps']:,} DPS ({_pct(best['dps_change_pct'])}), "
             f"{best['ehp']:,} EHP, {'valid' if best['valid'] else 'FAILS: ' + best['reject']}."
         )
+        if best["dps"] <= (report.get("base") or {}).get("dps", 0):
+            out += [
+                "",
+                "No DPS gain over your current item. Only affixes the base rolls normally are "
+                "tried, so crafted, desecrated or corrupted mods can beat this.",
+            ]
     steps = report.get("steps") or []
     if steps:
-        out += ["", "Affixes added (greedy order):"]
+        out += ["", "Affixes added, in order (later lines may replace earlier ones):"]
         for s in steps:
             out.append(
                 f"- {s['type']}: {' / '.join(s['added'])} -> {s['dps']:,} DPS, {s['ehp']:,} EHP"
@@ -1719,6 +1919,10 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         f"{report.get('seconds', 0)} s.",
         "",
     ]
+    if report.get("per_hit_in_pob"):
+        out += [PER_HIT_NOTE, ""]
+    if report.get("slot_note"):
+        out += [report["slot_note"], ""]
     best: Optional[Dict[str, Any]] = None
     if report["slot"] == ALL_SLOTS:
         out += _format_sweep(report)
