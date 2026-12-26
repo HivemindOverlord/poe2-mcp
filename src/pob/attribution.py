@@ -27,7 +27,11 @@ Method (fixes the limits found in the 2026-12-15 sweep of 80 live builds):
     makes permanent ("You count as on Low Life").
   * CombinedDPS, TotalDPS, ailment/DoT DPS and AverageHit are all reported and
     labelled. When PoB shows an average hit instead of a rate for the main
-    skill, the report says so instead of silently ranking by hit size.
+    skill, CombinedDPS is converted to damage per second and the report says so.
+  * Every measurement is of the same skill. PoB shows another skill when a
+    removal shifts or drops skill groups; the main skill is then found again by
+    name, or counted as 0 damage when it no longer exists.
+  * The build's other skills (auras, curses, buffs) are removed one group at a time.
   * Area, projectile and duration supports are labelled "not measured by
     single-target DPS"; negative losses are reported as "costs you DPS".
 """
@@ -58,6 +62,8 @@ METRIC_KEYS = [
     "IgniteDPS",
     "BleedDPS",
     "ImpaleDPS",
+    "CullingDPS",
+    "ReservationDpsMultiplier",
     "Speed",
     "Life",
     "EnergyShield",
@@ -434,6 +440,16 @@ def _disable_gem(group_index: int, gem_index: int) -> Callable[[ET.Element], Non
     return edit
 
 
+def _disable_group(group_index: int) -> Callable[[ET.Element], None]:
+    def edit(root: ET.Element) -> None:
+        skill_set = skill_set_of(root)
+        groups = skill_set.findall("Skill") if skill_set is not None else []
+        if 0 < group_index <= len(groups):
+            groups[group_index - 1].set("enabled", "false")
+
+    return edit
+
+
 def _neutral_config(keep: Set[str]) -> Callable[[ET.Element], None]:
     def edit(root: ET.Element) -> None:
         config = root.find("Config")
@@ -519,8 +535,8 @@ def resolve_main_group(profile: BuildProfile, live_skill_name: Optional[str]) ->
                 f"not the saved mainSocketGroup {idx}; using group {group['index']}."
             )
     return idx, (
-        f"PoB's main skill '{live_skill_name}' is not a gem in any group (support-, item- or "
-        f"passive-granted); gem removals use the saved main group {idx}."
+        f"PoB's main skill '{live_skill_name}' is created by another gem, item or passive; gem "
+        f"rows are for the saved main group {idx}."
     )
 
 
@@ -595,6 +611,20 @@ def plan_variants(
                 meta["unmeasured"] = True
             label = gem_name if gi > 0 else f"{gem_name} (main group's first gem)"
             variants.append(Variant("gem", label, _disable_gem(main_idx, gi), notes, meta))
+
+    # 2b. The other skills the player socketed (auras, curses, buffs), one group at a time.
+    # Granted groups are measured through their item or passive instead.
+    for group in profile.groups:
+        on = [name for name, enabled in zip(group["gems"], group["gem_enabled"]) if enabled]
+        granted = group["source"] and not group["source"].startswith("Default")
+        if group["index"] == main_idx or granted or not group["enabled"] or not on:
+            continue
+        notes = [f"Whole group removed, with {', '.join(on[1:])}."] if len(on) > 1 else []
+        variants.append(
+            Variant(
+                "skill", on[0], _disable_group(group["index"]), notes, {"group": group["index"]}
+            )
+        )
 
     # 3. Equipped items: copies together, jewels by emptying the socket.
     active_set = main_weapon_set(profile, main_idx)
@@ -705,7 +735,10 @@ def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) ->
     total = _num(output.get("TotalDPS")) or 0.0
     avg_dmg = _num(output.get("AverageDamage"))
     dot = _num(output.get("TotalDotDPS")) or 0.0
-    if show_average is None:
+    per_hit = bool(output.get("PerHitInPoB"))
+    if per_hit:
+        show_average = False
+    elif show_average is None:
         show_average = (
             combined > 0
             and total == 0
@@ -713,7 +746,10 @@ def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) ->
             and abs(combined - avg_dmg) <= max(1e-6 * combined, 1e-6)
         )
     if combined <= 0:
-        meaning = "PoB computes no damage for the main skill (CombinedDPS is 0 or missing)."
+        meaning = (
+            "PoB computes no damage for the main skill (CombinedDPS is 0 or missing). "
+            "Select a damage skill as the main skill in PoB to see DPS values."
+        )
         kind = "none"
     elif show_average:
         meaning = (
@@ -728,7 +764,63 @@ def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) ->
     else:
         meaning = "CombinedDPS = hit DPS + ailment/DoT DPS (PoB's main number)."
         kind = "dps"
+    if per_hit:
+        meaning += (
+            f" PoB itself shows one average hit ({_fmt(avg_dmg)}) for this skill; here it is "
+            "turned into damage per second."
+        )
     return {"kind": kind, "meaning": meaning, "show_average": bool(show_average)}
+
+
+def per_second(out: Dict[str, Any]) -> Dict[str, Any]:
+    """``out`` with CombinedDPS as damage per second, also for skills PoB shows per hit.
+
+    For those (skillData.showAverage: Sunder, Viper Strike...) PoB's CombinedDPS is one
+    average hit without damage over time, so attack speed looks worthless, and a support
+    that adds a cooldown looks like a huge gain because PoB then switches to a rate.
+    Per PoB CalcOffence.lua (76a451c47, "Calculate combined DPS estimate"):
+        CombinedDPS = (AverageDamage or TotalDPS + TotalDotDPS, + ImpaleDPS)
+                      * cull * ReservationDpsMultiplier
+        CullingDPS  = the bracket * (cull - 1)
+    Sets "PerHitInPoB" when the number was converted.
+    """
+    combined = float(out.get("CombinedDPS") or 0)
+    average = float(out.get("AverageDamage") or 0)
+    if not combined or not average:
+        return out
+    impale = float(out.get("ImpaleDPS") or 0)
+    rate = float(out.get("TotalDPS") or 0) + float(out.get("TotalDotDPS") or 0)
+    before_cull = combined / float(out.get("ReservationDpsMultiplier") or 1) - float(
+        out.get("CullingDPS") or 0
+    )
+    close = 1e-6 * combined
+    if abs(before_cull - average - impale) > close or abs(before_cull - rate - impale) <= close:
+        return out
+    rate += impale * float(out.get("Speed") or 0)
+    return {**out, "CombinedDPS": rate * combined / before_cull, "PerHitInPoB": True}
+
+
+def show_skill(client: Any, skill: str, groups: Iterable[int]) -> Optional[int]:
+    """Display ``skill`` from the first of ``groups`` that holds it; its group, or None."""
+    tried: Set[int] = set()
+    for grp in groups:
+        if grp in tried:
+            continue
+        tried.add(grp)
+        try:
+            skills = (client.get_skill_parts(grp) or {}).get("skills") or []
+        except Exception:  # noqa: BLE001 - group does not exist
+            continue
+        for k, entry in enumerate(skills, 1):
+            if entry.get("name") == skill:
+                client.set_displayed_skill(grp, k)
+                return grp
+    return None
+
+
+# Outputs that belong to the main skill: 0 when a removal leaves the build without it.
+SKILL_METRICS = METRIC_KEYS[: METRIC_KEYS.index("Speed") + 1]
+SCAN_GROUPS = 30
 
 
 class BuildLoadTimeout(RuntimeError):
@@ -747,6 +839,8 @@ class LiveMeasurer:
         # Decided on the first measurement and kept for every later one, so a
         # row never compares AverageDamage against a baseline AverageHit.
         self.average_hit_from_damage: Optional[bool] = None
+        self.skill: Optional[str] = None  # main skill of the first measurement
+        self.skill_gone = False  # the last measurement no longer had that skill
 
     def load(self, xml_text: str) -> None:
         """Load XML and block until PoB reports the new build (loads are queued to a frame)."""
@@ -765,6 +859,7 @@ class LiveMeasurer:
 
     def measure(self, xml_text: str) -> Dict[str, Optional[float]]:
         self.load(xml_text)
+        self._show_main_skill()
         out = self.client.get_output(METRIC_KEYS) or {}
         values = {k: _num(out.get(k)) for k in METRIC_KEYS}
         if self.average_hit_from_damage is None:
@@ -775,7 +870,20 @@ class LiveMeasurer:
             )
         if self.average_hit_from_damage:
             values["AverageHit"] = values["AverageDamage"]
-        return values
+        if self.skill_gone:
+            values.update({k: 0.0 for k in SKILL_METRICS})
+        return per_second(values)
+
+    def _show_main_skill(self) -> None:
+        """Make PoB display the skill of the first measurement; sets ``skill_gone``."""
+        self.skill_gone = False
+        info = main_skill_info(self.client)
+        name = info.get("skill_name")
+        if self.skill is None or name == self.skill or (not name and info.get("error")):
+            self.skill = self.skill or name
+            return
+        found = show_skill(self.client, self.skill, range(1, SCAN_GROUPS + 1))
+        self.skill_gone = found is None
 
 
 def main_skill_info(client: Any) -> Dict[str, Any]:
@@ -895,6 +1003,14 @@ def run_attribution(
             row["values"] = out
             row["loss_pct"] = {k: _loss_pct(baseline.get(k), out.get(k)) for k in LOSS_METRICS}
             dps_loss = row["loss_pct"].get("CombinedDPS")
+            if m.skill_gone:
+                row["notes"].append("The build no longer has the main skill without this part.")
+            if row.get("inactive_weapon_set") and abs(dps_loss or 0) >= noise_floor:
+                row["notes"][0] = row["notes"][0].replace(
+                    ", so 0 DPS is expected.",
+                    ", but it still affects the main skill"
+                    + (" (see the skill it grants)." if row.get("grants") else "."),
+                )
             if dps_loss is not None and dps_loss < -noise_floor:
                 row["notes"].append(
                     f"Removing this RAISES CombinedDPS by {-dps_loss:.1f}%: PoB says this part "
@@ -1019,6 +1135,13 @@ def format_report(report: Dict[str, Any], top: int = 60) -> str:
         lines.append(f"- Warning: {w}")
 
     rows = [r for r in report.get("variants") or [] if "values" in r]
+    idle = [
+        r["label"]
+        for r in rows
+        if r["kind"] == "skill"
+        and all(abs(r["loss_pct"].get(k) or 0) < noise for k in ("CombinedDPS", "TotalEHP"))
+    ]
+    rows = [r for r in rows if not (r["kind"] == "skill" and r["label"] in idle)]
     sort_on_dot = meaning.get("kind") == "average_hit" and (base.get("TotalDotDPS") or 0) > 0
 
     def sort_key(r: Dict[str, Any]) -> float:
@@ -1062,6 +1185,12 @@ def format_report(report: Dict[str, Any], top: int = 60) -> str:
         )
     if len(rows) > top:
         lines.append(f"\n{len(rows) - top} more rows omitted.")
+    if idle:
+        lines += [
+            "",
+            "Other skills with no measurable effect on the main skill's DPS or on EHP (movement, "
+            f"other attacks, or a missing config condition): {', '.join(idle)}.",
+        ]
     errors = [r for r in report.get("variants") or [] if "error" in r]
     if errors:
         lines += ["", "## Removals that failed"]

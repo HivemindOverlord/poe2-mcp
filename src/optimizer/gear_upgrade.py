@@ -64,9 +64,14 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
-    from ..pob.attribution import LiveMeasurer, main_skill_info
+    from ..pob.attribution import LiveMeasurer, main_skill_info, per_second, show_skill
 except ImportError:  # pragma: no cover - direct execution fallback
-    from src.pob.attribution import LiveMeasurer, main_skill_info  # type: ignore
+    from src.pob.attribution import (  # type: ignore
+        LiveMeasurer,
+        main_skill_info,
+        per_second,
+        show_skill,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -852,34 +857,6 @@ def violation(o: Dict[str, Any], base: Dict[str, Any]) -> float:
 # ---------------------------------------------------------------------------
 
 
-def per_second(out: Dict[str, Any]) -> Dict[str, Any]:
-    """``out`` with CombinedDPS as damage per second, also for skills PoB shows per hit.
-
-    For those (skillData.showAverage: Sunder, Viper Strike...) PoB's CombinedDPS is one
-    average hit without damage over time, so attack speed looks worthless, and a support
-    that adds a cooldown looks like a huge gain because PoB then switches to a rate.
-    Per PoB CalcOffence.lua (76a451c47, "Calculate combined DPS estimate"):
-        CombinedDPS = (AverageDamage or TotalDPS + TotalDotDPS, + ImpaleDPS)
-                      * cull * ReservationDpsMultiplier
-        CullingDPS  = the bracket * (cull - 1)
-    Sets "PerHitInPoB" when the number was converted.
-    """
-    combined = float(out.get("CombinedDPS") or 0)
-    average = float(out.get("AverageDamage") or 0)
-    if not combined or not average:
-        return out
-    impale = float(out.get("ImpaleDPS") or 0)
-    rate = float(out.get("TotalDPS") or 0) + float(out.get("TotalDotDPS") or 0)
-    before_cull = combined / float(out.get("ReservationDpsMultiplier") or 1) - float(
-        out.get("CullingDPS") or 0
-    )
-    close = 1e-6 * combined
-    if abs(before_cull - average - impale) > close or abs(before_cull - rate - impale) <= close:
-        return out
-    rate += impale * float(out.get("Speed") or 0)
-    return {**out, "CombinedDPS": rate * combined / before_cull, "PerHitInPoB": True}
-
-
 class SkillMeasurer:
     """Loads XML into PoB and reads the main skill's outputs.
 
@@ -920,23 +897,12 @@ class SkillMeasurer:
             if not self.skill:
                 raise GearSearchError("PoB reports no main skill for this build")
             self.group = int(info.get("main_socket_group") or 1)
-        tried: Set[int] = set()
-        for grp in self._groups():
-            if grp in tried:
-                continue
-            tried.add(grp)
-            try:
-                skills = (self.client.get_skill_parts(grp) or {}).get("skills") or []
-            except Exception:  # noqa: BLE001 - group does not exist
-                continue
-            k = next((j + 1 for j, s in enumerate(skills) if s.get("name") == self.skill), None)
-            if k is None:
-                continue
-            self.group = grp
-            self.client.set_displayed_skill(grp, k)
-            out = self.client.get_output(OUTPUT_KEYS) or {}
-            return per_second({q: (out.get(q) or 0) for q in OUTPUT_KEYS})
-        return {}
+        found = show_skill(self.client, self.skill, self._groups())
+        if found is None:
+            return {}
+        self.group = found
+        out = self.client.get_output(OUTPUT_KEYS) or {}
+        return per_second({q: (out.get(q) or 0) for q in OUTPUT_KEYS})
 
 
 class _Runner:
