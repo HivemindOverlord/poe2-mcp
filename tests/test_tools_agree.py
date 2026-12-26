@@ -122,7 +122,12 @@ def test_dot_only_spell_says_what_to_call_next(call):
 
 
 def test_support_list_shows_all_tags_and_no_tier_zero(call):
-    text = call("list_all_supports", limit=500, sort_by="tier")
+    pages = [call("list_all_supports", limit=500, sort_by="tier")]
+    while more := re.search(r"Use offset=(\d+)", pages[-1]):
+        pages.append(
+            call("list_all_supports", limit=500, sort_by="tier", offset=int(more.group(1)))
+        )
+    text = "".join(pages)
     assert text.index("(Tier 1)") < text.index("(Tier unknown)")
     assert "Tier 0" not in text
     listed = re.search(r"\*\*Aftershock I Support\*\*.*\n.*Tags: (.*)", text)[1]
