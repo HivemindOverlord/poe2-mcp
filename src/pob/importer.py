@@ -14,6 +14,19 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional
 
+try:
+    from .skill_settings import (
+        gem_attributes,
+        group_attributes,
+        read_elements,
+    )
+except ImportError:
+    from src.pob.skill_settings import (
+        gem_attributes,
+        group_attributes,
+        read_elements,
+    )
+
 logger = logging.getLogger(__name__)
 
 # Standard base64 alphabet (post URL-safe normalisation) — used to pinpoint
@@ -257,6 +270,7 @@ class PoBImporter:
             "class": self._get_build_class(root),
             "ascendancy": self._get_ascendancy(root),
             "items": items,
+            "rune_slots": self._parse_rune_slots(root),
             "active_weapon_set": self._get_active_weapon_set(root),
             "skills": skills,
             "main_socket_group": self._get_main_socket_group(root),
@@ -265,6 +279,8 @@ class PoBImporter:
             "keystones": self._collect_keystones(tree, items),
             "config": config,
             "config_types": self._parse_config_types(root),
+            "custom_modifiers": self._parse_custom_modifiers(root),
+            "minion_library": self._parse_minion_library(root),
             "quest_rewards": self._quest_reward_status(config),
             "stats": self._extract_stats(root),
             "notes": self._get_notes(root),
@@ -682,6 +698,7 @@ class PoBImporter:
                 elif actives:
                     main_active_name = actives[0]["name"]
 
+                pob_attributes = group_attributes(skill)
                 skills.append(
                     {
                         "index": index,
@@ -698,6 +715,7 @@ class PoBImporter:
                         # that grants its own skill can shift PoB's real list.
                         "main_active_skill_name": main_active_name,
                         "include_in_full_dps": skill.get("includeInFullDPS") == "true",
+                        **({"pob_attributes": pob_attributes} if pob_attributes else {}),
                         "gems": gems,
                     }
                 )
@@ -707,7 +725,7 @@ class PoBImporter:
     def _parse_gem(self, gem: ET.Element) -> Dict[str, Any]:
         gem_id = gem.get("gemId") or ""
         skill_id = gem.get("skillId") or ""
-        return {
+        parsed = {
             "name": gem.get("nameSpec") or gem_id or "Unknown",
             "level": self._optional_int(gem.get("level")) or 1,
             "quality": self._optional_int(gem.get("quality")) or 0,
@@ -716,6 +734,14 @@ class PoBImporter:
             "gem_id": gem.get("gemId"),
             "is_support": "SupportGem" in gem_id or skill_id.startswith("Support"),
         }
+        # Settings that change PoB's result: weapon sets, minion, variant, ...
+        for key, value in (
+            ("pob_attributes", gem_attributes(gem)),
+            ("pob_elements", read_elements(gem)),
+        ):
+            if value:
+                parsed[key] = value
+        return parsed
 
     @staticmethod
     def _optional_int(raw: Optional[str]) -> Optional[int]:
@@ -851,6 +877,53 @@ class PoBImporter:
                 config[name] = value
 
         return config
+
+    @staticmethod
+    def _parse_custom_modifiers(root: ET.Element) -> List[Dict[str, Any]]:
+        """Modifier text the player typed into PoB's Configuration tab
+        (<CustomModifierBlock> of the active ConfigSet), empty blocks left out."""
+        config_elem = root.find("./Config")
+        if config_elem is None:
+            return []
+        active_id = config_elem.get("activeConfigSet", "1")
+        config_sets = config_elem.findall("ConfigSet")
+        source = next(
+            (cs for cs in config_sets if cs.get("id") == active_id),
+            config_sets[0] if config_sets else config_elem,
+        )
+        return [
+            {
+                "title": block.get("title", "Default"),
+                "enabled": block.get("enabled", "true") == "true",
+                "text": (block.text or "").strip(),
+            }
+            for block in source.findall("CustomModifierBlock")
+            if (block.text or "").strip()
+        ]
+
+    @staticmethod
+    def _parse_minion_library(root: ET.Element) -> Dict[str, List[str]]:
+        """Spectres and companion beasts added to the build, which a minion
+        gem's choice refers to: {"Spectre": [ids], "BeastCompanion": [ids]}."""
+        library: Dict[str, List[str]] = {}
+        for tag in ("Spectre", "BeastCompanion"):
+            ids = [e.get("id") for e in root.findall(f"./Build/{tag}") if e.get("id")]
+            if ids:
+                library[tag] = ids
+        return library
+
+    def _parse_rune_slots(self, root: ET.Element) -> Dict[str, str]:
+        """Runes chosen in the active ItemSet's own rune slots ("Helmet Rune #1"),
+        which are not part of any item's text."""
+        items_elem = root.find("./Items")
+        item_set = self._get_active_item_set(items_elem) if items_elem is not None else None
+        if item_set is None:
+            return {}
+        return {
+            slot.get("slotName", ""): slot.get("runeName", "")
+            for slot in item_set.findall("RuneSlot")
+            if slot.get("slotName") and slot.get("runeName") not in (None, "", "None")
+        }
 
     @staticmethod
     def _parse_config_types(root: ET.Element) -> Dict[str, str]:
