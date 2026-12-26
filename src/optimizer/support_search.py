@@ -21,6 +21,11 @@ Search:
 Supports that grant a skill (Doedre's Undoing grants Dark Consequences) are
 locked in place: removing one would change the skill being measured.
 
+PoB does not model every limit on using a skill, so these supports are never added
+(only kept when the build already uses them): supports that make the skill unusable
+until a condition is met or give it a cooldown (USAGE_LIMITS), lineage supports another
+skill already uses, and untiered supports no player has been seen with.
+
 Every candidate must pass the gear search's validity rules against the build
 as it was before the search (gear_upgrade.reject_reason): EHP >= 90%, no new
 attribute shortfall, skill costs still sustained.
@@ -40,16 +45,18 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:
     from .gear_upgrade import (
         MAX_CONSECUTIVE_ERRORS,
         OUTPUT_KEYS,
+        PER_HIT_NOTE,
         GearSearchError,
         MeasureFailure,
         SkillMeasurer,
+        per_second,
         reject_reason,
     )
     from .support_validation import SupportRuleData, load_rule_data, support_applies
@@ -57,9 +64,11 @@ except ImportError:  # pragma: no cover - direct execution fallback
     from src.optimizer.gear_upgrade import (  # type: ignore
         MAX_CONSECUTIVE_ERRORS,
         OUTPUT_KEYS,
+        PER_HIT_NOTE,
         GearSearchError,
         MeasureFailure,
         SkillMeasurer,
+        per_second,
         reject_reason,
     )
     from src.optimizer.support_validation import (  # type: ignore
@@ -75,6 +84,42 @@ POOL_SIZE = 20  # supports kept after the single-support screen
 MAX_PASSES = 3
 MIN_GAIN = 0.002  # a descent step must beat the best so far by 0.2%
 
+# Support stats that stop the skill from being used freely -> what it takes ({v} = value,
+# {s} = value in seconds). PoB counts the bonus but not the limit; for the cooldown it
+# lowers the hit rate but not damage over time.
+USAGE_LIMITS = {
+    "active_skill_requires_X_glory": "every use needs {v} Glory",
+    "support_combo_finisher_required_number_of_combo_stacks": "every use needs {v} Combo",
+    "skill_unusable_until_moved_X_distance": "you must move before every use",
+    "skill_cannot_be_used_unless_stationary_for_X_ms": "you must stand still for {s} s",
+    "support_hourglass_display_cooldown_time_ms": "gives the skill a {s} s cooldown",
+}
+# Costs PoB assumes the build can always pay. Searched, but named in the report.
+USE_COSTS = {
+    "support_rageforged_consumes_X_rage_to_enrage_skill_use": "spends {v} Rage per use",
+    "support_minion_pact_user_life_%_removed_from_nearby_minion": "drains a minion's life per use",
+    "consume_%_of_maximum_mana_flask_charges_on_skill_use": "spends {v}% of Mana Flask charges per use",
+    "consume_%_of_maximum_life_flask_charges_on_skill_use": "spends {v}% of Life Flask charges per use",
+    "skill_consume_frenzy_charge_to_gain_skill_speed_+%_final": "spends a Frenzy Charge per use",
+    "skill_consume_power_charge_to_gain_critical_strike_chance_+%_final": "spends a Power Charge per use",
+    "skill_consume_up_to_X_corpses_on_use": "needs a corpse per use",
+    "sacrifice_%_life_on_skill_use": "sacrifices {v}% of your Life per use",
+    "support_concentrated_effect_skill_area_of_effect_+%_final": "changes area of effect by {v}%",
+    "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final": "needs a Frozen enemy",
+    "support_gem_consume_enemy_fully_broken_armour_to_gain_damage_+%_final": "needs Fully Broken Armour",
+}
+# Supports without a tier are mostly leftovers from older versions; the game data has no
+# "obtainable" flag. These are the only ones worn in 80 real 1.0 builds (2,448 supports).
+UNTIERED_IN_USE = {"Elemental Penetration", "Bhatair's Vengeance", "Scouring Flame"}
+
+
+def _stat_notes(effects: Dict[str, Any], texts: Dict[str, str]) -> Tuple[str, ...]:
+    return tuple(
+        text.format(v=effects[stat], s=f"{float(effects[stat]) / 1000:g}")
+        for stat, text in texts.items()
+        if effects.get(stat)
+    )
+
 
 @dataclass(frozen=True)
 class Support:
@@ -82,6 +127,10 @@ class Support:
     level: int
     family: Tuple[str, ...]
     grants: bool
+    lineage: bool = False
+    untiered: bool = False
+    limits: Tuple[str, ...] = field(default=(), compare=False)
+    costs: Tuple[str, ...] = field(default=(), compare=False)
 
     def gem(self) -> Dict[str, Any]:
         return {"name": self.name, "level": self.level, "quality": 0}
@@ -91,11 +140,19 @@ def _support(record: Dict[str, Any]) -> Optional[Support]:
     name = record.get("gem_name") or record.get("name")
     if not name or "[DNT" in name or "Coming Soon" in name:
         return None
+    lineage = "lineage" in (record.get("gem_tags") or [])
+    effects = record.get("effects") or {}
     return Support(
         name=name,
-        level=int(record.get("max_level") or 1),
+        # Every support gem is level 1 in game (skill_gems natural_max_level). A record's
+        # max_level counts data rows, which gave "Chaos Attunement (level 40)".
+        level=1,
         family=tuple(record.get("gem_family") or [name]),
         grants=bool(record.get("grants_skills")),
+        lineage=lineage,
+        untiered=record.get("tier") == 0 and not lineage and name not in UNTIERED_IN_USE,
+        limits=_stat_notes(effects, USAGE_LIMITS),
+        costs=_stat_notes(effects, USE_COSTS),
     )
 
 
@@ -181,7 +238,7 @@ class SupportScorer:
                 ) from e
             return {}, f"{type(e).__name__}: {e}"
         self.errors_in_row = 0
-        out = {k: (out.get(k) or 0) for k in OUTPUT_KEYS}
+        out = per_second({k: (out.get(k) or 0) for k in OUTPUT_KEYS})
         return out, reject_reason(out, self.base_out)
 
 
@@ -207,7 +264,8 @@ def screen(
 
 
 def _family_clash(cand: Support, chosen: List[Optional[Support]], slot: int) -> bool:
-    return any(s and i != slot and s.family == cand.family for i, s in enumerate(chosen))
+    """One support per Category (family) in a skill; some gems are in two of them."""
+    return any(s and i != slot and set(s.family) & set(cand.family) for i, s in enumerate(chosen))
 
 
 def descend(
@@ -260,6 +318,19 @@ def _live_supports(
         else:
             plain.append(sup)
     return plain, locked, others
+
+
+def _lineage_elsewhere(client: Any, group: int, known: Dict[str, Support]) -> set:
+    """Lineage supports in the build's other enabled skills: one copy across all skills."""
+    names = set()
+    for g in (client.get_skills() or {}).get("skillGroups") or []:
+        if int(g.get("index") or 0) == group or g.get("enabled") is False:
+            continue
+        for gem in g.get("gems") or []:
+            sup = known.get(gem.get("name") or "")
+            if sup and sup.lineage and gem.get("enabled", True):
+                names.add(sup.name)
+    return names
 
 
 def _verify(client: Any, m: SkillMeasurer, base_out: Dict[str, Any]) -> Dict[str, Any]:
@@ -324,7 +395,15 @@ def find_best_supports(
         scorer = SupportScorer(client, group, skill, locked, base_out)
 
         cur_out, cur_why = scorer.score(current)
-        kept, rows = screen(scorer, [s for s in pool if s not in current], current, pool_size)
+        used = _lineage_elsewhere(client, group, known)
+        others_pool = [s for s in pool if s not in current]
+        untiered = [s for s in others_pool if s.untiered]
+        limited = [s for s in others_pool if s.limits and not s.untiered and s.name not in used]
+        taken = [s for s in others_pool if s.name in used]
+        left_out = set(untiered + limited + taken)
+        kept, rows = screen(
+            scorer, [s for s in others_pool if s not in left_out], current, pool_size
+        )
         search_pool = list(dict.fromkeys(current + kept))
         runs = [descend(scorer, search_pool, current, slots, max_passes)]
         runs.append(descend(scorer, search_pool, [], slots, max_passes))
@@ -356,6 +435,14 @@ def find_best_supports(
             "improved": improved,
             "verify": check,
             "types_known": types_known,
+            "per_hit_in_pob": bool(base_out.get("PerHitInPoB")),
+            "costs": {s.name: list(s.limits + s.costs) for s in best_set if s.limits or s.costs},
+            "dropped": [s.name for s in current if s not in best_set],
+            "left_out": {
+                "limited": {s.name: list(s.limits) for s in limited},
+                "used_elsewhere": sorted(s.name for s in taken),
+                "untiered": len(untiered),
+            },
             "pool": len(pool),
             "screen_top": [
                 {"support": r["support"].name, "dps": round(r["dps"])}
@@ -391,6 +478,8 @@ def format_support_report(report: Dict[str, Any]) -> str:
         f"Current build: {base['dps']:,} DPS, {base['ehp']:,} EHP. Socket group "
         f"{report['group']}, {report['slots']} support slots searched.",
     ]
+    if report["per_hit_in_pob"]:
+        out.append(PER_HIT_NOTE)
     if report["locked"]:
         out.append(f"Kept in place (they grant the skill): {', '.join(report['locked'])}.")
     pool_note = "" if report["types_known"] else " (skill types unknown: every support screened)"
@@ -421,6 +510,15 @@ def format_support_report(report: Dict[str, Any]) -> str:
             )
         else:
             out.append(f"Reload check FAILED: {check.get('reason')} ({check.get('dps', 0):,} DPS).")
+        if report["costs"]:
+            out += ["", "PoB counts these as always active; check that the build can keep it up:"]
+            out += [f"- {name}: {', '.join(notes)}" for name, notes in report["costs"].items()]
+        if report["dropped"]:
+            out += [
+                "",
+                f"Replaced: {', '.join(report['dropped'])}. DPS does not count what a support "
+                "does for area, chaining, cost or safety.",
+            ]
     out += [
         "",
         "Rules, against the build before the search: EHP >= 90%, no new attribute shortfall, "
@@ -430,6 +528,22 @@ def format_support_report(report: Dict[str, Any]) -> str:
     if top:
         out += ["", "Strongest supports added to the current set (before the rules):", ""]
         out += [f"- {r['support']}: {r['dps']:,} DPS" for r in top]
+    left = report["left_out"]
+    if left["limited"]:
+        out += ["", "Not tried, because they limit how often the skill can be used:", ""]
+        out += [f"- {name}: {', '.join(why)}" for name, why in sorted(left["limited"].items())]
+    if left["used_elsewhere"]:
+        out += [
+            "",
+            "Not tried, because another skill already uses the one copy allowed: "
+            f"{', '.join(left['used_elsewhere'])}.",
+        ]
+    if left["untiered"]:
+        out += [
+            "",
+            f"Not tried: {left['untiered']} supports without a tier in the game data, which "
+            "players probably cannot get.",
+        ]
     if report["unresolved"]:
         out += ["", f"PoB could not resolve: {', '.join(report['unresolved'])}."]
     if report.get("restored") is False:
