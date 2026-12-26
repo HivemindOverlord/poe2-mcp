@@ -879,6 +879,11 @@ class PassiveTreeResolver:
         self._ensure_loaded()
         return len(self._nodes)
 
+    def node_names(self) -> List[str]:
+        """Display name of every node, for name matching."""
+        self._ensure_loaded()
+        return [node.get("name") or "" for node in self._nodes.values()]
+
     def get_all_notables(self) -> List[ResolvedNode]:
         """Return all notable nodes."""
         self._ensure_loaded()

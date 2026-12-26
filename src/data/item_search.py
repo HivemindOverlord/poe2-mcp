@@ -18,6 +18,7 @@ arguments so it can be unit-tested without touching the provider singleton.
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Any, Dict, Iterable, List, Optional
 
 MAX_QUERY_LENGTH = 100
@@ -47,8 +48,9 @@ _ANY_TAG = re.compile(r"\{[a-z]+:[^}]*\}")
 
 
 def _norm(text: str) -> str:
-    """Lowercase, drop punctuation, collapse whitespace (Arvil's -> arvils)."""
-    text = re.sub(r"[^a-z0-9\s]", "", (text or "").lower())
+    """Lowercase, drop accents and punctuation, collapse whitespace (Arvil's -> arvils)."""
+    text = unicodedata.normalize("NFKD", text or "")
+    text = re.sub(r"[^a-z0-9\s]", "", text.lower())
     return re.sub(r"\s+", " ", text).strip()
 
 
