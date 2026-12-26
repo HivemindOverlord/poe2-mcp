@@ -51,6 +51,9 @@ class SpellStats:
     base_crit_chance: float = 0.0  # 0-100%
     base_cast_time: float = 1.0  # seconds
     damage_types: List[str] = None  # ['fire', 'cold', 'lightning', etc.]
+    # Average base hit per type; None = all of it is damage_types[0]
+    base_damage_by_type: Optional[Dict[str, float]] = None
+    cooldown: float = 0.0  # seconds; 0 = none
 
     def __post_init__(self) -> None:
         if self.damage_types is None:
@@ -64,6 +67,7 @@ class CharacterModifiers:
     # Increased/Decreased (additive)
     increased_spell_damage: float = 0.0  # Sum of all % increased
     increased_cast_speed: float = 0.0
+    increased_cooldown_recovery: float = 0.0
     increased_crit_damage: float = 0.0
 
     # More/Less (multiplicative)
@@ -213,8 +217,15 @@ class SpellDPSCalculator:
             expected_hit_damage = non_crit_damage + crit_damage
 
             # Step 7: Apply resistance/penetration
-            damage_after_resistance = self._apply_resistances(
-                expected_hit_damage, spell.damage_types, enemy
+            # Each damage type of the hit meets its own resistance. Every
+            # multiplier above applies to all types alike, so the shares are
+            # those of the damage before them.
+            shares = self._damage_by_type(spell, char_mods, base_damage)
+            scale = expected_hit_damage / total_base_damage if total_base_damage else 0.0
+            hit_by_type = {dtype: amount * scale for dtype, amount in shares.items()}
+            damage_after_resistance = sum(
+                self._apply_resistances(amount, [dtype], enemy)
+                for dtype, amount in hit_by_type.items()
             )
 
             # Step 8: Apply Shock if applicable
@@ -225,6 +236,12 @@ class SpellDPSCalculator:
             cast_speed = self._calculate_cast_speed(
                 spell.base_cast_time, char_mods.increased_cast_speed
             )
+            cooldown_limited = False
+            if spell.cooldown > 0:
+                recovery = 1.0 + char_mods.increased_cooldown_recovery / 100.0
+                uses_per_second = recovery / spell.cooldown
+                if uses_per_second < cast_speed:
+                    cast_speed, cooldown_limited = uses_per_second, True
             dps = damage_after_resistance * cast_speed
 
             return {
@@ -232,7 +249,11 @@ class SpellDPSCalculator:
                 "average_hit": round(damage_after_resistance, 2),
                 "casts_per_second": round(cast_speed, 3),
                 "crit_chance": round(crit_chance * 100, 2),
+                "cooldown_limited": cooldown_limited,
                 "breakdown": {
+                    "expected_hit_by_type": {
+                        dtype: round(amount, 2) for dtype, amount in hit_by_type.items() if dtype
+                    },
                     "base_damage": round(base_damage, 2),
                     "added_damage": round(added_damage, 2),
                     "after_increased": round(damage_after_increased, 2),
@@ -250,6 +271,31 @@ class SpellDPSCalculator:
         except Exception as e:
             logger.error(f"Error calculating DPS for {spell.name}: {e}", exc_info=True)
             return {"total_dps": 0, "average_hit": 0, "casts_per_second": 0, "error": str(e)}
+
+    def _damage_by_type(
+        self, spell: SpellStats, char_mods: CharacterModifiers, base_damage: float
+    ) -> Dict[str, float]:
+        """Split the pre-multiplier hit into {damage type: amount}.
+
+        A base hit of unknown type is kept under "", which nothing resists.
+        """
+        out: Dict[str, float] = {}
+
+        def add(dtype: str, amount: float) -> None:
+            if amount:
+                out[dtype] = out.get(dtype, 0.0) + amount
+
+        if spell.base_damage_by_type:
+            for dtype, amount in spell.base_damage_by_type.items():
+                add(dtype.lower(), amount)
+        else:
+            add(spell.damage_types[0].lower() if spell.damage_types else "", base_damage)
+        for dtype in ("fire", "cold", "lightning", "chaos", "physical"):
+            add(dtype, getattr(char_mods, f"added_{dtype}") * spell.damage_effectiveness)
+        if char_mods.has_archmage:
+            before = base_damage + self._calculate_added_damage(spell, char_mods)
+            add("lightning", self._calculate_archmage_bonus(char_mods.maximum_mana, before))
+        return out
 
     def _calculate_added_damage(self, spell: SpellStats, char_mods: CharacterModifiers) -> float:
         """Calculate added damage with damage effectiveness applied.
@@ -284,10 +330,10 @@ class SpellDPSCalculator:
         return total_added * spell.damage_effectiveness
 
     def _calculate_archmage_bonus(self, max_mana: float, base_damage: float) -> float:
-        """Calculate bonus lightning damage from Archmage support.
+        """Calculate bonus lightning damage from Archmage.
 
-        Archmage adds lightning damage based on maximum mana. The bonus scales
-        at 4% of base damage per 100 maximum mana.
+        Non-channelling spells gain 4% of damage as extra lightning for each
+        full 100 maximum mana (1,100 and 1,199 mana both give 44%), as in PoB.
 
         Args:
             max_mana: Character's maximum mana pool
@@ -297,7 +343,7 @@ class SpellDPSCalculator:
             Additional lightning damage from Archmage, or 0.0 if no mana
 
         Formula:
-            Archmage Bonus = (Max Mana / 100) × 0.04 × Base Damage
+            Archmage Bonus = floor(Max Mana / 100) × 0.04 × Base Damage
 
         Examples:
             >>> calc = SpellDPSCalculator()
@@ -309,7 +355,7 @@ class SpellDPSCalculator:
         if max_mana <= 0:
             return 0.0
 
-        archmage_multiplier = (max_mana / 100.0) * 0.04  # 4% per 100 mana
+        archmage_multiplier = (max_mana // 100) * 0.04  # 4% per full 100 mana
         return base_damage * archmage_multiplier
 
     def _calculate_more_multiplier(self, more_multipliers: List[float]) -> float:
