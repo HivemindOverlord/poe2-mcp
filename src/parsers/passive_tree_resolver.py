@@ -20,7 +20,7 @@ import logging
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -297,6 +297,8 @@ class PassiveTreeResolver:
         self._nodes: Dict[int, dict] = {}
         self._adjacency: Dict[int, Set[int]] = {}
         self._node_regions: Dict[int, str] = {}  # Cached node -> region mapping
+        self._unlocks: Dict[int, Dict[str, Any]] = {}
+        self._image_only: Set[int] = set()
         self._loaded = False
         self._regions_loaded = False
 
@@ -330,12 +332,25 @@ class PassiveTreeResolver:
                         self._adjacency[conn] = set()
                     self._adjacency[conn].add(node_id)
 
+            self._load_allocation_rules()
             logger.info(f"Loaded {len(self._nodes)} passive nodes")
             self._loaded = True
 
         except Exception as e:
             logger.error(f"Failed to load PSG database: {e}")
             self._loaded = True
+
+    def _load_allocation_rules(self) -> None:
+        """Load which nodes need others first and which are only pictures
+        (written by scripts/extract_passive_tree_v2.py)."""
+        path = self.data_dir / "game" / "passive_tree" / "allocation_rules.json"
+        if not path.exists():
+            logger.warning(f"{path} not found: locked passive nodes will look reachable")
+            return
+        with open(path, "r", encoding="utf-8") as f:
+            rules = json.load(f)
+        self._unlocks = {int(k): v for k, v in rules["unlocks"].items()}
+        self._image_only = set(rules["image_only"])
 
     def _ensure_regions_loaded(self):
         """Load precomputed node region mappings if available."""
@@ -535,9 +550,116 @@ class PassiveTreeResolver:
                 nodes.append(node)
         return nodes
 
+    def _is_start(self, node_id: int) -> bool:
+        """True for class start and ascendancy start nodes."""
+        node = self._nodes.get(node_id) or {}
+        return node_id in self.CLASS_STARTS or bool(node.get("is_ascendancy_start"))
+
+    def missing_requirements(self, node_id: int, allocated: Set[int]) -> List[Dict[str, Any]]:
+        """Nodes that must be allocated before ``node_id`` can be, and are not.
+
+        From passiveskills.datc64 ConstraintNode: e.g. 197 Oracle nodes need
+        The Unseen Path. Each entry is {node_id, name}.
+        """
+        self._ensure_loaded()
+        needed = (self._unlocks.get(node_id) or {}).get("requires") or []
+        return [n for n in needed if n["node_id"] not in allocated]
+
+    def _can_step(self, current: int, neighbor: int, allocated: Set[int]) -> bool:
+        """Whether a path may go from ``current`` to the unallocated ``neighbor``.
+
+        Same rules as PoB2 src/Classes/PassiveSpec.lua BuildNodePathsToRootNodes
+        (commit 76a451c47): never through a class or ascendancy start, never into
+        another ascendancy, and only to nodes whose requirements are met. Mastery
+        icons are linked in the graph but are only pictures.
+        """
+        if neighbor in self._image_only or self._is_start(neighbor):
+            return False
+        here = (self._nodes.get(current) or {}).get("ascendancy") or ""
+        there = (self._nodes.get(neighbor) or {}).get("ascendancy") or ""
+        if here != there and (there or current not in allocated):
+            return False
+        return not self.missing_requirements(neighbor, allocated)
+
+    def _ascendancy_start(self, ascendancy: Optional[str]) -> Optional[int]:
+        """Start node of an ascendancy; swap-in ones (Abyssal Lich) share one."""
+        want = " ".join((ascendancy or "").split()).lower()
+        if not want:
+            return None
+        for node_id, data in self._nodes.items():
+            if data.get("is_ascendancy_start"):
+                node = self.resolve(node_id, ascendancy=ascendancy)
+                if node and node.ascendancy.lower() == want:
+                    return node_id
+        return None
+
+    def _split_allocation(
+        self, node_ids: Iterable[int], ascendancy: Optional[str] = None
+    ) -> Tuple[Set[int], List[int]]:
+        """Split allocated nodes into path roots and loose nodes.
+
+        A group of linked nodes is anchored when it holds or touches a class or
+        ascendancy start. Loose nodes belong to no anchored group: a jewel or
+        passive can allow that, but nothing else can be allocated from them.
+        A class start that is not in the list but anchors a separate group (a
+        jewel or passive can grant a second start) becomes a root as well, and so
+        does the start of ``ascendancy``: PoB leaves that one out of its lists.
+        """
+        allocated = {n for n in node_ids if n in self._adjacency}
+        groups: List[Set[int]] = []
+        seen: Set[int] = set()
+        for node_id in node_ids:
+            if node_id not in allocated or node_id in seen:
+                continue
+            group = {node_id}
+            queue = deque([node_id])
+            while queue:
+                for neighbor in self._adjacency[queue.popleft()]:
+                    if neighbor in allocated and neighbor not in group:
+                        group.add(neighbor)
+                        queue.append(neighbor)
+            seen |= group
+            groups.append(group)
+
+        roots: Set[int] = set()
+        loose: List[Set[int]] = []
+        for group in groups:
+            if any(self._is_start(n) for n in group):
+                roots |= group
+                continue
+            touched = {s for n in group for s in self._adjacency[n] if self._is_start(s)}
+            if touched:
+                roots |= group | touched
+            else:
+                loose.append(group)
+        if not roots and loose:
+            # No start anywhere (a partial list): treat the largest group as the build
+            loose.sort(key=len, reverse=True)
+            roots = set(allocated)
+            loose = loose[1:]
+        ascendancy_start = self._ascendancy_start(ascendancy)
+        if ascendancy_start is not None:
+            roots.add(ascendancy_start)
+        return roots, sorted(n for group in loose for n in group)
+
+    def _search(self, roots: Iterable[int], allocated: Set[int]) -> Iterator[Tuple[int, int]]:
+        """Breadth-first walk outward from ``roots``: yields (node, previous node)
+        nearest first."""
+        visited = set(roots)
+        queue = deque(sorted(visited))
+        while queue:
+            current = queue.popleft()
+            for neighbor in sorted(self._adjacency.get(current, ())):
+                if neighbor in visited or not self._can_step(current, neighbor, allocated):
+                    continue
+                visited.add(neighbor)
+                yield neighbor, current
+                queue.append(neighbor)
+
     def find_path(self, start: int, end: int) -> Optional[PathResult]:
         """
-        Find shortest path between two nodes using BFS.
+        Find the shortest legal path between two nodes, as if only ``start`` were
+        allocated. See ``find_path_from_build`` for a whole build.
 
         Args:
             start: Starting node ID
@@ -546,80 +668,97 @@ class PassiveTreeResolver:
         Returns:
             PathResult with path details, or None if no path exists
         """
+        return self.find_path_from_build([start], end)
+
+    def find_path_from_build(
+        self, node_ids: List[int], end: int, ascendancy: Optional[str] = None
+    ) -> Optional[PathResult]:
+        """
+        Find the shortest legal path from a build's allocated nodes to a node.
+
+        ``distance`` is the number of points to spend; ``path`` starts with the
+        allocated node it leaves from.
+
+        Args:
+            node_ids: Allocated node IDs
+            end: Target node ID
+            ascendancy: Optional character ascendancy (see ``resolve``)
+
+        Returns:
+            PathResult, or None if the node cannot be reached from this build
+        """
         self._ensure_loaded()
-
-        if start not in self._adjacency or end not in self._adjacency:
+        if end not in self._adjacency:
             return None
-
-        if start == end:
-            node = self.resolve(start)
+        allocated = set(node_ids)
+        if end in allocated:
             return PathResult(
-                start=start, end=end, path=[start], distance=0, nodes=[node] if node else []
+                start=end,
+                end=end,
+                path=[end],
+                distance=0,
+                nodes=self.resolve_many([end], ascendancy=ascendancy),
             )
-
-        visited = {start}
-        queue = deque([(start, [start])])
-
-        while queue:
-            current, path = queue.popleft()
-            for neighbor in self._adjacency.get(current, []):
-                if neighbor == end:
-                    full_path = path + [neighbor]
-                    return PathResult(
-                        start=start,
-                        end=end,
-                        path=full_path,
-                        distance=len(full_path) - 1,
-                        nodes=self.resolve_many(full_path),
-                    )
-                if neighbor not in visited:
-                    visited.add(neighbor)
-                    queue.append((neighbor, path + [neighbor]))
-
+        roots, _ = self._split_allocation(node_ids, ascendancy)
+        previous: Dict[int, int] = {}
+        for node_id, came_from in self._search(roots, allocated):
+            previous[node_id] = came_from
+            if node_id == end:
+                path = [end]
+                while path[-1] in previous:
+                    path.append(previous[path[-1]])
+                path.reverse()
+                return PathResult(
+                    start=path[0],
+                    end=end,
+                    path=path,
+                    distance=len(path) - 1,
+                    nodes=self.resolve_many(path, ascendancy=ascendancy),
+                )
         return None
 
     def find_nearest_notables(
-        self, from_nodes: List[int], limit: int = 5, exclude: Optional[Set[int]] = None
+        self,
+        from_nodes: List[int],
+        limit: int = 5,
+        exclude: Optional[Set[int]] = None,
+        ascendancy: Optional[str] = None,
     ) -> List[Tuple[ResolvedNode, int]]:
         """
-        Find nearest notable nodes from a set of nodes.
+        Find the nearest notable nodes a build can still allocate.
 
         Args:
-            from_nodes: List of node IDs to search from
+            from_nodes: List of allocated node IDs to search from
             limit: Maximum number of notables to return
-            exclude: Set of node IDs to exclude (e.g., already allocated)
+            exclude: Set of node IDs to exclude
+            ascendancy: Optional character ascendancy (see ``resolve``)
 
         Returns:
             List of (ResolvedNode, distance) tuples sorted by distance
         """
         self._ensure_loaded()
+        excluded = set(exclude or ()) | set(from_nodes)
+        roots, _ = self._split_allocation(from_nodes, ascendancy)
+        distance = {node_id: 0 for node_id in roots}
+        found: List[Tuple[ResolvedNode, int]] = []
+        for node_id, came_from in self._search(roots, set(from_nodes)):
+            distance[node_id] = distance[came_from] + 1
+            if node_id in excluded:
+                continue
+            node = self.resolve(node_id, ascendancy=ascendancy)
+            if node and node.is_notable:
+                found.append((node, distance[node_id]))
+                if len(found) >= limit:
+                    break
+        return found
 
-        if exclude is None:
-            exclude = set()
-        exclude = set(exclude) | set(from_nodes)
-
-        # BFS from all starting nodes simultaneously
-        visited = set(from_nodes)
-        queue = deque([(nid, 0) for nid in from_nodes if nid in self._adjacency])
-        found = []
-
-        while queue and len(found) < limit:
-            current, dist = queue.popleft()
-
-            for neighbor in self._adjacency.get(current, []):
-                if neighbor in visited:
-                    continue
-                visited.add(neighbor)
-
-                node = self.resolve(neighbor)
-                if node and node.is_notable and neighbor not in exclude:
-                    found.append((node, dist + 1))
-                    if len(found) >= limit:
-                        break
-
-                queue.append((neighbor, dist + 1))
-
-        return sorted(found, key=lambda x: x[1])
+    def find_by_name(self, name: str) -> List[ResolvedNode]:
+        """Notables and keystones on the tree with this name (case-insensitive).
+        Some names are shared by two nodes."""
+        want = " ".join(name.split()).lower()
+        candidates = self.get_all_keystones() + self.get_all_notables()
+        # Some names carry a trailing space in the game data ("Shuriken ")
+        return [n for n in candidates if n and " ".join(n.name.split()).lower() == want]
 
     def analyze_build(
         self,
@@ -665,12 +804,16 @@ class PassiveTreeResolver:
                 small_nodes.append(node)
 
         # Check connectivity (only among resolved nodes)
-        is_connected = self._check_connectivity(node_ids)
+        _, loose_ids = self._split_allocation(node_ids)
+        loose_nodes = self.resolve_many(loose_ids, ascendancy=ascendancy)
+        is_connected = not loose_ids
 
         # Find nearest unallocated notables
         nearest_notables = []
         if find_recommendations:
-            nearest_notables = self.find_nearest_notables(node_ids, limit=5, exclude=node_set)
+            nearest_notables = self.find_nearest_notables(
+                node_ids, limit=5, exclude=node_set, ascendancy=ascendancy
+            )
 
         # Determine likely class start
         all_resolved = keystones + notables + small_nodes + jewel_sockets
@@ -682,10 +825,13 @@ class PassiveTreeResolver:
         # Generate connectivity note
         connectivity_note = None
         if not is_connected:
-            if unresolved:
-                connectivity_note = f"Note: {len(unresolved)} nodes not in database (likely ascendancy/special nodes). Connectivity check only considers known nodes."
-            else:
-                connectivity_note = "Some allocated nodes appear disconnected. This may indicate a tree pathing issue."
+            names = ", ".join(n.name for n in loose_nodes[:10])
+            more = f" and {len(loose_nodes) - 10} more" if len(loose_nodes) > 10 else ""
+            connectivity_note = (
+                f"{len(loose_nodes)} allocated node(s) are not linked to the rest: {names}{more}. "
+                "That is legal if a jewel or passive lets you allocate them unconnected; "
+                "otherwise the node list is incomplete or the tree is invalid."
+            )
         elif unresolved:
             connectivity_note = f"Note: {len(unresolved)} nodes are ascendancy or special nodes not in the main tree database."
 
@@ -727,38 +873,6 @@ class PassiveTreeResolver:
             return None
         sharing = [c.title() for c, s in self.CLASS_TO_START_NODE.items() if s == starts[0]]
         return " or ".join(sorted(sharing))
-
-    def _check_connectivity(self, node_ids: List[int]) -> bool:
-        """
-        Check if resolved nodes in the list are connected.
-
-        Only checks connectivity among nodes that exist in our database.
-        Nodes missing from database (e.g., ascendancy nodes) are ignored.
-        """
-        if not node_ids:
-            return True
-
-        # Filter to only nodes we have in our adjacency graph
-        resolved_nodes = [nid for nid in node_ids if nid in self._adjacency]
-
-        if not resolved_nodes:
-            # No nodes in our database - can't determine connectivity
-            return True
-
-        node_set = set(resolved_nodes)
-        start = resolved_nodes[0]
-
-        visited = {start}
-        queue = deque([start])
-
-        while queue:
-            current = queue.popleft()
-            for neighbor in self._adjacency.get(current, []):
-                if neighbor in node_set and neighbor not in visited:
-                    visited.add(neighbor)
-                    queue.append(neighbor)
-
-        return visited == node_set
 
     def get_node_count(self) -> int:
         """Return total number of nodes in database."""
