@@ -10,6 +10,7 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 import zlib
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional
 
@@ -27,6 +28,14 @@ _MOD_TAG_RE = re.compile(r"^(?:\{[^}]*\})+")
 # "Item Level: 80" / "LevelReq: 65" style metadata (fallback path only)
 _METADATA_LINE_RE = re.compile(r"^[A-Za-z][A-Za-z ]*:\s")
 _ITEM_TRAILER_LINES = frozenset({"Corrupted", "Twice Corrupted", "Mirrored", "Sanctified"})
+
+# Trailer lines that decide what can still be done to an item -> output key.
+_ITEM_FLAGS = {
+    "Corrupted": "corrupted",
+    "Twice Corrupted": "corrupted",
+    "Mirrored": "mirrored",
+    "Sanctified": "sanctified",
+}
 
 _TreeNodeSets = Dict[str, Any]
 _tree_node_sets: Optional[_TreeNodeSets] = None
@@ -138,6 +147,51 @@ def _parse_pob_number(raw: Optional[str]) -> Any:
 
 def _ids_from_csv(raw: Optional[str]) -> List[int]:
     return [int(n) for n in (raw or "").split(",") if n.strip().isdigit()]
+
+
+@lru_cache(maxsize=1)
+def _equipment_base_names() -> FrozenSet[str]:
+    """Names of every base item a character can equip or socket."""
+    try:
+        from ..data.fresh_data_provider import get_fresh_data_provider
+        from ..data.item_search import EQUIPMENT_CLASSES
+    except ImportError:
+        from src.data.fresh_data_provider import get_fresh_data_provider
+        from src.data.item_search import EQUIPMENT_CLASSES
+    bases = get_fresh_data_provider().get_all_base_items().values()
+    return frozenset(b["name"] for b in bases if b.get("item_class") in EQUIPMENT_CLASSES)
+
+
+def _base_in_name(name: str) -> str:
+    """The base type inside a Normal or Magic item's one-line name, or "".
+
+    These have no separate base line: "Potent Ultimate Life Flask of the Medic"
+    is an Ultimate Life Flask. The longest base name found wins.
+    """
+    words = name.split()
+    bases = _equipment_base_names()
+    for size in range(len(words), 0, -1):
+        for start in range(len(words) - size + 1):
+            candidate = " ".join(words[start : start + size])
+            if candidate in bases:
+                return candidate
+    return ""
+
+
+def format_build_json(build_data: Dict[str, Any]) -> str:
+    """JSON with one line per item and skill group.
+
+    Full indentation nearly doubled the size of an import for a client that
+    pays for every character.
+    """
+    parts = []
+    for key, value in build_data.items():
+        if isinstance(value, list) and value and isinstance(value[0], dict):
+            body = "[\n" + ",\n".join("  " + json.dumps(v) for v in value) + "\n]"
+        else:
+            body = json.dumps(value)
+        parts.append(f"{json.dumps(key)}: {body}")
+    return "{\n" + ",\n".join(parts) + "\n}"
 
 
 class PoBImporter:
@@ -510,6 +564,8 @@ class PoBImporter:
                 base_type = candidate
         elif lines:
             name = lines[0]
+        if not base_type:
+            base_type = _base_in_name(name)
 
         return {
             "name": name,
@@ -519,7 +575,7 @@ class PoBImporter:
             "rarity": self._extract_rarity(text),
             "requirements": self._extract_requirements(text),
             "mods": self._extract_mods(text),
-            "full_text": text,
+            **{flag: True for line, flag in _ITEM_FLAGS.items() if line in lines},
         }
 
     def _extract_item_level(self, text: str) -> int:

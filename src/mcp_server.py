@@ -53,7 +53,7 @@ try:
 
     # Fresh data provider - Single Source of Truth
     from .data.fresh_data_provider import get_fresh_data_provider
-    from .data.item_search import format_search_results
+    from .data.item_search import EQUIPMENT_CLASSES, format_search_results
     from .data.item_search import search_items as search_canonical_items
     from .data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from .data.skill_damage import (
@@ -80,7 +80,7 @@ try:
     # Passive tree resolver for poe.ninja node ID resolution
     from .parsers.passive_tree_resolver import PassiveTreeResolver
     from .pob.exporter import PoBExporter
-    from .pob.importer import PoBImporter
+    from .pob.importer import PoBImporter, format_build_json
     from .utils.tool_arguments import add_minimums, normalize_arguments
 except ImportError:
     # Fallback for direct execution
@@ -115,7 +115,7 @@ except ImportError:
 
     # Fresh data provider - Single Source of Truth
     from src.data.fresh_data_provider import get_fresh_data_provider
-    from src.data.item_search import format_search_results
+    from src.data.item_search import EQUIPMENT_CLASSES, format_search_results
     from src.data.item_search import search_items as search_canonical_items
     from src.data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from src.data.skill_damage import (
@@ -142,7 +142,7 @@ except ImportError:
     # Passive tree resolver for poe.ninja node ID resolution
     from src.parsers.passive_tree_resolver import PassiveTreeResolver
     from src.pob.exporter import PoBExporter
-    from src.pob.importer import PoBImporter
+    from src.pob.importer import PoBImporter, format_build_json
     from src.utils.tool_arguments import add_minimums, normalize_arguments
 
 # Setup logging to both file and stderr (for Claude Desktop logs)
@@ -257,20 +257,6 @@ def _parse_resistances(raw: Any) -> Dict[str, float]:
             except (TypeError, ValueError):
                 continue
     return out
-
-
-# Item classes a character can equip or socket: what list_all_base_items shows
-# when it is called without a filter.
-EQUIPMENT_CLASSES = frozenset(
-    """Amulet|Belt|Body Armour|Boots|Bow|Buckler|Claw|CrestShield|Crossbow|Dagger|Flail|Focus
-    |Gloves|Helmet|Jewel|LifeFlask|ManaFlask|One Hand Axe|One Hand Mace|One Hand Sword|Quiver
-    |Ring|Sceptre|Spear|Staff|Talisman|Targe|TowerShield|TrapTool|Two Hand Axe|Two Hand Mace
-    |Two Hand Sword|UtilityFlask|Wand|Warstaff""".replace(
-        "\n    ", ""
-    ).split(
-        "|"
-    )
-)
 
 
 class PoE2BuildOptimizerMCP:
@@ -2617,7 +2603,7 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"{header}\n\n{json.dumps(build_data, indent=2)}",
+                    text=f"{header}\n\n{format_build_json(build_data)}",
                 )
             ]
 
