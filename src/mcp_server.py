@@ -198,28 +198,32 @@ try:
     from .affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from .affix_limits import check_affix_counts as _check_affix_counts
     from .affix_limits import get_affix_limits as _get_affix_limits
-    from .mod_data import available_spawn_tags as _available_spawn_tags
+    from .item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from .item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
+    from .item_mod_rules import get_item_mod_rules as _get_item_mod_rules
+    from .item_mod_rules import load_mods as _load_mods
+    from .item_mod_rules import split_numbers as _split_numbers
     from .mod_data import canonical_mods_path as _canonical_mods_path
     from .mod_data import find_mods_file as _find_mods_file
     from .mod_data import iter_resolved_stats as _iter_resolved_stats
     from .mod_data import legacy_mods_path as _legacy_mods_path
-    from .mod_data import load_spawn_tags as _load_spawn_tags
     from .mod_data import load_stat_lookup as _load_stat_lookup
     from .mod_data import mod_value_range as _mod_value_range
-    from .mod_data import normalize_item_class as _normalize_item_class
 except ImportError:
     from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from src.affix_limits import check_affix_counts as _check_affix_counts
     from src.affix_limits import get_affix_limits as _get_affix_limits
-    from src.mod_data import available_spawn_tags as _available_spawn_tags
+    from src.item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from src.item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
+    from src.item_mod_rules import get_item_mod_rules as _get_item_mod_rules
+    from src.item_mod_rules import load_mods as _load_mods
+    from src.item_mod_rules import split_numbers as _split_numbers
     from src.mod_data import canonical_mods_path as _canonical_mods_path
     from src.mod_data import find_mods_file as _find_mods_file
     from src.mod_data import iter_resolved_stats as _iter_resolved_stats
     from src.mod_data import legacy_mods_path as _legacy_mods_path
-    from src.mod_data import load_spawn_tags as _load_spawn_tags
     from src.mod_data import load_stat_lookup as _load_stat_lookup
     from src.mod_data import mod_value_range as _mod_value_range
-    from src.mod_data import normalize_item_class as _normalize_item_class
 
 # Opt-in error reporting (`report_error` tool). Helper module keeps the capture
 # buffer + report/link builders unit-testable without full server init.
@@ -1939,13 +1943,17 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="search_mods_by_stat",
-                    description="Search for mods that grant a specific stat effect. Returns all mods matching the stat keyword.",
+                    description="Search for mods by the words on the item or by stat. Paste a line such as '+38% to Cold Resistance' to find the mod and the tier it rolled; add item_class to keep only mods that roll on that item.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "stat_keyword": {
                                 "type": "string",
-                                "description": "Stat keyword to search for (e.g., 'fire resistance', 'increased life', 'physical damage')",
+                                "description": "Line from an item ('+38% to Cold Resistance') or keywords ('fire resistance', 'physical damage')",
+                            },
+                            "item_class": {
+                                "type": "string",
+                                "description": "Optional: only mods that roll on this base or class (e.g. 'Vile Robe', 'Boots')",
                             },
                             "generation_type": {
                                 "type": "string",
@@ -1978,7 +1986,7 @@ class PoE2BuildOptimizerMCP:
                 # TIER 2 MOD VALIDATION TOOLS
                 types.Tool(
                     name="validate_item_mods",
-                    description="Validate if a set of mods can legally exist on an item. Checks for mod family conflicts (can't have 2 tiers of same mod), prefix/suffix limits for the item's rarity (magic 1/1, rare 3/3, normal none; from rarity.datc64), and generation type rules.",
+                    description="Validate if a set of mods can legally exist on an item. Checks that each mod can roll on the base (pass base_type), mod family conflicts (mods of one family exclude each other), and prefix/suffix limits for the item's rarity (magic 1/1, rare 3/3, normal none; from rarity.datc64).",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1986,6 +1994,14 @@ class PoE2BuildOptimizerMCP:
                                 "type": "array",
                                 "items": {"type": "string"},
                                 "description": "List of mod IDs to validate (e.g., ['Strength1', 'FireResist3', 'AddedLightningDamage5'])",
+                            },
+                            "base_type": {
+                                "type": "string",
+                                "description": (
+                                    "The item: a base ('Vile Robe') or a class ('Boots', "
+                                    "'Two Hand Sword'). Without it the tool cannot tell "
+                                    "whether the mods roll on the item at all."
+                                ),
                             },
                             "item_level": {
                                 "type": "integer",
@@ -2008,7 +2024,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="get_available_mods",
-                    description="Get all mods that could roll on an item type. Filter by generation type (PREFIX/SUFFIX), item base class (e.g. Wand, Ring, Body Armour), and level requirements.",
+                    description="Get all mods that could roll on an item. Filter by generation type (PREFIX/SUFFIX), item (a base such as 'Vile Robe' or a class such as Wand, Ring, Body Armour), and level requirements.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -2020,11 +2036,10 @@ class PoE2BuildOptimizerMCP:
                             "item_class": {
                                 "type": "string",
                                 "description": (
-                                    "Optional: item base class / slot to filter by "
-                                    "(e.g. 'Wand', 'Sceptre', 'Ring', 'Amulet', "
-                                    "'Belt', 'Helmet', 'Gloves', 'Boots', "
-                                    "'Body Armour', 'Shield', 'Quiver', 'Focus'). "
-                                    "Matches the mod's SpawnTags. Omit for all item types."
+                                    "Optional: the item. A base ('Vile Robe') is most "
+                                    "exact; a class ('Ring', 'Boots', 'Two Hand Sword', "
+                                    "'Jewel', 'Charm') lists what any base in it can roll. "
+                                    "Omit for all item types."
                                 ),
                             },
                             "max_level": {
@@ -9044,8 +9059,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Search for mod by ID (case-insensitive)
             found = None
@@ -9078,7 +9092,22 @@ Could not extract account and character from URL.
             response += f"**Generation Type:** {found.get('generation_type_name', 'Unknown')}\n"
             response += f"**Level Requirement:** {found.get('level_requirement', 0)}\n"
             if "domain" in found:
-                response += f"**Domain:** {found.get('domain', 0)}\n"
+                domain = found.get("domain", 0)
+                domain_name = _DOMAIN_NAMES.get(domain)
+                response += f"**Domain:** {domain}{f' ({domain_name})' if domain_name else ''}\n"
+            rules = _get_item_mod_rules(DATA_DIR)
+            if rules.describe(found["mod_id"]):
+                response += f"**Text:** {rules.describe(found['mod_id'])}\n"
+            if found["mod_id"] in rules.families:
+                families = ", ".join(rules.families[found["mod_id"]])
+                response += f"**Family:** {families} (one mod per family on an item)\n"
+            spawn_weights = rules.spawn_weights.get(found["mod_id"], [])
+            if found.get("generation_type_name") in ("PREFIX", "SUFFIX", "CORRUPTED"):
+                if rules.is_random_roll(found["mod_id"]):
+                    tags = ", ".join(tag for tag, weight in spawn_weights if weight)
+                    response += f"**Rolls on item tags:** {tags}\n"
+                elif spawn_weights:
+                    response += "**Rolls on:** nothing at random; only crafting adds it\n"
             response += "\n"
 
             # Show stats — inline-stat_id-aware (#118). Falls back to
@@ -9137,8 +9166,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Stat lookup is a no-op fallback for modern inline-stat_id dumps,
             # but keeps filter_stat working against older extractions too.
@@ -9247,6 +9275,13 @@ Could not extract account and character from URL.
             stat_keyword = stat_keyword.strip().lower()
             generation_type = args.get("generation_type")
             limit = args.get("limit", 50)
+            rules = _get_item_mod_rules(DATA_DIR)
+            query = _split_numbers(stat_keyword)
+            item = None
+            if args.get("item_class"):
+                item = rules.find_item(args["item_class"])
+                if item is None:
+                    return [self._unknown_item_error(args["item_class"], rules)]
 
             if not stat_keyword:
                 return [
@@ -9275,8 +9310,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_source, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_source)
 
             # Build stat_key -> stat_id lookup from data/game/stats/ when available.
             # This is what lets us search by stat description rather than just mod_id.
@@ -9299,6 +9333,7 @@ Could not extract account and character from URL.
                 return all(t in lc for t in tokens)
 
             matching_mods = []
+            text_ranks: Dict[str, int] = {}
             for mod in mods_data.get("mods", []):
                 # Apply generation type filter first (cheap)
                 if generation_type and mod.get("generation_type_name") != generation_type:
@@ -9306,6 +9341,16 @@ Could not extract account and character from URL.
 
                 mod_id = mod.get("mod_id", "")
                 display_name = mod.get("display_name", "")
+
+                if item is not None and not rules.can_roll(mod, item):
+                    continue
+
+                # Surface 0: the text an item shows
+                rank = rules.text_rank(mod_id, query)
+                if rank is not None:
+                    text_ranks[mod_id] = rank
+                    matching_mods.append(mod)
+                    continue
 
                 # Surface 1: mod_id
                 if matches(mod_id):
@@ -9323,8 +9368,15 @@ Could not extract account and character from URL.
                         matching_mods.append(mod)
                         continue
 
-            # Sort by level requirement
-            matching_mods.sort(key=lambda m: m.get("level_requirement", 0))
+            # Best text match first, mods a player can roll before the rest, then level
+            matching_mods.sort(
+                key=lambda m: (
+                    text_ranks.get(m["mod_id"], 3),
+                    not rules.is_random_roll(m["mod_id"]),
+                    m.get("domain") not in _DOMAIN_NAMES,
+                    m.get("level_requirement", 0),
+                )
+            )
 
             total_found = len(matching_mods)
             matching_mods = matching_mods[:limit]
@@ -9341,6 +9393,8 @@ Could not extract account and character from URL.
 
             if generation_type:
                 response += f"**Filter:** {generation_type}\n"
+            if item is not None:
+                response += f"**Item:** {item.label} (only mods that roll on it)\n"
 
             response += f"\n## Results\n\n"
 
@@ -9356,6 +9410,10 @@ Could not extract account and character from URL.
                     if mod.get("display_name"):
                         response += f" — *{mod['display_name']}*"
                     response += "\n"
+                    if rules.describe(mod["mod_id"]):
+                        response += f"- Text: {rules.describe(mod['mod_id'])}\n"
+                    if text_ranks.get(mod["mod_id"]) == 0 and query.numbers:
+                        response += "- The rolled value fits this tier\n"
                     response += f"- Type: {mod.get('generation_type_name', 'Unknown')}\n"
                     response += f"- Level: {mod.get('level_requirement', 0)}\n"
                     # Surface stat IDs — inline first, stat_lookup fallback (#118)
@@ -9394,8 +9452,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Find all mods matching the base name
             tier_mods = []
@@ -9443,6 +9500,9 @@ Could not extract account and character from URL.
                     response += f" — *{mod['display_name']}*"
                 response += "\n"
                 response += f"- Level Requirement: {mod.get('level_requirement', 0)}\n"
+                text = _get_item_mod_rules(DATA_DIR).describe(mod["mod_id"])
+                if text:
+                    response += f"- Text: {text}\n"
                 # Value range from canonical inline schema (#118)
                 rng = _mod_value_range(mod)
                 if rng is not None:
@@ -9471,6 +9531,11 @@ Could not extract account and character from URL.
         try:
             mod_ids = args.get("mod_ids", [])
             item_level = args.get("item_level", 83)
+            rules = _get_item_mod_rules(DATA_DIR)
+            base_type = str(args.get("base_type") or args.get("item_class") or "").strip()
+            item = rules.find_item(base_type) if base_type else None
+            if base_type and rules.available and item is None:
+                return [self._unknown_item_error(base_type, rules)]
 
             if not mod_ids:
                 return [types.TextContent(type="text", text="Error: mod_ids list is required")]
@@ -9491,8 +9556,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Create a lookup dictionary
             mods_by_id = {m["mod_id"]: m for m in mods_data.get("mods", [])}
@@ -9515,23 +9579,33 @@ Could not extract account and character from URL.
                 # Still continue validation with found mods
                 pass
 
-            # Check mod family conflicts (can't have 2 tiers of same mod family)
-            families_seen = {}
-            for mod in found_mods:
-                mod_id = mod.get("mod_id", "")
-                # Extract family by removing trailing digits
-                family = mod_id.rstrip("0123456789")
-                if not family:
-                    family = mod_id
+            # The game's own families: different ids can share one
+            for conflict_mod, mod_id, family in rules.family_conflicts(
+                m["mod_id"] for m in found_mods
+            ):
+                conflicts.append((conflict_mod, mod_id))
+                errors.append(
+                    f"Mod family conflict: {conflict_mod} and {mod_id} are both from '{family}' family"
+                )
 
-                if family in families_seen:
-                    conflict_mod = families_seen[family]
-                    conflicts.append((conflict_mod, mod_id))
-                    errors.append(
-                        f"Mod family conflict: {conflict_mod} and {mod_id} are both from '{family}' family"
+            if item is not None:
+                errors.extend(rules.item_errors(found_mods, item))
+            elif rules.available:
+                warnings.append(
+                    "No base_type given, so whether these mods roll on the item was not checked"
+                )
+            else:
+                warnings.append("Item rules are missing from this data release; base not checked")
+            for mod in found_mods:
+                if (
+                    mod.get("generation_type_name") in ("PREFIX", "SUFFIX")
+                    and mod["mod_id"] in rules.spawn_weights
+                    and not rules.is_random_roll(mod["mod_id"])
+                ):
+                    warnings.append(
+                        f"{mod['mod_id']} never rolls at random; only crafting adds it, and the "
+                        "items it can be crafted on are not checked"
                     )
-                else:
-                    families_seen[family] = mod_id
 
             # Check prefix/suffix counts
             prefix_count = sum(1 for m in found_mods if m.get("generation_type_name") == "PREFIX")
@@ -9567,7 +9641,10 @@ Could not extract account and character from URL.
             response = "# Mod Validation Result\n\n"
             response += f"**Valid:** {'YES' if is_valid else 'NO'}\n"
             response += f"**Item Level:** {item_level}\n"
-            response += f"**Rarity:** {limits.rarity.capitalize()}\n\n"
+            response += f"**Rarity:** {limits.rarity.capitalize()}\n"
+            if item is not None:
+                response += f"**Item:** {item.label} (rules: {_MOD_RULES_SOURCE})\n"
+            response += "\n"
 
             response += "## Mod Counts\n"
             response += f"- Prefixes: {prefix_count}/{limits.max_prefixes}\n"
@@ -9600,7 +9677,8 @@ Could not extract account and character from URL.
             if found_mods:
                 response += "## Validated Mods\n"
                 for mod in found_mods:
-                    response += f"- {mod.get('mod_id')}: {mod.get('generation_type_name')} (Level {mod.get('level_requirement', 0)})\n"
+                    text = rules.describe(mod["mod_id"])
+                    response += f"- {mod.get('mod_id')}: {mod.get('generation_type_name')} (Level {mod.get('level_requirement', 0)}){f' {text}' if text else ''}\n"
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9608,12 +9686,23 @@ Could not extract account and character from URL.
             logger.error(f"Error validating item mods: {e}")
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
 
+    @staticmethod
+    def _unknown_item_error(name: str, rules) -> types.TextContent:
+        """The reply when an item name matches no base, class or tag."""
+        return types.TextContent(
+            type="text",
+            text=(
+                f"Error: unknown item_class '{name}'. Use a base item name (see "
+                "list_all_base_items) or one of: " + ", ".join(rules.item_classes())
+            ),
+        )
+
     async def _handle_get_available_mods(self, args: dict) -> List[types.TextContent]:
         """Get all mods that could roll on an item by generation type.
 
-        Optional `item_class` (e.g. "Wand", "ring", "body_armour") filters to
-        mods whose SpawnTags include that slot — the Bug 3 fix. Backed by
-        data/game/mods/spawn_tags.json (membership-based eligibility).
+        Optional `item_class` (a base such as "Vile Robe", or a class such as
+        "Wand") keeps mods the item can roll, by its full tag set and the game's
+        first-matching-tag rule (src/item_mod_rules.py).
         """
         try:
             generation_type = args.get("generation_type", "").upper()
@@ -9636,67 +9725,23 @@ Could not extract account and character from URL.
                 except ValueError as e:
                     return [types.TextContent(type="text", text=f"Error: {e}")]
 
-            # Resolve the optional item-class filter against the SpawnTags map.
-            spawn_tags = {}
-            item_class = ""
+            rules = _get_item_mod_rules(DATA_DIR)
+            item = None
             if item_class_raw:
-                spawn_tags = _load_spawn_tags(DATA_DIR)
-                if not spawn_tags:
+                if not rules.available:
                     return [
                         types.TextContent(
                             type="text",
                             text=(
                                 "Error: item_class filtering needs data/game/mods/"
-                                "spawn_tags.json, which is absent. Update to a data "
-                                "release that includes it (or run "
-                                "scripts/extract_mod_spawn_tags.py)."
+                                "mod_rules.json and spawn_tags.json. Update to a data "
+                                "release that includes them."
                             ),
                         )
                     ]
-                item_class = _normalize_item_class(item_class_raw)
-                valid = set(_available_spawn_tags(DATA_DIR))
-                if item_class not in valid:
-                    # Suggest the equipment-relevant tags rather than the full set.
-                    equip = [
-                        t
-                        for t in sorted(valid)
-                        if any(
-                            k in t
-                            for k in (
-                                "wand",
-                                "sceptre",
-                                "staff",
-                                "bow",
-                                "mace",
-                                "axe",
-                                "sword",
-                                "dagger",
-                                "claw",
-                                "spear",
-                                "flail",
-                                "crossbow",
-                                "quiver",
-                                "focus",
-                                "shield",
-                                "ring",
-                                "amulet",
-                                "belt",
-                                "helmet",
-                                "glove",
-                                "boot",
-                                "armour",
-                            )
-                        )
-                    ]
-                    return [
-                        types.TextContent(
-                            type="text",
-                            text=(
-                                f"Error: unknown item_class '{item_class_raw}'. "
-                                f"Try one of these spawn tags:\n" + ", ".join(equip)
-                            ),
-                        )
-                    ]
+                item = rules.find_item(item_class_raw)
+                if item is None:
+                    return [self._unknown_item_error(item_class_raw, rules)]
 
             # Load mods from JSON file
             mods_file = _find_mods_file(DATA_DIR)
@@ -9708,8 +9753,7 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            with open(mods_file, "r", encoding="utf-8") as f:
-                mods_data = json.load(f)
+            mods_data = _load_mods(mods_file)
 
             # Filter mods
             available_mods = []
@@ -9718,10 +9762,8 @@ Could not extract account and character from URL.
                     continue
                 if mod.get("level_requirement", 0) > max_level:
                     continue
-                if item_class:
-                    tags = spawn_tags.get(mod.get("mod_id", ""))
-                    if not tags or item_class not in tags:
-                        continue
+                if item is not None and not rules.can_roll(mod, item):
+                    continue
                 available_mods.append(mod)
 
             # Sort by level requirement
@@ -9731,9 +9773,7 @@ Could not extract account and character from URL.
             families = {}
             for mod in available_mods:
                 mod_id = mod.get("mod_id", "")
-                family = mod_id.rstrip("0123456789")
-                if not family:
-                    family = mod_id
+                family = mod_id.rstrip("0123456789_") or mod_id
 
                 if family not in families:
                     families[family] = []
@@ -9744,8 +9784,8 @@ Could not extract account and character from URL.
 
             # Format response
             response = f"# Available {generation_type} Mods\n\n"
-            if item_class:
-                response += f"**Item class filter:** `{item_class}` (SpawnTags membership)\n"
+            if item is not None:
+                response += f"**Item class filter:** {item.label} (rules: {_MOD_RULES_SOURCE})\n"
             response += f"**Total families:** {len(families)}\n"
             response += f"**Total mods:** {len(available_mods)}\n"
             response += f"**Max level filter:** {max_level}\n"
@@ -9765,12 +9805,8 @@ Could not extract account and character from URL.
                         f"{generation_type.lower()} mods.*\n"
                     )
             response += "\n"
-            if item_class and not available_mods:
-                response += (
-                    f"*No {generation_type} mods roll on `{item_class}`. "
-                    "Check the tag spelling, or this slot may only take "
-                    "implicits/uniques for this stat.*\n"
-                )
+            if item is not None and not available_mods:
+                response += f"*No {generation_type} mods roll on {item.label}.*\n"
 
             response += "## Mod Families\n\n"
 
@@ -9779,7 +9815,11 @@ Could not extract account and character from URL.
                 response += f"### {family}\n"
                 response += f"- Tiers: {len(mods)}\n"
                 response += f"- Level range: {mods[0].get('level_requirement', 0)} - {highest_tier.get('level_requirement', 0)}\n"
-                response += f"- Best tier: {highest_tier.get('mod_id')}\n\n"
+                response += f"- Best tier: {highest_tier.get('mod_id')}\n"
+                text = rules.describe(highest_tier["mod_id"])
+                if text:
+                    response += f"- Text: {text}\n"
+                response += f"- Excludes: other {', '.join(rules.mod_families(highest_tier['mod_id']))} mods\n\n"
 
             if len(families) > limit:
                 response += f"\n*Showing {limit} of {len(families)} families. Increase limit to see more.*\n"
