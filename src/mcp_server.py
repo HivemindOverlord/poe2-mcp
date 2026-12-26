@@ -90,6 +90,8 @@ try:
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
+    from .utils.list_filters import damage_elements, has_any_tag, words_match
+    from .utils.option_names import add_note, rename_options, unused_options
     from .utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -164,6 +166,8 @@ except ImportError:
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
+    from src.utils.list_filters import damage_elements, has_any_tag, words_match
+    from src.utils.option_names import add_note, rename_options, unused_options
     from src.utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -356,6 +360,7 @@ class PoE2BuildOptimizerMCP:
         # the `report_error` tool. Stores arg keys only — never arg values.
         self._error_recorder = ErrorRecorder()
         self._name_matcher = self._create_name_matcher()
+        self._tool_options: Dict[str, Dict[str, Any]] = {}
 
         self._register_tools()
         self._register_resources()
@@ -536,6 +541,9 @@ class PoE2BuildOptimizerMCP:
         Capture must never break a tool call, so it is fully guarded.
         """
         typed = normalize_arguments(arguments or {})
+        options = await self._options_of(name)
+        if options is not None:
+            typed = rename_options(name, typed, options)
         arguments = self._name_matcher.correct(name, typed)
         result = await self._dispatch_tool(name, arguments)
         # Shorten the page rather than the text: the tool then states the right
@@ -550,6 +558,8 @@ class PoE2BuildOptimizerMCP:
         if len(result) == 1 and isinstance(result[0], types.TextContent):
             text = result[0].text
             hinted = self._name_matcher.add_suggestions(name, arguments, text)
+            if options is not None:
+                hinted = add_note(hinted, unused_options(name, arguments, options))
             if hinted != text:
                 result = [types.TextContent(type="text", text=hinted)]
         if name != "report_error":  # don't let the reporter observe itself
@@ -558,6 +568,13 @@ class PoE2BuildOptimizerMCP:
             except Exception:  # pragma: no cover - defensive
                 pass
         return result
+
+    async def _options_of(self, tool: str) -> Optional[Dict[str, Any]]:
+        """The options ``tool`` declares; None for a tool that is not offered."""
+        if not self._tool_options:
+            handler = self.server.request_handlers[types.ListToolsRequest]
+            await handler(types.ListToolsRequest(method="tools/list"))
+        return self._tool_options.get(tool)
 
     def _passive_names(self) -> List[str]:
         resolver = self.passive_tree_resolver
@@ -900,7 +917,7 @@ class PoE2BuildOptimizerMCP:
                             "filter_tags": {
                                 "type": "array",
                                 "items": {"type": "string"},
-                                "description": "Filter by tags",
+                                "description": "Show gems with any of these tags, e.g. ['aoe', 'fire']",
                             },
                             "max_spirit": {"type": "integer", "description": "Maximum spirit cost"},
                             "sort_by": {
@@ -933,7 +950,11 @@ class PoE2BuildOptimizerMCP:
                                 "type": "string",
                                 "enum": ["fire", "cold", "lightning", "physical", "chaos"],
                             },
-                            "filter_tags": {"type": "array", "items": {"type": "string"}},
+                            "filter_tags": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": "Show skills with any of these tags, e.g. ['aoe']",
+                            },
                             "min_damage": {"type": "number"},
                             "sort_by": {
                                 "type": "string",
@@ -2261,7 +2282,9 @@ class PoE2BuildOptimizerMCP:
                     },
                 ),
             ]
-            return add_minimums(tools)
+            add_minimums(tools)
+            self._tool_options = {t.name: t.inputSchema.get("properties", {}) for t in tools}
+            return tools
 
         @self.server.call_tool()
         async def handle_call_tool(name: str, arguments: dict) -> List[types.TextContent]:
@@ -5147,6 +5170,16 @@ Consider:
 
             # ---- Build character modifiers ----
             added = args.get("added_damage") or {}
+            for option in ("added_damage", "enemy"):
+                for key, value in (args.get(option) or {}).items():
+                    if not isinstance(value, (int, float)):
+                        return [
+                            types.TextContent(
+                                type="text",
+                                text=f"Error: {option}.{key} must be one number, not {value!r}. "
+                                "For a damage range, give its average.",
+                            )
+                        ]
             char_mods = CharacterModifiers(
                 increased_spell_damage=float(args.get("increased_spell_damage", 0)),
                 increased_cast_speed=float(args.get("increased_cast_speed", 0)),
@@ -6941,8 +6974,7 @@ Consider:
 
                 # Apply filters
                 if filter_tags:
-                    support_tags = [t.lower() for t in (support_data.get("tags") or [])]
-                    if not any(ft.lower() in support_tags for ft in filter_tags):
+                    if not has_any_tag(support_data.get("tags") or [], filter_tags):
                         continue
 
                 if min_spirit is not None and spirit_cost < min_spirit:
@@ -7121,18 +7153,8 @@ Consider:
                     skill_types = ge.get("skill_types") or []
 
                     if filter_tags:
-                        if not any(
-                            tag.lower() in [st.lower() for st in skill_types] for tag in filter_tags
-                        ):
+                        if not has_any_tag(skill_types, filter_tags):
                             continue
-
-                    element = "Physical"
-                    for st in skill_types:
-                        if st in ["Fire", "Cold", "Lightning", "Chaos"]:
-                            element = st
-                            break
-                    if filter_element and element.lower() != filter_element.lower():
-                        continue
 
                     levels = ge.get("levels") or {}
                     # Level 20, else the highest level below it (granted skills
@@ -7158,6 +7180,11 @@ Consider:
                     avg_hit = dmg.average_hit if dmg else 0.0
                     dot_dps = dmg.total_dot_per_second if dmg else 0.0
                     base_dps = (avg_hit / cast_time if cast_time else 0.0) + dot_dps
+
+                    elements = damage_elements(skill_types, dmg.damage_types if dmg else [])
+                    if filter_element and filter_element.title() not in elements:
+                        continue
+                    element = "/".join(elements) or "no damage type"
 
                     if min_damage is not None and avg_hit < min_damage:
                         continue
@@ -7226,9 +7253,7 @@ Consider:
                     skill_types = skill_data.get("skillTypes", [])
 
                     if filter_tags:
-                        if not any(
-                            tag.lower() in [st.lower() for st in skill_types] for tag in filter_tags
-                        ):
+                        if not has_any_tag(skill_types, filter_tags):
                             continue
 
                     levels = skill_data.get("levels", {})
@@ -8291,7 +8316,7 @@ Could not extract account and character from URL.
                 keystones = [
                     k
                     for k in keystones
-                    if k and any(filter_stat in stat.lower() for stat in k.stats)
+                    if k and any(words_match(filter_stat, stat) for stat in k.stats)
                 ]
 
             # Sort
@@ -8443,6 +8468,7 @@ Could not extract account and character from URL.
         """List unique items with slot/base/name/league/drop_tier filters."""
         try:
             from src.data.fresh_data_provider import get_fresh_data_provider
+            from src.data.item_search import base_classes_by_name, resolve_unique_slot
 
             provider = get_fresh_data_provider()
             uniques = provider.get_all_uniques()
@@ -8458,7 +8484,13 @@ Could not extract account and character from URL.
                     )
                 ]
 
-            slot = (args.get("slot") or "").strip().lower()
+            slots, weapon_class = set(), ""
+            if (args.get("slot") or "").strip():
+                try:
+                    slots, weapon_class = resolve_unique_slot(args["slot"], uniques)
+                except ValueError as e:
+                    return [types.TextContent(type="text", text=f"Error: {e}")]
+            classes = base_classes_by_name(provider.get_all_base_items()) if weapon_class else {}
             base = (args.get("base") or "").strip().lower()
             name_f = (args.get("name") or "").strip().lower()
             league_f = (args.get("league") or "").strip().lower()
@@ -8469,7 +8501,9 @@ Could not extract account and character from URL.
             offset = int(args.get("offset", 0))
 
             def keep(u: dict) -> bool:
-                if slot and (u.get("slot") or "").lower() != slot:
+                if slots and (u.get("slot") or "").lower() not in slots:
+                    return False
+                if weapon_class and classes.get((u.get("base") or "").lower()) != weapon_class:
                     return False
                 if base and base not in (u.get("base") or "").lower():
                     return False
@@ -8486,7 +8520,13 @@ Could not extract account and character from URL.
             filtered = [u for u in uniques if keep(u)]
 
             if sort_by == "base":
-                filtered.sort(key=lambda u: ((u.get("base") or "").lower(), u["name"].lower()))
+                filtered.sort(
+                    key=lambda u: (
+                        not u.get("base"),
+                        (u.get("base") or "").lower(),
+                        u["name"].lower(),
+                    )
+                )
             elif sort_by == "slot":
                 filtered.sort(key=lambda u: ((u.get("slot") or "").lower(), u["name"].lower()))
             elif sort_by == "rarity":
@@ -8509,6 +8549,9 @@ Could not extract account and character from URL.
                 lines.append(f"_Showing {len(page)} (offset {offset}, limit {limit})._")
             if page and offset + len(page) < total:
                 lines.append(f"_Use offset={offset + len(page)} for more results._")
+            if league_f and not total:
+                leagues = sorted({u["league"] for u in uniques if u.get("league")})
+                lines.append(f"_Leagues in the data: {', '.join(leagues)}._")
             lines.append("")
             for u in page:
                 tier = u.get("rarity", {}).get("drop_tier", "unknown")
@@ -8715,7 +8758,7 @@ Could not extract account and character from URL.
                 notables = [
                     n
                     for n in notables
-                    if n and any(filter_stat in stat.lower() for stat in n.search_stats)
+                    if n and any(words_match(filter_stat, stat) for stat in n.search_stats)
                 ]
 
             # Sort
@@ -9233,8 +9276,10 @@ Could not extract account and character from URL.
             # but keeps filter_stat working against older extractions too.
             stat_lookup = _load_stat_lookup(DATA_DIR) if filter_stat else None
 
-            # Filter mods. filter_stat matches the mod_id OR any resolved
-            # stat_id — previously it only checked mod_id, so a stat-id query
+            describe = _get_item_mod_rules(DATA_DIR).describe
+
+            # Filter mods. filter_stat matches the mod_id, the item text OR any
+            # resolved stat_id — previously it only checked mod_id, so a stat-id query
             # like "convert_to_fire" returned 0 results even though the mods
             # exist (field bug, 2026-06-16). Now it agrees with
             # find_stat_sources, which keys on stat_id.
@@ -9243,14 +9288,11 @@ Could not extract account and character from URL.
                 if generation_type and mod.get("generation_type_name") != generation_type:
                     continue
                 if filter_stat:
-                    if filter_stat in mod.get("mod_id", "").lower():
-                        pass  # mod_id match
-                    elif any(
-                        filter_stat in r["stat_id"].lower()
-                        for r in _iter_resolved_stats(mod, stat_lookup=stat_lookup)
-                    ):
-                        pass  # stat_id match
-                    else:
+                    lines = [mod.get("mod_id", ""), describe(mod.get("mod_id", "")) or ""]
+                    lines += [
+                        r["stat_id"] for r in _iter_resolved_stats(mod, stat_lookup=stat_lookup)
+                    ]
+                    if not any(words_match(filter_stat, line) for line in lines):
                         continue
                 filtered_mods.append(mod)
 
@@ -9638,9 +9680,16 @@ Could not extract account and character from URL.
             for mod in found_mods:
                 mod_level = mod.get("level_requirement", 0)
                 if mod_level > item_level:
-                    warnings.append(
+                    text = (
                         f"{mod.get('mod_id')} requires ilvl {mod_level}, item is ilvl {item_level}"
                     )
+                    # Only an item level the caller gave can rule a mod out, and
+                    # crafting-only mods (essences) are not random rolls.
+                    given = args.get("item_level") is not None
+                    if given and rules.is_random_roll(mod.get("mod_id", "")):
+                        errors.append(text)
+                    else:
+                        warnings.append(text)
 
             # Determine overall validity
             is_valid = len(errors) == 0
