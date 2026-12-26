@@ -70,48 +70,133 @@ Final: 1170 × 1.5 = 1755 DPS
     # EFFECTIVE HP
     # =========================================================================
     "ehp": {
-        "name": "Effective Hit Pool (EHP)",
-        "formula": "EHP = Life × (1 / (1 - Total_Damage_Reduction))",
+        "name": "Effective Hit Pool and Maximum Hit Taken",
+        "formula": "Max_Hit = Pool / (1 - Resistance), where Pool = Life + Energy_Shield + Runic_Ward (+ Mana with Mind over Matter)",
         "expanded": """
-For physical damage:
-EHP_Physical = Life / (1 - Armor_Reduction) / (1 - Other_Phys_Reduction)
+STEP 1 - the pool that has to be emptied
+  Pool       = Life + Mana_Part + Energy_Shield + Runic_Ward
+  Pool_Chaos = Life + Mana_Part + Energy_Shield / 2 + Runic_Ward   (Chaos removes twice as much Energy Shield)
+  Bleeding and Poison bypass Energy Shield: leave it out for them
+  Mana_Part  = 0 unless damage is taken from Mana before Life (Mind over Matter)
+             = min(Mana, Life × MoM / (1 - MoM)), or all Mana if MoM is 100%
 
-For elemental damage:
-EHP_Elemental = Life / (1 - Resistance/100)
+STEP 2 - the largest single hit that pool survives
+  Without Armour:  Max_Hit = Pool / (1 - Resistance)
+  With Armour:     Q       = Pool / (1 - Resistance)
+                   Max_Hit = (Q + sqrt(Q^2 + 0.4 × Armour × Q)) / 2, at most 10 × Q
 
-Combined (approximate):
-EHP ≈ Life × Armor_Factor × Resistance_Factor × Other_Mitigation
+  Armour applies to Physical hits only, unless a modifier says it also applies to
+  other types; then use that share of your Armour. Physical has no Resistance.
+
+STEP 3 - other layers multiply
+  Divide Max_Hit by (1 - Less_Damage_Taken) and by the enemy's damage multiplier.
 """,
         "variables": {
-            "Life": "Maximum life pool",
-            "Armor_Reduction": "Physical damage reduction from armor (vs specific hit size)",
-            "Resistance": "Elemental resistance (maximum 75% by default, 90% at most)",
-            "Other_Mitigation": "Additional damage reduction sources (e.g. damage taken modifiers)",
+            "Life": "UNRESERVED maximum Life (1 with Chaos Inoculation)",
+            "Mana": "Unreserved maximum Mana",
+            "Energy_Shield": "Maximum Energy Shield",
+            "Runic_Ward": "Maximum Runic Ward; absorbs what would have killed you",
+            "MoM": "Share of damage taken from Mana before Life, for example 0.40",
+            "Resistance": "Your Resistance after the enemy's Penetration (75% maximum by default, 90% at most). Penetration does not push it below 0%",
+            "Armour": "Armour that applies to this damage type",
         },
         "calculation_order": [
-            "1. Calculate armor reduction for expected hit size",
-            "2. Calculate resistance reduction",
-            "3. Calculate other mitigation layers",
-            "4. Combine multiplicatively: EHP = Life / ((1-r1) × (1-r2) × ...)",
+            "1. Add up the pool for this damage type (half the Energy Shield for Chaos)",
+            "2. Subtract the enemy's Penetration from your Resistance (never below 0%)",
+            "3. Divide the pool by (1 - Resistance)",
+            "4. If Armour applies, use the Armour line; its reduction depends on the hit itself",
+            "5. Apply other 'less damage taken' layers",
         ],
         "key_rules": [
-            "Damage reduction sources are multiplicative, not additive",
-            "50% reduction + 50% reduction = 75% total (not 100%)",
-            "Formula: 1 - (1-0.5) × (1-0.5) = 1 - 0.25 = 0.75",
-            "Armor effectiveness varies by hit size",
-            "Maximum resistance is 75% by default; modifiers can raise it to 90% at most",
+            "Never leave out Energy Shield: it is most of the pool on many builds, and all but 1 of it with Chaos Inoculation",
+            "Work out every damage type separately; the lowest one is what kills you",
+            "Chaos Inoculation: immune to Chaos damage and Bleeding, so there is no Chaos maximum hit",
+            "Armour is worked out from the hit before Resistance",
+            "Layers multiply: 50% and 50% reduction = 75% in total, not 100%",
+            "Evade, Block and Deflect do not raise the maximum hit. For the average damage over many hits multiply by (1 - Evade), (1 - Block) and (1 - 0.40 × Deflect)",
+            "Not covered: damage taken as another type, Guard skills, damage taken by Companions or Totems, partial Energy Shield bypass. Use `pob_get_calcs` for those",
         ],
         "example": {
-            "scenario": "3000 life, 50% armor reduction (vs 1000 hit), 75% fire resistance",
+            "scenario": "1,500 Life, 2,000 Energy Shield, 200 Runic Ward, 5,000 Armour, 75% Fire and 30% Chaos Resistance, no Penetration",
             "calculation": """
-Physical EHP vs 1000 hit:
-EHP = 3000 / (1 - 0.50) = 3000 / 0.50 = 6000
-
-Fire EHP:
-EHP = 3000 / (1 - 0.75) = 3000 / 0.25 = 12000
+Pool = 1500 + 2000 + 200 = 3700
+Fire: 3700 / (1 - 0.75) = 14800
+Chaos: (1500 + 2000 / 2 + 200) / (1 - 0.30) = 3857
+Physical: (3700 + sqrt(3700 * 3700 + 0.4 × 5000 × 3700)) / 2 = 4146
 """,
-            "result": "6,000 Physical EHP / 12,000 Fire EHP",
+            "result": "Survives a hit of 14,800 Fire, 3,857 Chaos or 4,146 Physical damage",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Energy Shield', 'Chaos Damage', 'Runic Ward', 'Armour', 'Chaos Inoculation'",
+            "Per PoB: src/Modules/CalcDefence.lua, TotalPool, TotalHitPool, MoMHitPool and MaximumHitTaken blocks — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
+    },
+    # =========================================================================
+    # ENERGY SHIELD RECHARGE
+    # =========================================================================
+    "recharge": {
+        "name": "Energy Shield Recharge",
+        "formula": "Recharge/sec = Maximum_Energy_Shield × 12.5% × (1 + Increased_Recharge_Rate) × More_Recharge_Rate",
+        "expanded": """
+Recharge/sec = Maximum_Energy_Shield × 0.125 × (1 + Increased_Recharge_Rate) × More_Recharge_Rate
+Delay        = 4 seconds / (1 + Faster_Start)
+Time to full = Delay + Missing_Energy_Shield / (Recharge/sec)
+""",
+        "variables": {
+            "Increased_Recharge_Rate": "Sum of 'increased Energy Shield Recharge Rate'",
+            "Faster_Start": "Sum of 'faster start of Energy Shield Recharge'",
+        },
+        "key_rules": [
+            "The delay starts again whenever you lose Energy Shield",
+            "'Recharge Rate' and 'faster start' are different modifiers: one changes the speed, the other the delay",
+            "Some modifiers change the 4 seconds themselves; apply those before Faster_Start",
+        ],
+        "example": {
+            "scenario": "4,000 Energy Shield, 60% increased Recharge Rate, 25% faster start",
+            "calculation": """
+Per second: 4000 × 0.125 × (1 + 0.60) = 800
+Delay: 4 / (1 + 0.25) = 3.2
+Empty to full: 3.2 + 4000 / 800 = 8.2
+""",
+            "result": "800 per second after 3.2 seconds; full after 8.2 seconds",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Energy Shield' (recharges if you don't lose Energy Shield for a short time)",
+            "Per PoB: src/Data/Misc.lua characterConstants energy_shield_recharge_rate_per_minute_% = 750, src/Modules/CalcDefence.lua EnergyShieldRecharge block — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
+    },
+    # =========================================================================
+    # DEFLECTION
+    # =========================================================================
+    "deflection": {
+        "name": "Deflection",
+        "formula": "Deflect_Chance = 150% × (1 - Accuracy / (Accuracy + 0.12 × Deflection_Rating)), at most 95%",
+        "expanded": """
+Deflect_Chance = 150% × (1 - Accuracy / (Accuracy + 0.12 × Deflection_Rating)), at most 95%
+A Deflected hit deals 40% less damage by default.
+Average damage taken from hits = Hit × (1 - Deflect_Chance × 0.40)
+""",
+        "variables": {
+            "Accuracy": "The attacking monster's Accuracy",
+            "Deflection_Rating": "Your total, including Evasion or Armour gained as Deflection Rating",
+        },
+        "key_rules": [
+            "Deflect is checked on hits you did not Evade",
+            "It does not raise the largest hit you are sure to survive, because it can fail",
+            "Lucky Deflect (Glancing Blows): 1 - (1 - Deflect_Chance)^2",
+        ],
+        "example": {
+            "scenario": "5,000 Deflection Rating against 1,200 Accuracy",
+            "calculation": """
+Chance: 1.5 × (1 - 1200 / (1200 + 0.12 × 5000)) = 0.50
+Average damage taken: 1 - 0.50 × 0.40 = 0.80
+""",
+            "result": "50% chance to Deflect; 20% less damage from hits on average",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Deflect' (prevents 40%); gameconstants.datc64 BasePercentDamageDeflected = 40",
+            "Per PoB: src/Modules/CalcDefence.lua calcs.deflectChance — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
     },
     # =========================================================================
     # ARMOR
@@ -130,7 +215,7 @@ Rule of thumb:
 """,
         "variables": {
             "Armor": "Total armor rating",
-            "Incoming_Damage": "Size of the physical hit before reduction",
+            "Incoming_Damage": "Size of the hit before any reduction, Resistance included",
             "Reduction": "Percentage of physical damage mitigated (0.0 to 0.9)",
         },
         "key_rules": [
@@ -245,7 +330,7 @@ Only ONE instance of Leech per resource recovers at a time, so hits do not stack
         ],
         "key_rules": [
             "You recover from a single instance of Leech per resource at a time",
-            "Hitting more often than once per Leech duration gives almost no extra Leech",
+            "Hitting more often than once per Leech duration gives little extra Leech: only the strongest instance counts, so fast hitters get somewhat more than an average hit (up to about 30% on 80 real builds)",
             "Bigger hits give more Leech, up to 40,000 damage",
             "Life Leech is removed when Life is filled, unless a modifier says otherwise",
             "Monster Leech Resistance is very high in endgame: 92% at monster level 80",
@@ -283,9 +368,16 @@ Duration = 1 second, so the second hit replaces the first instead of adding to i
         "name": "Spirit Reservation",
         "formula": "Available_Spirit = Total_Spirit - sum(Reserved_Spirit)",
         "expanded": """
-Total_Spirit    = (Quest_Spirit + Gear_Spirit + Passive_Spirit) × (1 + Increased_Spirit)
-Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_Reservation) / (1 + Reservation_Efficiency))
+Total_Spirit    = (Quest_Spirit + Gear_Spirit + Passive_Spirit) × (1 + Increased_Spirit) × More_Spirit
+Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_Reservation) × More_Reservation / (1 + Reservation_Efficiency) / More_Efficiency)
                   worked out for each Persistent skill, then added up
+
+Skill_Spirit for skills without a fixed amount:
+  Blasphemy:                60 for each Curse socketed in it
+  Several minions per gem:  the rounded result × number of minions
+  Companions:               a percentage of Total_Spirit. Use the same steps on the percentage
+                            (2 decimals, not rounded to a whole number), then ceil(Total_Spirit × percentage)
+Atziri's Communion reserves Life instead: 0.66% of maximum Life per point of Spirit, same steps.
 """,
         "variables": {
             "Quest_Spirit": "Permanent campaign rewards: +30, +30 and +40, so 100 once all are done",
@@ -293,12 +385,18 @@ Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_R
             "Passive_Spirit": "Spirit from the passive tree and ascendancy",
             "Skill_Spirit": "The gem's Spirit Reservation, plus any Spirit its Supports add (see inspect_spell_gem)",
             "Reservation_Efficiency": "Sum of 'increased Reservation Efficiency' modifiers",
+            "More_Spirit": "'less Spirit' or 'more Spirit' modifiers, for example 0.5 for '50% less Spirit' (1 without any)",
+            "More_Reservation": "For example 0.5 for 'Skills reserve 50% less Spirit' (1 without any)",
+            "More_Efficiency": "'more/less Reservation Efficiency', for example 0.8 for 20% less (1 without any)",
         },
         "key_rules": [
             "You cannot reserve more Spirit than you have",
             "Characters have no Spirit from level or class: it starts at 0",
             "Reservation Efficiency divides: 25% increased efficiency turns 30 Spirit into 24, not 22.5",
             "Each skill's reservation is rounded to a whole number",
+            "'You have no Spirit' and 'Removes all Spirit' set the total to 0, whatever else you have",
+            "'50% less Reservation' halves the cost; '50% less Reservation Efficiency' doubles it",
+            "Supports that reserve Spirit add it to Skill_Spirit, also on skills that reserve nothing themselves",
             "The two Weapon Sets can have different amounts of Spirit",
         ],
         "example": {
@@ -327,9 +425,12 @@ LIGHT STUN (a chance on every hit, against players and monsters)
   Light_Stun_Chance = min(Damage_Dealt / Stun_Threshold × Stun_Bonuses, 100%)
   A chance below 15% is treated as 0%
   Your Stun_Threshold = (maximum Life + added Stun Threshold) × (1 + Increased_Stun_Threshold)
+  With Chaos Inoculation use the Life you would have without it, not 1.
+  'Gain additional Stun Threshold equal to X% of Energy Shield' counts as added.
 
 HEAVY STUN (a bar on the monster that fills with each hit)
-  Buildup = 0.58 × Damage_Dealt / Poise_Threshold × Stun_Bonuses × (1 + Increased_Stun_Buildup)
+  Buildup = 0.58 × Damage_Dealt / Poise_Threshold × Stun_Bonuses × (1 + Increased_Stun_Buildup) × More_Stun_Buildup
+  Leave Cold damage out of Damage_Dealt: Cold cannot build up Heavy Stun.
   Heavy Stun when the bar reaches 100%. Hits_Needed = ceil(1 / Buildup), ignoring decay
 
 Stun_Bonuses multiply together:
@@ -340,14 +441,16 @@ Stun_Bonuses multiply together:
             "Damage_Dealt": "Damage the hit deals, after mitigation. The Physical bonus counts only for the Physical part",
             "Stun_Threshold": "Yours equals your maximum Life by default",
             "Poise_Threshold": "The monster's threshold for Heavy Stun, set by its level (table below)",
-            "Increased_Stun_Buildup": "Sum of your 'increased Stun Buildup' modifiers",
+            "Increased_Stun_Buildup": "Sum of your 'increased Stun Buildup' and 'increased Immobilisation buildup' modifiers",
+            "More_Stun_Buildup": "'more Stun Buildup' modifiers, many of them on the skill itself; 1.5 on a Dazed enemy (1 without any)",
         },
         "key_rules": [
             "The chance is linear: a hit equal to the whole Stun Threshold always Light Stuns",
             "Stuns depend on damage dealt, so mitigation also protects you from Stun",
             "Players usually cannot be Heavy Stunned, except while blocking with a raised Shield, Parrying or riding a mount",
-            "Heavy Stunned monsters are harder to Heavy Stun again for a short time",
-            "Unique monsters have 6 times the Poise Threshold; bosses have more on top",
+            "Cold hits build up Freeze instead of Heavy Stun (get_formula 'buildup')",
+            "Heavy Stunned monsters are harder to Heavy Stun again: +500% Poise Threshold for 16.5 seconds",
+            "Unique monsters have 6 times the Poise Threshold, map bosses 18.78 times, pinnacle bosses 56.28 times",
             "Primed for Stun: 40% bar on Normal, 50% Magic, 60% Rare, 70% Unique monsters",
         ],
         "reference_table": """
@@ -370,7 +473,7 @@ Heavy Stun buildup: 0.58 × 40000 / 213635 × 1.5 × 1.5 = 24.4% per hit
             "result": "44% chance to be Light Stunned; the monster is Heavy Stunned on the 5th hit",
         },
         "sources": [
-            "Game: keywordpopups.datc64 'Stun', 'Light Stun', 'Heavy Stun', 'Stun Threshold', 'Primed for Stun'",
+            "Game: keywordpopups.datc64 'Stun', 'Light Stun', 'Heavy Stun', 'Stun Threshold', 'Primed for Stun', 'Cold Damage' (cannot build up Heavy Stun)",
             "Game: gameconstants.datc64 LightStunMinimumChance = 15, HeavyStunDamageScale = 0.58; defaultmonsterstats.datc64 PoiseThreshold",
             "The game's 'Stun Threshold' text says 10% where 'Light Stun' and the constant say 15%; 15% is used here",
             "Per PoB: src/Modules/CalcOffence.lua poise buildup block, src/Modules/CalcDefence.lua StunThreshold, src/Modules/ConfigOptions.lua (Unique +500% more Poise Threshold) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
@@ -570,11 +673,65 @@ Total: 75 + 100 = 175
         ],
     },
     # =========================================================================
+    # FREEZE, ELECTROCUTE AND PIN BUILDUP
+    # =========================================================================
+    "buildup": {
+        "name": "Freeze, Electrocute and Pin Buildup",
+        "formula": "Buildup = Scale × Damage_Dealt / Poise_Threshold × (1 + Increased_Buildup) × More_Buildup",
+        "expanded": """
+Effect      | Scale | From this damage of the Hit             | Lasts on monsters | Harder to repeat for
+------------|-------|-----------------------------------------|-------------------|---------------------
+Freeze      | 2.1   | Cold                                    | 4 s               | 14 s
+Electrocute | 1.7   | Lightning, only from specific skills    | 5 s               | 15 s
+Pin         | 4.2   | Only from specific skills and effects   | 3 s               | 13 s
+Heavy Stun  | 0.58  | All but Cold (see get_formula 'stun')   |                   | 16.5 s
+
+The effect happens when the bar reaches 100%. Hits_Needed = ceil(1 / Buildup), ignoring decay
+Monster_Factor multiplies Poise_Threshold: Normal 1, Unique 6, map boss 18.78, pinnacle boss 56.28
+"Harder to repeat": +500% Poise Threshold for that long
+""",
+        "variables": {
+            "Damage_Dealt": "Damage of the types above that the hit deals, after the monster's mitigation; use the average of hits and crits",
+            "Poise_Threshold": "The monster's threshold, set by its level (table below), × Monster_Factor",
+            "Increased_Buildup": "Sum of 'increased Freeze/Electrocute/Pin Buildup' and 'increased Immobilisation buildup'",
+            "More_Buildup": "'more Buildup' modifiers multiplied together (1 without any)",
+        },
+        "key_rules": [
+            "The threshold is not the Ailment Threshold: Freeze and Electrocute use the same one as Heavy Stun",
+            "One big hit and many small hits with the same total damage fill the bar equally",
+            "Lightning damage builds up Electrocution only if the skill or a modifier says so",
+            "The Physical and Melee bonuses of Stun do not apply here",
+        ],
+        "reference_table": """
+Monster level | Poise_Threshold | Cold damage to Freeze: Normal | Map boss
+--------------|-----------------|-------------------------------|-----------
+50            | 4,387           | 2,089                         | 39,232
+65            | 26,703          | 12,716                        | 238,801
+70            | 53,405          | 25,431                        | 477,593
+75            | 106,973         | 50,940                        | 956,644
+80            | 213,635         | 101,731                       | 1,910,507
+85            | 271,810         | 129,433                       | 2,430,758
+""",
+        "example": {
+            "scenario": "Hits of 40,000 Cold damage after mitigation, 50% increased Freeze Buildup, level 80 monsters",
+            "calculation": """
+Normal monster: 2.1 × 40000 / 213635 × 1.5 = 59.0%
+Map boss: 2.1 × 40000 / (213635 × 18.78) × 1.5 = 3.14%
+""",
+            "result": "2 hits to Freeze a Normal monster, 32 for a map boss",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Freeze', 'Electrocution', 'Pinned', 'Cold Damage'",
+            "Game: gameconstants.datc64 FreezeDamageScale 2.1, ElectrocuteDamageScale 1.7, PinDamageScale 4.2, *ThresholdModifier 500, *ModifierDuration; defaultmonsterstats.datc64 PoiseThreshold",
+            "Per PoB: src/Modules/CalcOffence.lua poise buildup block, src/Modules/ConfigOptions.lua (boss Poise Threshold) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 60e8e7c4b",
+        ],
+    },
+    # =========================================================================
     # AILMENTS
     # =========================================================================
     "ailment": {
         "name": "Ailments (Ignite, Bleeding, Poison, Shock, Chill)",
-        "formula": "Ailment_DPS = Hit_Damage × Base% × (1 + Increased_Magnitude) × More_Magnitude × Enemy_Taken",
+        "formula": "Ailment_DPS = Hit_Damage × Base% × (1 + Increased_Magnitude) × More_Magnitude × Enemy_Taken × Faster × Active",
         "expanded": """
 Ailment  | Base% per second | From this damage of the Hit | Deals    | Lasts
 ---------|------------------|-----------------------------|----------|------
@@ -584,22 +741,43 @@ Poison   | 20%              | Physical + Chaos            | Chaos    | 4 s
 
 Hit_Damage  = your damage of those types BEFORE the enemy's mitigation, Critical Damage Bonus included
 Enemy_Taken = (1 - Resistance) × (1 + Increased_Damage_Taken), for the type the Ailment deals
+Faster      = 1 + 'Ignite/Poison/Bleeding deals damage X% faster' (1 without it); the Duration is divided by it
+Active      = how many deal damage at the same time = min(N, Max)
+  Max = 1 by default: only the strongest Ignite, Poison or Bleeding deals damage.
+        Modifiers such as '+1 to maximum number of Poisons' or 'can stack' raise it.
+  N   = Hits_Per_Second × Hit_Chance × Ailment_Chance × Duration   (how many you inflict during one Duration)
+
+WHICH HIT COUNTS (steady attacking)
+  N at most Max: use an average Hit.
+  N above Max:   the strongest ones win, so use a better Hit than the average:
+    Roll       = (N - (Max - 1) / 2) / (N + 1)
+    Crit_Share = 1 - (1 - Crit_Chance)^(N / Max)
+    Hit_Damage = (Min + (Max_Roll - Min) × Roll) × (1 + Crit_Share × Crit_Damage_Bonus)
+    If crits inflict it more often than other hits, weight the two parts by their chances.
 Bleeding deals 100% more while the target moves or if it is Aggravated.
 
 Chances from the size of the hit:
-  Ignite: 1% per 5% of the target's Ailment Threshold dealt as Fire damage (stacks as Flammability for 8 s)
+  Ignite: 1% per 5% of the target's Ailment Threshold dealt as Fire damage, ADDED UP over all hits of the last 8 s
+          (Flammability), up to 100%: chance of one hit × max(Hits_Per_Second × Hit_Chance × 8, 1)
   Shock:  1% per 4% of the target's Ailment Threshold dealt as Lightning damage, after mitigation
   Chill:  Magnitude = 100% × Cold damage / Ailment Threshold; ignored below 30%, at most 50%
   Bleeding and Poison need their own source of chance; damage gives none
-Your own Ailment Threshold is half your maximum Life by default.
+  Multiply the Ignite and Shock chances by (1 + increased chance to inflict them).
+Your own Ailment Threshold is half your maximum Life by default. With Chaos Inoculation
+use the Life you would have without it, not 1; Threshold from Energy Shield is added.
 """,
         "variables": {
-            "Hit_Damage": "The Hit after all of YOUR modifiers (increased, more, crit), before enemy resistances",
+            "Hit_Damage": "The Hit after all of YOUR modifiers (increased, more, crit), before enemy resistances; only the damage types in the table, unless a modifier lets others contribute",
+            "Faster": "1 + the sum of 'deals damage faster' modifiers",
+            "Active": "Number of this Ailment dealing damage at once; 1 by default",
+            "Max_Roll": "Maximum damage of the Hit (Min is its minimum)",
             "Increased_Magnitude": "Sum of 'increased Magnitude of Ignite/Poison/Bleeding/Ailments you inflict'",
             "Ailment_Threshold": "The monster's, set by its level (table below)",
         },
         "key_rules": [
             "Damage modifiers scale an Ailment only through the Hit; do not multiply them in a second time",
+            "Fast attackers: the strongest of many Ignites counts, so its DPS is nearly twice what an average hit gives (median of 46 real Ignites)",
+            "Work out Faster and Active for Poison and Bleeding: on 8 real Poison builds they multiply the DPS by about 4 to 11",
             "Penetration and Armour Break do not affect Ailment damage",
             "Resistance, Exposure and Shock on the enemy do affect it",
             "Armour does not reduce Bleeding, Ignite or Poison",
@@ -622,13 +800,14 @@ Monster level | Ailment Threshold | Fire hit for 100% Ignite | Lightning hit for
 Ignite = 1000 × 0.20 × (1 + 0.50) = 300 Fire damage per second
 Enemy takes 300 × (1 - 0.40) = 180 per second   (Penetration is not used)
 Over 5 seconds: 180 × 5 = 900
+With 'deals damage 50% faster': 180 × 1.5 = 270 per second for 5 / 1.5 = 3.33 seconds
 """,
-            "result": "180 damage per second, 900 in total",
+            "result": "180 damage per second, 900 in total; faster damage raises the DPS, not the total",
         },
         "sources": [
             "Game: keywordpopups.datc64 'Ignite', 'Flammability', 'Bleeding', 'Poison', 'Shock', 'Chill', 'Ailment Threshold'",
             "Game: gameconstants.datc64 (Ignite 1200, Bleeding 1800, Poison 1200 % per minute; chance multipliers 20 and 25); defaultmonsterstats.datc64 AilmentThreshold",
-            "Per PoB: src/Modules/CalcOffence.lua ailment blocks (Shock uses damage after mitigation) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+            "Per PoB: src/Modules/CalcOffence.lua ailment blocks (Shock uses damage after mitigation) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47; stacks, roll average, crit share and Flammability rechecked at 60e8e7c4b",
         ],
     },
     # =========================================================================
@@ -796,10 +975,25 @@ Monster hits: 1 - 0.95 × 1000 / (1000 + 4 × 1000) = 1 - 0.19 = 81%
 
 # Other words for the same formula: the game's own spelling and what players call things.
 FORMULA_ALIASES: Dict[str, str] = {
+    "freeze": "buildup",
+    "electrocute": "buildup",
+    "electrocution": "buildup",
+    "pin": "buildup",
+    "freeze buildup": "buildup",
+    "electrocute buildup": "buildup",
+    "pin buildup": "buildup",
+    "immobilisation": "buildup",
+    "immobilisation buildup": "buildup",
     "armour": "armor",
     "physical damage reduction": "armor",
     "damage": "dps",
     "effective hp": "ehp",
+    "hit pool": "ehp",
+    "mind over matter": "ehp",
+    "energy shield": "recharge",
+    "energy shield leech": "leech",
+    "energy shield recharge": "recharge",
+    "deflect": "deflection",
     "effective hit pool": "ehp",
     "max hit": "ehp",
     "maximum hit": "ehp",
@@ -881,7 +1075,7 @@ def get_formulas_by_category(category: str) -> Dict[str, Dict[str, Any]]:
     """
     category_map = {
         "damage": ["dps", "crit", "penetration", "area", "conversion", "ailment", "dot"],
-        "defense": ["ehp", "armor", "resistance", "block", "evasion"],
+        "defense": ["ehp", "armor", "resistance", "block", "recharge", "deflection"],
         "resources": ["leech", "spirit", "charges"],
         "utility": ["stun", "accuracy"],
     }
