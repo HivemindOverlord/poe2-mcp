@@ -207,6 +207,14 @@ def format_build_json(build_data: Dict[str, Any]) -> str:
     return "{\n" + ",\n".join(parts) + "\n}"
 
 
+def minion_only_dps(stats: Dict[str, Any]) -> float:
+    """The minion's saved DPS when the character itself deals none, else 0."""
+    player, minion = stats.get("player") or {}, stats.get("minion") or {}
+    if player.get("CombinedDPS") or player.get("TotalDPS"):
+        return 0.0
+    return float(minion.get("CombinedDPS") or minion.get("TotalDPS") or 0)
+
+
 class PoBImporter:
     """Import builds from Path of Building format"""
 
@@ -1041,4 +1049,11 @@ class PoBImporter:
             warnings.append("PoB's mainSocketGroup did not match any skill group.")
         if not (build_data.get("stats") or {}).get("player"):
             warnings.append("No PoB-calculated stats were saved in this build.")
+        minion_dps = minion_only_dps(build_data.get("stats") or {})
+        if minion_dps:
+            skill = (build_data.get("main_skill") or {}).get("active_skill") or "The main skill"
+            warnings.append(
+                f"{skill} deals its damage through a minion: {minion_dps:,.0f} DPS for ONE "
+                "minion (stats.minion). The 0 DPS under stats.player is the character's own."
+            )
         return warnings

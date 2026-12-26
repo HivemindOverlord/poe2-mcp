@@ -28,7 +28,7 @@ skill already uses, and untiered supports no player has been seen with.
 
 Every candidate must pass the gear search's validity rules against the build
 as it was before the search (gear_upgrade.reject_reason): EHP >= 90%, no new
-attribute shortfall, skill costs still sustained.
+attribute or Spirit shortfall, skill costs still sustained.
 
 Data flow:
     data/game/support_gems/support_gems.json + skill_gems (support_validation)
@@ -56,7 +56,9 @@ try:
         GearSearchError,
         MeasureFailure,
         SkillMeasurer,
+        minion_dps_note,
         per_second,
+        quest_spirit,
         reject_reason,
     )
     from .support_validation import SupportRuleData, load_rule_data, support_applies
@@ -68,7 +70,9 @@ except ImportError:  # pragma: no cover - direct execution fallback
         GearSearchError,
         MeasureFailure,
         SkillMeasurer,
+        minion_dps_note,
         per_second,
+        quest_spirit,
         reject_reason,
     )
     from src.optimizer.support_validation import (  # type: ignore
@@ -108,6 +112,65 @@ USE_COSTS = {
     "support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final": "needs a Frozen enemy",
     "support_gem_consume_enemy_fully_broken_armour_to_gain_damage_+%_final": "needs Fully Broken Armour",
 }
+# Bonuses that only count in some situations -> when. Whether PoB counts one depends on the
+# build's config, so a recommended support names its condition.
+CONDITIONS = {
+    "support_executioner_damage_vs_enemies_on_low_life_+%_final": "against enemies on Low Life",
+    "support_executioner_damage_+%_final_while_on_low_life": "while you are on Low Life",
+    "support_attack_damage_spirit_cost_attack_damage_+%_on_low_life": "while you are on Low Life",
+    "support_spell_damage_+%_final_while_above_90%_maximum_mana": "while above 90% Mana",
+    "support_close_combat_attack_damage_+%_final_from_distance": "close to the enemy",
+    "support_far_combat_attack_damage_+%_final_from_distance": "far from the enemy",
+    "non_skill_base_all_damage_%_to_gain_as_fire_with_attacks_vs_burning_enemies": (
+        "against Burning enemies"
+    ),
+    "support_morrigans_refuge_damage_+%_final_vs_frozen_enemies": "against Frozen enemies",
+    "support_voranas_siege_hit_damage_+%_final_vs_isolated_enemies": "against a lone enemy",
+    "support_melee_damage_+%_final_vs_higher_percent_life_target": (
+        "while the enemy has a higher percentage of Life than you"
+    ),
+    "support_chaotic_assassination_damage_over_time_+%_final_against_full_life_enemies": (
+        "against enemies on full Life"
+    ),
+    "support_chaos_damage_+%_final_if_corpse_consumed_on_use": "when the use consumes a corpse",
+    "support_chaos_damage_+%_final_per_corpse_consumed_on_use": "when the use consumes corpses",
+    "support_culmination_damage_+%_final_per_combo_stack": "with Combo built up",
+    "support_called_shots_projectile_damage_+%_final_when_matching_direction": (
+        "when the shot matches the marked direction"
+    ),
+    "support_max_attack_damage_+%_final_if_current_poise_is_nonzero": (
+        "while your Heavy Stun bar is not empty"
+    ),
+    "support_no_fear_damage_+%_final_per_second_up_to_30%": "after standing still for a while",
+    "support_chanelling_damage_+%_final_per_second_channelling": "after channelling for a while",
+    "support_charge_inhibitor_damage_+%_final_if_you_have_charge": "while you have a Charge",
+    "support_infusion_inhibitor_damage_+%_final_if_you_have_infusion": (
+        "while you have an Infusion"
+    ),
+    "support_uhtreds_chalice_damage_+%_final_if_used_life_flask_in_past_8_seconds": (
+        "for 8 s after using a Life Flask"
+    ),
+    "support_crazed_minions_minion_damage_+%_final_if_revived_recently": (
+        "for minions revived recently"
+    ),
+    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_8_seconds": (
+        "for 8 s after a melee hit"
+    ),
+    "support_retreating_assault_projectile_damage_+%_final_if_melee_hit_in_past_4_seconds": (
+        "for 4 s after a melee hit"
+    ),
+    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_8_seconds": (
+        "for 8 s after a projectile hit"
+    ),
+    "support_advancing_assault_melee_damage_+%_final_if_projectile_attack_damage_hit_in_past_4_seconds": (
+        "for 4 s after a projectile hit"
+    ),
+}
+# More totems, storms, minions... at once. PoB's DPS is mostly for one of them.
+LIMIT_RAISES = {
+    "base_limit_+": "+{v} to the skill's Limit",
+    "support_storm_skill_limit_+": "+{v} to the skill's Limit",
+}
 # Supports without a tier are mostly leftovers from older versions; the game data has no
 # "obtainable" flag. These are the only ones worn in 80 real 1.0 builds (2,448 supports).
 UNTIERED_IN_USE = {"Elemental Penetration", "Bhatair's Vengeance", "Scouring Flame"}
@@ -131,6 +194,8 @@ class Support:
     untiered: bool = False
     limits: Tuple[str, ...] = field(default=(), compare=False)
     costs: Tuple[str, ...] = field(default=(), compare=False)
+    conditions: Tuple[str, ...] = field(default=(), compare=False)
+    raises_limit: Tuple[str, ...] = field(default=(), compare=False)
 
     def gem(self) -> Dict[str, Any]:
         return {"name": self.name, "level": self.level, "quality": 0}
@@ -153,6 +218,8 @@ def _support(record: Dict[str, Any]) -> Optional[Support]:
         untiered=record.get("tier") == 0 and not lineage and name not in UNTIERED_IN_USE,
         limits=_stat_notes(effects, USAGE_LIMITS),
         costs=_stat_notes(effects, USE_COSTS),
+        conditions=_stat_notes(effects, CONDITIONS),
+        raises_limit=_stat_notes(effects, LIMIT_RAISES),
     )
 
 
@@ -252,6 +319,27 @@ class SupportScorer:
 
 def _dps(out: Dict[str, Any]) -> float:
     return float(out.get("CombinedDPS") or 0)
+
+
+def _keep_limit_supports(
+    scorer: SupportScorer, current: List[Support], cur_dps: float
+) -> List[Support]:
+    """Current supports that raise a Limit without PoB counting it: moved to ``locked``.
+
+    PoB's DPS is mostly for one totem, storm or minion, so without this the search would
+    trade a second totem for a few percent. Where PoB does count the Limit (Doedre's
+    Undoing: more cursed areas, more toads), taking the support out costs DPS and it is
+    compared like any other.
+    """
+    kept = []
+    for sup in [s for s in current if s.raises_limit]:
+        out, _ = scorer.score([s for s in current if s is not sup])
+        if _dps(out) >= cur_dps * (1 - MIN_GAIN):
+            kept.append(sup)
+    for sup in kept:
+        current.remove(sup)
+        scorer.locked.append(sup)
+    return kept
 
 
 def screen(
@@ -396,6 +484,8 @@ def find_best_supports(
         base_out = m.measure(src)
         if not _dps(base_out):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
+        base_out["QuestSpirit"] = quest_spirit(src)
+        whose_dps = minion_dps_note(client)
         group, skill = int(m.group or 1), str(m.skill)
         current, locked, others = _live_supports(client, group, known)
         slots = max(len(current), max_supports - len(locked))
@@ -403,8 +493,11 @@ def find_best_supports(
         scorer = SupportScorer(client, group, skill, locked, base_out)
 
         cur_out, cur_why = scorer.score(current)
+        worn = list(current)
+        kept_limit = _keep_limit_supports(scorer, current, _dps(cur_out))
+        slots -= len(kept_limit)
         used = _lineage_elsewhere(client, group, known)
-        others_pool = [s for s in pool if s not in current]
+        others_pool = [s for s in pool if s not in worn]
         untiered = [s for s in others_pool if s.untiered]
         limited = [s for s in others_pool if s.limits and not s.untiered and s.name not in used]
         taken = [s for s in others_pool if s.name in used]
@@ -426,12 +519,14 @@ def find_best_supports(
         report = {
             "skill": skill,
             "group": group,
+            "minion_note": whose_dps,
             "base": {"dps": round(_dps(base_out)), "ehp": round(base_out.get("TotalEHP") or 0)},
             "locked": [s.name for s in locked],
             "other_gems": others,
+            "kept_limit": {s.name: list(s.raises_limit) for s in kept_limit},
             "slots": slots,
             "current": {
-                "supports": [s.name for s in current],
+                "supports": [s.name for s in worn],
                 "dps": round(_dps(cur_out)),
                 "reject": cur_why,
             },
@@ -445,6 +540,7 @@ def find_best_supports(
             "types_known": types_known,
             "per_hit_in_pob": bool(base_out.get("PerHitInPoB")),
             "costs": {s.name: list(s.limits + s.costs) for s in best_set if s.limits or s.costs},
+            "conditions": {s.name: list(s.conditions) for s in best_set if s.conditions},
             "dropped": [s.name for s in current if s not in best_set],
             "left_out": {
                 "limited": {s.name: list(s.limits) for s in limited},
@@ -486,10 +582,18 @@ def format_support_report(report: Dict[str, Any]) -> str:
         f"Current build: {base['dps']:,} DPS, {base['ehp']:,} EHP. Socket group "
         f"{report['group']}, {report['slots']} support slots searched.",
     ]
+    if report.get("minion_note"):
+        out.append(report["minion_note"])
     if report["per_hit_in_pob"]:
         out.append(PER_HIT_NOTE)
     if report["locked"]:
         out.append(f"Kept in place (they grant the skill): {', '.join(report['locked'])}.")
+    if report["kept_limit"]:
+        raised = "; ".join(f"{n}: {', '.join(why)}" for n, why in report["kept_limit"].items())
+        out.append(
+            f"Kept in place, because PoB's DPS leaves out what they do ({raised}). More of them "
+            "active at once is real damage that this search cannot measure."
+        )
     pool_note = "" if report["types_known"] else " (skill types unknown: every support screened)"
     out += [
         f"{report['pool']} supports fit the skill{pool_note}; the "
@@ -501,7 +605,10 @@ def format_support_report(report: Dict[str, Any]) -> str:
         f"Current supports: {', '.join(cur['supports']) or 'none'}: {cur['dps']:,} DPS"
         + (f" (fails the rules: {cur['reject']})" if cur["reject"] else ""),
     ]
-    names = ", ".join(f"{s['name']} (level {s['level']})" for s in best["supports"])
+    names = ", ".join(
+        [f"{s['name']} (level {s['level']})" for s in best["supports"]]
+        + [f"{name} (kept)" for name in report["kept_limit"]]
+    )
     if not report["improved"]:
         out += ["", "No valid support set beats the current one by more than 0.2%."]
         if best["supports"]:
@@ -521,6 +628,11 @@ def format_support_report(report: Dict[str, Any]) -> str:
         if report["costs"]:
             out += ["", "PoB counts these as always active; check that the build can keep it up:"]
             out += [f"- {name}: {', '.join(notes)}" for name, notes in report["costs"].items()]
+        if report["conditions"]:
+            out += ["", "Bonuses that need a situation (PoB follows the build's config):"]
+            out += [
+                f"- {name}: only {' or '.join(when)}" for name, when in report["conditions"].items()
+            ]
         if report["dropped"]:
             out += [
                 "",
@@ -529,7 +641,7 @@ def format_support_report(report: Dict[str, Any]) -> str:
             ]
     out += [
         "",
-        "Rules, against the build before the search: EHP >= 90%, no new attribute shortfall, "
+        "Rules, against the build before the search: EHP >= 90%, no new attribute or Spirit shortfall, "
         "skill costs still sustained.",
     ]
     top = report["screen_top"][:10]
