@@ -76,7 +76,7 @@ The bridge accepts JSON-RPC commands on port `49085`.
 | Command | Description |
 |---------|-------------|
 | `get_calcs` | Key stats (DPS, life, ES, resists, attributes) |
-| `get_output` | Only the requested output fields (avoids huge dumps) |
+| `get_output` | Only the requested output fields (avoids huge dumps). In this and `get_calcs`, damage stats are those of one minion when the main skill summons it (1.4.0) |
 | `get_full_dps` | Full DPS incl. triggered/DoT skills, per-skill list |
 | `get_defense_stats` / `get_skill_dps` / `get_raw_output` | Focused defense / per-group DPS / raw output |
 | `get_stat_breakdown` | **Modifier-by-modifier "why" for a stat** (defensive/attribute/resist) |
