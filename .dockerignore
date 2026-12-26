@@ -10,6 +10,7 @@
 .mypy_cache
 venv
 .venv
+.packages
 cache
 logs
 data/*.db

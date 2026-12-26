@@ -1,14 +1,14 @@
 # Path of Exile 2 Build Optimizer MCP
 
 [![PyPI version](https://badge.fury.io/py/poe2-mcp.svg)](https://pypi.org/project/poe2-mcp/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
 > **Community Project Disclaimer**
 >
 > This is an independent, fan-made community project built out of love for Path of Exile 2. It is **not affiliated with, endorsed by, or officially connected to Grinding Gear Games** in any way. Path of Exile is a trademark of Grinding Gear Games. All game data and assets remain the property of their respective owners.
 
-A Model Context Protocol (MCP) server for Path of Exile 2 character analysis and optimization. Provides 40 MCP tools for AI-powered build analysis, passive tree analysis, item mod validation, support gem validation, and Path of Building integration (including a live bridge to a running PoB instance).
+A Model Context Protocol (MCP) server for Path of Exile 2 character analysis and optimization. Provides MCP tools for AI-powered build analysis, passive tree analysis, item mod validation, support gem validation, and Path of Building integration (including a live bridge to a running PoB instance).
 
 ## What is This?
 
@@ -24,7 +24,7 @@ This is an **MCP server** - a backend service that gives AI assistants (like Cla
 
 **What you need:**
 - An AI assistant that supports MCP (Claude Desktop, ChatGPT Desktop, Cursor, Windsurf, etc.)
-- Python 3.9+ installed
+- Python 3.10+ installed
 - A Path of Building (PoE2) export of your character
 
 > **poe.ninja character lookups are disabled.** poe.ninja moved its character and builds endpoints behind Cloudflare protection that blocks automated clients, and its API docs list them as internal, not for third-party use. `analyze_character`, `import_poe_ninja_url`, `get_pob_code` and `compare_to_top_players` now return a "poe.ninja no longer allows this function" notice instead of calling poe.ninja. To analyze a character, copy its PoB export from poe.ninja in your browser and use `import_pob`.
@@ -134,11 +134,11 @@ Restart Claude Desktop after editing the config. The server will appear in your 
 
 Pre-built MCP bundles are available for one-click installation in Claude Desktop:
 
-1. Download `poe2-mcp-1.0.0.mcpb` from the [GitHub Releases](https://github.com/HivemindOverlord/poe2-mcp/releases/latest)
+1. Download the `.mcpb` file from the [latest Desktop build](https://github.com/HivemindOverlord/poe2-mcp/releases/tag/mcpb-latest)
 2. In Claude Desktop: Settings > Extensions > Install Extension
 3. Select the downloaded `.mcpb` file
 
-**Note:** The bundle is ~109MB as it includes all game data files. Python 3.9+ must be installed on your system.
+**Note:** The bundle is about 9 MB and includes the game data. Python 3.10+ must be installed on your system. The first launch installs the Python packages, which can take a minute; if Claude Desktop reports that the server didn't start, wait a moment and restart Claude Desktop.
 
 > **Recommendation:** For development or if you want automatic updates, use Option A (manual configuration) with `pip install poe2-mcp`.
 
@@ -156,15 +156,13 @@ MCP is an open standard supported by multiple AI platforms:
 ChatGPT desktop app supports MCP servers. Configuration varies by version - check OpenAI's documentation for current setup instructions.
 
 ### Cursor AI
-Cursor supports MCP via SSE protocol. Add to your Cursor settings:
+Add to `~/.cursor/mcp.json`:
 ```json
 {
-  "mcp": {
-    "servers": {
-      "poe2-optimizer": {
-        "command": "python",
-        "args": ["/path/to/poe2-mcp/launch.py"]
-      }
+  "mcpServers": {
+    "poe2-optimizer": {
+      "command": "python",
+      "args": ["/path/to/poe2-mcp/launch.py"]
     }
   }
 }
@@ -178,7 +176,7 @@ Windsurf has a built-in MCP Plugin Store. You can either:
 ### Claude Code (CLI)
 ```bash
 # In your project directory
-claude mcp add poe2-optimizer python /path/to/poe2-mcp/launch.py
+claude mcp add poe2-optimizer -- python /path/to/poe2-mcp/launch.py
 ```
 
 ### Other Compatible Clients
@@ -193,15 +191,9 @@ Check each platform's documentation for MCP server configuration.
 
 ---
 
-## Available Tools (40 Registered)
+## Available Tools
 
-Once connected, you can ask your AI assistant to use these tools. The
-authoritative list is `_register_tools()` in `src/mcp_server.py` — verify
-the live count with:
-
-```bash
-python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/mcp_server.py').read())))"
-```
+Once connected, you can ask your AI assistant to use these tools.
 
 ### Character Analysis
 | Tool | Description |
@@ -241,6 +233,8 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 |------|-------------|
 | `list_all_base_items` | List all base item types |
 | `inspect_base_item` | Get details for a specific base item |
+| `list_all_uniques` | List unique items, with filters |
+| `inspect_unique` | Get a unique's base, mods and rolls |
 
 ### Item Mod Data
 | Tool | Description |
@@ -266,6 +260,21 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 | `export_pob` | Export build to PoB format |
 | `get_pob_code` | **Disabled:** poe.ninja no longer allows this. Copy the PoB export from poe.ninja in your browser instead |
 
+### Path of Building (live)
+These work on the build open in a running Path of Building. Ask your assistant to run `pob_status` first; `pob_install_addon` sets up the connection.
+
+| Tool | Description |
+|------|-------------|
+| `pob_status` | Is PoB installed, is the addon in place, and is PoB answering |
+| `pob_install_addon` | Install the addon that connects PoB to this server |
+| `pob_get_build` | Read the open build |
+| `pob_load_build` | Open a build in PoB (replaces the open one) |
+| `pob_get_passive_tree` | Read the open build's passive tree |
+| `pob_get_calcs` | Read PoB's calculated stats |
+| `pob_attribute_damage` | Measure what each gem, item and passive adds to the build |
+| `pob_find_gear_upgrade` | Find the best item for one slot, measured in PoB |
+| `pob_find_best_supports` | Find the best supports for the main skill, measured in PoB |
+
 ### Trade & Items
 | Tool | Description |
 |------|-------------|
@@ -277,16 +286,9 @@ python -c "import re; print(len(re.findall(r'types\.Tool\(\s*name=', open('src/m
 | Tool | Description |
 |------|-------------|
 | `health_check` | Check server status |
+| `check_for_updates` | Check for newer game data or server code, and install it if you agree |
+| `report_error` | Save recent tool errors as a report you can send |
 | `clear_cache` | Clear cached data |
-
-> **Live Path of Building bridge:** `src/pob/client.py` + the `pob_addon/`
-> Lua addon implement a TCP bridge (127.0.0.1:49085) to a running PoB
-> instance. The bridge client exists but its `pob_*` operations are **not
-> currently registered as MCP tools** — they are used internally / via the
-> integration test suite. They are not in the 40 above.
->
-> **Not registered:** DPS/EHP standalone calculators, optimizers, and the
-> live `pob_*` bridge ops have handlers/clients but no tool registration yet.
 
 ---
 
@@ -303,8 +305,6 @@ Once configured, just talk to your AI naturally:
 > "What keystones are available for life builds?" (uses `list_all_keystones`)
 
 > "Tell me about Chaos Inoculation" (uses `inspect_keystone`)
-
-> "Compare my build to top Witchhunter players"
 
 > "Explain how armor works in PoE2"
 

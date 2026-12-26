@@ -26,13 +26,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Dependencies first, so code changes do not reinstall them. Playwright is
-# left out: setup_trade_auth opens a desktop browser, which a container cannot
-# show. Pass POESESSID as an environment variable instead.
+# Dependencies first, so code changes do not reinstall them.
 COPY requirements.txt .
-RUN grep -v -i '^playwright' requirements.txt > /tmp/requirements-docker.txt \
-    && pip install -r /tmp/requirements-docker.txt \
-    && rm /tmp/requirements-docker.txt
+RUN pip install -r requirements.txt
 
 COPY . .
 

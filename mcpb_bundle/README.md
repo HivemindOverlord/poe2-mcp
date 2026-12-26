@@ -8,13 +8,13 @@ This is an independent, fan-made community project built out of love for Path of
 
 ## Requirements
 
-- Python 3.9 or higher
+- Python 3.10 or higher
 - pip (Python package manager)
 
 ## Installation
 
 1. Install the bundle in Claude Desktop (Settings > Extensions > Install Extension)
-2. The extension will prompt to install Python dependencies
+2. The first launch installs the Python packages, which can take a minute. If Claude Desktop reports that the server didn't start, wait a moment and restart Claude Desktop.
 
 Or manually:
 ```bash
@@ -24,7 +24,7 @@ pip install -r requirements.txt
 
 ## Features
 
-- 32 MCP tools for character analysis and build optimization
+- MCP tools for character analysis and build optimization
 - Support gem validation
 - Passive tree analysis
 - Item mod database
