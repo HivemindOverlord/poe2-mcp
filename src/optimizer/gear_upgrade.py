@@ -35,6 +35,7 @@ against a state reached by earlier changes in the same search (the jewel and
 rune modes change the build step by step; the floor must not drift):
   * TotalEHP >= 90% of the starting build
   * attribute shortfall (Req - attribute) no worse than the starting build's
+  * Spirit the enabled buffs lack no worse than the starting build's
   * sustain: life+mana spent per second beyond recovery <= start * 1.10 + 25,
     and ManaRegenRecovery >= min(0, starting regen)
 
@@ -64,14 +65,29 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
-    from ..pob.attribution import LiveMeasurer, main_skill_info, per_second, show_skill
-except ImportError:  # pragma: no cover - direct execution fallback
-    from src.pob.attribution import (  # type: ignore
+    from ..pob.attribution import (
+        TOTEM_NOTE,
         LiveMeasurer,
+        config_of,
         main_skill_info,
+        minion_note,
         per_second,
         show_skill,
     )
+    from ..pob.importer import QUEST_REWARD_CONFIG
+    from .unique_variants import variant_choices
+except ImportError:  # pragma: no cover - direct execution fallback
+    from src.optimizer.unique_variants import variant_choices  # type: ignore
+    from src.pob.attribution import (  # type: ignore
+        TOTEM_NOTE,
+        LiveMeasurer,
+        config_of,
+        main_skill_info,
+        minion_note,
+        per_second,
+        show_skill,
+    )
+    from src.pob.importer import QUEST_REWARD_CONFIG  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -157,6 +173,7 @@ OUTPUT_KEYS = (
         "Speed",
         "CullingDPS",
         "ReservationDpsMultiplier",
+        "SpiritUnreserved",
     ]
 )
 PER_HIT_NOTE = (
@@ -164,15 +181,11 @@ PER_HIT_NOTE = (
     "is per second: PoB's hit damage times its use rate, plus damage over time."
 )
 SPECIAL_PREFIXES = ("{fractured}", "{desecrated}", "{crafted}")
-_UNIQUE_SKIP = (
-    "Variant:",
-    "League:",
-    "Source:",
-    "Requires ",
-    "Selected Variant",
-    "Has Alt Variant",
-    "LevelReq",
-)
+_UNIQUE_SKIP = ("League:", "Source:", "Requires ", "LevelReq", "Base Type Id:")
+# Not "Grants Skill: ..." or "Left ring slot: ...": those are mods, and PoB ignores the implicit
+# count when a mod comes before it.
+_UNIQUE_HEADER = re.compile(r"(?!Grants Skill|Left ring slot|Right ring slot)[A-Z][A-Za-z ]+: ")
+_IMPLICIT = "{implicit}"  # our own mark, removed again by parse_uniques()
 _RANGE = re.compile(r"\(-?[\d.]+--?[\d.]+\)")
 _MOD_LINE = re.compile(
     r'\s*\["[^"]+"\] = \{ type = "(\w+)", affix = "[^"]*", (.*?), statOrder = .*?'
@@ -209,53 +222,38 @@ class MeasureFailure(GearSearchError):
 
 
 def parse_uniques(text: str) -> List[Dict[str, Any]]:
-    """PoB Data/Uniques/<class>.lua -> [{name, base, header, implicits, explicits}].
+    """PoB Data/Uniques/<class>.lua -> [{name, variant, base, header, implicits, explicits}].
 
-    Only the last (current) variant's lines are kept. The ``Implicits: N`` count
-    covers the lines of every variant, so it is counted down before the variant
-    filter drops a line.
+    Only the current version of a unique is returned, once per variant a player
+    can own. The ``Implicits: N`` count covers the lines of every variant, so the
+    implicits are marked before the variants are resolved.
     """
     out = []
     for block in re.findall(r"\[\[\r?\n(.*?)\]\]", text, re.S):
-        raw = [line.strip() for line in block.strip().splitlines() if line.strip()]
-        if len(raw) < 2:
-            continue
-        current = str(sum(1 for line in raw if line.startswith("Variant:")) or "")
-        header: List[str] = []
-        implicits: List[str] = []
-        explicits: List[str] = []
-        implicit_left: Optional[int] = None
-        for line in raw[2:]:
-            if line.startswith(_UNIQUE_SKIP):
-                continue
-            if line.startswith("Implicits:"):
-                implicit_left = int(line.split(":")[1])
-                continue
-            is_header = bool(re.match(r"^[A-Z][A-Za-z ]+: ", line)) and not line.startswith("{")
-            if is_header:
-                target = header
-            elif implicit_left and implicit_left > 0:
-                target = implicits
-            else:
-                target = explicits
-            if implicit_left:
-                implicit_left -= 1
-            m = re.match(r"\{variant:([\d,]+)\}", line)
-            if m:
-                if not current or current not in m.group(1).split(","):
+        raw = _mark_implicits([line.strip() for line in block.strip().splitlines() if line.strip()])
+        for variant, lines in variant_choices(raw) if len(raw) > 1 else []:
+            unique: Dict[str, Any] = {"name": lines[0], "variant": variant, "base": lines[1]}
+            unique.update({"header": [], "implicits": [], "explicits": []})
+            for line in lines[2:]:
+                implicit = line.startswith(_IMPLICIT)
+                line = line[len(_IMPLICIT) :] if implicit else line
+                if line.startswith(_UNIQUE_SKIP):
                     continue
-                line = line[m.end() :]
-            target.append(line)
-        out.append(
-            {
-                "name": raw[0],
-                "base": raw[1],
-                "header": header,
-                "implicits": implicits,
-                "explicits": explicits,
-            }
-        )
+                if _UNIQUE_HEADER.match(line):
+                    unique["header"].append(line)
+                elif line:
+                    unique["implicits" if implicit else "explicits"].append(line)
+            out.append(unique)
     return out
+
+
+def _mark_implicits(raw: List[str]) -> List[str]:
+    """The lines without "Implicits: N", with the N lines after it marked."""
+    at = next((i for i, line in enumerate(raw) if line.startswith("Implicits:")), None)
+    if at is None:
+        return raw
+    end = at + 1 + int(raw[at].split(":")[1])
+    return raw[:at] + [_IMPLICIT + line for line in raw[at + 1 : end]] + raw[end:]
 
 
 def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
@@ -824,6 +822,37 @@ def _short(o: Dict[str, Any], attr: str) -> float:
     return (o.get(f"Req{attr}") or 0) - (o.get(attr) or 0)
 
 
+def minion_dps_note(client: Any) -> str:
+    """Whose DPS the report shows when a minion or totem deals it, else ""."""
+    info = main_skill_info(client)
+    if info.get("used_by_totem"):
+        return TOTEM_NOTE
+    if not info.get("minion_name"):
+        return ""
+    return minion_note(info["minion_name"], info.get("minion_limit"))
+
+
+def quest_spirit(xml_text: str) -> float:
+    """Quest Spirit switched off in the build's PoB config: the character has it, PoB does not."""
+    try:
+        config = config_of(ET.fromstring(xml_text))
+    except ET.ParseError:  # only PoB has to understand the build; go by its numbers alone
+        return 0.0
+    off = {
+        i.get("name")
+        for i in (config.iter("Input") if config is not None else ())
+        if i.get("boolean") == "false"
+    }
+    return float(
+        sum(r["bonus"].get("spirit", 0) for key, r in QUEST_REWARD_CONFIG.items() if key in off)
+    )
+
+
+def _spirit_short(o: Dict[str, Any], base: Dict[str, Any]) -> float:
+    """Spirit the enabled buffs lack. PoB keeps counting them, so its DPS does not show it."""
+    return max(0.0, -((o.get("SpiritUnreserved") or 0) + (base.get("QuestSpirit") or 0)))
+
+
 def reject_reason(o: Dict[str, Any], base: Dict[str, Any]) -> str:
     """ "" when ``o`` passes every rule against the starting build ``base``; else why not."""
     if not o:
@@ -835,6 +864,8 @@ def reject_reason(o: Dict[str, Any], base: Dict[str, Any]) -> str:
     for a in ATTRS:
         if _short(o, a) > max(0, _short(base, a)):
             return f"{a} requirement unmet"
+    if _spirit_short(o, base) > _spirit_short(base, base):
+        return "not enough Spirit for the build's buffs"
     if not sustain_ok(o, sustain_deficit(base), base.get("ManaRegenRecovery") or 0):
         return "cannot sustain skill costs"
     return ""
@@ -847,6 +878,7 @@ def violation(o: Dict[str, Any], base: Dict[str, Any]) -> float:
     v = max(0.0, (base.get("TotalEHP") or 0) * 0.90 - (o.get("TotalEHP") or 0))
     for a in ATTRS:
         v += 50 * max(0.0, _short(o, a) - max(0, _short(base, a)))
+    v += 50 * max(0.0, _spirit_short(o, base) - _spirit_short(base, base))
     if not sustain_ok(o, sustain_deficit(base), base.get("ManaRegenRecovery") or 0):
         v += 1000
     return v
@@ -913,13 +945,28 @@ class _Runner:
         self.src = src  # the build being edited; the jewel/rune modes move it forward
         self.slot = slot
         self.errors_in_row = 0
+        self.zero_since = ""  # first item of the current run of results without DPS
 
     def item(self, text: str) -> Tuple[Dict[str, float], str]:
         """``text`` in this runner's slot of ``src``, measured."""
         xml = with_item(self.src, self.slot, text)
         if not xml:
             return {}, "slot is empty"
-        return self.xml(xml)
+        out, err = self.xml(xml)
+        if out.get("CombinedDPS"):
+            self.zero_since = ""
+        elif not self.zero_since:
+            self.zero_since = ", ".join(text.strip().splitlines()[1:3])
+        return out, err
+
+    def check_alive(self, xml: str) -> None:
+        """After an item PoB cannot read, PoB shows an error and every later result is 0."""
+        if self.zero_since and not self.m.measure(xml).get("CombinedDPS"):
+            raise GearSearchError(
+                f"Path of Building stopped calculating while trying '{self.zero_since}', so the "
+                "results are unusable. If its window shows an error, press Enter to dismiss it "
+                "(or restart Path of Building), then reload the build"
+            )
 
     def xml(self, xml: str) -> Tuple[Dict[str, float], str]:
         """Any edited build XML, measured; ({}, error) when this one measurement failed."""
@@ -991,8 +1038,22 @@ def search_uniques(
             limit = (data.bases.get(u["base"]) or {}).get("socket_limit")
             text = unique_item_text(u, old_text, limit=limit, allowed=allowed)
             out, err = run.item(text)
-            rows.append(_row(u["name"], u["base"], out, base_out, text, err))
-    return {"unique_files": list(files), "rows": rows}
+            name = u["name"] + (f" ({u['variant']})" if u["variant"] else "")
+            rows.append(_row(name, u["base"], out, base_out, text, err))
+    return {"unique_files": list(files), "tried": len(rows), "rows": _merge_equal(rows)}
+
+
+def _merge_equal(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One row per unique and result: variants that change nothing would fill the table."""
+    first: Dict[Tuple, Dict[str, Any]] = {}
+    for r in rows:
+        kept = first.setdefault((r["name"].split(" (")[0], r["dps"], r["ehp"], r["reject"]), r)
+        if kept is not r:
+            kept["equal_variants"] = kept.get("equal_variants", 0) + 1
+    for r in first.values():
+        if r.get("equal_variants"):
+            r["name"] += f" [same result: {r['equal_variants']} more]"
+    return list(first.values())
 
 
 Measure = Callable[[List[Dict]], Dict[str, float]]  # affix list -> PoB outputs
@@ -1452,6 +1513,49 @@ def _over_rune_limit(
     return out
 
 
+# Lines that raise how many totems, storms, minions... can be active. PoB reads them, but
+# its DPS is mostly for one of them, so they change nothing there.
+_LIMIT_LINE = re.compile(
+    r"^(?!.*curse limit)[^\n]*(?:\bto (?:[A-Z]\w+ )*Limit\b|maximum number of (?:Summoned|Spectres)"
+    r"|Companions of different types)",
+    re.IGNORECASE,
+)
+# Uncounted lines that say nothing about fighting, and Bonded ones, which most characters
+# cannot use.
+_NO_COMBAT = re.compile(
+    r"^(?:Bonded: |Can roll |Can have .* Crafted |Destroys all |Transforms all |Corrupting will )"
+    r"|Quantity of Gold"
+)
+
+
+def uncounted_lines(client: Any, text: str) -> List[str]:
+    """Combat lines of an item that PoB's DPS and EHP leave out, as PoB's parser sees it."""
+    plain = [re.sub(r"\{[^}]*\}", "", ln).strip() for ln in text.splitlines()]
+    lines = [ln for ln in plain if _LIMIT_LINE.search(ln)]
+    try:
+        lines += (client.check_item(text) or {}).get("uncounted") or []
+    except Exception as e:  # noqa: BLE001 - older addon: the limit lines are still known
+        logger.info(f"PoB did not check the item: {e}")
+    return [ln for ln in dict.fromkeys(lines) if not _NO_COMBAT.search(ln)]
+
+
+def uncounted_changes(
+    client: Any, swaps: Iterable[Tuple[str, str, str]]
+) -> List[Tuple[str, List[str], List[str]]]:
+    """(label, uncounted lines lost, uncounted lines gained) per (label, old text, new text)."""
+    known: Dict[str, List[str]] = {}
+    out = []
+    for label, old, new in swaps:
+        for text in (old, new):
+            if text not in known:
+                known[text] = uncounted_lines(client, text)
+        lost = [ln for ln in known[old] if ln not in known[new]]
+        gained = [ln for ln in known[new] if ln not in known[old]]
+        if lost or gained:
+            out.append((label, lost, gained))
+    return out
+
+
 def sweep_all_slots(
     run: _Runner, data: PoBItemData, mode: str, src: str, base_out: Dict[str, float]
 ) -> Dict[str, Any]:
@@ -1647,6 +1751,8 @@ def find_gear_upgrade(
         base_out = m.measure(src)
         if not base_out.get("CombinedDPS"):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
+        base_out["QuestSpirit"] = quest_spirit(src)
+        report["minion_note"] = minion_dps_note(client)
         if sweep:
             detail = sweep_all_slots(run, data, mode, src, base_out)
         elif mode == "jewel_ceiling":
@@ -1663,6 +1769,7 @@ def find_gear_upgrade(
                 detail = search_runes(run, data, parts, old_text, base_out)
             else:
                 detail = search_corruption(run, data, parts, old_text, base_out)
+        run.check_alive(src)
         rows = detail.pop("rows")
         tried = detail.pop("tried", len(rows))
         n_valid = detail.pop("valid", sum(r["valid"] for r in rows))
@@ -1671,6 +1778,12 @@ def find_gear_upgrade(
         current = (
             {"rarity": parts.rarity, "name": parts.name, "base": parts.base} if parts else None
         )
+        if sweep:
+            items = (detail.get("combined") or {}).get("items") or {}
+            swaps = [(s, slot_item_text(src, s), text) for s, text in items.items()]
+        else:
+            swaps = [(r["name"], old_text, r["text"]) for r in rows[:top_n] if r.get("text")]
+        report["uncounted"] = uncounted_changes(client, swaps) if old_text or sweep else []
         report.update(
             {
                 "skill": m.skill,
@@ -1715,6 +1828,26 @@ def _verdict(r: Dict[str, Any]) -> str:
 
 def _item_block(title: str, text: str) -> List[str]:
     return ["", title, "```", text, "```"]
+
+
+def _format_uncounted(changes: List[Tuple[str, List[str], List[str]]]) -> List[str]:
+    """Item lines missing from the numbers above; the same loss for every item is said once."""
+    if not changes:
+        return []
+    out = [
+        "",
+        "**Not in the DPS and EHP above**, because PoB cannot calculate these lines. Check them "
+        "before you swap:",
+    ]
+    shared = changes[0][1] if all(lost == changes[0][1] for _, lost, _ in changes) else None
+    if shared:
+        out.append(f"- You would lose: {'; '.join(shared)}")
+    for label, lost, gained in changes:
+        if lost and not shared:
+            out.append(f"- {label}, you would lose: {'; '.join(lost)}")
+        if gained:
+            out.append(f"- {label}, you would gain: {'; '.join(gained)}")
+    return out
 
 
 def _format_jewels(report: Dict[str, Any]) -> List[str]:
@@ -1914,11 +2047,14 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         skill,
         f"Current build: {base.get('dps', 0):,} DPS, {base.get('ehp', 0):,} EHP.",
         f"Tried {report.get('tried', 0)}, {report.get('valid', 0)} pass the rules "
-        "(EHP >= 90% of the build as it was before the search, no new attribute shortfall, "
+        "(EHP >= 90% of the build as it was before the search, no new attribute "
+        "or Spirit shortfall, "
         f"skill costs still sustained). {report.get('loads', 0)} PoB loads in "
         f"{report.get('seconds', 0)} s.",
         "",
     ]
+    if report.get("minion_note"):
+        out += [report["minion_note"], ""]
     if report.get("per_hit_in_pob"):
         out += [PER_HIT_NOTE, ""]
     if report.get("slot_note"):
@@ -1950,6 +2086,7 @@ def format_gear_report(report: Dict[str, Any]) -> str:
             )
         else:
             out += ["", "No candidate passes the rules for this slot."]
+    out += _format_uncounted(report.get("uncounted") or [])
     if report.get("restored") is False:
         out += ["", f"Warning: the original build was not reloaded: {report.get('restore_error')}"]
     return "\n".join(out)
