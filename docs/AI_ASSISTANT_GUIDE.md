@@ -111,7 +111,7 @@ Requires GGG OAuth which they've gated against AI tooling. Won't be enabled unti
    Searches mod_id + display_name + resolved stat_ids. "life regeneration"
    returns 173 mods spanning both LifeRegeneration* mod IDs and mods whose
    underlying stat_id contains those tokens.
-2. For specific tier inspection: get_mod_tiers(mod_id="LifeRegeneration")
+2. For specific tier inspection: get_mod_tiers(mod_base="life regeneration", item_type="Ring")
 3. To check what can roll on a given item: get_available_mods(...)
 ```
 
