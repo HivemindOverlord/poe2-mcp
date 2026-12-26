@@ -47,6 +47,11 @@ import zlib
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
+try:
+    from .client import settle_numbers
+except ImportError:  # direct execution
+    from src.pob.client import settle_numbers  # type: ignore
+
 logger = logging.getLogger(__name__)
 
 # Output fields read from PoB for every measurement.
@@ -842,8 +847,11 @@ class LiveMeasurer:
         self.skill: Optional[str] = None  # main skill of the first measurement
         self.skill_gone = False  # the last measurement no longer had that skill
 
-    def load(self, xml_text: str) -> None:
-        """Load XML and block until PoB reports the new build (loads are queued to a frame)."""
+    def load(self, xml_text: str, settle: bool = True) -> None:
+        """Load XML and block until PoB reports the new build (loads are queued to a frame).
+
+        ``settle=False`` is for callers that select a skill next, which recalculates too.
+        """
         self._counter += 1
         name = f"mcp-attribution-{int(time.time())}-{self._counter}"
         self.client.load_build(xml=xml_text, name=name)
@@ -851,6 +859,8 @@ class LiveMeasurer:
         deadline = time.monotonic() + self.load_timeout
         while time.monotonic() < deadline:
             if (self.client.ping() or {}).get("build_name") == name:
+                if settle:
+                    settle_numbers(self.client)
                 return
             time.sleep(self.poll)
         raise BuildLoadTimeout(

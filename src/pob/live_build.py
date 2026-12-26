@@ -24,11 +24,15 @@ from typing import Any, Dict, List, Optional
 try:
     from ..config import CACHE_DIR
     from .attribution import decode_pob_code
-    from .client import PoBCommandError, PoBConnectionError
+    from .client import PoBCommandError, PoBConnectionError, settle_numbers
 except ImportError:  # direct execution
     from src.config import CACHE_DIR  # type: ignore
     from src.pob.attribution import decode_pob_code  # type: ignore
-    from src.pob.client import PoBCommandError, PoBConnectionError  # type: ignore
+    from src.pob.client import (  # type: ignore
+        PoBCommandError,
+        PoBConnectionError,
+        settle_numbers,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +107,7 @@ def _wait_for(client: Any, name: str, timeout: float) -> Dict[str, Any]:
     while time.monotonic() < deadline:
         try:
             if (client.ping() or {}).get("build_name") == name:
+                settle_numbers(client)
                 return client.get_calcs() or {}
         except (PoBConnectionError, PoBCommandError) as e:
             logger.debug("PoB is still loading: %s", e)

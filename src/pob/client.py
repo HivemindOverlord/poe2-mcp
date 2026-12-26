@@ -704,3 +704,17 @@ class PoBClient:
             "search_tree_nodes",
             {"keywords": keywords, "notables_only": notables_only, "limit": limit},
         )
+
+
+def settle_numbers(client: Any) -> None:
+    """Make PoB calculate the open build once more before its numbers are read.
+
+    PoB's first calculation after switching builds can still use values left by
+    the previous one: 2 of 240 loads of real builds were off, by up to 2%. One
+    more calculation (about 0.25 s) gave the same result after any build.
+    Not needed after set_displayed_skill, which recalculates by itself.
+    """
+    try:
+        client.recalculate()
+    except (PoBCommandError, AttributeError) as e:  # older addon: use the numbers as they are
+        logger.debug("PoB did not recalculate: %s", e)
