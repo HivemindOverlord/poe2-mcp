@@ -356,6 +356,7 @@ scripts/extract_*.py
 !scripts/extract_skill_gems_v2.py
 !scripts/extract_stat_descriptions.py
 !scripts/extract_stats_v2.py
+!scripts/extract_support_rules_v1.py
 scripts/generate_*.py
 scripts/improve_*.py
 scripts/test_*.py

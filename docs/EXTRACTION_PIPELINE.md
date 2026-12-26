@@ -86,6 +86,7 @@ The shipped per-dataset extractors (all gitignored under `scripts/extract_*.py`)
 | `ascendancies` | `extract_ascendancies_v2.py` (+ `extract_passive_tree_v2.py` for nodes) | `balance/ascendancy.datc64` | `data/game/ascendancies/` |
 | `support_gems` | `extract_gems_datc64_v3.py` | `balance/skillgems`, `gemeffects`, `supportgems`, `grantedeffects*` | `data/game/support_gems/` |
 | `skill_gems` | `extract_skill_gems_v2.py` (PoB view) + `extract_gems_datc64_v3.py` (datc64 overlay of level req / cost / spirit) | PoB2 `Gems.lua` + `Skills/*.lua`, `balance/grantedeffectsperlevel` | `data/game/skill_gems/` |
+| `skill_gems` (support rules) | `extract_support_rules_v1.py` | `balance/gemeffects`, `grantedeffects`, `activeskills` | `data/game/skill_gems/support_rules.json` |
 | `stat_descriptions` | `extract_stat_descriptions.py`, `extract_per_skill_stat_descriptions.py` | `data/statdescriptions/**/*.csd` | `data/game/stat_descriptions/` |
 | `base_items` | `extract_base_items_v1.py` | `balance/baseitemtypes.datc64` | `data/game/base_items/` |
 | `uniques` | `extract_uniques_data.py` | `balance/uniquestashlayout`, `words` + PoB oracle mod text | `data/game/uniques/` |
