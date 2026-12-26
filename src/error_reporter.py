@@ -8,8 +8,9 @@ Design constraints (deliberate):
     user chooses whether/where to submit, so consent is inherent and there is
     nothing to abuse.
   * Privacy by construction. `ErrorRecorder` stores only argument *keys*, never
-    argument *values* — so character names, pasted PoB codes, URLs, etc. never
-    enter the buffer in the first place. Messages are length-capped.
+    argument *values*. Error messages often repeat a value ("Unknown rarity
+    'x'"), so values and home-folder names are cut out of the message before it
+    enters the buffer. Messages are length-capped.
 
 An MCP server can only observe errors raised inside its own tool handlers (it
 cannot see the wider conversation), which is exactly the high-signal data worth
@@ -20,10 +21,11 @@ convention and records it here.
 from __future__ import annotations
 
 import platform
+import re
 import sys
 from collections import deque
 from datetime import datetime
-from typing import Any, Deque, Dict, List, Optional
+from typing import Any, Deque, Dict, Iterator, List, Optional, Tuple
 from urllib.parse import quote
 
 # Where a manual report is addressed. A dedicated alias so a spam wave can be
@@ -42,6 +44,47 @@ _MAILTO_BODY_CAP = 1800
 _GITHUB_BODY_CAP = 6000
 
 
+# First line of a failed tool call: "Error: ...", "PoB import failed: ...",
+# "check_for_updates encountered an error: ...". Headings start with "#".
+_ERROR_LINE = re.compile(r"(?i)[^\n:#]{0,80}\b(error|failed)\b[^\n:]{0,40}:")
+_HOME_DIR = re.compile(r"(?i)((?:[a-z]:)?[\\/]+(?:users|home)[\\/]+)[^\\/\s'\"]+")
+_QUOTED = re.compile(r"(['\"`])(.+?)\1")
+
+
+def _strings_in(value: Any, key: str = "value") -> Iterator[Tuple[str, str]]:
+    """Yield (argument name, text) for every text inside a value."""
+    if isinstance(value, dict):
+        for inner in value.values():
+            yield from _strings_in(inner, key)
+    elif isinstance(value, (list, tuple, set)):
+        for inner in value:
+            yield from _strings_in(inner, key)
+    elif isinstance(value, str) and len(value.strip()) > 1:
+        yield key, value.strip()
+
+
+def redact(message: str, arguments: Optional[dict] = None) -> str:
+    """Remove argument values and home-folder names from an error message."""
+    values = [pair for k, v in (arguments or {}).items() for pair in _strings_in(v, str(k))]
+    # Longest first, so a short value can't break up a longer one.
+    for key, text in sorted(values, key=lambda pair: -len(pair[1])):
+        for form in {text, repr(text)[1:-1]}:
+            message = re.sub(
+                rf"(?<!\w){re.escape(form)}(?!\w)",
+                lambda _m, key=key: f"<{key}>",
+                message,
+                flags=re.IGNORECASE,
+            )
+    # A message may quote only part of a long value.
+    everything = "\n".join(text for _key, text in values).lower()
+
+    def hide_part(match: "re.Match[str]") -> str:
+        part = match[2].strip().rstrip(".…").lower()
+        return "<value>" if len(part) >= 3 and part in everything else match[0]
+
+    return _HOME_DIR.sub(r"\1<user>", _QUOTED.sub(hide_part, message))
+
+
 class ErrorRecorder:
     """Bounded ring buffer of redacted handler-error records."""
 
@@ -49,20 +92,20 @@ class ErrorRecorder:
         self._buf: Deque[Dict[str, Any]] = deque(maxlen=maxlen)
 
     def observe(self, tool: str, arguments: Optional[dict], result: Any) -> None:
-        """Record an error if `result` carries a handler `Error:` response.
+        """Record an error if `result` is a failed tool call.
 
         Only argument keys are stored, never values (privacy). Any failure here
         is swallowed by the caller — telemetry must never break a tool call.
         """
         for item in result or []:
             text = getattr(item, "text", "") or ""
-            if text.startswith("Error:"):
+            if _ERROR_LINE.match(text):
                 self._buf.append(
                     {
                         "ts": datetime.utcnow().isoformat() + "Z",
                         "tool": tool,
                         "arg_keys": sorted((arguments or {}).keys()),
-                        "message": text[:_MESSAGE_CAP],
+                        "message": redact(text, arguments)[:_MESSAGE_CAP],
                     }
                 )
                 return
@@ -74,7 +117,7 @@ class ErrorRecorder:
                 "ts": datetime.utcnow().isoformat() + "Z",
                 "tool": tool,
                 "arg_keys": [],
-                "message": (message or "")[:_MESSAGE_CAP],
+                "message": redact(message or "")[:_MESSAGE_CAP],
             }
         )
 

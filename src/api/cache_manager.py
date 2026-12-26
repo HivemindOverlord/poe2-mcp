@@ -7,7 +7,7 @@ import json
 import logging
 import pickle
 from datetime import datetime, timedelta
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import aiosqlite
 
@@ -246,8 +246,9 @@ class CacheManager:
             except Exception as e:
                 logger.warning(f"SQLite delete error: {e}")
 
-    async def clear(self):
-        """Clear all caches"""
+    async def clear(self) -> List[str]:
+        """Clear all caches. Returns what went wrong (empty when all is clear)."""
+        problems: List[str] = []
         # Clear L1
         self.memory_cache.clear()
 
@@ -257,6 +258,7 @@ class CacheManager:
                 await self.redis_client.flushdb()
             except Exception as e:
                 logger.warning(f"Redis clear error: {e}")
+                problems.append(f"Redis: {e}")
 
         # Clear L3
         if self.sqlite_conn:
@@ -265,6 +267,10 @@ class CacheManager:
                 await self.sqlite_conn.commit()
             except Exception as e:
                 logger.warning(f"SQLite clear error: {e}")
+                problems.append(f"disk cache: {e}")
+        else:
+            problems.append("disk cache is not open")
+        return problems
 
     async def cleanup_expired(self):
         """Remove expired entries from all caches"""

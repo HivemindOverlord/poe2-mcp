@@ -115,8 +115,20 @@ def check_code_freshness(
         return
 
     # Option B: auto fast-forward — only if working tree is clean.
+    # Untracked files don't count: the downloaded game data is untracked.
     try:
-        dirty = _git("-C", repo_root, "status", "--porcelain").stdout.strip()
+        from src.data import update_manager
+
+        own_checkout = Path(repo_root).resolve() == update_manager._BASE_DIR
+        restored = update_manager.restore_bundle_overwrites() if own_checkout else []
+        if restored:
+            print_info(f"Put back {len(restored)} data file(s) that an older data bundle replaced")
+    except Exception as e:  # never block the launch
+        print_warning(f"Could not check for overwritten data files: {e}")
+    try:
+        dirty = _git(
+            "-C", repo_root, "status", "--porcelain", "--untracked-files=no"
+        ).stdout.strip()
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         print_warning("Could not check working tree status; skipping auto-update")
         return

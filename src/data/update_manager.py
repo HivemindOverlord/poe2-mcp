@@ -35,9 +35,11 @@ GitHub Releases bundle. Code update checks hit only the GitHub API / origin.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import urllib.request
@@ -56,6 +58,10 @@ RELEASES_API = _dd.RELEASES_API
 
 _BASE_DIR = Path(__file__).resolve().parent.parent.parent
 _MANIFEST_FILE = _BASE_DIR / "mcpb_bundle" / "manifest.json"
+# Written into the .mcpb by scripts/build_mcpb_bundle.py.
+_BUILD_INFO_FILE = _BASE_DIR / "build_info.json"
+# Copies of data files put back by restore_bundle_overwrites().
+_REPLACED_DIR = _BASE_DIR / "cache" / "replaced_data"
 
 
 # ---------------------------------------------------------------------------
@@ -110,6 +116,61 @@ def detect_install_kind() -> str:
     if _MANIFEST_FILE.exists() or (_BASE_DIR / "server").exists():
         return "packaged"
     return "packaged"  # default: assume we can't self-modify code
+
+
+def uncommitted_changes() -> List[str]:
+    """Tracked files with local changes.
+
+    Untracked files don't count: the downloaded game data is untracked, and a
+    fast-forward refuses to overwrite an untracked file anyway.
+    """
+    out = _git("diff", "--name-only", "HEAD")
+    return out.splitlines() if out else []
+
+
+def bundle_overwrites() -> List[str]:
+    """Changed tracked files that hold exactly what the data bundle contained.
+
+    Earlier versions unpacked the bundle over files that git tracks, which
+    brought back older data and blocked every later code update.
+    """
+    files = (_dd.get_local_data_version() or {}).get("files") or {}
+    found = []
+    for path in uncommitted_changes():
+        expected = (files.get(path[len("data/") :]) or {}).get("sha256")
+        if not path.startswith("data/") or not expected:
+            continue
+        try:
+            actual = hashlib.sha256((_BASE_DIR / path).read_bytes()).hexdigest()
+        except OSError:
+            continue
+        if actual == expected:
+            found.append(path)
+    return found
+
+
+def restore_bundle_overwrites() -> List[str]:
+    """Put back git's copy of files the data bundle overwrote; keep a backup."""
+    restored = []
+    for path in bundle_overwrites():
+        backup = _REPLACED_DIR / path
+        try:
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(_BASE_DIR / path, backup)
+        except OSError as e:
+            logger.warning("Could not back up %s, leaving it alone: %s", path, e)
+            continue
+        if _git("checkout", "HEAD", "--", path) is not None:
+            restored.append(path)
+    return restored
+
+
+def _build_commit() -> Optional[str]:
+    """Commit this packaged build was made from, if it was recorded."""
+    try:
+        return json.loads(_BUILD_INFO_FILE.read_text(encoding="utf-8")).get("commit")
+    except (OSError, json.JSONDecodeError):
+        return None
 
 
 def _packaged_code_version() -> Optional[str]:
@@ -212,13 +273,23 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
         local_head = _git("rev-parse", "HEAD")
         if remote_head and local_head and remote_head != local_head:
             behind = _git("rev-list", "--count", f"{local_head}..{remote_head}") or "?"
-            dirty = bool(_git("status", "--porcelain"))
+            if behind == "0":
+                status["reason"] = "ahead of origin/main; nothing to update"
+                return status
+            overwritten = bundle_overwrites()
+            own_changes = [p for p in uncommitted_changes() if p not in overwritten]
+            dirty = bool(own_changes)
             status["update_available"] = True
             status["latest"] = remote_head[:7] if remote_head else None
             status["can_self_apply"] = not dirty
             status["reason"] = f"{behind} commit(s) behind origin/main" + (
                 "; working tree dirty (manual pull needed)" if dirty else ""
             )
+            if overwritten:
+                status["reason"] += (
+                    f"; {len(overwritten)} data file(s) were overwritten by an older data "
+                    "bundle and are put back when you apply the update"
+                )
         else:
             status["reason"] = "up to date with origin/main"
         return status
@@ -233,6 +304,12 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
         status["latest"] = rel.get("tag_name")
         # Packaged installs can't reliably semver-compare a rolling tag, so we
         # only flag availability; the user decides whether to reinstall.
+        mine = _build_commit()
+        published = re.search(r"Commit: ([0-9a-f]{40})", rel.get("body") or "")
+        if mine and published and mine == published[1]:
+            status["current"] = f"{status['current'] or 'build'} ({mine[:7]})"
+            status["reason"] = "this is the latest published build"
+            return status
         status["update_available"] = True
         status["reason"] = (
             f"latest published build is '{rel.get('tag_name')}' — reinstall the "
@@ -310,9 +387,12 @@ def apply_code_update(consent: bool) -> Dict[str, Any]:
         return {"ok": False, "message": "code update available but consent not given"}
     if not code["can_self_apply"]:
         return {"ok": False, "message": code["reason"]}
+    restored = restore_bundle_overwrites()
+    note = f"; put back {len(restored)} data file(s), old copies in {_REPLACED_DIR}"
+    note = note if restored else ""
     if _git("merge", "--ff-only", "origin/main", timeout=30) is None:
-        return {"ok": False, "message": "fast-forward failed; pull manually"}
-    return {"ok": True, "message": f"fast-forwarded to {code['latest']}"}
+        return {"ok": False, "message": f"fast-forward failed; pull manually{note}"}
+    return {"ok": True, "message": f"fast-forwarded to {code['latest']}{note}"}
 
 
 def apply_updates(consent: bool, data: bool = True, code: bool = True) -> Dict[str, Any]:

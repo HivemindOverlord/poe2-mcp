@@ -395,3 +395,9 @@ data/extracted_0_5_backup/
 # PoB import-code lists contain player character names: never commit them
 docs/PoE2LaunchConquerorsOfWraeclastListOfImportCodesForPoB.txt
 docs/*ImportCodes*.txt
+
+# Installed by the game-data download (src/data/data_distributor.py)
+data/version.json
+data/complete_models/passive_tree_complete.json
+poe2-data.zip
+.bundle-*/
