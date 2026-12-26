@@ -55,6 +55,8 @@ CANONICAL_FILES = [
     "poe2_mods_extracted.json",
     # Mod SpawnTags (item-class eligibility for get_available_mods — Bug 3 fix)
     "game/mods/spawn_tags.json",
+    # Mod families, item type tags and mod text (extract_mod_rules_v1.py)
+    "game/mods/mod_rules.json",
     # Support gems. The runtime reads the git-tracked
     # data/game/support_gems/support_gems.json; complete_models/ is only the
     # fallback for checkouts without data/game/. The 0.3-era

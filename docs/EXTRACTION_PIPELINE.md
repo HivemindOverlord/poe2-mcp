@@ -87,11 +87,12 @@ The shipped per-dataset extractors (all gitignored under `scripts/extract_*.py`)
 | `support_gems` | `extract_gems_datc64_v3.py` | `balance/skillgems`, `gemeffects`, `supportgems`, `grantedeffects*` | `data/game/support_gems/` |
 | `skill_gems` | `extract_skill_gems_v2.py` (PoB view) + `extract_gems_datc64_v3.py` (datc64 overlay of level req / cost / spirit) | PoB2 `Gems.lua` + `Skills/*.lua`, `balance/grantedeffectsperlevel` | `data/game/skill_gems/` |
 | `stat_descriptions` | `extract_stat_descriptions.py`, `extract_per_skill_stat_descriptions.py` | `data/statdescriptions/**/*.csd` | `data/game/stat_descriptions/` |
+| `mods` (rules) | `extract_mod_rules_v1.py` (after `mods.json` and `spawn_tags.json`) | `balance/mods`, `modfamily`, `tags` + `metadata/items/**/*.it` + `.csd` | `data/game/mods/mod_rules.json` |
 | `base_items` | `extract_base_items_v1.py` | `balance/baseitemtypes.datc64` | `data/game/base_items/` |
 | `uniques` | `extract_uniques_data.py` | `balance/uniquestashlayout`, `words` + PoB oracle mod text | `data/game/uniques/` |
 | `keywords` | `extract_keyword_popups_v1.py` | `balance/keywordpopups.datc64` (in-game term definitions) | `data/game/keywords/` |
 
-Stage 1 for 1.0 used `scripts/extract_balance_tables_v1.py` (the in-tree `ooz` `bun_extract_file.exe`; it gets all 1,105 tables, whereas LibBundle3 got only a partial set) plus two extra `bun_extract_file extract-files --regex` passes, for `^data/statdescriptions/.*\.csd$` and `^metadata/.*\.psg$`. Then regenerate `data/game/schema_fingerprints.json` and diff it against the previous baseline.
+Stage 1 for 1.0 used `scripts/extract_balance_tables_v1.py` (the in-tree `ooz` `bun_extract_file.exe`; it gets all 1,105 tables, whereas LibBundle3 got only a partial set) plus three extra `bun_extract_file extract-files --regex` passes, for `^data/statdescriptions/.*\.csd$`, `^metadata/.*\.psg$` and `^metadata/items/.*\.it$`. Then regenerate `data/game/schema_fingerprints.json` and diff it against the previous baseline.
 
 Each extractor:
 

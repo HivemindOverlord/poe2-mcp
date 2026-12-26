@@ -7,7 +7,7 @@ Data:
     data/game/mods/spawn_tags.json        -> which item tags can roll a mod
 
 Data flow:
-    item class -> class tags (assumed, see CLASS_TAGS)
+    item class -> class tags (CLASS_TAGS)
       -> rollable affixes (first matching spawn tag decides, PoE rules),
          capped at MAX_MOD_LEVEL, best tier per mod group, midpoint rolls
       -> every 3-prefix + 3-suffix set (distinct groups) on the strongest
@@ -17,8 +17,8 @@ Data flow:
       -> scored by the caller's DPS function; best weapon returned
 
 Assumptions, stated in results:
-  * class tags are not in the export, so CLASS_TAGS is reconstructed from
-    the "Random <class>" items plus PoE's usual class tags (a guess);
+  * CLASS_TAGS was written by hand; the game's item files (mod_rules.json
+    item_type_tags) give the same rollable affixes for every class;
   * item level 82 crafting (mod level <= 82), character level 80 can wear
     the result (item requirement ~ 80% of the highest mod level);
   * 20% quality (+20% local physical damage on martial weapons);
