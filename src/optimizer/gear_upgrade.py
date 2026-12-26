@@ -1255,6 +1255,11 @@ def _held_back(
                 f"costs exceed recovery by {sustain_deficit(h['out']):,.0f} life + mana per second "
                 f"(your build now: {sustain_deficit(base_out):,.0f})"
             )
+        elif reason.startswith("EHP"):
+            reason = (
+                f"EHP would be {h['out'].get('TotalEHP') or 0:,.0f}, below 90% of your build's "
+                f"{base_out.get('TotalEHP') or 0:,.0f}"
+            )
         base_dps = base_out.get("CombinedDPS") or 0
         rows.append(
             {
@@ -1504,6 +1509,7 @@ def search_runes(
     text = old_text
     current = base_out.get("CombinedDPS") or 0
     sockets: List[Dict[str, Any]] = []
+    held: Dict[str, Dict[str, Any]] = {}
     tried = valid = 0
     for i, old in enumerate(list(runes)):
         if (table.get(old) or {}).get("structural"):
@@ -1521,8 +1527,12 @@ def search_runes(
             n += 1
             out, _ = run.item(set_runes(text, trial))
             n_ok += violation(out, base_out) == 0
+            new = out.get("CombinedDPS") or 0
             if _beats(out, base_out, best_dps):
-                best_dps, best_name = out.get("CombinedDPS") or 0, name
+                best_dps, best_name = new, name
+            elif new > best_dps * MIN_GAIN:
+                label = {"lines": [f"Socket {i + 1}: {name} instead of {old}"]}
+                held[label["lines"][0]] = {"affix": label, "dps": new, "out": out}
         tried += n
         valid += n_ok
         if best_name != old:
@@ -1547,6 +1557,7 @@ def search_runes(
         "tried": tried,
         "valid": valid,
         "sockets": sockets,
+        "held_back": _held_back(held, [], out.get("CombinedDPS") or 0, base_out),
         "rune_categories": sorted(keys),
         "rune_pool": len(cands),
     }
@@ -1999,6 +2010,24 @@ def _format_jewels(report: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _format_held(report: Dict[str, Any]) -> List[str]:
+    """Stronger affixes or runes that a rule keeps out, and what breaks."""
+    held = report.get("held_back") or []
+    if not held:
+        return []
+    out = [
+        "",
+        "**Held back by a rule**: more DPS than the item above, if you solve the problem "
+        "elsewhere (another item, gem or flask):",
+    ]
+    for h in held:
+        out.append(
+            f"- {' / '.join(h['lines'])}: {h['dps']:,} DPS ({_pct(h['dps_change_pct'])}), "
+            f"but {h['reason']}"
+        )
+    return out
+
+
 def _format_runes(report: Dict[str, Any]) -> List[str]:
     out = [
         f"Rune categories: {', '.join(report.get('rune_categories') or [])}; "
@@ -2031,7 +2060,7 @@ def _format_runes(report: Dict[str, Any]) -> List[str]:
             out += _item_block("Item text with the new runes (Items > Create custom):", r["text"])
     if not changed:
         out += ["", "No rune beats the ones socketed now."]
-    return out
+    return out + _format_held(report)
 
 
 def _format_sweep(report: Dict[str, Any]) -> List[str]:
@@ -2137,18 +2166,7 @@ def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
             out.append(
                 f"- {s['type']}: {' / '.join(s['added'])} -> {s['dps']:,} DPS, {s['ehp']:,} EHP"
             )
-    held = report.get("held_back") or []
-    if held:
-        out += [
-            "",
-            "**Held back by a rule**: more DPS than the item above, if you solve the problem "
-            "elsewhere (another item, gem or flask):",
-        ]
-        for h in held:
-            out.append(
-                f"- {' / '.join(h['lines'])}: {h['dps']:,} DPS ({_pct(h['dps_change_pct'])}), "
-                f"but {h['reason']}"
-            )
+    out += _format_held(report)
     single = report.get("single_affix_top") or []
     if single:
         out += ["", "Best single affixes on a blank item:"]
