@@ -57,8 +57,11 @@ def test_armor_constants():
 def test_evasion_constants():
     assert DefenseConstants.EVASION_MIN_HIT_CHANCE == 5.0
     assert DefenseConstants.EVASION_MAX_HIT_CHANCE == 100.0
-    assert DefenseConstants.EVASION_ACCURACY_MULTIPLIER == 1.25
-    assert DefenseConstants.EVASION_DIVISOR == 0.3
+    # Monster hits player / player hits monster, per PoB CalcDefence.lua
+    assert DefenseConstants.MONSTER_HIT_EVASION_WEIGHT == 0.95
+    assert DefenseConstants.MONSTER_HIT_ACCURACY_WEIGHT == 4.0
+    assert DefenseConstants.PLAYER_HIT_ACCURACY_MULTIPLIER == 1.25
+    assert DefenseConstants.PLAYER_HIT_EVASION_WEIGHT == 0.3
 
 
 def test_es_constants_poe2_specific():
@@ -126,7 +129,7 @@ def test_armor_dr_caps_at_90_percent(calc):
 
 
 # ---------------------------------------------------------------------------
-# calculate_evasion_chance — formula: Hit% = (Acc * 1.25 * 100) / (Acc + Eva * 0.3)
+# calculate_evasion_chance — monster hits player: Hit% = 1 - 0.95 * Eva / (Eva + 4 * Acc)
 # ---------------------------------------------------------------------------
 
 
@@ -145,13 +148,14 @@ def test_evasion_zero_accuracy_means_zero_hit_100_evade(calc):
 def test_evasion_hit_chance_capped_minimum_5_percent(calc):
     """Massive evasion still leaves a 5% min hit chance — game design."""
     result = calc.calculate_evasion_chance(1_000_000, 100)
-    assert result.hit_chance_percent == DefenseConstants.EVASION_MIN_HIT_CHANCE
-    assert result.evade_chance_percent == 95.0
-    assert result.is_hit_capped is True
+    # The formula approaches 5% from above, so the floor itself is never hit
+    assert result.hit_chance_percent >= DefenseConstants.EVASION_MIN_HIT_CHANCE
+    assert math.isclose(result.hit_chance_percent, 5.0, abs_tol=0.05)
+    assert math.isclose(result.evade_chance_percent, 95.0, abs_tol=0.05)
 
 
 def test_evasion_hit_chance_capped_maximum_100_percent(calc):
-    """When accuracy hugely dominates evasion, formula could exceed 100% — must cap."""
+    """No evasion means every hit lands."""
     result = calc.calculate_evasion_chance(0, 10_000)
     # No evasion, all-accuracy attacker → 100% hit
     assert result.hit_chance_percent == DefenseConstants.EVASION_MAX_HIT_CHANCE
@@ -160,10 +164,9 @@ def test_evasion_hit_chance_capped_maximum_100_percent(calc):
 
 
 def test_evasion_known_formula_value(calc):
-    """Eva=1000, Acc=1000: Hit = (1000*1.25*100)/(1000 + 1000*0.3) = 125000/1300 ≈ 96.15%."""
+    """Eva=1000, Acc=1000: Hit = 1 - 0.95*1000/(1000 + 4000) = 81%."""
     result = calc.calculate_evasion_chance(1000, 1000)
-    expected_hit = (1000 * 1.25 * 100) / (1000 + 1000 * 0.3)
-    assert math.isclose(result.hit_chance_percent, expected_hit, abs_tol=0.01)
+    assert math.isclose(result.hit_chance_percent, 81.0, abs_tol=0.01)
 
 
 def test_evasion_negative_inputs_clamped_to_zero(calc):
@@ -313,7 +316,7 @@ def test_evasion_chance_helper_returns_evade_not_hit():
     documented in the docstring. Catches misuse."""
     val = evasion_chance(1_000_000, 100)
     # Massive evasion → ~95% evade (5% min hit)
-    assert math.isclose(val, 95.0)
+    assert math.isclose(val, 95.0, abs_tol=0.05)
 
 
 def test_resistance_dr_helper_uses_default_cap():

@@ -886,13 +886,16 @@ The only exception: Boss skills with a RED FLASH cannot be evaded.
 6. Uses entropy system - not pure RNG
 """,
             calculation_formula="""
-Evade Chance = Based on (Your Evasion / Enemy Accuracy)
-Higher monster level = higher accuracy needed to evade
+Evade Chance = 0.95 x Evasion / (Evasion + 4 x Monster Accuracy)
+Limited to 95% (gameconstants DefaultMaxEvadeChancePercent)
 
-The exact formula hasn't been fully published, but:
-- Significantly more evasion than monster accuracy = high evade chance
-- Equal evasion to accuracy = roughly 50% evade
-- Less evasion than accuracy = low evade chance
+SOURCE: per PoB src/Modules/CalcDefence.lua, commit 76a451c47
+(calcs.monsterHitChance). The game files do not ship the formula.
+
+- Evasion equal to monster accuracy: 19% evade
+- Evasion 4 times monster accuracy: 47.5% evade
+- Evasion 10 times monster accuracy: 68% evade
+- Higher level monsters have more accuracy, so the same Evasion evades less
 
 CANNOT EVADE: Boss skills with red flash indicator
 """,
@@ -1108,7 +1111,10 @@ and modifiers. Dual wielding grants no block: the game states it confers no
 passive benefits. Blocking skills (raising a shield, Parry) block regardless
 of Chance to Block.
 
-NOT VERIFIED against 1.0 data: the 50% cap and the area-damage rule below.
+The 50% default maximum and the 90% limit are per PoB (src/Modules/CalcSetup.lua and
+Data.lua, commit 76a451c47).
+
+NOT VERIFIED against 1.0 data: the area-damage rule below.
 
 NOTE: Glancing Blows in PoE2 works DIFFERENTLY than PoE1. It now affects
 Evade/Deflect mechanics, not Block.
@@ -1116,14 +1122,14 @@ Evade/Deflect mechanics, not Block.
             how_it_works="""
 1. Shields provide Chance to Block (value depends on the base type)
 2. Dual wielding provides no block chance
-3. Block is capped at 50% maximum (not verified against 1.0 data)
+3. Maximum Block chance is 50% by default; modifiers can raise it, up to 90% (per PoB)
 4. Successful block = zero damage taken, but you still take the Stun
 5. Cannot block while Stunned or Frozen; red-glow boss skills are unblockable
 6. Does NOT work against area damage by default (not verified against 1.0 data)
 """,
             calculation_formula="""
-Block Chance = Shield base block + modifiers
-Capped at 50%
+Block Chance = (Shield block + added Block chance) x (1 + increased Block chance / 100)
+Maximum = 50% + modifiers to maximum Block chance, never above 90%   (per PoB)
 
 On successful block:
 - Take 0 damage from the hit
@@ -1134,13 +1140,13 @@ NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
 - Makes Deflect chance Lucky
 """,
             examples=[
-                "50% block cap - solid defense layer",
+                "25% shield block with 60% increased Block chance = 40% block",
                 "Shields provide base block chance, set per base type",
                 "Blocked hits still stun",
                 "Glancing Blows in PoE2 affects Evade/Deflect, not Block",
             ],
             common_questions={
-                "What's the block cap?": "50% maximum block chance.",
+                "What's the block cap?": "50% by default. Modifiers to maximum Block chance raise it, up to 90% (per PoB).",
                 "Can I block spells?": "Yes, if you have spell block chance from sources like shields or passives.",
                 "Does block work against area damage?": "Not by default. Some items/passives add this.",
                 "What is Glancing Blows in PoE2?": "In PoE2, Glancing Blows makes Evade Unlucky and Deflect Lucky. It no longer affects block.",
@@ -1148,7 +1154,7 @@ NOTE: Glancing Blows in PoE2 affects Evade/Deflect, NOT Block!
             },
             related_mechanics=["armor", "evasion", "deflect", "spell_block"],
             important_notes=[
-                "50% cap on block chance",
+                "50% default maximum Block chance; modifiers can raise it to 90% at most (per PoB)",
                 "Successful block = 0 damage, but Stun still applies",
                 "Does NOT work against area by default",
                 "Dual wielding grants no block chance in 1.0",
@@ -4084,11 +4090,13 @@ CHANGES from PoE1:
 Accuracy is the stat that determines whether your attacks hit enemies. In PoE2,
 accuracy is checked against the target's evasion rating to determine hit chance.
 
-The formula is: Hit Chance = Accuracy / (Accuracy + Evasion/4)
+The formula for your attacks is:
+Hit Chance = 1.25 x Accuracy / (Accuracy + 0.3 x Evasion)
 
-NOT VERIFIED against 1.0 data: the formula above and the 5%-100% clamp are
-hand-authored. The in-game definition only says Accuracy "is checked against the
-target's Evasion to determine that chance".
+SOURCE: the formula and the 5%-100% limits are per PoB src/Modules/CalcDefence.lua, commit 76a451c47
+(calcs.hitChance). The game files do not ship them: the in-game definition only
+says Accuracy "is checked against the target's Evasion to determine that chance".
+Monsters attacking you use a different formula: see "evasion".
 
 DISTANCE PENALTY (keywordpopups.datc64, 1.0): player Attacks incur an Accuracy
 penalty based on distance to the target: none within 2 metres, up to 90% less
@@ -4102,7 +4110,7 @@ Resolute Technique (1.0 passive tree): "Accuracy Rating is Doubled" and
 """,
             how_it_works="""
 1. When you attack, the game calculates your hit chance
-2. Formula: Hit Chance = Accuracy / (Accuracy + Evasion/4)
+2. Formula: Hit Chance = 1.25 x Accuracy / (Accuracy + 0.3 x Evasion)
 3. Hit chance is clamped between 5% and 100%
 4. If the roll succeeds, your attack hits
 5. If the roll fails, the attack misses completely (no damage, no effects)
@@ -4119,27 +4127,27 @@ ACCURACY SOURCES:
 - Support gems and auras (like Precision)
 """,
             calculation_formula="""
-Hit Chance = Accuracy / (Accuracy + Evasion/4)
+Hit Chance = 1.25 x Accuracy / (Accuracy + 0.3 x Evasion)   (per PoB)
 Clamped to range [5%, 100%]
 
 Example calculations:
-- 1000 accuracy vs 1000 evasion: 1000 / (1000 + 250) = 80% hit chance
-- 2000 accuracy vs 2000 evasion: 2000 / (2000 + 500) = 80% hit chance
-- 500 accuracy vs 2000 evasion: 500 / (500 + 500) = 50% hit chance
-- 4000 accuracy vs 1000 evasion: 4000 / (4000 + 250) = 94% hit chance
+- 1000 accuracy vs 1000 evasion: 1250 / (1000 + 300) = 96% hit chance
+- 2000 accuracy vs 5000 evasion: 2500 / (2000 + 1500) = 71% hit chance
+- 500 accuracy vs 2000 evasion: 625 / (500 + 600) = 57% hit chance
+- 4000 accuracy vs 1000 evasion: above 100%, so 100% hit chance
 
 To achieve specific hit chances vs enemy evasion E:
-- 80% hit: Need Accuracy = E (4:1 ratio to evasion/4)
-- 90% hit: Need Accuracy = 2.25 x E
-- 95% hit: Need Accuracy = 4.75 x E
-- 100% hit: Need Accuracy = infinity under this formula
+- 80% hit: Need Accuracy = 0.53 x E
+- 90% hit: Need Accuracy = 0.77 x E
+- 95% hit: Need Accuracy = 0.95 x E
+- 100% hit: Need Accuracy = 1.2 x E
 
 Dexterity bonus:
 - Every 1 Dexterity = +2 Accuracy
 - 100 DEX = +200 Accuracy
 """,
             examples=[
-                "1000 accuracy vs 1000 evasion = 80% hit chance",
+                "1000 accuracy vs 1000 evasion = 96% hit chance",
                 "Resolute Technique doubles Accuracy Rating but you never deal Critical Hits",
                 "Dexterity gives +2 accuracy per point",
                 "Precision aura grants flat accuracy to you and allies",
@@ -4155,7 +4163,7 @@ Dexterity bonus:
             },
             related_mechanics=["evasion", "crit", "resolute_technique", "dexterity"],
             important_notes=[
-                "Formula and 5%-100% clamp are hand-authored, not verified against 1.0 data",
+                "Formula and 5%-100% limits are per PoB; the game files do not ship them",
                 "Distance penalty: none within 2m, up to 90% less Accuracy beyond 9m (keywordpopups.datc64, 1.0)",
                 "Only affects ATTACKS, not spells",
                 "Dexterity grants +2 accuracy per point",
@@ -4164,8 +4172,7 @@ Dexterity bonus:
             ],
             changed_from_poe1="""
 CHANGES from PoE1:
-- Core formula similar but values may differ
-- PoE2 enemies may have different evasion scaling
+- Different formula, and monsters attacking you use another one (see "evasion")
 - Resolute Technique now doubles Accuracy Rating instead of making hits unevadable
 - Player Attacks have a distance-based Accuracy penalty
 - Accuracy remains attack-only (spells still always hit)

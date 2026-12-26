@@ -33,8 +33,9 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 try:
     from .ehp_calculator import (
@@ -110,6 +111,8 @@ class ReconciliationReport:
 # characterConstants "maximum_physical_damage_reduction_%" (90).
 ARMOUR_RATIO = 10.0
 MAX_PHYSICAL_DR_PCT = 90.0
+# Keeps e.g. 2800 / 0.28 = 9999.999... from flooring one short
+FLOOR_EPSILON = 1e-6
 
 # Composite EHP is reported by both oracles but has no like-for-like local value.
 TOTAL_EHP_NOTE = (
@@ -158,6 +161,7 @@ def max_hit_taken(
     resist_pct: float = 0.0,
     armour: float = 0.0,
     max_dr_pct: float = MAX_PHYSICAL_DR_PCT,
+    enemy_pen_pct: float = 0.0,
 ) -> float:
     """Largest raw hit the pool survives, ignoring avoidance.
 
@@ -165,21 +169,98 @@ def max_hit_taken(
     with no conversion, flat reduction, overwhelm or damage-taken multipliers:
     solve ``RAW * (1 - armour/(armour + ArmourRatio*RAW)) * (1 - res) = pool``
     as the quadratic PoB uses, then clamp between the no-armour hit and the
-    hit at the damage-reduction cap. Armour is 0 for non-physical damage.
+    hit at the damage-reduction cap. For non-physical damage pass only the
+    share of armour that applies to it (0 without such a modifier).
+
+    ``enemy_pen_pct`` lowers a positive resistance, never below 0 (per PoB
+    ``resMult`` in the same file).
     """
+    if resist_pct > 0:
+        resist_pct = max(resist_pct - enemy_pen_pct, 0.0)
     resist_mult = 1.0 - resist_pct / 100.0
     if pool <= 0 or resist_mult <= 0:
         return float("inf") if pool > 0 else 0.0
     effective_pool = pool / resist_mult
     no_dr_max_hit = effective_pool
     if armour <= 0:
-        return math.floor(no_dr_max_hit)
+        return math.floor(no_dr_max_hit + FLOOR_EPSILON)
     a = ARMOUR_RATIO
     b = -effective_pool * ARMOUR_RATIO
     c = -effective_pool * armour
     raw = (math.sqrt(max(b * b - 4 * a * c, 0.0)) - b) / (2 * a)
     max_dr_max_hit = no_dr_max_hit / (1.0 - max_dr_pct / 100.0)
-    return math.floor(max(min(raw, max_dr_max_hit), no_dr_max_hit))
+    return math.floor(max(min(raw, max_dr_max_hit), no_dr_max_hit) + FLOOR_EPSILON)
+
+
+# Elemental penetration PoB gives the enemy, per PoB2 src/Modules/ConfigOptions.lua
+# "enemyIsBoss" with data.misc.pinnacleBossPen / uberBossPen in src/Modules/Data.lua
+# (commit 76a451c47). PoB's default enemy is a Pinnacle boss.
+BOSS_ELEMENTAL_PEN_PCT = {"None": 0.0, "Boss": 0.0, "Pinnacle": 3.0, "Uber": 8.0}
+DEFAULT_ENEMY = "Pinnacle"
+
+ELEMENTS = ("fire", "cold", "lightning")
+
+_ARMOUR_APPLIES_RE = re.compile(
+    r"^(Body Armour grants )?\+?(\d+(?:\.\d+)?)% of Armour also applies to "
+    r"(Fire|Cold|Lightning|Elemental|Chaos) Damage$",
+    re.IGNORECASE,
+)
+_MANA_BEFORE_LIFE_RE = re.compile(
+    r"^(?:(\d+(?:\.\d+)?)%|(All)) (?:of )?Damage is taken from Mana before Life$",
+    re.IGNORECASE,
+)
+
+
+@dataclass
+class DefenceModifiers:
+    """Modifiers PoB's max hit uses that are not among its saved stats."""
+
+    enemy_pen: Dict[str, float] = field(default_factory=dict)
+    armour_applies: Dict[str, float] = field(default_factory=dict)
+    mana_before_life_pct: float = 0.0
+
+
+def enemy_penetration(config: Optional[Dict[str, Any]]) -> Dict[str, float]:
+    """Enemy penetration per element from a PoB config (import_pob ``config``):
+    the value typed in, else the default of the chosen enemy."""
+    config = config or {}
+    enemy = str(config.get("enemyIsBoss") or DEFAULT_ENEMY)
+    default = BOSS_ELEMENTAL_PEN_PCT.get(enemy, BOSS_ELEMENTAL_PEN_PCT[DEFAULT_ENEMY])
+    result: Dict[str, float] = {}
+    for element in ELEMENTS:
+        typed = _finite(config.get(f"enemy{element.capitalize()}Pen"))
+        result[element] = default if typed is None else typed
+    return result
+
+
+def defence_modifiers(
+    stat_lines: Iterable[str],
+    config: Optional[Dict[str, Any]] = None,
+    has_body_armour: bool = True,
+) -> DefenceModifiers:
+    """Read the max-hit modifiers from a build's stat lines (allocated passives
+    and equipped items). Only unconditional lines count: PoB's own condition
+    toggles are not evaluated here."""
+    armour_applies = {name: 0.0 for name in (*ELEMENTS, "chaos")}
+    mana_pct = 0.0
+    for line in stat_lines:
+        text = line.strip()
+        match = _ARMOUR_APPLIES_RE.match(text)
+        if match:
+            if match.group(1) and not has_body_armour:
+                continue
+            target = match.group(3).lower()
+            for name in ELEMENTS if target == "elemental" else (target,):
+                armour_applies[name] += float(match.group(2))
+            continue
+        match = _MANA_BEFORE_LIFE_RE.match(text)
+        if match:
+            mana_pct += 100.0 if match.group(2) else float(match.group(1))
+    return DefenceModifiers(
+        enemy_pen=enemy_penetration(config),
+        armour_applies=armour_applies,
+        mana_before_life_pct=min(mana_pct, 100.0),
+    )
 
 
 def build_defensive_stats_from_charmodel(char_model: Dict[str, Any]) -> DefensiveStats:
@@ -270,17 +351,36 @@ def local_max_hits(
     ward: float = 0.0,
     mana: float = 0.0,
     mom_percent: float = 0.0,
+    enemy_pen: Optional[Dict[str, float]] = None,
+    armour_applies: Optional[Dict[str, float]] = None,
 ) -> Dict[str, float]:
-    """Our max hit per damage type, keyed like DEFAULT_TOLERANCE_PCT."""
+    """Our max hit per damage type, keyed like DEFAULT_TOLERANCE_PCT.
+
+    ``enemy_pen`` is enemy penetration and ``armour_applies`` the percentage of
+    armour that also applies, both per damage type.
+    """
+    pen = enemy_pen or {}
+    applies = armour_applies or {}
     pool = hit_pool(life, energy_shield, ward, mana, mom_percent)
     chaos_pool = hit_pool(life, energy_shield, ward, mana, mom_percent, chaos=True)
-    return {
-        "physical_max_hit": max_hit_taken(pool, 0.0, armour),
-        "fire_max_hit": max_hit_taken(pool, resists.get("fire", 0.0)),
-        "cold_max_hit": max_hit_taken(pool, resists.get("cold", 0.0)),
-        "lightning_max_hit": max_hit_taken(pool, resists.get("lightning", 0.0)),
-        "chaos_max_hit": max_hit_taken(chaos_pool, resists.get("chaos", 0.0)),
-    }
+    result = {"physical_max_hit": max_hit_taken(pool, 0.0, armour)}
+    for name in (*ELEMENTS, "chaos"):
+        result[f"{name}_max_hit"] = max_hit_taken(
+            chaos_pool if name == "chaos" else pool,
+            resists.get(name, 0.0),
+            armour * applies.get(name, 0.0) / 100.0,
+            enemy_pen_pct=pen.get(name, 0.0),
+        )
+    return result
+
+
+def _shared_shortfall_pct(deltas: List[StatDelta]) -> Optional[float]:
+    """Percent we are below the oracle when every damage type is short by the
+    same share (within 2 points, over 5%), else None."""
+    gaps = [100.0 * (1.0 - d.our_value / d.oracle_value) for d in deltas if d.oracle_value > 0]
+    if len(gaps) < 4 or min(gaps) <= 5.0 or max(gaps) - min(gaps) > 2.0:
+        return None
+    return sum(gaps) / len(gaps)
 
 
 def reconcile_pob_stats(
@@ -288,6 +388,7 @@ def reconcile_pob_stats(
     mom_percent: float = 0.0,
     tolerance_pct: Optional[Dict[str, float]] = None,
     name: Optional[str] = None,
+    modifiers: Optional[DefenceModifiers] = None,
 ) -> ReconciliationReport:
     """Reconcile our max-hit model against PoB's saved stats (import_pob
     ``stats.player``): <Type>MaximumHitTaken per damage type.
@@ -295,8 +396,11 @@ def reconcile_pob_stats(
     Inputs are PoB's own pools: LifeRecoverable (falls back to
     LifeUnreserved/Life), EnergyShieldRecoveryCap (falls back to EnergyShield), Ward, ManaUnreserved, Armour and the
     capped resistances. ``mom_percent`` is the share of damage taken from
-    mana before life (Mind Over Matter).
+    mana before life (Mind Over Matter). ``modifiers`` carries what PoB does
+    not save as a stat (see ``defence_modifiers``); without it the enemy is
+    PoB's default Pinnacle boss.
     """
+    modifiers = modifiers or DefenceModifiers(enemy_pen=enemy_penetration(None))
     tolerances = {**DEFAULT_TOLERANCE_PCT, **(tolerance_pct or {})}
     report = ReconciliationReport(char_name=name)
 
@@ -322,6 +426,8 @@ def reconcile_pob_stats(
         ward=stat("Ward"),
         mana=stat("ManaUnreserved", "Mana"),
         mom_percent=mom_percent,
+        enemy_pen=modifiers.enemy_pen,
+        armour_applies=modifiers.armour_applies,
     )
     oracle = {
         f"{dmg.lower()}_max_hit": player.get(f"{dmg}MaximumHitTaken")
@@ -329,13 +435,27 @@ def reconcile_pob_stats(
     }
     _compare_max_hits(report, ours, oracle, tolerances)
     if mom_percent:
-        report.notes.append(f"Mind Over Matter: {mom_percent:g}% of damage taken from mana")
+        report.notes.append(f"{mom_percent:g}% of damage taken from Mana before Life")
+    pen_text = ", ".join(f"{k} {v:g}%" for k, v in modifiers.enemy_pen.items() if v)
+    if pen_text:
+        report.notes.append(f"Enemy penetration in this PoB config: {pen_text}")
+    armour_text = ", ".join(f"{k} {v:g}%" for k, v in modifiers.armour_applies.items() if v)
+    if armour_text:
+        report.notes.append(f"Armour also applies to: {armour_text}")
     if player.get("TotalEHP") is not None:
         report.notes.append(f"PoB TotalEHP {player['TotalEHP']}: {TOTAL_EHP_NOTE}")
+    shared_gap = _shared_shortfall_pct(report.deltas)
+    if shared_gap is not None:
+        report.notes.append(
+            f"Every damage type is about {shared_gap:.0f}% below PoB. One layer that "
+            "covers all damage is missing from this model, such as less damage taken "
+            "from a buff, guard, or totem/companion life. Use PoB's numbers."
+        )
     report.notes.append(
         "Not modelled: damage-taken multipliers, guard/aegis, damage taken as "
-        "another type and non-armour physical reduction; builds that rely on "
-        "them fall outside tolerance."
+        "another type, non-armour physical reduction, and conditional or "
+        "jewel-granted passive modifiers; builds that rely on them fall outside "
+        "tolerance."
     )
     return report
 
