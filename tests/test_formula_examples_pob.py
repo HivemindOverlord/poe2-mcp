@@ -175,7 +175,9 @@ def test_stun_matches_pob():
 
 
 def test_ailments_match_pob():
-    hit = dict(Hit_Damage=1000, Base=0.20, Increased_Magnitude=0, More_Magnitude=1)
+    hit = dict(
+        Hit_Damage=1000, Base=0.20, Increased_Magnitude=0, More_Magnitude=1, Faster=1, Active=1
+    )
     # PoB gives 120 Ignite DPS against 40% resistance, with and without 100% penetration
     assert _served("ailment", "Ailment_DPS", Enemy_Taken=0.60, **hit) == pytest.approx(120)
     hit.update(Hit_Damage=2000, Increased_Magnitude=0.50)
