@@ -661,7 +661,7 @@ Total: 75 + 100 = 175
     # =========================================================================
     "ailment": {
         "name": "Ailments (Ignite, Bleeding, Poison, Shock, Chill)",
-        "formula": "Ailment_DPS = Hit_Damage × Base% × (1 + Increased_Magnitude) × More_Magnitude × Enemy_Taken",
+        "formula": "Ailment_DPS = Hit_Damage × Base% × (1 + Increased_Magnitude) × More_Magnitude × Enemy_Taken × Faster × Active",
         "expanded": """
 Ailment  | Base% per second | From this damage of the Hit | Deals    | Lasts
 ---------|------------------|-----------------------------|----------|------
@@ -671,10 +671,24 @@ Poison   | 20%              | Physical + Chaos            | Chaos    | 4 s
 
 Hit_Damage  = your damage of those types BEFORE the enemy's mitigation, Critical Damage Bonus included
 Enemy_Taken = (1 - Resistance) × (1 + Increased_Damage_Taken), for the type the Ailment deals
+Faster      = 1 + 'Ignite/Poison/Bleeding deals damage X% faster' (1 without it); the Duration is divided by it
+Active      = how many deal damage at the same time = min(N, Max)
+  Max = 1 by default: only the strongest Ignite, Poison or Bleeding deals damage.
+        Modifiers such as '+1 to maximum number of Poisons' or 'can stack' raise it.
+  N   = Hits_Per_Second × Hit_Chance × Ailment_Chance × Duration   (how many you inflict during one Duration)
+
+WHICH HIT COUNTS (steady attacking)
+  N at most Max: use an average Hit.
+  N above Max:   the strongest ones win, so use a better Hit than the average:
+    Roll       = (N - (Max - 1) / 2) / (N + 1)
+    Crit_Share = 1 - (1 - Crit_Chance)^(N / Max)
+    Hit_Damage = (Min + (Max_Roll - Min) × Roll) × (1 + Crit_Share × Crit_Damage_Bonus)
+    If crits inflict it more often than other hits, weight the two parts by their chances.
 Bleeding deals 100% more while the target moves or if it is Aggravated.
 
 Chances from the size of the hit:
-  Ignite: 1% per 5% of the target's Ailment Threshold dealt as Fire damage (stacks as Flammability for 8 s)
+  Ignite: 1% per 5% of the target's Ailment Threshold dealt as Fire damage, ADDED UP over all hits of the last 8 s
+          (Flammability), up to 100%: chance of one hit × max(Hits_Per_Second × Hit_Chance × 8, 1)
   Shock:  1% per 4% of the target's Ailment Threshold dealt as Lightning damage, after mitigation
   Chill:  Magnitude = 100% × Cold damage / Ailment Threshold; ignored below 30%, at most 50%
   Bleeding and Poison need their own source of chance; damage gives none
@@ -683,12 +697,17 @@ Your own Ailment Threshold is half your maximum Life by default. With Chaos Inoc
 use the Life you would have without it, not 1; Threshold from Energy Shield is added.
 """,
         "variables": {
-            "Hit_Damage": "The Hit after all of YOUR modifiers (increased, more, crit), before enemy resistances",
+            "Hit_Damage": "The Hit after all of YOUR modifiers (increased, more, crit), before enemy resistances; only the damage types in the table, unless a modifier lets others contribute",
+            "Faster": "1 + the sum of 'deals damage faster' modifiers",
+            "Active": "Number of this Ailment dealing damage at once; 1 by default",
+            "Max_Roll": "Maximum damage of the Hit (Min is its minimum)",
             "Increased_Magnitude": "Sum of 'increased Magnitude of Ignite/Poison/Bleeding/Ailments you inflict'",
             "Ailment_Threshold": "The monster's, set by its level (table below)",
         },
         "key_rules": [
             "Damage modifiers scale an Ailment only through the Hit; do not multiply them in a second time",
+            "Fast attackers: the strongest of many Ignites counts, so its DPS is nearly twice what an average hit gives (median of 46 real Ignites)",
+            "Work out Faster and Active for Poison and Bleeding: on 8 real Poison builds they multiply the DPS by about 4 to 11",
             "Penetration and Armour Break do not affect Ailment damage",
             "Resistance, Exposure and Shock on the enemy do affect it",
             "Armour does not reduce Bleeding, Ignite or Poison",
@@ -711,13 +730,14 @@ Monster level | Ailment Threshold | Fire hit for 100% Ignite | Lightning hit for
 Ignite = 1000 × 0.20 × (1 + 0.50) = 300 Fire damage per second
 Enemy takes 300 × (1 - 0.40) = 180 per second   (Penetration is not used)
 Over 5 seconds: 180 × 5 = 900
+With 'deals damage 50% faster': 180 × 1.5 = 270 per second for 5 / 1.5 = 3.33 seconds
 """,
-            "result": "180 damage per second, 900 in total",
+            "result": "180 damage per second, 900 in total; faster damage raises the DPS, not the total",
         },
         "sources": [
             "Game: keywordpopups.datc64 'Ignite', 'Flammability', 'Bleeding', 'Poison', 'Shock', 'Chill', 'Ailment Threshold'",
             "Game: gameconstants.datc64 (Ignite 1200, Bleeding 1800, Poison 1200 % per minute; chance multipliers 20 and 25); defaultmonsterstats.datc64 AilmentThreshold",
-            "Per PoB: src/Modules/CalcOffence.lua ailment blocks (Shock uses damage after mitigation) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+            "Per PoB: src/Modules/CalcOffence.lua ailment blocks (Shock uses damage after mitigation) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47; stacks, roll average, crit share and Flammability rechecked at 60e8e7c4b",
         ],
     },
     # =========================================================================
