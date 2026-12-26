@@ -860,7 +860,11 @@ def _variant_group(label: str, export: Dict) -> str:
         # Named after what its labels share ("Max Res: ..."), else numbered.
         members = [lab for lab, g in groups.items() if g == groups[label]]
         heads = {lab.split(":", 1)[0].strip() if ":" in lab else "" for lab in members}
-        return heads.pop() if len(heads) == 1 and "" not in heads else "Group " + groups[label].replace(",", " or ")
+        return (
+            heads.pop()
+            if len(heads) == 1 and "" not in heads
+            else "Group " + groups[label].replace(",", " or ")
+        )
     if export.get("variant_picks", 1) > 1 and ":" in label:
         return label.split(":", 1)[0].strip()
     return ""
