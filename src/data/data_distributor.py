@@ -27,11 +27,15 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +47,32 @@ BUNDLE_ASSET_NAME = "poe2-data.zip"
 _BASE_DIR = Path(__file__).resolve().parent.parent.parent
 _DATA_DIR = _BASE_DIR / "data"
 _VERSION_FILE = _DATA_DIR / "version.json"
+
+
+def release_order(tag: Optional[str]) -> Optional[Tuple[Tuple[int, ...], int]]:
+    """Sort key for a tag like ``data-v1.0.0-2``; None if it has another shape."""
+    match = re.fullmatch(r"data-v(\d+(?:\.\d+)*)-(\d+)", tag or "")
+    if not match:
+        return None
+    return tuple(int(n) for n in match[1].split(".")), int(match[2])
+
+
+def git_tracked_data_files() -> Optional[Set[str]]:
+    """Paths under data/ that git tracks, or None when this isn't a git checkout."""
+    git = shutil.which("git")
+    if not git or not (_BASE_DIR / ".git").exists():
+        return None
+    try:
+        out = subprocess.run(
+            [git, "-C", str(_BASE_DIR), "ls-files", "-z", "data/"],
+            capture_output=True,
+            timeout=15,
+            check=True,
+        )
+    except (subprocess.SubprocessError, OSError):
+        return None
+    names = out.stdout.decode("utf-8", "replace").split("\0")
+    return {n[len("data/") :] for n in names if n}
 
 
 def get_local_data_version() -> Optional[Dict[str, Any]]:
@@ -79,12 +109,16 @@ def get_latest_release_info() -> Optional[Dict[str, Any]]:
         logger.warning("Failed to query GitHub Releases: %s", e)
         return None
 
-    for rel in releases:
-        if rel.get("draft") or rel.get("prerelease"):
-            continue
-        tag = rel.get("tag_name", "")
-        if tag.startswith("data-"):
-            return rel
+    bundles = [
+        rel
+        for rel in releases
+        if not rel.get("draft")
+        and not rel.get("prerelease")
+        and rel.get("tag_name", "").startswith("data-")
+    ]
+    if bundles:
+        # The API orders by commit date, so pick by version number.
+        return max(bundles, key=lambda rel: release_order(rel["tag_name"]) or ((), 0))
     logger.info("No `data-*` releases found yet on %s", GITHUB_REPO)
     return None
 
@@ -128,12 +162,57 @@ def needs_update() -> Tuple[bool, str]:
     if not local_tag or not remote_tag:
         return False, "incomplete version info; keeping local data"
 
+    local_order, remote_order = release_order(local_tag), release_order(remote_tag)
+    if local_order and remote_order and local_order > remote_order:
+        return False, f"local data {local_tag!r} is newer than the latest release {remote_tag!r}"
     if local_tag != remote_tag:
         return (
             True,
             f"local data {local_tag!r} != latest released {remote_tag!r}",
         )
     return False, f"data {local_tag!r} is current"
+
+
+def install_bundle(zip_path: Path) -> Tuple[int, List[str]]:
+    """Unpack a data bundle into data/ without undoing newer files.
+
+    Some files are both in the bundle and in git. Those came with the code and
+    are often newer than the bundle, so they are kept:
+
+      * git checkout: every tracked file that exists (git updates those)
+      * first install of a package or container: every file already there
+
+    Upgrading a package to a newer release replaces everything. New files are
+    unpacked next to data/ first, and version.json goes last, so a failed
+    install leaves the old data in place and is tried again.
+
+    Returns (number of files written, files kept).
+    """
+    tracked = git_tracked_data_files()
+    first_install = not _VERSION_FILE.exists()
+    _DATA_DIR.mkdir(parents=True, exist_ok=True)
+    kept: List[str] = []
+    written = 0
+    with tempfile.TemporaryDirectory(dir=_DATA_DIR, prefix=".bundle-") as staging:
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(staging)
+        files = sorted(
+            (p for p in Path(staging).rglob("*") if p.is_file()),
+            key=lambda p: p.name == "version.json" and p.parent == Path(staging),
+        )
+        for source in files:
+            rel = source.relative_to(staging).as_posix()
+            target = _DATA_DIR / rel
+            keep = rel in tracked if tracked is not None else first_install
+            if keep and target.exists():
+                kept.append(rel)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(source, target)
+            written += 1
+    if kept:
+        logger.info("Kept %d data file(s) that came with the code: %s", len(kept), kept)
+    return written, kept
 
 
 def download_and_install(release: Dict[str, Any]) -> bool:
@@ -158,9 +237,7 @@ def download_and_install(release: Dict[str, Any]) -> bool:
         urllib.request.urlretrieve(url, tmp_path)
         size_mb = tmp_path.stat().st_size / (1024 * 1024)
         logger.info("Downloaded %.1f MB; extracting to %s", size_mb, _DATA_DIR)
-        _DATA_DIR.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(tmp_path) as zf:
-            zf.extractall(_DATA_DIR)
+        install_bundle(tmp_path)
         logger.info("Data bundle %s installed successfully", tag)
         return True
     except Exception as e:
@@ -233,5 +310,9 @@ def ensure_data_current(
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    ok, msg = ensure_data_current()
-    print(f"[{'OK' if ok else 'FAIL'}] {msg}")
+    if len(sys.argv) == 3 and sys.argv[1] == "--install-zip":
+        count, kept_files = install_bundle(Path(sys.argv[2]))
+        print(f"[OK] installed {count} file(s), kept {len(kept_files)}: {kept_files}")
+    else:
+        ok, msg = ensure_data_current()
+        print(f"[{'OK' if ok else 'FAIL'}] {msg}")

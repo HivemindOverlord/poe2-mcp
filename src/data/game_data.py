@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 _BASE_DIR = Path(__file__).resolve().parent.parent.parent
 GAME_DATA_DIR = _BASE_DIR / "data" / "game"
@@ -60,6 +60,38 @@ def get_version() -> Optional[Dict[str, Any]]:
         return json.loads(VERSION_JSON.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
+
+
+# What health_check looks at: name -> (file under data/, key holding the entries,
+# fewest entries a complete file has). The minimums only catch cut-off files.
+_CHECKED_DATASETS = {
+    "Item modifiers": ("game/mods/mods.json", "mods", 10000),
+    "Passive tree": ("game/passive_tree/tree.json", "nodes", 5000),
+    "Passive tree layout": ("psg_passive_nodes.json", None, 4000),
+    "Support gems": ("game/support_gems/support_gems.json", "support_gems", 400),
+    "Skill gems": ("game/skill_gems/skill_gems.json", "skill_gems", 700),
+    "Base items": ("game/base_items/base_items.json", "base_items", 2000),
+    "Uniques": ("game/uniques/uniques.json", "uniques", 300),
+}
+
+
+def check_datasets(data_dir: Optional[Path] = None) -> Dict[str, Tuple[int, Optional[str]]]:
+    """Read each main dataset. Returns name -> (entries, problem or None)."""
+    root = data_dir or _BASE_DIR / "data"
+    result: Dict[str, Tuple[int, Optional[str]]] = {}
+    for name, (rel, key, minimum) in _CHECKED_DATASETS.items():
+        count, problem = 0, None
+        try:
+            payload = json.loads((root / rel).read_text(encoding="utf-8"))
+            count = len(payload[key] if key else payload)
+            if count < minimum:
+                problem = f"looks incomplete ({count:,} entries in data/{rel})"
+        except FileNotFoundError:
+            problem = f"is missing (data/{rel})"
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            problem = f"can't be read (data/{rel}: {type(e).__name__})"
+        result[name] = (count, problem)
+    return result
 
 
 def load_mods() -> Optional[Dict[str, Any]]:

@@ -1133,7 +1133,7 @@ class PoE2BuildOptimizerMCP:
                 # System Tools
                 types.Tool(
                     name="health_check",
-                    description="Run diagnostic checks on the MCP server (database, API, config).",
+                    description="Run diagnostic checks on the MCP server (game data, calculators, storage).",
                     inputSchema={
                         "type": "object",
                         "properties": {"verbose": {"type": "boolean", "default": False}},
@@ -1141,7 +1141,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="clear_cache",
-                    description="Clear all cached data (memory, SQLite, Redis).",
+                    description="Clear saved replies from online services (memory and disk). Does not touch game data.",
                     inputSchema={"type": "object", "properties": {}},
                 ),
                 types.Tool(
@@ -3913,39 +3913,32 @@ Consider:
                     response += f"✗ {name}: NOT initialized\n"
                     issues.append(f"{name} not initialized")
 
-            # Check 2: Database Status
-            response += "\n## Database Status\n\n"
+            # Check 2: the game data every lookup tool reads
+            response += "\n## Game Data\n\n"
+            try:
+                from src.data.game_data import check_datasets
+            except ImportError:
+                from data.game_data import check_datasets  # direct-exec fallback
+
+            datasets = await asyncio.to_thread(check_datasets)
+            for name, (count, problem) in datasets.items():
+                if problem:
+                    response += f"✗ {name}: {problem}\n"
+                    issues.append(f"Game data: {name} {problem}")
+                else:
+                    response += f"✓ {name}: {count:,}\n"
+                    successes.append(f"{name} loaded")
+
+            # Check 3: database and cache (both only store results; no game data)
+            response += "\n## Storage\n\n"
             if self.db_manager:
                 try:
-                    # Try to query the database
+                    from sqlalchemy import text
+
                     async with self.db_manager.async_session() as session:
-                        # Check if we can connect
-                        from sqlalchemy import text
-
-                        result = await session.execute(
-                            text("SELECT name FROM sqlite_master WHERE type='table'")
-                        )
-                        tables = result.fetchall()
-                        response += f"✓ Database connected ({len(tables)} tables found)\n"
-                        successes.append("Database connected")
-
-                        # Check for items table
-                        if any("items" in str(table) for table in tables):
-                            result = await session.execute(text("SELECT COUNT(*) FROM items"))
-                            count = result.scalar()
-                            if count and count > 0:
-                                response += f"✓ Items table populated: {count:,} items\n"
-                                successes.append(f"Database has {count} items")
-                            else:
-                                # Not a problem: item data is read from the 1.0 game JSON
-                                # (data/game/), not from this legacy SQL table.
-                                response += (
-                                    "ℹ Items table empty (item data comes from data/game/ JSON)\n"
-                                )
-                        else:
-                            response += "✗ Items table NOT FOUND\n"
-                            issues.append("Items table missing")
-
+                        await session.execute(text("SELECT 1"))
+                    response += "✓ Database connected\n"
+                    successes.append("Database connected")
                 except Exception as e:
                     response += f"✗ Database error: {str(e)}\n"
                     issues.append(f"Database error: {e}")
@@ -3953,22 +3946,13 @@ Consider:
                 response += "✗ Database manager NOT initialized\n"
                 issues.append("Database manager not initialized")
 
-            # Check 3: Trade API Configuration
-            response += "\n## Trade API Status\n\n"
-            if hasattr(settings, "POESESSID") and settings.POESESSID:
-                response += f"✓ POESESSID configured ({len(settings.POESESSID)} characters)\n"
-                successes.append("Trade API cookie configured")
+            cache_stats = await self.cache_manager.get_statistics() if self.cache_manager else {}
+            if "l3_sqlite_items" in cache_stats:
+                response += f"✓ Cache: {cache_stats['l3_sqlite_items']} saved item(s)\n"
+                successes.append("Cache open")
             else:
-                response += "⚠ POESESSID NOT configured (trade features unavailable)\n"
-                response += "  → Use the `setup_trade_auth` tool to configure\n"
-                warnings.append("POESESSID not set - use setup_trade_auth tool")
-
-            if self.trade_api:
-                response += "✓ Trade API client initialized\n"
-                successes.append("Trade API operational")
-            else:
-                response += "✗ Trade API NOT initialized\n"
-                issues.append("Trade API not initialized")
+                response += "⚠ Cache on disk is not open (online lookups will be slower)\n"
+                warnings.append("Cache on disk is not open")
 
             # Check 4: Character Fetcher
             response += "\n## Character Fetcher Status\n\n"
@@ -3976,101 +3960,14 @@ Consider:
                 response += "✓ Character fetcher initialized\n"
                 successes.append("Character fetcher operational")
 
-                if verbose:
-                    response += "\n### Character Fetcher Diagnostic\n\n"
-                    response += "Testing with known character: DoesFireWorkGoodNow\n\n"
-
-                    try:
-                        # poe.ninja lookups are a removed stub; this makes no request.
-                        test_char = await self.char_fetcher.get_character(
-                            account_name="Tomawar40-2671",
-                            character_name="DoesFireWorkGoodNow",
-                            league="Standard",
-                        )
-
-                        if test_char:
-                            response += "**Fetch Result:** SUCCESS ✓\n\n"
-                            response += "**Data Structure:**\n"
-                            response += f"- Name: {test_char.get('name', 'MISSING')}\n"
-                            response += f"- Class: {test_char.get('class', 'MISSING')}\n"
-                            response += f"- Level: {test_char.get('level', 'MISSING')}\n"
-                            response += f"- Source: {test_char.get('source', 'MISSING')}\n"
-                            response += "\n**Critical Stats:**\n"
-                            response += f"- Life: {test_char.get('life', 'MISSING')}\n"
-                            response += (
-                                f"- Energy Shield: {test_char.get('energy_shield', 'MISSING')}\n"
-                            )
-                            response += f"- Fire Res: {test_char.get('fire_res', 'MISSING')}\n"
-                            response += f"- Cold Res: {test_char.get('cold_res', 'MISSING')}\n"
-                            response += (
-                                f"- Lightning Res: {test_char.get('lightning_res', 'MISSING')}\n"
-                            )
-                            response += "\n**Stats Location:**\n"
-                            response += f"- Stats at top level: {all(k in test_char for k in ['life', 'energy_shield'])}\n"
-                            response += f"- Has 'stats' dict: {'stats' in test_char}\n"
-
-                            if "stats" in test_char:
-                                response += (
-                                    f"- Stats dict has life: {'life' in test_char['stats']}\n"
-                                )
-
-                            # Check for code version markers
-                            if test_char.get("source") == "poe.ninja API":
-                                response += "\n**✓ Using NEW poe.ninja API code**\n"
-                                successes.append("New API code active")
-                            else:
-                                response += (
-                                    f"\n**⚠ Unexpected source: {test_char.get('source')}**\n"
-                                )
-                                warnings.append("May be using old fetcher code")
-                        elif self._poe_ninja_removed():
-                            response += (
-                                "**Fetch Result:** DISABLED — poe.ninja no longer allows "
-                                "character lookups. Use `import_pob` with a PoB code.\n"
-                            )
-                        else:
-                            response += "**Fetch Result:** FAILED ✗\n"
-                            response += "Could not fetch test character\n"
-                            warnings.append("Character fetcher test failed")
-
-                    except Exception as e:
-                        response += f"**Fetch Error:** {str(e)}\n"
-                        warnings.append(f"Character fetch error: {e}")
-
-                    response += "\nSupported account formats:\n"
-                    response += "- Format 1: 'AccountName'\n"
-                    response += "- Format 2: 'AccountName#1234'\n"
-                    response += "- Format 3: 'AccountName-1234'\n"
+                if self._poe_ninja_removed():
+                    response += (
+                        "ℹ Looking up characters by name is off: poe.ninja no longer allows "
+                        "it. Use `import_pob` with a PoB code.\n"
+                    )
             else:
                 response += "✗ Character fetcher NOT initialized\n"
                 issues.append("Character fetcher not initialized")
-
-            # Check 5: MCP Tool Handlers
-            response += "\n## MCP Tool Handlers\n\n"
-            required_handlers = [
-                "_handle_analyze_character",
-                "_handle_detect_weaknesses",
-                "_handle_evaluate_upgrade",
-                "_handle_calculate_ehp",
-                "_handle_analyze_spirit",
-                "_handle_analyze_stun",
-                "_handle_optimize_metrics",
-                "_handle_search_trade_items",
-            ]
-
-            missing_handlers = []
-            for handler_name in required_handlers:
-                if hasattr(self, handler_name):
-                    if verbose:
-                        response += f"✓ {handler_name}\n"
-                else:
-                    response += f"✗ {handler_name} MISSING\n"
-                    missing_handlers.append(handler_name)
-                    issues.append(f"Handler {handler_name} not found")
-
-            if not missing_handlers:
-                response += f"\n✓ All {len(required_handlers)} critical handlers present\n"
-                successes.append("All handlers operational")
 
             # Summary
             response += "\n## Summary\n\n"
@@ -4092,18 +3989,15 @@ Consider:
                     response += f"- {issue}\n"
 
                 response += "\n### Recommended Actions:\n"
+                if "Game data" in str(issues):
+                    response += (
+                        "- Run `check_for_updates` with `apply=true` to download the game data, "
+                        "or `git pull` in a git checkout\n"
+                    )
                 if "Database" in str(issues):
-                    response += "1. Check database connection and initialization\n"
-                    response += "2. Verify database file exists\n"
-                    response += "3. Run database population script if needed\n"
-
-                if "Handler" in str(issues):
-                    response += "1. Verify all handler methods are implemented\n"
-                    response += "2. Check for import errors in the MCP server\n"
-
-                if "Calculator" in str(issues):
-                    response += "1. Check calculator module imports\n"
-                    response += "2. Verify calculator initialization in __init__\n"
+                    response += "- Check that the `data/` folder can be written to\n"
+                if "not initialized" in str(issues):
+                    response += "- Restart the MCP server; the log shows what failed to start\n"
 
             # Verbose diagnostics
             if verbose:
@@ -4252,11 +4146,12 @@ Consider:
                 else:
                     # Determine if behind or ahead based on simple float compare
                     try:
-                        local_f = float(local_patch)
-                        live_f = float(live_normalized)
+                        # Compare number by number: 1.10 comes after 1.9.
+                        local_f = [int(n) for n in str(local_patch).split(".")]
+                        live_f = [int(n) for n in live_normalized.split(".")]
                         if local_f < live_f:
                             response += f":warning: **Behind by patch.** Local is `{local_patch}`, live is `{live_normalized}`.\n\n"
-                            response += "Fix: `git pull` to fetch the latest `data/game/` files HivemindMinion has extracted for the new patch.\n"
+                            response += "Fix: run `check_for_updates`; it says whether newer data has been published and how to get it.\n"
                         else:
                             response += f":grey_question: **Ahead of live?** Local is `{local_patch}`, live is `{live_normalized}`. This is unusual — possibly local extraction of an unreleased patch.\n"
                     except ValueError:
@@ -4320,10 +4215,11 @@ Consider:
             response += f"- Self-applicable: {'yes' if c['can_self_apply'] else 'no'}\n"
             response += f"- Status: {c['reason']}\n\n"
 
-            if apply and status["update_available"]:
+            do_data = layer in ("all", "data")
+            do_code = layer in ("all", "code")
+            pending = (do_data and d["update_available"]) or (do_code and c["update_available"])
+            if apply and pending:
                 response += "## Applying (consent granted via apply=true)\n\n"
-                do_data = layer in ("all", "data")
-                do_code = layer in ("all", "code")
                 results = await asyncio.to_thread(um.apply_updates, True, do_data, do_code)
                 if results.get("data") is not None:
                     r = results["data"]
@@ -4336,10 +4232,13 @@ Consider:
                         "\n> Note: a running packaged (.mcpb) install can't replace its own "
                         "code. Reinstall the newer `.mcpb` in Claude Desktop to update code.\n"
                     )
-                if results.get("data") and results["data"]["ok"]:
-                    response += "\n*Data applied. Restart the MCP server to load the new data.*\n"
+                applied = [
+                    r["message"] for r in (results["data"], results["code"]) if r and r["ok"]
+                ]
+                if any(m.startswith(("updated to", "fast-forwarded")) for m in applied):
+                    response += "\n*Restart the MCP server to load the update.*\n"
             elif apply:
-                response += "_Nothing to apply — already current._\n"
+                response += f"_Nothing to apply for `{layer}`._\n"
             elif status["update_available"]:
                 response += "_Report only. Re-run with `apply=true` to apply with your consent._\n"
 
@@ -4356,70 +4255,26 @@ Consider:
         """Clear all caches (in-memory, SQLite, Redis)"""
         try:
             response = "# Cache Clear Operation\n\n"
-            cleared = []
-            errors = []
+            # Every part of the server shares this one cache manager.
+            if not self.cache_manager:
+                response += "✗ The cache is not running, so there was nothing to clear.\n"
+                return [types.TextContent(type="text", text=response)]
 
-            # Clear character fetcher cache
-            if self.char_fetcher and hasattr(self.char_fetcher, "cache_manager"):
-                cache_mgr = self.char_fetcher.cache_manager
-                if cache_mgr:
-                    try:
-                        # Get stats before clearing
-                        stats_before = await cache_mgr.get_statistics()
+            before = await self.cache_manager.get_statistics()
+            problems = await self.cache_manager.clear()
+            after = await self.cache_manager.get_statistics()
 
-                        # Clear all cache tiers
-                        await cache_mgr.clear()
+            response += f"✓ Memory: {before['l1_memory_items']} item(s) removed\n"
+            if "l3_sqlite_items" in before and not after.get("l3_sqlite_items"):
+                response += f"✓ Disk: {before['l3_sqlite_items']} item(s) removed\n"
+            for problem in problems:
+                response += f"✗ Not cleared — {problem}\n"
 
-                        response += "## Character Fetcher Cache\n\n"
-                        response += f"✓ Cleared L1 (Memory): {stats_before.get('l1_memory_items', 0)} items\n"
-                        response += f"✓ Cleared L3 (SQLite): {stats_before.get('l3_sqlite_items', 0)} items\n"
-                        if cache_mgr.redis_client:
-                            response += "✓ Cleared L2 (Redis)\n"
-                        cleared.append("Character cache")
-                    except Exception as e:
-                        response += f"✗ Error clearing character cache: {str(e)}\n"
-                        errors.append(f"Character cache: {e}")
-                else:
-                    response += "⚠ Character fetcher has no cache manager\n"
-            else:
-                response += "⚠ Character fetcher not initialized\n"
-
-            # Clear poe.ninja API cache
-            if self.char_fetcher and hasattr(self.char_fetcher, "ninja_api"):
-                ninja_api = self.char_fetcher.ninja_api
-                if ninja_api and hasattr(ninja_api, "cache_manager"):
-                    cache_mgr = ninja_api.cache_manager
-                    if cache_mgr:
-                        try:
-                            await cache_mgr.clear()
-                            response += "\n## poe.ninja API Cache\n\n"
-                            response += "✓ Cleared API cache\n"
-                            cleared.append("API cache")
-                        except Exception as e:
-                            response += f"✗ Error clearing API cache: {str(e)}\n"
-                            errors.append(f"API cache: {e}")
-
-            # Summary
-            response += "\n## Summary\n\n"
-            if cleared:
-                response += f"✅ Successfully cleared {len(cleared)} cache layer(s):\n"
-                for item in cleared:
-                    response += f"- {item}\n"
-
-            if errors:
-                response += f"\n⚠️ {len(errors)} error(s) occurred:\n"
-                for error in errors:
-                    response += f"- {error}\n"
-
-            if not cleared and not errors:
-                response += "⚠️ No caches found to clear\n"
-
-            response += "\n**Next Steps:**\n"
-            response += "- Cached data will be rebuilt on next use\n"
-            response += "- Run `health_check verbose:true` to verify new data\n"
-            response += "- Re-run your tests to confirm stats appear correctly\n"
-
-            logger.info(f"Cache cleared - {len(cleared)} layers cleared, {len(errors)} errors")
+            response += (
+                "\nThis removes saved replies from online services; they are fetched again when "
+                "needed. Game data is not affected: use `check_for_updates` for that.\n"
+            )
+            logger.info(f"Cache cleared, {len(problems)} problem(s)")
 
             return [types.TextContent(type="text", text=response)]
 
@@ -4471,9 +4326,8 @@ Consider:
                 if not version_file.exists():
                     version_file = DATA_DIR / "version.json"
                 if version_file.exists():
-                    data_version = json.loads(version_file.read_text(encoding="utf-8")).get(
-                        "version"
-                    )
+                    manifest = json.loads(version_file.read_text(encoding="utf-8"))
+                    data_version = manifest.get("released_as") or manifest.get("release_tag")
             except Exception:
                 data_version = None
 
