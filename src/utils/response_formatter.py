@@ -201,6 +201,8 @@ SPELL_GEM_FIELDS = {
         "damage_types",
         "cast_time",
         "mana_cost",
+        "cost_type",
+        "cost",
         "tags",
     ],
     "full": None,  # All fields

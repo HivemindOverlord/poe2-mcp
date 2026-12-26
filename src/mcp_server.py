@@ -57,6 +57,7 @@ try:
     from .data.item_search import search_items as search_canonical_items
     from .data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from .data.skill_damage import (
+        SkillBaseDamage,
         get_base_damage,
         level_key,
         load_granted_skills,
@@ -119,6 +120,7 @@ except ImportError:
     from src.data.item_search import search_items as search_canonical_items
     from src.data.resistance_penalty import endgame_area_level, get_resistance_penalty
     from src.data.skill_damage import (
+        SkillBaseDamage,
         get_base_damage,
         level_key,
         load_granted_skills,
@@ -1498,8 +1500,8 @@ class PoE2BuildOptimizerMCP:
                                     "stack_limit (poison; default 1), enemy_moving (bleed), "
                                     "aggravated (bleed)}], "
                                     "skill_dot: {base_dps (REQUIRED — e.g. Essence Drain's "
-                                    "base chaos DPS at gem level; the 0.5 extraction lacks "
-                                    "absolute DoT base values so the caller supplies it), "
+                                    "base chaos DPS at gem level, shown by inspect_spell_gem as "
+                                    "'over time'), "
                                     "damage_type (default 'chaos'), increased, "
                                     "more_multipliers, uptime (0-1, default 1)}, "
                                     "hit_damage_by_type: optional {fire, cold, lightning, "
@@ -5089,6 +5091,7 @@ Consider:
             # ---- Resolve spell ----
             spell_name = (args.get("spell_name") or "").strip()
             spell_stats_override = args.get("spell_stats") or {}
+            other_hits: list = []
             gem_level = int(args.get("gem_level") or 20)
 
             if spell_stats_override:
@@ -5116,6 +5119,9 @@ Consider:
                     spell = calc.SPELL_DATABASE[key]
                     spell_source = f"built-in SPELL_DATABASE[{key!r}]"
                 else:
+                    dot_only = self._dot_only_damage(spell_name, gem_level) if v2 is None else None
+                    if dot_only:
+                        return [types.TextContent(type="text", text=dot_only)]
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [
@@ -5135,6 +5141,7 @@ Consider:
                             )
                         ]
                     v2_meta = v2.pop("_v2_meta", {})
+                    other_hits = v2_meta.get("other_hits") or []
                     spell = SpellStats(
                         name=v2["name"],
                         base_damage_min=v2["base_damage_min"],
@@ -5346,6 +5353,13 @@ Consider:
                     lines.append(f"- Crit: ×{mults.get('crit', 1.0)}")
                 lines.append("")
 
+            if other_hits:
+                lines.append(
+                    "**Other hits of this skill, not included above** (base damage): "
+                    + ", ".join(f"{h['label']} {h['min']:,}-{h['max']:,}" for h in other_hits)
+                )
+                lines.append("")
+
             if dot_section:
                 lines.extend(dot_section)
 
@@ -5371,6 +5385,29 @@ Consider:
         except Exception as e:
             logger.error(f"calculate_character_dps error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error in calculate_character_dps: {e}")]
+
+    @staticmethod
+    def _dot_only_damage(spell_name: str, gem_level: int) -> Optional[str]:
+        """What to do with a spell that never hits (Contagion), or None if it does."""
+        try:
+            from .calculator.v2_spell_db import get_v2_skill_record
+        except ImportError:
+            from src.calculator.v2_spell_db import get_v2_skill_record
+
+        record = get_v2_skill_record(spell_name)
+        damage = record and get_base_damage(record["_v2_skill_id"], gem_level)
+        if not damage or damage.hit:
+            return None
+        dtype, dps = max(damage.dot_per_second.items(), key=lambda kv: kv[1])
+        return (
+            f"# {record.get('name') or spell_name}: damage over time only\n\n"
+            f"It has no hit, so there is no hit DPS. Base damage at gem level {damage.level}: "
+            + ", ".join(f"{t} {v:,.1f}/s" for t, v in damage.dot_per_second.items())
+            + ", before modifiers.\n\nTo apply modifiers, call this tool again with "
+            f'spell_stats={{"name": "{record.get("name") or spell_name}"}} and '
+            f'dot={{"skill_dot": {{"base_dps": {dps:.1f}, "damage_type": "{dtype}", '
+            '"increased": 0, "more_multipliers": []}}.'
+        )
 
     async def _handle_mechanic_cluster_dump(self, raw_query: str) -> List[types.TextContent]:
         """Cluster-dump mode for explain_mechanic (field-feedback wish).
@@ -6914,7 +6951,10 @@ Consider:
                 all_supports.sort(key=lambda x: (-x["damage_multiplier"], x["name"]))
             elif sort_by == "tier":
                 all_supports.sort(
-                    key=lambda x: (x["tier"] if isinstance(x["tier"], int) else 99, x["name"])
+                    key=lambda x: (
+                        (x["tier"] if isinstance(x["tier"], int) else 0) or 99,
+                        x["name"],
+                    )
                 )
             else:
                 all_supports.sort(key=lambda x: x["name"])
@@ -6949,9 +6989,12 @@ Consider:
         if detail == "summary":
             return f"- {sup.get('name', 'Unknown')} (T{sup.get('tier', '?')})\n"
 
-        result = f"**{sup.get('name', 'Unknown')}** (Tier {sup.get('tier', '?')})\n"
+        # Tier 0 in the data means the game files give none.
+        result = f"**{sup.get('name', 'Unknown')}** (Tier {sup.get('tier') or 'unknown'})\n"
         if detail in ("standard", "full"):
-            result += f"  Spirit: {sup.get('spirit_cost', 0)}, Tags: {', '.join((sup.get('tags') or [])[:3])}\n"
+            result += (
+                f"  Spirit: {sup.get('spirit_cost', 0)}, Tags: {', '.join(sup.get('tags') or [])}\n"
+            )
             multiplier = sup.get("damage_multiplier")
             if multiplier is not None and abs(multiplier - 1.0) > 1e-9:
                 result += f"  Listed damage multiplier: x{multiplier:.3f} (damage_+%_final stats)\n"
@@ -6969,6 +7012,10 @@ Consider:
         to legacy data/pob_complete_skills.json (Dec 2025) if the new dataset is missing.
         """
         try:
+            try:
+                from .calculator.v2_spell_db import resolve_spell_from_v2
+            except ImportError:
+                from src.calculator.v2_spell_db import resolve_spell_from_v2
             from src.utils.response_formatter import (
                 SPELL_GEM_FIELDS,
                 PaginationMeta,
@@ -7058,11 +7105,19 @@ Consider:
                     cost = lvl20.get("cost") or {}
                     # v1 schema: cost is {type: 'Mana', value: N}
                     mana_cost = cost.get("value", 0) if cost.get("type") == "Mana" else 0
+                    cost_type = cost.get("type") or "Mana"
 
                     # Base damage at gem level 20 from the game files
                     # (src/data/skill_damage.py); None for skills without it.
                     dmg = get_base_damage(ge.get("effect_id") or "", 20)
                     cast_time = ge.get("cast_time") or 0
+                    if dmg is None:
+                        # Blazing Glare's level data is not in the extracted table;
+                        # use what calculate_character_dps falls back to.
+                        v2 = resolve_spell_from_v2(ge.get("effect_id") or "", gem_level=20)
+                        if v2 and v2["damage_types"]:
+                            hit = (v2["base_damage_min"], v2["base_damage_max"])
+                            dmg = SkillBaseDamage(v2["name"], 20, hit={v2["damage_types"][0]: hit})
                     avg_hit = dmg.average_hit if dmg else 0.0
                     dot_dps = dmg.total_dot_per_second if dmg else 0.0
                     base_dps = (avg_hit / cast_time if cast_time else 0.0) + dot_dps
@@ -7094,6 +7149,8 @@ Consider:
                             "damage_types": dmg.damage_types if dmg else [],
                             "cast_time": cast_time,
                             "mana_cost": mana_cost,
+                            "cost_type": cost_type,
+                            "cost": cost.get("value"),
                             "description": "",  # not in v1 schema
                             "skill_types": skill_types,
                             "levels": levels,
@@ -7324,8 +7381,9 @@ Consider:
                 if spell.get("base_multiplier", 0) > 0
                 else "N/A"
             )
-        cast_str = f"{spell.get('cast_time', 0):.2f}s" if spell.get("cast_time", 0) > 0 else "N/A"
-        mana_str = f"{spell.get('mana_cost', 0)}" if spell.get("mana_cost", 0) > 0 else "N/A"
+        cast_str = f"{spell['cast_time']:g}s" if spell.get("cast_time", 0) > 0 else "N/A"
+        cost = spell.get("cost", spell.get("mana_cost"))  # Bitter Dead costs Ward, not Mana
+        cost_str = f"{spell.get('cost_type') or 'Mana'}: {'N/A' if cost is None else cost}"
 
         result = f"**{spell.get('name', 'Unknown')}** ({spell.get('element', 'Physical')})\n"
         if spell.get("gem_type") == "Granted":
@@ -7333,11 +7391,11 @@ Consider:
         elif spell.get("granted_by"):
             result += f"  Also granted by: {'; '.join(spell['granted_by'])}\n"
         if mult_str is None:
-            result += f"  Cast: {cast_str}, Mana: {mana_str}\n" + damage_line
+            result += f"  Cast: {cast_str}, {cost_str}\n" + damage_line
         else:
             asm = spell.get("attack_speed_multiplier") or 0
             asm_str = f", Attack Speed: {asm:+d}%" if asm else ""
-            result += f"  Base Mult: {mult_str}{asm_str}, Cast: {cast_str}, Mana: {mana_str}\n"
+            result += f"  Base Mult: {mult_str}{asm_str}, Cast: {cast_str}, {cost_str}\n"
         if spell.get("tags"):
             result += f"  Tags: {', '.join(spell['tags'][:4])}\n"
         result += "\n"
@@ -8400,6 +8458,8 @@ Could not extract account and character from URL.
                 if found.get("base_source") == "live_item_observation":
                     base_note = " (seen on live items; no game-file link)"
                 lines.append(f"**Base:** {found['base']}{base_note}")
+            else:
+                lines.append("**Base:** unknown (not in the game files)")
             if found.get("observed_base_prefixes"):
                 lines.append(
                     "**Upgraded bases seen live:** "

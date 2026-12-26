@@ -36,7 +36,8 @@ jobs:
           -k "pob or bridge or installer or report_error or spirit or stun or resource or calculator
           or knowledge or formula or mechanic or synergy or validation_tools or scor or
           archetype or optimizer or readiness or comparator or schema or removed_stub
-          or changelog or fresh_provider or mod_spawn or round_trip or bad_tool_input or concurrent_tool"
+          or changelog or fresh_provider or mod_spawn or round_trip or bad_tool_input or concurrent_tool
+          or tools_agree or skill_damage or spell_db"
 
   # ---- Blocking: addon Lua syntax ----------------------------------------
   # The MCP bridge is Lua; a syntax error breaks the addon *silently* (it just

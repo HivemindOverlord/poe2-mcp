@@ -280,7 +280,9 @@ def format_search_results(query: str, results: List[Dict[str, Any]], shown: int 
         cls = item.get("item_class_name") or item.get("item_class") or "Unknown"
         size = f"{item.get('width', 1)}x{item.get('height', 1)}"
         if item["kind"] == "unique":
-            lines.append(f"- **{item['name']}** (Unique {item.get('base_name') or '?'})")
+            lines.append(
+                f"- **{item['name']}** (Unique {item.get('base_name') or 'item, base unknown'})"
+            )
             lines.append(
                 f"  Class: {cls}" + (f" | Slot: {item['slot']}" if item.get("slot") else "")
             )

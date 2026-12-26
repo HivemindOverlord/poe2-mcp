@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -71,6 +72,10 @@ def _load_v2_skills() -> Dict[str, Dict[str, Any]]:
         logger.warning(f"Failed to load skill_gems_v2.json: {e}")
         _CACHE = {}
     return _CACHE
+
+
+_HIT_MINIMUM = re.compile(r"^(?:spell|secondary)_minimum_base_\w+_damage$")
+_HIT_MAXIMUM = re.compile(r"^(?:spell|secondary)_maximum_base_\w+_damage$")
 
 
 def _find_skill(
@@ -135,7 +140,9 @@ def _derive_damage_range(
     # Confirm first two stats look like the spell-damage pair
     s0 = (stats_list[0] or "").lower()
     s1 = (stats_list[1] or "").lower()
-    if not (("minimum" in s0 and "damage" in s0) and ("maximum" in s1 and "damage" in s1)):
+    # Only the skill's own hit: buffs such as Charged Staff carry a pair for the
+    # attack damage they add, which is not a spell hit.
+    if not (_HIT_MINIMUM.match(s0) and _HIT_MAXIMUM.match(s1)):
         return None
 
     levels = statset.get("levels")
@@ -218,32 +225,45 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
     # gem_level is 1-indexed; level array is 0-indexed.
     level_idx = max(0, gem_level - 1)
 
-    dmg = None
-    chosen_statset = None
-    for ss in statsets:
-        dmg = _derive_damage_range(ss, level_idx)
-        if dmg is not None:
-            chosen_statset = ss
-            break
-    if dmg is None or chosen_statset is None:
-        return None
-    dmin, dmax = dmg
-    damage_source = "data/game/skill_gems/skill_gems_v2.json (PoB oracle, first damage pair)"
-
-    # Prefer the game-file base damage (all hit damage types summed) when the
-    # canonical skill_gems.json carries it for this effect and level.
     try:
-        from src.data.skill_damage import get_base_damage
+        from src.data.skill_damage import get_base_damage, get_damage_parts
     except ImportError:  # pragma: no cover - package-relative import
-        from ..data.skill_damage import get_base_damage
+        from ..data.skill_damage import get_base_damage, get_damage_parts
+
+    labels = {n: ss.get("label") or f"Set {n}" for n, ss in enumerate(statsets, 1)}
+    other_hits = []
     game = get_base_damage(skill_id, gem_level)
     if game and game.hit:
+        # Game-file base damage, all damage types of the hit summed.
         dmin = float(sum(lo for lo, _ in game.hit.values()))
         dmax = float(sum(hi for _, hi in game.hit.values()))
+        statset_label = labels.get(game.hit_part, f"Set {game.hit_part}")
+        # The types the hit really deals, largest first: the calculator resists
+        # by the first one. skillTypes also lists types a skill can only gain
+        # (Spark is tagged Cold) or deals elsewhere.
+        damage_types = sorted(game.hit, key=lambda dtype: -sum(game.hit[dtype]))
+        other_hits = [
+            {
+                "label": labels.get(n, f"Set {n}"),
+                "min": sum(lo for lo, _ in part.hit.values()),
+                "max": sum(hi for _, hi in part.hit.values()),
+            }
+            for n, part in get_damage_parts(skill_id, gem_level)
+            if part.hit and n != game.hit_part
+        ]
         damage_source = (
             "data/game/skill_gems/skill_gems.json base_damage "
             "(grantedeffectstatsetsperlevel.datc64)"
         )
+    else:
+        pairs = ((n, _derive_damage_range(ss, level_idx)) for n, ss in enumerate(statsets, 1))
+        found_pair = next(((n, pair) for n, pair in pairs if pair is not None), None)
+        if found_pair is None:
+            return None
+        number, (dmin, dmax) = found_pair
+        statset_label = labels[number]
+        damage_types = _derive_damage_types(record)
+        damage_source = "data/game/skill_gems/skill_gems_v2.json (PoB oracle, first damage pair)"
 
     # crit chance lives on the gem-level entry (record.levels[N].critChance)
     base_crit_chance = 0.0
@@ -258,7 +278,6 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
                 base_crit_chance = 0.0
 
     base_cast_time = float(record.get("castTime") or 1.0)
-    damage_types = _derive_damage_types(record)
 
     # damage_effectiveness: not directly in v2 schema; PoB uses
     # baseEffectiveness as a damage-scaling multiplier applied alongside
@@ -276,7 +295,8 @@ def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict
         "damage_types": damage_types,
         "_v2_meta": {
             "skill_id": skill_id,
-            "statset_label": chosen_statset.get("label"),
+            "statset_label": statset_label,
+            "other_hits": other_hits,
             "gem_level": gem_level,
             "source": "data/game/skill_gems/skill_gems_v2.json",
             "damage_source": damage_source,
