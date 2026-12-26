@@ -7885,7 +7885,12 @@ Consider:
 
         lines: List[str] = []
         if self.passive_tree_resolver:
-            node_ids = [n for n in tree.get("allocated_nodes") or [] if n not in other_set]
+            # import_pob lists ascendancy nodes separately
+            allocated = [
+                *(tree.get("allocated_nodes") or []),
+                *(tree.get("ascendancy_nodes") or []),
+            ]
+            node_ids = [n for n in dict.fromkeys(allocated) if n not in other_set]
             for node in self.passive_tree_resolver.resolve_many(
                 node_ids, ascendancy=pob_build.get("ascendancy")
             ):

@@ -139,12 +139,13 @@ async def test_reconcile_tool_reads_config_tree_and_items():
             self.stats = stats
 
     class _Resolver:
-        """Node 1 is always on; 2 and 3 belong to weapon sets 1 and 2."""
+        """1 is always on; 2 and 3 belong to weapon sets 1 and 2; 4 is ascendancy."""
 
         STATS = {
             1: ["4% of Damage is taken from Mana before Life"],
             2: ["8% of Damage is taken from Mana before Life"],
             3: ["50% of Damage is taken from Mana before Life"],
+            4: ["20% of Damage is taken from Mana before Life"],
         }
 
         def resolve_many(self, node_ids, ascendancy=None):
@@ -155,7 +156,11 @@ async def test_reconcile_tool_reads_config_tree_and_items():
         "stats": {"player": {**_player(), "ManaUnreserved": 500, "Armour": 1000}},
         "config": {"enemyIsBoss": "Uber"},
         "active_weapon_set": 1,
-        "tree": {"allocated_nodes": [1, 2, 3], "weapon_set_nodes": {"1": [2], "2": [3]}},
+        "tree": {
+            "allocated_nodes": [1, 2, 3],
+            "ascendancy_nodes": [4],
+            "weapon_set_nodes": {"1": [2], "2": [3]},
+        },
         "items": [
             {
                 "slot": "Body Armour",
@@ -172,7 +177,7 @@ async def test_reconcile_tool_reads_config_tree_and_items():
         ],
     }
     text = (await server._handle_reconcile_defensive_stats({"pob_build": build}))[0].text
-    assert "12% of damage taken from Mana before Life" in text
+    assert "32% of damage taken from Mana before Life" in text
     assert "fire 8%, cold 8%, lightning 8%" in text
     assert "Armour also applies to: fire 30%, cold 30%, lightning 30%" in text
 
