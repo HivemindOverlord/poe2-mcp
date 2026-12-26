@@ -136,6 +136,8 @@ class NameMatcher:
         """``reply`` plus the closest names when it did not find one, else unchanged."""
         if tool not in NAME_ARGUMENTS or "Did you mean" in reply:
             return reply
+        if reply.startswith("Invalid search"):  # a filter was wrong, not the name
+            return reply
         if not reply.startswith("{") and not _FAILURE.search(reply):
             return reply
         found: List[Tuple[str, List[str]]] = []
