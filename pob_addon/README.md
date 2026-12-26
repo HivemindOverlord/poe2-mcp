@@ -176,7 +176,7 @@ Removing only the loader line leaves the rest of `Launch.lua` as it is, so this 
 - **No external network**: The addon does not make any internet connections
 - **Read before install**: All source code is included; review `WHAT_THIS_DOES.txt`
 - **Non-destructive**: Your builds are never modified without explicit commands
-- **Easy removal**: Uninstaller restores original state completely
+- **Easy removal**: Deleting the addon files and the one added line restores the original state
 
 ## Known Limitations
 
