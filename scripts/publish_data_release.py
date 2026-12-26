@@ -70,6 +70,8 @@ CANONICAL_FILES = [
     # without data/game/, and is deliberately not shipped (data-v1.0.0-*).
     # Base items (baseitemtypes.datc64 -> extract_base_items_v1.py)
     "game/base_items/base_items.json",
+    # Tooltip details of base items (extract_base_item_details_v1.py)
+    "game/base_items/base_item_details.json",
     # Unique items (roster from datc64 uniquestashlayout; mod text from PoB2 oracle)
     "game/uniques/uniques.json",
     # PoB-sourced skill data
