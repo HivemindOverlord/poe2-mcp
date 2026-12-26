@@ -1350,7 +1350,9 @@ class PoE2BuildOptimizerMCP:
                         "supports, craft the best weapon (3 prefixes, 3 suffixes, item "
                         "level 82) and spend 8 ascendancy points across every class. "
                         "Returns the top builds with class, ascendancy nodes, supports, "
-                        "weapon affixes, DPS breakdown and the model's assumptions. A full "
+                        "weapon affixes, DPS breakdown and the model's assumptions. Skills that "
+                        "cannot keep hitting one healthy boss (they need a corpse, a Cullable "
+                        "or a frozen enemy) are left out, and named with the reason. A full "
                         "run over all ~100 skills takes about 30 seconds; pass skills to "
                         "optimise only the ones you name."
                     ),
@@ -4593,6 +4595,8 @@ Consider:
             k for k in (args.get("kinds") or ["spell", "attack"]) if k in ("spell", "attack")
         )
         skills = args.get("skills") or None
+        if isinstance(skills, str):  # one name instead of a list
+            skills = [skills]
         gem_level = int(args.get("gem_level") or DEFAULT_GEM_LEVEL)
         resist = _parse_resistances(args.get("enemy_resistance"))
         result = await asyncio.to_thread(
