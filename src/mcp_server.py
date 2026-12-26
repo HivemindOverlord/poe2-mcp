@@ -1234,13 +1234,13 @@ class PoE2BuildOptimizerMCP:
                 # Formulas - Claude does the math
                 types.Tool(
                     name="get_formula",
-                    description="Get PoE2 calculation formulas for Claude to use. Covers DPS, EHP, armor, resistance, spirit, stun, crit, conversion, DoT, block. Claude performs calculations using these formulas.",
+                    description="Get PoE2 calculation formulas for Claude to use. Covers DPS, EHP, armour, resistance, leech, spirit, stun, crit, penetration, area, conversion, ailments, DoT, block, charges, accuracy. Claude performs calculations using these formulas.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "formula_type": {
                                 "type": "string",
-                                "description": "Formula type: dps, ehp, armor, resistance, spirit, stun, crit, conversion, dot, block. Leave empty to list all.",
+                                "description": "Formula type: dps, ehp, armor, resistance, leech, spirit, stun, crit, penetration, area, conversion, ailment, dot, block, charges, accuracy. Other words work too (armour, ignite, evasion). Leave empty to list all.",
                             }
                         },
                     },
@@ -5642,7 +5642,7 @@ Consider:
             except ImportError:
                 from src.knowledge.formulas import FORMULAS, get_all_formula_names, get_formula
 
-            formula_type = args.get("formula_type", "").lower().strip()
+            formula_type = str(args.get("formula_type") or "").lower().strip()
 
             if not formula_type:
                 # Return list of all available formulas

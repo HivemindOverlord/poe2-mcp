@@ -4,9 +4,10 @@ PoE2 Calculation Formulas
 This module provides calculation formulas for Claude to use when analyzing builds.
 MCP provides the formulas; Claude performs the calculations.
 
-VERIFIED FOR POE2 - January 2026
+Each entry lists its sources where they were checked: game files first, then Path of Building.
 """
 
+import re
 from typing import Any, Dict, List, Optional
 
 # =============================================================================
@@ -133,8 +134,8 @@ Rule of thumb:
             "Reduction": "Percentage of physical damage mitigated (0.0 to 0.9)",
         },
         "key_rules": [
-            "Armor is MORE effective against small hits",
-            "Armor is LESS effective against big hits",
+            "By default Armour applies only to Physical damage",
+            "It is more effective against small hits than against big ones",
             "90% cap on damage reduction",
             "Only reduces HITS, not DoT (bleed, etc.)",
             "Works against physical spells too",
@@ -169,18 +170,18 @@ Damage taken = 1000 × (1 - 0.50) = 500
         "name": "Elemental Resistance",
         "formula": "Damage_Taken = Incoming × (1 - Resistance/100)",
         "expanded": """
-Effective Resistance = min(Base_Res + Bonus_Res, Max_Res) - Penetration
+R = min(sum of all resistance sources, Max_Res)
+Effective Resistance = max(R - Penetration, 0%) when R is above 0%, otherwise R
 
 Where:
-- Base_Res = sum of all resistance sources
 - Max_Res = 75% default, can be increased to 90% cap
-- Penetration = enemy penetration (reduces YOUR resistance)
+- Penetration = the attacker's penetration; it affects Hits only and stops at 0%
 """,
         "variables": {
             "Resistance": "Total elemental resistance percentage",
             "Max_Resistance": "Maximum resistance (75% default, 90% hard cap)",
             "Penetration": "Enemy resistance penetration",
-            "Exposure": "Debuff that reduces resistance (stacks additively)",
+            "Exposure": "Debuff of -30% by default; only the strongest Exposure of a type counts (per PoB CalcPerform.lua)",
         },
         "key_rules": [
             "Default cap is 75%",
@@ -190,8 +191,8 @@ Where:
             "-20% from 33, -30% from 45, -40% from 54, -50% from 60, -60% from 65 (maps) "
             "(resistancepenaltyperarealevel.datc64)",
             "-60% chaos resistance = 160% chaos damage taken",
-            "Penetration applies AFTER your resistance calculation",
-            "Each 1% max res above cap is very valuable",
+            "Penetration applies after the maximum is taken and cannot push resistance below 0%",
+            "Raising maximum resistance from 75% to 76% means 4% less damage taken (25% -> 24%)",
         ],
         "reference_table": """
 Resistance | Damage Multiplier | EHP Multiplier
@@ -218,145 +219,162 @@ Damage = 1000 × (1 - 75/100)
     # LEECH
     # =========================================================================
     "leech": {
-        "name": "Life Leech",
-        "formula": "Leech_Per_Hit = Damage_Dealt × Leech_Rate%",
+        "name": "Leech (Life, Mana, Energy Shield)",
+        "formula": "Leech = min(Hit, 40000) × Type_Share × Leech% × (1 - Monster_Leech_Resistance), recovered over 1 second",
         "expanded": """
-Leech Recovery Rate:
-- Each leech instance heals over time
-- Default: 2% of max life per second PER INSTANCE
-- Total leech rate capped at 20% of max life per second
+Type_Share  = share of the hit that is the leeched damage type (1 if all damage leeches)
+Leech       = min(Hit, 40000) × Type_Share × Leech% × (1 + Increased_Leech_Amount) × (1 - Monster_Leech_Resistance)
+Duration    = 1 second / (1 + Faster_Leech)
+Leech/sec   = Leech / Duration × min(Hits_Per_Second × Duration, 1)
 
-Overleech:
-- Normally, leech stops when you reach full life
-- Overleech allows leech to continue past full life
-- Creates a 'buffer' of incoming healing
+Only ONE instance of Leech per resource recovers at a time, so hits do not stack.
 """,
         "variables": {
-            "Damage_Dealt": "Damage dealt by the hit (after all calculations)",
-            "Leech_Rate": "Percentage of damage leeched (e.g., 5% = 0.05)",
-            "Instance_Rate": "How fast each leech instance heals (default 2%/sec of max life)",
-            "Max_Leech_Rate": "Maximum total leech per second (default 20% of max life)",
-            "Overleech": "Whether leech continues past full life",
+            "Hit": "Damage the hit dealt, after the monster's mitigation; at most 40,000 counts",
+            "Leech%": "For example '10% of Physical Attack Damage Leeched as Life' = 0.10",
+            "Monster_Leech_Resistance": "Depends on monster level, see the table",
+            "Increased_Leech_Amount": "Modifiers to the amount of Life/Mana Leeched",
+            "Faster_Leech": "'Leech Life X% faster': same amount in less time",
         },
         "calculation_order": [
-            "1. Calculate damage dealt by hit",
-            "2. Apply leech rate: Leech_Amount = Damage × Leech%",
-            "3. Create leech instance (heals over time)",
-            "4. Sum all active leech instances",
-            "5. Cap at max leech rate (20% of max life/sec default)",
-            "6. If overleech: continue healing past full life",
+            "1. Take the damage dealt, and count at most 40,000 of it",
+            "2. Keep only the share of the damage type the modifier leeches",
+            "3. Multiply by Leech% and by modifiers to the amount leeched",
+            "4. Multiply by (1 - Monster_Leech_Resistance)",
+            "5. Spread it over 1 second (less with faster Leech)",
         ],
         "key_rules": [
-            "Leech is based on DAMAGE DEALT, not damage before mitigation",
-            "Default instance rate: 2% of max life per second",
-            "Default max rate cap: 20% of max life per second",
-            "Without overleech, leech stops at full life",
-            "Overleech creates healing buffer above max life",
-            "Physical damage leech is most common (some items/gems)",
-            "Elemental damage leech requires specific sources",
+            "You recover from a single instance of Leech per resource at a time",
+            "Hitting more often than once per Leech duration gives almost no extra Leech",
+            "Bigger hits give more Leech, up to 40,000 damage",
+            "Life Leech is removed when Life is filled, unless a modifier says otherwise",
+            "Monster Leech Resistance is very high in endgame: 92% at monster level 80",
+            "PoE1's '2% of maximum Life per instance' and '20% of maximum Life' caps do not exist in PoE2",
         ],
         "reference_table": """
-Max Life | 20% Leech Cap/sec | Time to Full (from 0%)
----------|-------------------|------------------------
-1,000    | 200/sec           | 5.0 seconds
-2,000    | 400/sec           | 5.0 seconds
-3,000    | 600/sec           | 5.0 seconds
-5,000    | 1,000/sec         | 5.0 seconds
-
-Note: With enough damage and leech %, you'll always hit the cap.
-More leech % doesn't help once capped - need faster leech rate.
+Monster level | Leech Resistance | 40,000 hit with 10% Leech
+--------------|------------------|--------------------------
+30            | 0%               | 4,000
+50            | 60.38%           | 1,585
+65            | 78.84%           | 846
+70            | 84.32%           | 627
+75            | 88.67%           | 453
+80            | 92.04%           | 318
+85            | 94.60%           | 216
 """,
         "example": {
-            "scenario": "5% physical leech, 2000 damage hit, 3000 max life",
+            "scenario": "5,000 physical damage hit, 10% of Physical Damage Leeched as Life, level 80 monster, 2 hits per second",
             "calculation": """
-Leech amount = 2000 × 0.05 = 100 life
-Instance rate = 3000 × 0.02 = 60 life/sec
-Instance duration = 100 / 60 = 1.67 seconds
-
-If hitting rapidly, instances stack:
-5 hits = 5 instances = 300 life/sec
-But capped at 20%: 3000 × 0.20 = 600 life/sec max
+Leech = 5000 × 0.10 × (1 - 0.9204) = 39.8 Life
+Duration = 1 second, so the second hit replaces the first instead of adding to it
 """,
-            "result": "100 life per hit, capped at 600 life/sec recovery",
+            "result": "About 40 Life per second, however fast you hit",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Life Leech' (over one second, 40,000 damage, single instance, removed when Life is filled)",
+            "Game: gameconstants.datc64 EffectiveMaxDamageForLeech = 40000; defaultmonsterstats.datc64 LeechResistance",
+            "Per PoB: src/Modules/CalcOffence.lua, Leech (per-hand) and Leech (combined) blocks — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
     },
     # =========================================================================
     # SPIRIT
     # =========================================================================
     "spirit": {
-        "name": "Spirit Resource",
-        "formula": "Available_Spirit = Base_Spirit + Gear_Spirit + Passive_Spirit - Reserved_Spirit",
+        "name": "Spirit Reservation",
+        "formula": "Available_Spirit = Total_Spirit - sum(Reserved_Spirit)",
         "expanded": """
-Spirit is a PoE2-specific resource that limits how many persistent skills you can run.
-
-Skills that reserve Spirit:
-- Auras (Herald of Ash, etc.)
-- Minions (Wolf Pack, etc.)
-- Some buff skills
-
-Spirit Sources:
-- Gear (weapons, amulets, body armor can roll Spirit)
-- Passive tree nodes
-- Base spirit from level/class
+Total_Spirit    = (Quest_Spirit + Gear_Spirit + Passive_Spirit) × (1 + Increased_Spirit)
+Reserved_Spirit = round((Skill_Spirit × Support_Multiplier) × (1 + Increased_Reservation) / (1 + Reservation_Efficiency))
+                  worked out for each Persistent skill, then added up
 """,
         "variables": {
-            "Base_Spirit": "Spirit from level/class",
-            "Gear_Spirit": "Spirit from equipped items",
-            "Passive_Spirit": "Spirit from passive tree",
-            "Reserved_Spirit": "Spirit used by active auras/minions",
+            "Quest_Spirit": "Permanent campaign rewards: +30, +30 and +40, so 100 once all are done",
+            "Gear_Spirit": "For example Sceptres, and Spirit modifiers on Amulets and Body Armours",
+            "Passive_Spirit": "Spirit from the passive tree and ascendancy",
+            "Skill_Spirit": "The gem's Spirit Reservation, plus any Spirit its Supports add (see inspect_spell_gem)",
+            "Reservation_Efficiency": "Sum of 'increased Reservation Efficiency' modifiers",
         },
         "key_rules": [
-            "Spirit is a HARD LIMIT - can't reserve more than you have",
-            "Different from mana reservation (which is percentage-based)",
-            "Minions and auras compete for the same Spirit pool",
-            "Higher level gems often cost more Spirit",
-            "Spirit appears on weapons, amulets, body armor, focus items",
+            "You cannot reserve more Spirit than you have",
+            "Characters have no Spirit from level or class: it starts at 0",
+            "Reservation Efficiency divides: 25% increased efficiency turns 30 Spirit into 24, not 22.5",
+            "Each skill's reservation is rounded to a whole number",
+            "The two Weapon Sets can have different amounts of Spirit",
         ],
         "example": {
-            "scenario": "100 base spirit, +50 from gear, Herald (30) + Wolf Pack (45)",
+            "scenario": "All campaign Spirit (100), +50 Spirit from gear, Herald of Ash (30) and Wolf Pack (60), 25% increased Reservation Efficiency",
             "calculation": """
-Total Spirit = 100 + 50 = 150
-Reserved = 30 + 45 = 75
-Remaining = 150 - 75 = 75 Spirit available
+Total_Spirit = 100 + 50 = 150
+Herald of Ash = 30 / 1.25 = 24
+Wolf Pack     = 60 / 1.25 = 48
+Available = 150 - 24 - 48 = 78
 """,
-            "result": "75 Spirit remaining for additional skills",
+            "result": "78 Spirit available for more skills",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Spirit' and 'Reservation'; grantedeffectsperlevel.datc64 Spirit reservation (Herald of Ash 30, Wolf Pack 60)",
+            "Per PoB: src/Modules/CalcDefence.lua reservation block, src/Modules/CalcSetup.lua (base Spirit 0), src/Data/QuestRewards.lua — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
     },
     # =========================================================================
     # STUN
     # =========================================================================
     "stun": {
-        "name": "Stun Mechanics",
-        "formula": "Stun_Chance = Damage / (Damage + Stun_Threshold)",
+        "name": "Light Stun and Heavy Stun",
+        "formula": "Light_Stun_Chance = Damage_Dealt / Stun_Threshold × Stun_Bonuses  (below 15% counts as 0%)",
         "expanded": """
-Stun Threshold = Max_Life × (1 + Stun_Threshold_Increases)
+LIGHT STUN (a chance on every hit, against players and monsters)
+  Light_Stun_Chance = min(Damage_Dealt / Stun_Threshold × Stun_Bonuses, 100%)
+  A chance below 15% is treated as 0%
+  Your Stun_Threshold = (maximum Life + added Stun Threshold) × (1 + Increased_Stun_Threshold)
 
-Stun occurs when:
-- Hit damage exceeds stun threshold check
-- Random roll based on damage vs threshold
+HEAVY STUN (a bar on the monster that fills with each hit)
+  Buildup = 0.58 × Damage_Dealt / Poise_Threshold × Stun_Bonuses × (1 + Increased_Stun_Buildup)
+  Heavy Stun when the bar reaches 100%. Hits_Needed = ceil(1 / Buildup), ignoring decay
+
+Stun_Bonuses multiply together:
+  Your hits:     Physical damage × 1.5, Melee × 1.5
+  Monster hits:  Physical damage × 2.0, Melee × 1.33
 """,
         "variables": {
-            "Damage": "Hit damage BEFORE mitigation",
-            "Stun_Threshold": "Target's stun threshold (based on max life)",
-            "Max_Life": "Target's maximum life",
-            "Stun_Duration": "How long the stun lasts",
+            "Damage_Dealt": "Damage the hit deals, after mitigation. The Physical bonus counts only for the Physical part",
+            "Stun_Threshold": "Yours equals your maximum Life by default",
+            "Poise_Threshold": "The monster's threshold for Heavy Stun, set by its level (table below)",
+            "Increased_Stun_Buildup": "Sum of your 'increased Stun Buildup' modifiers",
         },
         "key_rules": [
-            "Stun is checked BEFORE damage mitigation",
-            "Higher life = harder to stun",
-            "Stun threshold increases make you harder to stun",
-            "Stun avoidance/immunity exists on gear and passives",
-            "Bosses often have stun immunity phases",
+            "The chance is linear: a hit equal to the whole Stun Threshold always Light Stuns",
+            "Stuns depend on damage dealt, so mitigation also protects you from Stun",
+            "Players usually cannot be Heavy Stunned, except while blocking with a raised Shield, Parrying or riding a mount",
+            "Heavy Stunned monsters are harder to Heavy Stun again for a short time",
+            "Unique monsters have 6 times the Poise Threshold; bosses have more on top",
+            "Primed for Stun: 40% bar on Normal, 50% Magic, 60% Rare, 70% Unique monsters",
         ],
-        "example": {
-            "scenario": "500 damage hit vs target with 1000 stun threshold",
-            "calculation": """
-Stun Chance = 500 / (500 + 1000)
-            = 500 / 1500
-            = 0.33 (33%)
+        "reference_table": """
+Monster level | Poise_Threshold (Normal monster)
+--------------|---------------------------------
+50            | 4,387
+65            | 26,703
+70            | 53,405
+75            | 106,973
+80            | 213,635
+85            | 271,810
 """,
-            "result": "33% chance to stun",
+        "example": {
+            "scenario": "You have 3,000 Life; a monster's melee hit deals 500 physical damage to you. You then deal 40,000 physical melee damage to a level 80 Normal monster",
+            "calculation": """
+Light Stun on you: 500 / 3000 × 2.0 × 1.33 = 44%
+  (a 500 fire spell hit: 500 / 3000 = 16.7%; a 400 one: 13.3%, which counts as 0%)
+Heavy Stun buildup: 0.58 × 40000 / 213635 × 1.5 × 1.5 = 24.4% per hit
+""",
+            "result": "44% chance to be Light Stunned; the monster is Heavy Stunned on the 5th hit",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Stun', 'Light Stun', 'Heavy Stun', 'Stun Threshold', 'Primed for Stun'",
+            "Game: gameconstants.datc64 LightStunMinimumChance = 15, HeavyStunDamageScale = 0.58; defaultmonsterstats.datc64 PoiseThreshold",
+            "The game's 'Stun Threshold' text says 10% where 'Light Stun' and the constant say 15%; 15% is used here",
+            "Per PoB: src/Modules/CalcOffence.lua poise buildup block, src/Modules/CalcDefence.lua StunThreshold, src/Modules/ConfigOptions.lua (Unique +500% more Poise Threshold) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
     },
     # =========================================================================
     # CRITICAL STRIKES
@@ -510,80 +528,146 @@ Radius = floor(24 × 122 / 100) = floor(29.28) = 29 units (2.9 m)
     # DAMAGE CONVERSION
     # =========================================================================
     "conversion": {
-        "name": "Damage Conversion",
-        "formula": "Converted = Base_Damage × Conversion%",
+        "name": "Damage Conversion and 'Gain as Extra'",
+        "formula": "Final[B] = (Base[B] + Base[A] × Converted_A_to_B% + Base[A] × Gained_as_B%) × (1 + Increased[B]) × More[B]",
         "expanded": """
-Conversion order (hardcoded):
-Physical → Lightning → Cold → Fire → Chaos
+Conversion happens on base damage, before 'increased' and 'more' modifiers, in two steps:
+  1. Conversion built into the skill
+  2. Conversion from everything else (gear, passives, supports), applied to the result of step 1
 
-Rules:
-- Conversion happens BEFORE 'increased' modifiers
-- Converted damage benefits from BOTH original and new type modifiers
-- Over 100% conversion is normalized
-- 'Added as' is separate from conversion
+What stays behind:  Base[A] × (1 - total conversion away from A)
+What arrives as B is B damage: it uses B's modifiers and NO LONGER uses A's modifiers.
+
+'Gain X% of A as Extra B' adds B damage and leaves A unchanged.
 """,
         "variables": {
-            "Base_Damage": "Original damage before conversion",
-            "Conversion%": "Percentage converted to new type",
-            "Added_As": "Extra damage added as another type (not conversion)",
+            "Base[A], Base[B]": "Base damage of each type, including added damage",
+            "Converted_A_to_B%": "Part of A turned into B",
+            "Gained_as_B%": "Extra B damage, as a part of A",
+            "Increased[B]": "Every 'increased' modifier that applies to B, including general ones (Elemental, Attack, Spell, all damage)",
         },
         "key_rules": [
-            "Conversion is one-way only (follows the chain)",
-            "Physical → Lightning → Cold → Fire → Chaos",
-            "Cannot convert backwards (Fire cannot become Cold)",
-            "Converted damage gains bonuses from BOTH types",
-            "'Added as X' is NOT conversion - it's extra damage",
-            "Over 100% conversion normalizes proportionally",
+            "Converted damage scales ONLY with modifiers to its new type (PoE1 used both types; PoE2 does not)",
+            "Any type can convert to any other: Fire to Cold and Chaos to Cold both work, there is no fixed order",
+            "Modifiers to all damage, Attack damage and so on still apply after conversion",
+            "If conversions from one type add up to more than 100% within a step, they are scaled down to 100%",
+            "Converted Fire damage no longer Ignites; it causes the new type's Ailments instead",
+            "Damage over time cannot be converted",
         ],
         "example": {
-            "scenario": "100 physical, 50% converted to cold, +50% phys, +100% cold",
+            "scenario": "100 physical, 50% converted to cold, 50% increased Physical Damage, 100% increased Cold Damage",
             "calculation": """
-Base: 100 physical
-After conversion: 50 physical, 50 cold
-
-Physical portion: 50 × (1 + 0.5) = 75
-Cold portion: 50 × (1 + 0.5 + 1.0) = 125
-(Cold gets BOTH phys and cold bonuses)
-
-Total: 75 + 125 = 200 damage
+Physical: 100 × (1 - 0.50) = 50 base  -> 50 × (1 + 0.50) = 75
+Cold:     100 × 0.50       = 50 base  -> 50 × (1 + 1.00) = 100
+(the 50% increased Physical Damage does not apply to the cold part)
+Total: 75 + 100 = 175
 """,
-            "result": "200 total damage (75 phys + 125 cold)",
+            "result": "175 total damage (75 physical + 100 cold)",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Damage Conversion' (new type's modifiers only, two steps, no damage over time)",
+            "Per PoB: src/Modules/CalcOffence.lua processDamageConversion and calcDamage — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
+    },
+    # =========================================================================
+    # AILMENTS
+    # =========================================================================
+    "ailment": {
+        "name": "Ailments (Ignite, Bleeding, Poison, Shock, Chill)",
+        "formula": "Ailment_DPS = Hit_Damage × Base% × (1 + Increased_Magnitude) × More_Magnitude × Enemy_Taken",
+        "expanded": """
+Ailment  | Base% per second | From this damage of the Hit | Deals    | Lasts
+---------|------------------|-----------------------------|----------|------
+Ignite   | 20%              | Fire                        | Fire     | 5 s
+Bleeding | 30%              | Physical                    | Physical | 8 s (5 s on players)
+Poison   | 20%              | Physical + Chaos            | Chaos    | 4 s
+
+Hit_Damage  = your damage of those types BEFORE the enemy's mitigation, Critical Damage Bonus included
+Enemy_Taken = (1 - Resistance) × (1 + Increased_Damage_Taken), for the type the Ailment deals
+Bleeding deals 100% more while the target moves or if it is Aggravated.
+
+Chances from the size of the hit:
+  Ignite: 1% per 5% of the target's Ailment Threshold dealt as Fire damage (stacks as Flammability for 8 s)
+  Shock:  1% per 4% of the target's Ailment Threshold dealt as Lightning damage, after mitigation
+  Chill:  Magnitude = 100% × Cold damage / Ailment Threshold; ignored below 30%, at most 50%
+  Bleeding and Poison need their own source of chance; damage gives none
+Your own Ailment Threshold is half your maximum Life by default.
+""",
+        "variables": {
+            "Hit_Damage": "The Hit after all of YOUR modifiers (increased, more, crit), before enemy resistances",
+            "Increased_Magnitude": "Sum of 'increased Magnitude of Ignite/Poison/Bleeding/Ailments you inflict'",
+            "Ailment_Threshold": "The monster's, set by its level (table below)",
+        },
+        "key_rules": [
+            "Damage modifiers scale an Ailment only through the Hit; do not multiply them in a second time",
+            "Penetration and Armour Break do not affect Ailment damage",
+            "Resistance, Exposure and Shock on the enemy do affect it",
+            "Armour does not reduce Bleeding, Ignite or Poison",
+            "Bleeding and Poison bypass Energy Shield",
+            "Shock makes the target take 20% increased damage",
+        ],
+        "reference_table": """
+Monster level | Ailment Threshold | Fire hit for 100% Ignite | Lightning hit for 100% Shock
+--------------|-------------------|--------------------------|-----------------------------
+50            | 3,426             | 17,130                   | 13,704
+65            | 9,649             | 48,245                   | 38,596
+70            | 18,272            | 91,360                   | 73,088
+75            | 34,602            | 173,010                  | 138,408
+80            | 65,527            | 327,635                  | 262,108
+85            | 79,967            | 399,835                  | 319,868
+""",
+        "example": {
+            "scenario": "Hit of 1,000 Fire damage before resistances, 50% increased Magnitude of Ignite, enemy with 40% Fire Resistance, Hits penetrate 30%",
+            "calculation": """
+Ignite = 1000 × 0.20 × (1 + 0.50) = 300 Fire damage per second
+Enemy takes 300 × (1 - 0.40) = 180 per second   (Penetration is not used)
+Over 5 seconds: 180 × 5 = 900
+""",
+            "result": "180 damage per second, 900 in total",
+        },
+        "sources": [
+            "Game: keywordpopups.datc64 'Ignite', 'Flammability', 'Bleeding', 'Poison', 'Shock', 'Chill', 'Ailment Threshold'",
+            "Game: gameconstants.datc64 (Ignite 1200, Bleeding 1800, Poison 1200 % per minute; chance multipliers 20 and 25); defaultmonsterstats.datc64 AilmentThreshold",
+            "Per PoB: src/Modules/CalcOffence.lua ailment blocks (Shock uses damage after mitigation) — Path of Building Community (MIT, (c) 2016 David Gowor), commit 76a451c47",
+        ],
     },
     # =========================================================================
     # DAMAGE OVER TIME
     # =========================================================================
     "dot": {
-        "name": "Damage Over Time (DoT)",
-        "formula": "DoT_DPS = Base_DoT × (1 + Increased_DoT%) × (1 + More_DoT%)",
+        "name": "Damage Over Time (Skills)",
+        "formula": "DoT_DPS = Base_DoT × (1 + sum(Increased%)) × product(1 + More%) × Enemy_Taken",
         "expanded": """
-DoT does NOT crit (unless specifically stated)
-DoT does NOT benefit from attack/cast speed
-DoT has its own 'increased' and 'more' modifiers
+For skills that deal damage per second directly, such as Essence Drain's debuff or burning ground.
+Ignite, Bleeding and Poison work differently: use get_formula 'ailment'.
+
+Enemy_Taken = (1 - Resistance) × (1 + Increased_Damage_Taken)
 """,
         "variables": {
-            "Base_DoT": "Base damage per second of the DoT",
-            "Duration": "How long the DoT lasts",
-            "Increased_DoT": "Sum of increased DoT damage modifiers",
-            "More_DoT": "More DoT damage multipliers",
+            "Base_DoT": "The skill's damage per second at its gem level",
+            "Increased%": "'Increased' modifiers that apply: damage over time, the damage type, the skill's own tags",
+            "More%": "'More' multipliers, each applied separately",
+            "Resistance": "The enemy's resistance, without Penetration",
         },
         "key_rules": [
-            "DoT cannot crit by default",
-            "DoT damage is separate from hit damage",
-            "DoT ignores armor (physical DoT still does physical damage type)",
-            "DoT benefits from 'damage over time' modifiers",
-            "Ailment DoTs (ignite, poison, bleed) scale differently",
-            "Poison/Ignite/Bleed have their own specific formulas",
+            "Damage over time does not critically hit",
+            "Cast and Attack speed do not change its damage per second",
+            "Modifiers to Hit damage do not apply",
+            "Penetration does not apply; Exposure and other resistance reductions do",
+            "Armour only reduces Hits, so it does nothing against Physical damage over time",
+            "Damage over time cannot be converted to another type",
         ],
         "example": {
-            "scenario": "100 base DoT, 200% increased DoT, 50% more DoT",
+            "scenario": "100 base damage per second, 200% increased, 50% more, enemy with 25% resistance",
             "calculation": """
-DoT = 100 × (1 + 2.0) × (1 + 0.5)
-    = 100 × 3.0 × 1.5
-    = 450 DPS
+100 × (1 + 2.0) × (1 + 0.5) = 450 per second
+Enemy takes 450 × (1 - 0.25) = 337.5 per second
 """,
-            "result": "450 DoT DPS",
+            "result": "337.5 damage per second",
         },
+        "sources": [
+            "Game: keywordpopups.datc64 'Penetration' (Hits only), 'Armour' (Hits only), 'Damage Conversion' (no damage over time)",
+        ],
     },
     # =========================================================================
     # BLOCK
@@ -703,6 +787,64 @@ Hit Chance = 2000 / (2000 + 1000/4)
 }
 
 
+# Other words for the same formula: the game's own spelling and what players call things.
+FORMULA_ALIASES: Dict[str, str] = {
+    "armour": "armor",
+    "physical damage reduction": "armor",
+    "damage": "dps",
+    "effective hp": "ehp",
+    "effective hit pool": "ehp",
+    "max hit": "ehp",
+    "maximum hit": "ehp",
+    "res": "resistance",
+    "reservation": "spirit",
+    "poise": "stun",
+    "critical": "crit",
+    "inevitable": "crit",
+    "lucky": "crit",
+    "bifurcated": "crit",
+    "exposure": "penetration",
+    "aoe": "area",
+    "radius": "area",
+    "convert": "conversion",
+    "converted": "conversion",
+    "gain as extra": "conversion",
+    "gained as extra": "conversion",
+    "added as extra": "conversion",
+    "damage over time": "dot",
+    "ignite": "ailment",
+    "flammability": "ailment",
+    "bleed": "ailment",
+    "bleeding": "ailment",
+    "poison": "ailment",
+    "shock": "ailment",
+    "chill": "ailment",
+    "evasion": "accuracy",
+    "evade": "accuracy",
+    "hit chance": "accuracy",
+    "chance to hit": "accuracy",
+    "endurance": "charges",
+    "frenzy": "charges",
+    "power charge": "charges",
+    "charge": "charges",
+}
+
+
+def _find_formula_key(text: str) -> Optional[str]:
+    """Match a formula by name or alias, on whole words ('heavy stun', 'Resistances').
+
+    The longest name wins, so 'damage over time' is not read as 'damage'.
+    """
+    words = " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+    names = {**{key: key for key in FORMULAS}, **FORMULA_ALIASES}
+    if words in names:
+        return names[words]
+    for name in sorted(names, key=len, reverse=True):
+        if re.search(rf"\b{name}s?\b", words):
+            return names[name]
+    return None
+
+
 def get_formula(formula_type: str) -> Dict[str, Any]:
     """
     Get a specific formula by type.
@@ -713,16 +855,9 @@ def get_formula(formula_type: str) -> Dict[str, Any]:
     Returns:
         Formula data dict or {'error': 'message'} if not found
     """
-    formula_type = formula_type.lower().strip()
-
-    if formula_type in FORMULAS:
-        return FORMULAS[formula_type]
-
-    # Try fuzzy matching
-    for key in FORMULAS:
-        if formula_type in key or key in formula_type:
-            return FORMULAS[key]
-
+    key = _find_formula_key(formula_type or "")
+    if key:
+        return FORMULAS[key]
     return {"error": f"Formula '{formula_type}' not found"}
 
 
@@ -738,7 +873,7 @@ def get_formulas_by_category(category: str) -> Dict[str, Dict[str, Any]]:
     Categories: damage, defense, resources, utility
     """
     category_map = {
-        "damage": ["dps", "crit", "penetration", "area", "conversion", "dot"],
+        "damage": ["dps", "crit", "penetration", "area", "conversion", "ailment", "dot"],
         "defense": ["ehp", "armor", "resistance", "block", "evasion"],
         "resources": ["leech", "spirit", "charges"],
         "utility": ["stun", "accuracy"],
