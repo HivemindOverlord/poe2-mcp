@@ -17,6 +17,7 @@ sums to exactly 500 bytes. Only the columns this repo consumes are pinned:
     @74   bool  Keystone
     @75   bool  Notable
     @76   ref   FlavourText
+    @84   bool  IsOnlyImage           (mastery art: drawn and linked, never allocatable)
     @101  bool  JewelSocket
     @102  key   Ascendancy            (16B: u64 row into ascendancy.datc64,
                                        0xFEFE.. = null)
@@ -25,6 +26,9 @@ sums to exactly 500 bytes. Only the columns this repo consumes are pinned:
     @125  i32   Stat5
     @305  key   GrantedSkill          (-> skillgems.datc64 -> BaseItemType name)
     @321  i32   WeaponPointsGranted
+    @327  list  ConstraintNode        (16B; 8-byte keys into this same table: every
+                                       listed node must be allocated first)
+    @343  key   AscendancyUnlock      (ascendancy those nodes belong to, or null)
     @403  i32   Stat6
     @407  i32   Stat7
     @419  key   VariantType           (-> passiveskillvarianttypes.datc64; set on
@@ -78,6 +82,7 @@ OFF_CLASS_START = 58
 OFF_KEYSTONE = 74
 OFF_NOTABLE = 75
 OFF_FLAVOUR = 76
+OFF_IS_ONLY_IMAGE = 84
 OFF_JEWEL_SOCKET = 101
 OFF_ASCENDANCY = 102
 OFF_ASCENDANCY_START = 118
@@ -85,6 +90,8 @@ OFF_POINTS_GRANTED = 119
 OFF_STAT5 = 125
 OFF_GRANTED_SKILL = 305
 OFF_WEAPON_POINTS = 321
+OFF_CONSTRAINT_NODES = 327
+OFF_ASCENDANCY_UNLOCK = 343
 OFF_STAT6 = 403
 OFF_STAT7 = 407
 OFF_VARIANT_TYPE = 419
@@ -140,6 +147,14 @@ class DatTable:
         base = self.magic + ptr
         return [struct.unpack_from("<Q", self.data, base + 16 * k)[0] for k in range(count)]
 
+    def self_key_list(self, i: int, off: int) -> List[int]:
+        """List of keys into the same table (8 bytes each, not 16)."""
+        count, ptr = struct.unpack_from("<QQ", self.data, self.row(i) + off)
+        if not count or count > 4096:
+            return []
+        base = self.magic + ptr
+        return [struct.unpack_from("<Q", self.data, base + 8 * k)[0] for k in range(count)]
+
 
 def read_passive_skills(balance_dir: Path) -> List[Dict[str, Any]]:
     """Decode every passiveskills row with the 1.0 layout.
@@ -169,6 +184,7 @@ def read_passive_skills(balance_dir: Path) -> List[Dict[str, Any]]:
                 "is_keystone": bool(t.u8(i, OFF_KEYSTONE)),
                 "is_notable": bool(t.u8(i, OFF_NOTABLE)),
                 "flavour_text": t.string(i, OFF_FLAVOUR),
+                "is_only_image": bool(t.u8(i, OFF_IS_ONLY_IMAGE)),
                 "is_jewel_socket": bool(t.u8(i, OFF_JEWEL_SOCKET)),
                 "ascendancy_key": t.key(i, OFF_ASCENDANCY),
                 "is_ascendancy_start": bool(t.u8(i, OFF_ASCENDANCY_START)),
@@ -178,6 +194,8 @@ def read_passive_skills(balance_dir: Path) -> List[Dict[str, Any]]:
                 "stat_keys": stat_keys,
                 "stat_values": values[: len(stat_keys)],
                 "variant_type_key": t.key(i, OFF_VARIANT_TYPE),
+                "constraint_rows": t.self_key_list(i, OFF_CONSTRAINT_NODES),
+                "ascendancy_unlock_key": t.key(i, OFF_ASCENDANCY_UNLOCK),
             }
         )
     return rows

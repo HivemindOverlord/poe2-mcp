@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from src.mcp_server import PoE2BuildOptimizerMCP
+from src.parsers.passive_tree_resolver import get_resolver
 
 DEFAULT_LIST = "PoE2LaunchConquerorsOfWraeclastListOfImportCodesForPoB.txt"
 CODES_FILE = Path(
@@ -169,4 +170,24 @@ def test_export_keeps_the_build(builds):
             problems.append((position, "item count"))
         if _gem_count(exported) != _gem_count(source):
             problems.append((position, "gem count"))
+    _assert_none(problems)
+
+
+def test_recommended_notables_can_be_allocated(builds):
+    """Every suggested notable has a path of allocatable nodes of that length."""
+    resolver = get_resolver()
+    problems = []
+    for position, source, _, analysis, _ in builds:
+        allocated = _nodes(source)
+        nearest = analysis.partition("## Nearest Unallocated Notables")[2]
+        shown = re.findall(r"^### (.*) \((\d+) nodes away", nearest, re.M)
+        if len(shown) != 5:
+            problems.append((position, f"{len(shown)} notables"))
+        for name, distance in shown:
+            paths = [
+                resolver.find_path_from_build(sorted(allocated), node.node_id)
+                for node in resolver.find_by_name(name)
+            ]
+            if int(distance) not in [path.distance for path in paths if path]:
+                problems.append((position, name))
     _assert_none(problems)

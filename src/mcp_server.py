@@ -5,6 +5,7 @@ Main server implementation with MCP protocol support
 """
 
 import asyncio
+import difflib
 import json
 import logging
 import re
@@ -79,7 +80,7 @@ try:
     )
 
     # Passive tree resolver for poe.ninja node ID resolution
-    from .parsers.passive_tree_resolver import PassiveTreeResolver
+    from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
     from .utils.tool_arguments import add_minimums, normalize_arguments
@@ -142,7 +143,7 @@ except ImportError:
     )
 
     # Passive tree resolver for poe.ninja node ID resolution
-    from src.parsers.passive_tree_resolver import PassiveTreeResolver
+    from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
     from src.utils.tool_arguments import add_minimums, normalize_arguments
@@ -1666,18 +1667,23 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="analyze_passive_tree",
-                    description="Analyze passive tree allocation, find paths to notables, and get recommendations. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
+                    description="Analyze passive tree allocation, find the shortest path to a notable or keystone this build can actually allocate, and list the nearest unallocated notables. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "node_ids": {
                                 "type": "array",
                                 "items": {"type": "integer"},
-                                "description": "List of allocated passive node IDs from poe.ninja",
+                                "description": (
+                                    "All allocated passive node IDs. From import_pob output, "
+                                    "pass tree.allocated_nodes AND tree.ascendancy_nodes: they "
+                                    "are separate lists, and ascendancy nodes left out are "
+                                    "suggested as if they were not allocated."
+                                ),
                             },
                             "target_notable": {
                                 "type": "string",
-                                "description": "Optional: Name of a notable to find path to",
+                                "description": "Optional: name of a notable or keystone to find the shortest allocatable path to",
                             },
                             "find_recommendations": {
                                 "type": "boolean",
@@ -1687,7 +1693,8 @@ class PoE2BuildOptimizerMCP:
                             "ascendancy": {
                                 "type": "string",
                                 "description": (
-                                    "Optional: the character's ascendancy. An Abyssal Lich "
+                                    "Optional, recommended: the character's ascendancy. Needed "
+                                    "to path into it when node_ids has none of its nodes. An Abyssal Lich "
                                     "allocates Lich graph ids; with this set, the nodes it "
                                     "swaps resolve to the Abyssal Lich versions."
                                 ),
@@ -7958,6 +7965,59 @@ Consider:
                 types.TextContent(type="text", text=f"Error in reconcile_defensive_stats: {str(e)}")
             ]
 
+    def _passive_path_text(self, node_ids: List[int], name: str, ascendancy: Optional[str]) -> str:
+        """Shortest legal path from a build to a named notable or keystone, or
+        the reason there is none."""
+        resolver = self.passive_tree_resolver
+        targets = resolver.find_by_name(name)
+        if not targets:
+            known = [
+                n.name for n in resolver.get_all_keystones() + resolver.get_all_notables() if n
+            ]
+            close = difflib.get_close_matches(name.title(), known, n=3)
+            hint = f" Did you mean: {', '.join(close)}?" if close else ""
+            return f"*No notable or keystone called '{name}' on the tree.*{hint}\n"
+
+        # A few names are shared by two nodes: take the nearest one
+        paths = [
+            path
+            for path in (
+                resolver.find_path_from_build(node_ids, target.node_id, ascendancy=ascendancy)
+                for target in targets
+            )
+            if path
+        ]
+        if not paths:
+            return "".join(
+                f"*{target.name} cannot be reached from this build:* "
+                f"{self._unreachable_reason(target, node_ids)}\n"
+                for target in targets
+            )
+
+        best = min(paths, key=lambda path: path.distance)
+        target = best.nodes[-1]
+        if best.distance == 0:
+            text = f"**Already allocated** ({target.name}).\n"
+        else:
+            text = f"**Distance:** {best.distance} nodes from your current build\n\n**Path:**\n"
+            for i, node in enumerate(best.nodes):
+                in_build = "*" if i == 0 else " "
+                text += f"{in_build} {i+1}. {node.name} ({node.node_type})\n"
+        text += f"\n**{target.name} Stats:**\n"
+        return text + "".join(f"- {stat}\n" for stat in target.stats)
+
+    def _unreachable_reason(self, target: ResolvedNode, node_ids: List[int]) -> str:
+        """Why a build cannot path to a node, for ``_passive_path_text``."""
+        missing = self.passive_tree_resolver.missing_requirements(target.node_id, set(node_ids))
+        if missing:
+            return f"it needs {', '.join(n['name'] for n in missing)} allocated first."
+        if target.ascendancy:
+            return (
+                f"it belongs to the {target.ascendancy} ascendancy. If that is this "
+                "character's ascendancy, pass it as `ascendancy`."
+            )
+        return "no line of allocatable nodes leads to it."
+
     async def _handle_analyze_passive_tree(self, args: dict) -> List[types.TextContent]:
         """Analyze passive tree allocation with pathfinding and recommendations"""
         try:
@@ -7981,12 +8041,27 @@ Consider:
                     )
                 ]
 
+            ascendancy = (args.get("ascendancy") or "").strip() or None
+
             # Analyze the build
             analysis = self.passive_tree_resolver.analyze_build(
                 node_ids,
                 find_recommendations=find_recommendations,
-                ascendancy=(args.get("ascendancy") or "").strip() or None,
+                ascendancy=ascendancy,
             )
+
+            allocated_nodes = [
+                *analysis.keystones,
+                *analysis.notables,
+                *analysis.small_nodes,
+                *analysis.jewel_sockets,
+            ]
+            ascendancy_note = ""
+            if ascendancy and not any(node.ascendancy for node in allocated_nodes):
+                ascendancy_note = (
+                    f"\n- node_ids holds no {ascendancy} nodes. If the character has some "
+                    "(import_pob lists them in tree.ascendancy_nodes), add them.\n"
+                )
 
             # Build response
             response = f"""# Passive Tree Analysis
@@ -7994,8 +8069,8 @@ Consider:
 ## Summary
 - **Total Nodes Allocated:** {analysis.total_nodes}
 - **Starting Class:** {analysis.class_start or 'Unknown'}
-- **Build Connected:** {'Yes' if analysis.is_connected else 'NO - Disconnected nodes detected!'}
-
+- **Build Connected:** {'Yes' if analysis.is_connected else 'No'}
+{f'- {analysis.connectivity_note}' if analysis.connectivity_note else ''}{ascendancy_note}
 ## Keystones ({len(analysis.keystones)})
 """
             if analysis.keystones:
@@ -8035,46 +8110,14 @@ Consider:
             # Pathfinding to target notable
             if target_notable:
                 response += f"\n## Path to '{target_notable}'\n"
-                # Find the notable by name
-                all_notables = self.passive_tree_resolver.get_all_notables()
-                target_node = None
-                for notable in all_notables:
-                    if notable and notable.name.lower() == target_notable.lower():
-                        target_node = notable
-                        break
-
-                if target_node:
-                    # Find path from current build
-                    best_path = None
-                    best_start = None
-                    for allocated in node_ids:
-                        path = self.passive_tree_resolver.find_path(allocated, target_node.node_id)
-                        if path and (best_path is None or path.distance < best_path.distance):
-                            best_path = path
-                            best_start = allocated
-
-                    if best_path:
-                        response += (
-                            f"**Distance:** {best_path.distance} nodes from your current build\n\n"
-                        )
-                        response += "**Path:**\n"
-                        for i, node in enumerate(best_path.nodes):
-                            in_build = "*" if node.node_id in node_ids else " "
-                            response += f"{in_build} {i+1}. {node.name} ({node.node_type})\n"
-
-                        response += f"\n**{target_node.name} Stats:**\n"
-                        for stat in target_node.stats:
-                            response += f"- {stat}\n"
-                    else:
-                        response += f"*No path found to {target_notable}*\n"
-                else:
-                    response += f"*Notable '{target_notable}' not found in database*\n"
+                response += self._passive_path_text(node_ids, target_notable, ascendancy)
 
             # Recommendations
             if find_recommendations and analysis.nearest_notables:
                 response += "\n## Nearest Unallocated Notables\n"
                 for node, dist in analysis.nearest_notables[:5]:
-                    response += f"\n### {node.name} ({dist} nodes away)\n"
+                    kind = f", {node.ascendancy} ascendancy" if node.ascendancy else ""
+                    response += f"\n### {node.name} ({dist} nodes away{kind})\n"
                     for stat in node.stats[:2]:
                         response += f"- {stat}\n"
 

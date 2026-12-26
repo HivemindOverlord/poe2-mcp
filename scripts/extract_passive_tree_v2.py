@@ -29,6 +29,7 @@ Data flow:
     |-> data/game/passive_tree/tree.json (+metadata.json)     canonical, keyed by string id
     |-> data/complete_models/passive_tree_complete.json       same payload (release bundle path)
     |-> data/psg_passive_nodes.json                           PassiveTreeResolver input (node-id keyed, graph)
+    |-> data/game/passive_tree/allocation_rules.json          nodes that need others first, picture-only nodes
     |-> data/merged_passive_tree.json                         PassiveOptimizer input (legacy shape)
     '-> data/game/ascendancies/nodes.json                     AscendancyResolver node data
 
@@ -85,6 +86,7 @@ OUT_TREE_META = DATA / "game" / "passive_tree" / "metadata.json"
 OUT_COMPLETE = DATA / "complete_models" / "passive_tree_complete.json"
 OUT_PSG_NODES = DATA / "psg_passive_nodes.json"
 OUT_MERGED = DATA / "merged_passive_tree.json"
+OUT_RULES = DATA / "game" / "passive_tree" / "allocation_rules.json"
 OUT_ASC_NODES = DATA / "game" / "ascendancies" / "nodes.json"
 
 # Client rendering constants (psg+pob precedent — see module docstring).
@@ -329,6 +331,28 @@ def write_json(path: Path, payload: Any, dry: bool, indent: Optional[int] = 2) -
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=indent, ensure_ascii=False), encoding="utf-8")
     print(f"  wrote {path.relative_to(PROJECT_ROOT)} ({path.stat().st_size:,} bytes)")
+
+
+def build_unlock_requirements(
+    rows: List[Dict[str, Any]], ascs: Dict[int, Dict[str, Any]], graph_ids: Any
+) -> Dict[str, Dict[str, Any]]:
+    """Graph nodes that can only be allocated once other nodes are (passiveskills
+    ConstraintNode @327), e.g. the Oracle nodes behind The Unseen Path."""
+    by_index = {r["row_index"]: r for r in rows}
+    result: Dict[str, Dict[str, Any]] = {}
+    for r in rows:
+        if not r["constraint_rows"] or r["node_id"] not in graph_ids:
+            continue
+        needed = [by_index[k] for k in r["constraint_rows"]]
+        asc = ascs.get(r["ascendancy_unlock_key"])
+        result[str(r["node_id"])] = {
+            "requires": [
+                {"node_id": n["node_id"], "name": clean_markup(n["name"]) or n["id"]}
+                for n in needed
+            ],
+            "ascendancy": asc["display_name"] if asc else "",
+        }
+    return dict(sorted(result.items(), key=lambda kv: int(kv[0])))
 
 
 def main() -> int:
@@ -594,6 +618,25 @@ def main() -> int:
     write_json(OUT_TREE, tree, args.dry_run)
     write_json(OUT_COMPLETE, tree, args.dry_run)
     write_json(OUT_PSG_NODES, psg_nodes, args.dry_run)
+
+    unlocks = build_unlock_requirements(rows, ascs, geo)
+    write_json(
+        OUT_RULES,
+        {
+            "metadata": {
+                "source": "passiveskills.datc64 ConstraintNode @327, AscendancyUnlock @343, "
+                "IsOnlyImage @84",
+                "unlocks": "Every node in `requires` must be allocated first",
+                "image_only": "Mastery art: linked on the tree but never allocatable",
+                "patch_version": PATCH_VERSION,
+            },
+            "unlocks": unlocks,
+            "image_only": sorted(
+                r["node_id"] for r in rows if r["is_only_image"] and r["node_id"] in geo
+            ),
+        },
+        args.dry_run,
+    )
 
     merged = {
         sid: {
