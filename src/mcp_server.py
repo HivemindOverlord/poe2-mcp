@@ -7,9 +7,10 @@ Main server implementation with MCP protocol support
 import asyncio
 import json
 import logging
+import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 # Add parent directory to path for imports when run directly
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -254,6 +255,20 @@ def _parse_resistances(raw: Any) -> Dict[str, float]:
             except (TypeError, ValueError):
                 continue
     return out
+
+
+# Item classes a character can equip or socket: what list_all_base_items shows
+# when it is called without a filter.
+EQUIPMENT_CLASSES = frozenset(
+    """Amulet|Belt|Body Armour|Boots|Bow|Buckler|Claw|CrestShield|Crossbow|Dagger|Flail|Focus
+    |Gloves|Helmet|Jewel|LifeFlask|ManaFlask|One Hand Axe|One Hand Mace|One Hand Sword|Quiver
+    |Ring|Sceptre|Spear|Staff|Talisman|Targe|TowerShield|TrapTool|Two Hand Axe|Two Hand Mace
+    |Two Hand Sword|UtilityFlask|Wand|Warstaff""".replace(
+        "\n    ", ""
+    ).split(
+        "|"
+    )
+)
 
 
 class PoE2BuildOptimizerMCP:
@@ -818,6 +833,7 @@ class PoE2BuildOptimizerMCP:
                                 "default": "name",
                             },
                             "limit": {"type": "integer", "default": 50},
+                            "offset": {"type": "integer", "default": 0},
                         },
                     },
                 ),
@@ -849,6 +865,7 @@ class PoE2BuildOptimizerMCP:
                                 "default": "name",
                             },
                             "limit": {"type": "integer", "default": 50},
+                            "offset": {"type": "integer", "default": 0},
                         },
                     },
                 ),
@@ -1725,6 +1742,8 @@ class PoE2BuildOptimizerMCP:
                                 "enum": ["name", "stat_count"],
                                 "default": "name",
                             },
+                            "limit": {"type": "integer", "default": 50},
+                            "offset": {"type": "integer", "default": 0},
                         },
                     },
                 ),
@@ -1757,6 +1776,7 @@ class PoE2BuildOptimizerMCP:
                                 "description": "Maximum number to return",
                                 "default": 100,
                             },
+                            "offset": {"type": "integer", "default": 0},
                             "sort_by": {
                                 "type": "string",
                                 "enum": ["name", "stat_count"],
@@ -1859,7 +1879,7 @@ class PoE2BuildOptimizerMCP:
                 # ============================================
                 types.Tool(
                     name="list_all_base_items",
-                    description="List all base item types in the game (weapons, armor, accessories).",
+                    description="List base item types (weapons, armour, accessories, flasks, jewels). With a filter it searches every kind of item, including currency, gems and maps.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1872,6 +1892,7 @@ class PoE2BuildOptimizerMCP:
                                 "description": "Filter by name substring",
                             },
                             "limit": {"type": "integer", "default": 100},
+                            "offset": {"type": "integer", "default": 0},
                         },
                     },
                 ),
@@ -8501,6 +8522,7 @@ Could not extract account and character from URL.
 
             filter_stat = args.get("filter_stat", "").lower()
             limit = args.get("limit", 100)
+            offset = args.get("offset", 0)
             sort_by = args.get("sort_by", "name")
 
             # Get notables from PassiveTreeResolver
@@ -8523,10 +8545,13 @@ Could not extract account and character from URL.
 
             # Limit results
             total_count = len(notables)
-            notables = notables[:limit]
+            notables = notables[offset : offset + limit]
 
             # Format response
-            response = f"# Notable Passives ({len(notables)} shown, {total_count} total)\n\n"
+            response = f"# Notable Passives ({len(notables)} shown, {total_count} total)\n"
+            if offset + len(notables) < total_count:
+                response += f"*Use offset={offset + limit} for more results*\n"
+            response += "\n"
 
             for notable in notables:
                 if not notable:
@@ -8633,6 +8658,32 @@ Could not extract account and character from URL.
         text += "\n" + format_provenance(CANONICAL, source="data/game/ascendancies/nodes.json")
         return text
 
+    @staticmethod
+    def _split_ascendancy(name: str) -> Tuple[str, str]:
+        """Split "Altered Flesh (Infernalist)", as list_all_notables prints it.
+
+        Returns (name, ascendancy); ascendancy is "" when there is no suffix.
+        """
+        match = re.fullmatch(r"(.+?)\s*\(([^()]+)\)", name.strip())
+        return (match[1], match[2]) if match else (name.strip(), "")
+
+    def _find_passive_by_name(self, query: str) -> Tuple[Optional[Any], List[Any]]:
+        """Find a keystone or notable: exact name first, then a partial match.
+
+        Returns (node, other nodes with exactly the same name). A few names are
+        shared by two notables, and only the first was ever shown.
+        """
+        resolver = self.passive_tree_resolver
+        nodes = [n for n in resolver.get_all_keystones() + resolver.get_all_notables() if n]
+        name, ascendancy = self._split_ascendancy(query)
+        if ascendancy:
+            nodes = [n for n in nodes if (n.ascendancy or "").lower() == ascendancy.lower()]
+        exact = {n.node_id: n for n in nodes if n.name.lower() == name.lower()}
+        if exact:
+            first, *others = exact.values()
+            return first, others
+        return next((n for n in nodes if name.lower() in n.name.lower()), None), []
+
     async def _handle_inspect_passive_node(self, args: dict) -> List[types.TextContent]:
         """Get complete details for any passive node"""
         try:
@@ -8658,6 +8709,7 @@ Could not extract account and character from URL.
                 ]
 
             found = None
+            same_name: List[Any] = []
 
             # Search by ID first if provided
             if node_id is not None:
@@ -8665,27 +8717,7 @@ Could not extract account and character from URL.
 
             # Search by name if not found by ID
             if not found and node_name:
-                # Check keystones
-                for k in self.passive_tree_resolver.get_all_keystones():
-                    if k and k.name.lower() == node_name.lower():
-                        found = k
-                        break
-
-                # Check notables
-                if not found:
-                    for n in self.passive_tree_resolver.get_all_notables():
-                        if n and n.name.lower() == node_name.lower():
-                            found = n
-                            break
-
-                # Try partial match
-                if not found:
-                    all_keystones = self.passive_tree_resolver.get_all_keystones()
-                    all_notables = self.passive_tree_resolver.get_all_notables()
-                    for node in all_keystones + all_notables:
-                        if node and node_name.lower() in node.name.lower():
-                            found = node
-                            break
+                found, same_name = self._find_passive_by_name(node_name)
 
             if not found:
                 # Ascendancy rows with no graph slot of their own: swap-in nodes
@@ -8694,8 +8726,10 @@ Could not extract account and character from URL.
                 asc_text = self._format_ascendancy_node_fallback(
                     node_id if node_id is not None else node_name
                 )
-                if asc_text is None and node_name and node_id is not None:
-                    asc_text = self._format_ascendancy_node_fallback(node_name)
+                if asc_text is None and node_name:
+                    asc_text = self._format_ascendancy_node_fallback(
+                        self._split_ascendancy(node_name)[0]
+                    )
                 if asc_text:
                     return [types.TextContent(type="text", text=asc_text)]
                 return [
@@ -8724,6 +8758,12 @@ Could not extract account and character from URL.
 
             response += self._format_node_stat_sections(found)
 
+            if same_name:
+                response += "\n## Other nodes with this name\n"
+                for other in same_name:
+                    where = f" ({other.ascendancy})" if other.ascendancy else ""
+                    response += f"- node_id {other.node_id}{where}: {'; '.join(other.stats)}\n"
+
             if found.connections:
                 response += f"\n## Connections\n"
                 response += f"Connected to {len(found.connections)} adjacent nodes.\n"
@@ -8747,6 +8787,7 @@ Could not extract account and character from URL.
             filter_type = args.get("filter_type", "").lower()
             filter_name = args.get("filter_name", "").lower()
             limit = args.get("limit", 100)
+            offset = args.get("offset", 0)
 
             # Get base items from FreshDataProvider
             fresh_provider = get_fresh_data_provider()
@@ -8798,6 +8839,11 @@ Could not extract account and character from URL.
                     if filter_name and filter_name not in name.lower():
                         continue
 
+                    # Unfiltered, show what the tool is for. The full table is
+                    # mostly currency, gems, quest items and placeholders.
+                    if not (filter_type or filter_name) and iclass not in EQUIPMENT_CLASSES:
+                        continue
+
                     items_list.append({"id": item_id, "name": name, "type": itype})
 
             # Sort by name
@@ -8805,10 +8851,18 @@ Could not extract account and character from URL.
 
             # Limit
             total_count = len(items_list)
-            items_list = items_list[:limit]
+            items_list = items_list[offset : offset + limit]
 
             # Format response
-            response = f"# Base Item Types ({len(items_list)} shown, {total_count} total)\n\n"
+            response = f"# Base Item Types ({len(items_list)} shown, {total_count} total)\n"
+            if not (filter_type or filter_name):
+                response += (
+                    "*Equipment only. Use filter_type or filter_name to search every "
+                    f"kind of item ({len(base_items)} in all).*\n"
+                )
+            if offset + len(items_list) < total_count:
+                response += f"*Use offset={offset + limit} for more results*\n"
+            response += "\n"
 
             # Group by type prefix (metadata IDs) for better organization
             current_prefix = ""
