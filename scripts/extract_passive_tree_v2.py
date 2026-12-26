@@ -437,6 +437,18 @@ def main() -> int:
             options_by_row[r["row_index"]] = opts
             for ri in variants[vtype]:
                 choice_parent.setdefault(ri, r["node_id"])
+    # Other choice nodes link to their options in the tree itself (Path Seeker
+    # since 1.0.1): the game flags both sides, and the .psg holds the links.
+    row_by_node = {r["node_id"]: r for r in rows if r["id"]}
+    for r in rows:
+        if not r["is_multiple_choice"] or r["row_index"] in options_by_row:
+            continue
+        linked = [row_by_node.get(n) for n in (geo.get(r["node_id"]) or {}).get("connections", [])]
+        picks = [o["row_index"] for o in linked if o and o["is_multiple_choice_option"]]
+        if picks:
+            options_by_row[r["row_index"]] = [o for o in map(option_payload, picks) if o]
+            for ri in picks:
+                choice_parent.setdefault(ri, r["node_id"])
 
     # Swap-in ascendancies (Abyssal Lich): base graph row -> {asc name: override}.
     overridden_by: Dict[int, Dict[str, Dict[str, Any]]] = collections.defaultdict(dict)

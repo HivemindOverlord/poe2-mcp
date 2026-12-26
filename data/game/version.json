@@ -3,10 +3,12 @@
   "patch_version": "1.0",
   "patch_name": "Full Release",
   "patch_released": "2026-12-11",
-  "data_revision": 1,
-  "released_as": "data-v1.0.0-1",
-  "extracted_at": "2026-12-12T17:00:00Z",
-  "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install (1105 balance tables, 849 .csd, passiveskillgraph.psg) + PoB2 community repo @ 76a451c47 (skill_gems PoB-joined view, unique mod text, orbit radii)",
+  "game_version": "1.0.1",
+  "steam_build_id": 27643583,
+  "data_revision": 2,
+  "released_as": "data-v1.0.1-1",
+  "extracted_at": "2026-12-26T21:00:00Z",
+  "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install (1107 balance tables, 850 .csd, passiveskillgraph.psg) + PoB2 community repo @ 60e8e7c4b (release 0.28.1; skill_gems PoB-joined view, unique mod ids)",
   "datasets": {
     "mods": {
       "path": "data/game/mods/",
@@ -14,8 +16,8 @@
         "mods.json",
         "metadata.json"
       ],
-      "record_count": 18697,
-      "enriched_stat_entries": 28175,
+      "record_count": 18770,
+      "enriched_stat_entries": 28251,
       "note": "1.0 inserted a 16-byte List<Int> column at offset 238 (row 677->693). Stat5/Stat6 now extracted (slot 5/6). stat_ids inline-resolved against 1.0 stats."
     },
     "passive_tree": {
@@ -24,7 +26,7 @@
         "tree.json",
         "metadata.json"
       ],
-      "record_count": 10948,
+      "record_count": 10953,
       "note": "1.0 passiveskills: ReminderTexts list removed @119 (-16), 7 columns appended (row 487->500). Real node ids + ascendancy keys now extracted; stat text rendered from game .csd files."
     },
     "support_gems": {
@@ -33,7 +35,7 @@
         "support_gems.json",
         "metadata.json"
       ],
-      "record_count": 706,
+      "record_count": 708,
       "note": "Now datc64-only (skillgems/gemeffects/supportgems specs). 613 supports carry stat effects; 22 [DNT]/[UNUSED] excluded."
     },
     "ascendancies": {
@@ -45,7 +47,7 @@
       ],
       "record_count": 37,
       "active_count": 27,
-      "note": "1.0 returns Duelist (Master at Arms, Knight) and Shadow (Assassin, Infiltrator). nodes.json: 512 allocatable + 108 off-graph ascendancy nodes sourced from datc64."
+      "note": "1.0 returns Duelist (Master at Arms, Knight) and Shadow (Assassin, Infiltrator). nodes.json: ascendancy nodes sourced from datc64."
     },
     "stats": {
       "path": "data/game/stats/",
@@ -53,7 +55,7 @@
         "stats.json",
         "metadata.json"
       ],
-      "record_count": 30149,
+      "record_count": 30201,
       "note": "1.0 renumbered stat rows (from row 196 only 307 keep their 0.5 id). Always resolve against this file."
     },
     "skill_gems": {
@@ -63,12 +65,12 @@
         "granted_skills.json",
         "metadata.json"
       ],
-      "record_count": 1244,
-      "matched_effect_count": 872,
-      "source": "PoB2 origin/dev @ 76a451c47 (2026-12-12) Gems.lua + Skills/*.lua joined view; level req / cost / spirit overlaid from datc64 (100% oracle-reconciled)",
+      "record_count": 1246,
+      "matched_effect_count": 1246,
+      "source": "PoB2 @ 60e8e7c4b (release 0.28.1, 2026-12-24) Gems.lua + Skills/*.lua joined view; level req / cost / spirit overlaid from datc64 (100% oracle-reconciled)",
       "note": "Spell count 99 -> 135.",
-      "granted_skills_record_count": 258,
-      "granted_skills_note": "granted_skills.json: 258 gemless granted skills (support-, gem-, passive- and item-granted, e.g. Dark Consequences, Doom Blast), pure .datc64. skill_gems.json records gain granted_by, game-file stat_sets and per-level attack base multiplier / attack speed / later-stat-set damage."
+      "granted_skills_record_count": 256,
+      "granted_skills_note": "granted_skills.json: 256 gemless granted skills (support-, gem-, passive- and item-granted, e.g. Dark Consequences, Doom Blast), pure .datc64. skill_gems.json records gain granted_by, game-file stat_sets and per-level attack base multiplier / attack speed / later-stat-set damage."
     },
     "skill_gems_v2": {
       "path": "data/game/skill_gems/",
@@ -76,9 +78,9 @@
         "skill_gems_v2.json",
         "metadata_v2.json"
       ],
-      "record_count": 1842,
-      "source": "PoB2 @ 76a451c47 src/Data/Skills/*.lua via src/parsers/lua_skill_data.py (pure oracle view)",
-      "note": "Refreshed 2026-06-12 from PoB2 origin/dev @ 623f6dde0. NOW INCLUDES spiritReservationFlat per level (campaign C1) - reservations were previously absent from the canonical dataset."
+      "record_count": 1845,
+      "source": "PoB2 @ 60e8e7c4b src/Data/Skills/*.lua via src/parsers/lua_skill_data.py (pure oracle view)",
+      "note": "Refreshed 2026-12-26 from PoB2 @ 60e8e7c4b. NOW INCLUDES spiritReservationFlat per level (campaign C1) - reservations were previously absent from the canonical dataset."
     },
     "stat_descriptions": {
       "path": "data/game/stat_descriptions/",
@@ -87,9 +89,9 @@
         "metadata.json",
         "<name>_stat_descriptions.json (x27)"
       ],
-      "record_count": 18472,
+      "record_count": 18517,
       "no_description_count": 103,
-      "variant_count": 27406,
+      "variant_count": 27462,
       "source": "data/extracted/Data/statdescriptions/*.csd (UTF-16-LE, PoB-compatible Compiled Stat Description grammar)",
       "note": "The canonical in-game stat description text. Pairs stat_id -> player-facing template. Authoritative source for explain_mechanic. English-only templates across 27 root-level .csd files; per-skill descriptions under specific_skill_stat_descriptions/ shipped separately - see per_skill_stat_descriptions entry. 2026-12-12: re-extracted with the shared parser src/parsers/csd_parser.py (same grammar as csd_renderer / passive tree). Multi-stat variants (one range token per stat) and table_only/gem_quality variants are now parsed: 977 records that previously had zero variants are recovered (675 multi-stat), variants 25,603 -> 27,406, no record without variants remains. Variants gain additive `ranges` (per-stat list) and `qualifier` fields; `range` is the space-joined token string. Headline counts: stat_descriptions.csd 11,390 / skill_stat_descriptions.csd 1,957 / atlas 1,459 / gem 1,442 / active_skill_gem 313 / passive_skill 284 / others <200 each."
     },
@@ -99,12 +101,12 @@
         "per_skill_stat_descriptions.json",
         "per_skill_metadata.json"
       ],
-      "record_count": 3178,
-      "no_description_count": 465,
-      "variant_count": 5520,
-      "file_count": 826,
+      "record_count": 3168,
+      "no_description_count": 459,
+      "variant_count": 5497,
+      "file_count": 823,
       "source": "data/extracted/Data/statdescriptions/specific_skill_stat_descriptions/**/*.csd (UTF-16-LE)",
-      "note": "826 .csd files under specific_skill_stat_descriptions/ (1.0; was 296 in 0.5). Bundle keyed by relative source path. English-only templates. Used by explain_mechanic for skill-specific stat_ids. 2026-12-12: re-extracted with the shared parser src/parsers/csd_parser.py - 1,169 records that previously had zero variants are recovered (201 multi-stat, 968 table_only/gem_quality-only), variants 3,289 -> 5,520. Variants gain additive `ranges` and `qualifier` fields."
+      "note": "823 .csd files under specific_skill_stat_descriptions/ (1.0; was 296 in 0.5). Bundle keyed by relative source path. English-only templates. Used by explain_mechanic for skill-specific stat_ids. 2026-12-12: re-extracted with the shared parser src/parsers/csd_parser.py - 1,169 records that previously had zero variants are recovered (201 multi-stat, 968 table_only/gem_quality-only), variants 3,289 -> 5,520. Variants gain additive `ranges` and `qualifier` fields."
     },
     "base_items": {
       "path": "data/game/base_items/",
@@ -112,23 +114,23 @@
         "base_items.json",
         "metadata.json"
       ],
-      "record_count": 5855,
-      "note": "1.0 baseitemtypes (5,921 rows; 66 [DNT] internal rows excluded). Shield class split into TowerShield/Targe/CrestShield."
+      "record_count": 5891,
+      "note": "1.0 baseitemtypes (5,957 rows; 66 [DNT] internal rows excluded). Shield class split into TowerShield/Targe/CrestShield."
     },
     "uniques": {
       "path": "data/game/uniques/",
       "files": [
         "uniques.json"
       ],
-      "record_count": 514,
-      "note": "Mod text and roll values rendered from 1.0 mods.datc64 + stat descriptions; unique->mod-id membership from PoB Export (server-side in game, labelled per record). 430 with mods; 84 awaiting upstream mod ids."
+      "record_count": 511,
+      "note": "Mod text and roll values rendered from 1.0 mods.datc64 + stat descriptions; unique->mod-id membership from PoB Export (server-side in game, labelled per record). 495 with mods; 16 without."
     },
     "gameconstants": {
       "path": "data/game/gameconstants/",
       "files": [
         "gameconstants.json"
       ],
-      "record_count": 257,
+      "record_count": 261,
       "source": "data/extracted/Data/balance/gameconstants.datc64 (16-byte rows: Id string, i32 Value, i32 Divisor)",
       "note": "Engine-wide tuning constants (ailment durations and chance multipliers, stun/freeze scaling, deflection, culling thresholds). scaled = Value / Divisor. Loader: src/data/game_constants.py. Extractor checks known anchors (BasePoisonDuration=4, BaseIgniteDuration=5, BaseBleedingDuration=8, BasePercentDamageDeflected=40, IgniteChanceMultiplier=20) and refuses to write on a layout change."
     }
