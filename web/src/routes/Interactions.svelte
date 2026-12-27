@@ -1,16 +1,21 @@
+<!-- svelte.config.js turns runes off for the site; without them this page does not load -->
+<svelte:options runes={true} />
+
 <script>
   import { onMount } from 'svelte';
+  import { fittingSupports, sameFamily } from '../lib/supportRules.js';
 
-  // Skill + support interaction explorer (commander directive 2026-06-13:
-  // "view the various combinations of a particular interaction"). Pick a
-  // skill, see every support that can socket with it, build a setup, and
-  // get live conflict warnings — all from the canonical extraction.
+  // Pick a skill, see the supports that work on it by the game's own rules,
+  // build a setup and see at once what is wrong with it.
 
-  let data = $state(null);
+  const MAX_SUPPORTS = 5; // support sockets of a fully socketed skill gem
+  const MAX_SHOWN = 60;
+
+  let data = $state.raw(null);
   let error = $state(null);
   let query = $state('');
-  let selectedSkill = $state(null);
-  let chosen = $state([]);          // chosen support names
+  let selectedSkill = $state.raw(null);
+  let chosen = $state.raw([]);      // chosen supports
   let supportFilter = $state('');
 
   onMount(async () => {
@@ -23,50 +28,37 @@
     }
   });
 
-  // incompatibility lookup: normalized-name -> set of conflicting normalized names
-  function norm(name) {
-    let n = name.toLowerCase().replace(/_/g, ' ').trim();
-    if (n.endsWith(' support')) n = n.slice(0, -' support'.length).trim();
-    return n;
-  }
-  const incompatMap = $derived.by(() => {
-    const m = new Map();
-    if (!data) return m;
-    for (const [a, b] of data.incompatibilities) {
-      if (!m.has(a)) m.set(a, new Set());
-      if (!m.has(b)) m.set(b, new Set());
-      m.get(a).add(b);
-      m.get(b).add(a);
-    }
-    return m;
-  });
-
-  const filteredSkills = $derived.by(() => {
+  const matchingSkills = $derived.by(() => {
     if (!data) return [];
-    const q = query.toLowerCase();
-    return data.skills
-      .filter(s => !q || s.name.toLowerCase().includes(q))
-      .slice(0, 60);
+    const q = query.trim().toLowerCase();
+    return data.skills.filter(s => s.name.toLowerCase().includes(q));
   });
 
-  // supports compatible with the selected skill's category
+  // Supports that work next to the chosen ones. A chosen support can let others in.
   const compatibleSupports = $derived.by(() => {
     if (!data || !selectedSkill) return [];
-    const cat = selectedSkill.category;
-    const f = supportFilter.toLowerCase();
-    return data.supports
-      .filter(s => s.compatible_with.includes(cat))
-      .filter(s => !f || s.name.toLowerCase().includes(f));
+    return data.supports.filter(s =>
+      chosen.includes(s) || fittingSupports(selectedSkill, [...chosen, s]).has(s.id));
+  });
+  const shownSupports = $derived.by(() => {
+    const f = supportFilter.trim().toLowerCase();
+    return compatibleSupports.filter(s => s.name.toLowerCase().includes(f));
   });
 
-  // conflicts among the currently chosen supports
-  const conflicts = $derived.by(() => {
+  const problems = $derived.by(() => {
+    if (!selectedSkill) return [];
     const out = [];
-    for (let i = 0; i < chosen.length; i++) {
-      for (let j = i + 1; j < chosen.length; j++) {
-        const a = norm(chosen[i]), b = norm(chosen[j]);
-        if (incompatMap.get(a)?.has(b)) out.push([chosen[i], chosen[j]]);
+    chosen.forEach((a, i) => {
+      for (const b of chosen.slice(i + 1)) {
+        if (sameFamily(a, b)) out.push(`${a.name} + ${b.name}: a skill can hold only one of them`);
       }
+    });
+    const fitting = fittingSupports(selectedSkill, chosen);
+    for (const s of chosen) {
+      if (!fitting.has(s.id)) out.push(`${s.name} does not work on ${selectedSkill.name}`);
+    }
+    if (chosen.length > MAX_SUPPORTS) {
+      out.push(`${chosen.length} supports: a skill gem has at most ${MAX_SUPPORTS} support sockets`);
     }
     return out;
   });
@@ -76,23 +68,26 @@
     chosen = [];
     supportFilter = '';
   }
-  function toggleSupport(name) {
-    chosen = chosen.includes(name)
-      ? chosen.filter(n => n !== name)
-      : [...chosen, name];
+  function toggleSupport(support) {
+    chosen = chosen.includes(support)
+      ? chosen.filter(s => s !== support)
+      : [...chosen, support];
   }
-  function conflictsWith(name) {
-    const n = norm(name);
-    return chosen.some(c => c !== name && incompatMap.get(norm(c))?.has(n));
+  function conflictsWith(support) {
+    return chosen.some(c => c !== support && sameFamily(c, support));
   }
 </script>
+
+{#snippet skillType(skill)}
+  <span class="cat {skill.type.toLowerCase()}">{skill.type}</span>
+{/snippet}
 
 <div class="explorer">
   <h1>Skill &amp; Support Interaction Explorer</h1>
   <p class="sub">
-    Pick a skill to see every support gem that can socket with it, build a
-    setup, and get live conflict warnings. Sourced from the extracted
-    game data ({data ? `${data.skills.length} skills, ${data.supports.length} supports` : '…'}).
+    Pick a skill to see every support that works on it, build a setup, and see
+    problems at once. Taken from the game files
+    ({data ? `${data.skills.length} skills, ${data.supports.length} supports` : '…'}).
   </p>
 
   {#if error}
@@ -106,18 +101,20 @@
         <h2>1. Pick a skill</h2>
         <input class="search" placeholder="Search skills…" bind:value={query} />
         <ul class="list">
-          {#each filteredSkills as s}
+          {#each matchingSkills.slice(0, MAX_SHOWN) as s (s.name)}
             <li>
               <button
-                class:selected={selectedSkill?.name === s.name}
+                class:selected={selectedSkill === s}
                 onclick={() => pickSkill(s)}>
                 <span class="name">{s.name}</span>
-                <span class="cat {s.category}">{s.category}</span>
+                {@render skillType(s)}
               </button>
             </li>
           {/each}
-          {#if filteredSkills.length === 0}
+          {#if matchingSkills.length === 0}
             <li class="empty">No skills match “{query}”.</li>
+          {:else if matchingSkills.length > MAX_SHOWN}
+            <li class="empty">{matchingSkills.length - MAX_SHOWN} more. Search to find them.</li>
           {/if}
         </ul>
       </div>
@@ -130,22 +127,26 @@
         {:else}
           <p class="ctx">
             <strong>{selectedSkill.name}</strong>
-            <span class="cat {selectedSkill.category}">{selectedSkill.category}</span>
+            {@render skillType(selectedSkill)}
             — {compatibleSupports.length} compatible supports
+            {#if selectedSkill.granted}<br />Comes from an item or the passive tree, not from a skill gem.{/if}
           </p>
           <input class="search" placeholder="Filter supports…" bind:value={supportFilter} />
           <ul class="list supports">
-            {#each compatibleSupports as s}
+            {#each shownSupports as s (s.id)}
               <li>
                 <button
-                  class:chosen={chosen.includes(s.name)}
-                  class:conflict={conflictsWith(s.name)}
-                  onclick={() => toggleSupport(s.name)}>
+                  class:chosen={chosen.includes(s)}
+                  class:conflict={conflictsWith(s)}
+                  onclick={() => toggleSupport(s)}>
                   {s.name}
-                  {#if conflictsWith(s.name)}<span class="warn">conflict</span>{/if}
+                  {#if conflictsWith(s)}<span class="warn">conflict</span>{/if}
                 </button>
               </li>
             {/each}
+            {#if shownSupports.length === 0}
+              <li class="empty">No support that works on this skill matches.</li>
+            {/if}
           </ul>
         {/if}
       </div>
@@ -157,36 +158,33 @@
           <p class="hint">Click supports to add them.</p>
         {:else}
           <ul class="chosen-list">
-            {#each chosen as c}
+            {#each chosen as c (c.id)}
               <li>
-                <span>{c}</span>
-                <button class="x" onclick={() => toggleSupport(c)}>×</button>
+                <span>{c.name}</span>
+                <button class="x" aria-label="Remove {c.name}" onclick={() => toggleSupport(c)}>×</button>
               </li>
             {/each}
           </ul>
-          {#if conflicts.length > 0}
+          {#if problems.length > 0}
             <div class="conflicts">
-              <h3>⚠ Incompatible pairs</h3>
+              <h3>⚠ Problems</h3>
               <ul>
-                {#each conflicts as [a, b]}
-                  <li>{a} + {b}</li>
+                {#each problems as problem}
+                  <li>{problem}</li>
                 {/each}
               </ul>
             </div>
           {:else}
-            <div class="ok">✓ No hard conflicts in this setup</div>
+            <div class="ok">✓ These supports work together on {selectedSkill.name}</div>
           {/if}
         {/if}
       </div>
     </div>
 
     <p class="note">
-      Compatibility is by gem category (spell/attack). Conflict detection
-      uses the canonical hard-incompatibility rules
-      ({data.incompatibilities.length} pairs, e.g. Projectile
-      Acceleration + Deceleration). Semantic mismatches (e.g. a fire
-      support on a cold skill) are not flagged here — use the MCP
-      <code>validate_support_combination</code> tool for that depth.
+      A support can be allowed on a skill and still do nothing for it, such as
+      more fire damage on a skill that deals none. This page does not check that,
+      nor attributes and Spirit.
     </p>
   {/if}
 </div>
@@ -221,6 +219,7 @@
   .list button.chosen { background: rgba(40,120,60,0.3); border-color: #3a8; }
   .list button.conflict { border-color: #dc3545; }
   .cat { font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 3px; text-transform: uppercase; }
+  .cat { background: rgba(130,130,150,0.25); color: var(--text-secondary); white-space: nowrap; }
   .cat.spell { background: rgba(80,130,220,0.3); color: #9bf; }
   .cat.attack { background: rgba(200,120,40,0.3); color: #fc9; }
   .warn { font-size: 0.7rem; color: #f88; margin-left: 0.4rem; }
@@ -236,6 +235,7 @@
   .conflicts { margin-top: 1rem; background: rgba(220,53,69,0.12);
     border: 1px solid rgba(220,53,69,0.4); border-radius: 6px; padding: 0.75rem; }
   .conflicts h3 { margin: 0 0 0.4rem; color: #f66; font-size: 0.95rem; }
+  .conflicts ul { margin: 0; padding-left: 1.2rem; }
   .ok { margin-top: 1rem; color: #5c9; }
   .note { margin-top: 1.5rem; color: var(--text-secondary); font-size: 0.85rem; }
   .note code { background: var(--bg-secondary); padding: 0.1rem 0.3rem; border-radius: 3px; }

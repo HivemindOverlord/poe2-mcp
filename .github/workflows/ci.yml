@@ -117,6 +117,25 @@ jobs:
       - name: Call the data tools
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/package_smoke_test.py'
 
+  # ---- Blocking: every page of the public site opens in a browser --------
+  # A page can build cleanly and still hang (#339). The runner has Chrome.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Open every page
+        run: python3 scripts/check_web_pages_v1.py
+
   # ---- Blocking: black formatting + isort import order -------------------
   # The codebase is black-clean (#197) and isort-clean, so both are gates.
   # Both are PINNED: black's stable style changes between yearly majors

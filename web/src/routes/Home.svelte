@@ -19,7 +19,7 @@
       </p>
       <ul>
         <li><strong>Seed Range:</strong> 79 - 30,977</li>
-        <li><strong>Radius:</strong> Very Large (1500 units)</li>
+        <li><strong>Radius:</strong> Very Large (1,260 units on the tree)</li>
         <li><strong>Faction:</strong> Abyss</li>
         <li><strong>Limit:</strong> 1 Historic jewel per character</li>
       </ul>
@@ -45,11 +45,12 @@
         <li>Select a jewel socket on the passive tree</li>
         <li>Enter your seed number (from the jewel)</li>
         <li>Select your tribute name</li>
-        <li>See exactly which notables appear at each position</li>
+        <li>See which notable appears at each position</li>
       </ol>
       <p class="note">
-        The same seed always produces the same results - this calculator uses
-        the same algorithm as the game.
+        The same seed always gives the same result. The steps are known from Path of
+        Exile 1 jewels, where they match Path of Building. They have not been checked
+        against an Undying Hate in Path of Exile 2 yet.
       </p>
     </div>
   </section>
@@ -60,7 +61,7 @@
       <span class="label">Jewel Sockets</span>
     </div>
     <div class="stat">
-      <span class="number">30</span>
+      <span class="number">29</span>
       <span class="label">Possible Notables</span>
     </div>
     <div class="stat">

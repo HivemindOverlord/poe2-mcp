@@ -85,7 +85,7 @@ def test_unique_record_shape(provider):
     for key in ("name", "base", "slot", "mods", "rarity", "confirmed_in_game_data"):
         assert key in u, f"unique record missing '{key}'"
     assert isinstance(u["mods"], list) and u["mods"]
-    assert u["rarity"]["drop_tier"] in {"boss", "league", "vendor", "general", "unknown"}
+    assert u["rarity"]["drop_tier"] in {"boss", "general", "unknown", "unobtainable"}
 
 
 def test_missing_unique_returns_none(provider):
