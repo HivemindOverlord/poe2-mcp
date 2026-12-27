@@ -3,14 +3,14 @@
 Demo: Jewel Radius Calculator
 
 Demonstrates the jewel radius calculator by analyzing all jewel sockets
-in the PoE2 passive tree with "Very Large" radius (1500 units).
+in the PoE2 passive tree with "Very Large" radius (1260 units).
 
 This shows which notables and keystones each socket can affect,
 useful for planning Undying Hate and similar threshold jewels.
 
 Usage:
     python scripts/demo_radius_calculator.py
-    python scripts/demo_radius_calculator.py --radius 1000  # Medium radius
+    python scripts/demo_radius_calculator.py --radius 966  # Medium radius
     python scripts/demo_radius_calculator.py --socket 2491  # Specific socket
 
 Author: Claude (HivemindMinion)
@@ -67,8 +67,8 @@ def main():
     parser.add_argument(
         "--radius",
         type=float,
-        default=1500.0,
-        help="Radius in tree units (default: 1500 for Very Large)",
+        default=JewelRadiusSize.VERY_LARGE.value,
+        help="Radius in tree units (default: Very Large)",
     )
     parser.add_argument(
         "--size",
