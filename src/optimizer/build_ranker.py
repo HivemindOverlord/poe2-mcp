@@ -40,6 +40,7 @@ from ..calculator.v2_skill_db import (
     list_player_hit_skills,
     resolve_skill,
     spell_base,
+    why_no_hit,
 )
 from ..calculator.weapon_crafter import (
     CASTER_CLASSES,
@@ -309,7 +310,10 @@ def rank_builds(
         specs = []
         for name in skills:
             spec = resolve_skill(name, gem_level)
-            reason = not_ranked_reason(spec) if spec else "no player skill with a hit has this name"
+            if spec:
+                reason = not_ranked_reason(spec)
+            else:
+                reason = why_no_hit(name) or "no player skill with a hit has this name"
             if reason:
                 skipped.append({"skill": spec.name if spec else str(name), "reason": reason})
             elif spec.kind in kinds:

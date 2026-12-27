@@ -11,13 +11,13 @@
 ## User Guides
 
 - [Setup Guide](guides/SETUP_GUIDE.md) - Complete installation and setup instructions
-- [Trade Authentication Setup](guides/TRADE_AUTH_SETUP_GUIDE.md) - Setting up trade API access
+- [Trade Site Login](guides/TRADE_AUTH_SETUP_GUIDE.md) - Optional login for searches with more filters
 - [Trade Search Guide](guides/TRADE_SEARCH_GUIDE.md) - How to use trade search features
-- [Trade Auth Quick Start](guides/TRADE_AUTH_QUICK_START.md) - Quick authentication guide
+- [AI Assistant Guide](AI_ASSISTANT_GUIDE.md) - For the AI that calls the tools
 
 ## Technical Documentation
 
-- [Architecture](ARCHITECTURE.md) - System architecture and design (32 MCP tools)
+- [Architecture](ARCHITECTURE.md) - System architecture and design
 - [Development Guide](DEVELOPMENT.md) - Development workflow and guidelines
 - [Stun Calculator](STUN_CALCULATOR.md) - Stun mechanic calculations
 - [Datc64 Format](DATC64_FORMAT.md) - Game data file format specification
@@ -56,10 +56,8 @@ pip install -e .
 ```
 
 ### .mcpb Bundle
-Download from [GitHub Releases](https://github.com/HivemindOverlord/poe2-mcp/releases/latest) for one-click Claude Desktop installation.
+Download from the [latest Desktop build](https://github.com/HivemindOverlord/poe2-mcp/releases/tag/mcpb-latest) for one-click Claude Desktop installation.
 
 ## Version
-
-Current: **v1.0.0** (December 2025)
 
 See [CHANGELOG](../CHANGELOG.md) for version history.

@@ -161,7 +161,10 @@ def _import_step(build: str) -> str:
         )
     else:
         field = "pob_code"
-    return f"Load the build with `import_pob`, passing this as `{field}`:\n\n{build}"
+    return (
+        "Load the build with `import_pob`. Its reply has a build id: pass that as `build_id` to the "
+        f"other tools instead of repeating the build. Pass this as `{field}`:\n\n{build}"
+    )
 
 
 def _live_pob_step(build: str) -> str:
@@ -187,7 +190,7 @@ def _analyze_build(build: str) -> str:
     return f"""Review my Path of Exile 2 build.
 
 1. {_import_step(build)}
-2. Pass the result to `validate_build_constraints` for resistances and Spirit, and to `reconcile_defensive_stats` for the biggest hits I can take.
+2. Pass its `build_id` to `validate_build_constraints` for resistances and Spirit, and to `reconcile_defensive_stats` for the biggest hits I can take.
 3. {_live_pob_step(build)}. `pob_attribute_damage` shows what each part of the build adds.
 4. Look up my keystones and main skill if you are unsure what they do.
 

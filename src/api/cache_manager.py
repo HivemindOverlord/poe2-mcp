@@ -84,6 +84,8 @@ class CacheManager:
             # Initialize SQLite cache
             self.sqlite_conn = await aiosqlite.connect(str(self.sqlite_path))
             await self._init_sqlite_schema()
+            # get() only drops an expired entry when the same key is asked for again.
+            await self.cleanup_expired()
             logger.info("SQLite cache initialized")
 
         except Exception as e:

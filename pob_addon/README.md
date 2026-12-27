@@ -76,7 +76,7 @@ The bridge accepts JSON-RPC commands on port `49085`.
 | Command | Description |
 |---------|-------------|
 | `get_calcs` | Key stats (DPS, life, ES, resists, attributes) |
-| `get_output` | Only the requested output fields (avoids huge dumps) |
+| `get_output` | Only the requested output fields (avoids huge dumps). In this and `get_calcs`, damage stats are those of one minion when the main skill summons it (1.4.0); `UsedByTotem` marks the damage of one totem (1.5.0) |
 | `get_full_dps` | Full DPS incl. triggered/DoT skills, per-skill list |
 | `get_defense_stats` / `get_skill_dps` / `get_raw_output` | Focused defense / per-group DPS / raw output |
 | `get_stat_breakdown` | **Modifier-by-modifier "why" for a stat** (defensive/attribute/resist) |
@@ -105,6 +105,7 @@ The bridge accepts JSON-RPC commands on port `49085`.
 | Command | Description |
 |---------|-------------|
 | `get_items` | Equipped items + mods |
+| `check_item` | Modifier lines of an item text (`raw`) that PoB cannot calculate (1.6.0) |
 | `get_config` / `set_config` / `set_config_input` | Read / write config inputs |
 | `list_config_options` | Enumerate available config options + values |
 | `get_custom_mods` / `set_custom_mods` | Read / write custom modifier text |
