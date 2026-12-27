@@ -481,7 +481,9 @@ Without a volume, each run starts from the data built into the image and a fresh
 docker run -i --rm -v poe2-mcp-data:/app/data -e POE2_MCP_AUTO_UPDATE=1 poe2-mcp
 ```
 
-On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data, so a rebuilt image doesn't change it. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you choose, by removing the volume (`docker volume rm poe2-mcp-data`).
+On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data. When you rebuild the image, the server adds files that the volume lacks, and replaces the game data if the image has a newer release. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you rebuild the image.
+
+You can mount a folder of your own at `/app/data` instead. The server fills it on first start. On Linux, the user with id 1000 must be able to write to the folder.
 
 ### Updating
 
