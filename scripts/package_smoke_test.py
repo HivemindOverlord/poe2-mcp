@@ -31,7 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # (tool, arguments, text the answer must contain). The text is data only a
 # loaded dataset can supply, so an empty result fails as well as an error.
 CHECKS: List[Tuple[str, Dict[str, Any], str]] = [
-    ("inspect_support_gem", {"support_name": "Heft"}, "Maximum Physical Damage"),
+    ("inspect_support_gem", {"support_name": "Heft"}, "30% more Maximum Physical Hit Damage"),
     ("list_all_supports", {"limit": 5}, "Effects:"),
     ("inspect_spell_gem", {"spell_name": "Fireball"}, "SkillGemFireball"),
     ("list_all_spells", {"filter_element": "fire", "limit": 50}, "**Fireball**"),

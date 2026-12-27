@@ -24,7 +24,6 @@ any conditional mod (see v2_stat_translate).
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 from dataclasses import dataclass, field
@@ -33,6 +32,7 @@ from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
 from ..calculator.v2_damage_model import DpsResult, Mod, SkillBase, compute_hit_dps
 from ..calculator.v2_stat_translate import rpn_matches, statset_mods, statset_values
+from ..data.shared_json import load_shared_json
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +72,7 @@ _MOD_CACHE: Dict[Tuple[str, FrozenSet[str], bool], Tuple[List[Mod], List[str]]] 
 
 def _load_json(path: Path) -> Dict[str, Any]:
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        return load_shared_json(path)
     except Exception as e:  # missing extraction -> optimizer reports no supports
         logger.warning(f"Could not read {path}: {e}")
         return {}

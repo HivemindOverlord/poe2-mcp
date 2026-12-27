@@ -39,7 +39,7 @@ poe2-mcp  # or: python launch.py
 ```
 poe2-mcp/
 ├── src/
-│   ├── mcp_server.py       # Main MCP server (32 tools)
+│   ├── mcp_server.py       # Main MCP server
 │   ├── config.py           # Configuration management
 │   ├── api/                # API clients
 │   │   ├── character_fetcher.py  # Multi-source fetching
@@ -48,7 +48,7 @@ poe2-mcp/
 │   │   ├── rate_limiter.py       # Rate limiting
 │   │   └── cache_manager.py      # Multi-tier caching
 │   ├── data/               # Data providers
-│   │   ├── mod_data_provider.py  # Item mods (14,269)
+│   │   ├── mod_data_provider.py  # Item mods
 │   │   └── fresh_data_provider.py # Game data
 │   ├── database/           # Database layer
 │   │   ├── models.py       # SQLAlchemy models
@@ -276,13 +276,7 @@ LOG_LEVEL=DEBUG
 
 ### View Logs
 
-```bash
-# Unix/Mac
-tail -f logs/poe2_optimizer.log
-
-# Windows PowerShell
-Get-Content logs/poe2_optimizer.log -Wait
-```
+The server logs to stderr. Claude Desktop saves that as `mcp-server-<name>.log` in its own logs folder (`%APPDATA%\Claude\logs` on Windows, `~/Library/Logs/Claude` on macOS).
 
 ### VS Code Debug Config
 
@@ -342,19 +336,8 @@ python -m twine upload dist/*
 ### MCP Bundle
 
 ```bash
-# Bundle is pre-built in releases
-# Or create manually:
-python -c "
-import zipfile
-import os
-with zipfile.ZipFile('poe2-mcp.mcpb', 'w') as z:
-    z.write('mcpb_bundle/manifest.json', 'manifest.json')
-    for root, dirs, files in os.walk('mcpb_bundle/server'):
-        for f in files:
-            src = os.path.join(root, f)
-            dst = src.replace('mcpb_bundle/', '')
-            z.write(src, dst)
-"
+# CI builds it on every merge to main (release "mcpb-latest"). To build it yourself:
+python scripts/build_mcpb_bundle.py
 ```
 
 ## Contributing
