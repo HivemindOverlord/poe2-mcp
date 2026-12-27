@@ -8532,9 +8532,8 @@ Could not extract account and character from URL.
                     types.TextContent(
                         type="text",
                         text=(
-                            "Error: unique item data not available. Run "
-                            "`python scripts/extract_uniques_data.py` to build "
-                            "data/game/uniques/uniques.json."
+                            "Error: unique item data not found. Reinstall the server "
+                            "(`git pull` in a git checkout)."
                         ),
                     )
                 ]
@@ -9214,7 +9213,7 @@ Could not extract account and character from URL.
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. Run `git pull` or scripts/extract_mods_datc64_v2.py.",
+                        text="Error: mod data not found. Reinstall the server (`git pull` in a git checkout).",
                     )
                 ]
 
@@ -9321,7 +9320,7 @@ Could not extract account and character from URL.
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. Run `git pull` or scripts/extract_mods_datc64_v2.py.",
+                        text="Error: mod data not found. Reinstall the server (`git pull` in a git checkout).",
                     )
                 ]
 
@@ -9468,7 +9467,7 @@ Could not extract account and character from URL.
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: Mod database not found. Run `git pull` to fetch data/game/mods/, or run scripts/extract_mods_datc64_v2.py locally.",
+                        text="Error: mod data not found. Reinstall the server (`git pull` in a git checkout).",
                     )
                 ]
 
