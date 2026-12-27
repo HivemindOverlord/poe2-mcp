@@ -35,6 +35,7 @@ against a state reached by earlier changes in the same search (the jewel and
 rune modes change the build step by step; the floor must not drift):
   * TotalEHP >= 90% of the starting build
   * attribute shortfall (Req - attribute) no worse than the starting build's
+  * Spirit the enabled buffs lack no worse than the starting build's
   * sustain: life+mana spent per second beyond recovery <= start * 1.10 + 25,
     and ManaRegenRecovery >= min(0, starting regen)
 
@@ -64,14 +65,31 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
-    from ..pob.attribution import LiveMeasurer, main_skill_info, per_second, show_skill
-except ImportError:  # pragma: no cover - direct execution fallback
-    from src.pob.attribution import (  # type: ignore
+    from ..pob.attribution import (
+        TOTEM_NOTE,
         LiveMeasurer,
+        config_of,
         main_skill_info,
+        minion_note,
         per_second,
         show_skill,
     )
+    from ..pob.importer import QUEST_REWARD_CONFIG
+    from ..pob.open_build import KeptBuild
+    from .unique_variants import variant_choices
+except ImportError:  # pragma: no cover - direct execution fallback
+    from src.optimizer.unique_variants import variant_choices  # type: ignore
+    from src.pob.attribution import (  # type: ignore
+        TOTEM_NOTE,
+        LiveMeasurer,
+        config_of,
+        main_skill_info,
+        minion_note,
+        per_second,
+        show_skill,
+    )
+    from src.pob.importer import QUEST_REWARD_CONFIG  # type: ignore
+    from src.pob.open_build import KeptBuild  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +148,8 @@ JEWEL_SCREEN = 20  # jewel_ceiling: affixes kept after the single-affix screen
 JEWEL_PREFIXES = JEWEL_SUFFIXES = 2
 # A step in the jewel/rune modes must beat the current state by this factor (PoB noise).
 MIN_GAIN = 1.0005
+HELD_REPAIRS = 2  # rare modes: rule-breaking affixes for which a second, repairing swap is tried
+HELD_SHOWN = 3  # rare modes: rule-breaking affixes named in the report
 AFFIX_TYPES = ("Prefix", "Suffix")
 MAX_CONSECUTIVE_ERRORS = 5
 
@@ -157,6 +177,7 @@ OUTPUT_KEYS = (
         "Speed",
         "CullingDPS",
         "ReservationDpsMultiplier",
+        "SpiritUnreserved",
     ]
 )
 PER_HIT_NOTE = (
@@ -164,15 +185,11 @@ PER_HIT_NOTE = (
     "is per second: PoB's hit damage times its use rate, plus damage over time."
 )
 SPECIAL_PREFIXES = ("{fractured}", "{desecrated}", "{crafted}")
-_UNIQUE_SKIP = (
-    "Variant:",
-    "League:",
-    "Source:",
-    "Requires ",
-    "Selected Variant",
-    "Has Alt Variant",
-    "LevelReq",
-)
+_UNIQUE_SKIP = ("League:", "Source:", "Requires ", "LevelReq", "Base Type Id:")
+# Not "Grants Skill: ..." or "Left ring slot: ...": those are mods, and PoB ignores the implicit
+# count when a mod comes before it.
+_UNIQUE_HEADER = re.compile(r"(?!Grants Skill|Left ring slot|Right ring slot)[A-Z][A-Za-z ]+: ")
+_IMPLICIT = "{implicit}"  # our own mark, removed again by parse_uniques()
 _RANGE = re.compile(r"\(-?[\d.]+--?[\d.]+\)")
 _MOD_LINE = re.compile(
     r'\s*\["[^"]+"\] = \{ type = "(\w+)", affix = "[^"]*", (.*?), statOrder = .*?'
@@ -209,53 +226,38 @@ class MeasureFailure(GearSearchError):
 
 
 def parse_uniques(text: str) -> List[Dict[str, Any]]:
-    """PoB Data/Uniques/<class>.lua -> [{name, base, header, implicits, explicits}].
+    """PoB Data/Uniques/<class>.lua -> [{name, variant, base, header, implicits, explicits}].
 
-    Only the last (current) variant's lines are kept. The ``Implicits: N`` count
-    covers the lines of every variant, so it is counted down before the variant
-    filter drops a line.
+    Only the current version of a unique is returned, once per variant a player
+    can own. The ``Implicits: N`` count covers the lines of every variant, so the
+    implicits are marked before the variants are resolved.
     """
     out = []
     for block in re.findall(r"\[\[\r?\n(.*?)\]\]", text, re.S):
-        raw = [line.strip() for line in block.strip().splitlines() if line.strip()]
-        if len(raw) < 2:
-            continue
-        current = str(sum(1 for line in raw if line.startswith("Variant:")) or "")
-        header: List[str] = []
-        implicits: List[str] = []
-        explicits: List[str] = []
-        implicit_left: Optional[int] = None
-        for line in raw[2:]:
-            if line.startswith(_UNIQUE_SKIP):
-                continue
-            if line.startswith("Implicits:"):
-                implicit_left = int(line.split(":")[1])
-                continue
-            is_header = bool(re.match(r"^[A-Z][A-Za-z ]+: ", line)) and not line.startswith("{")
-            if is_header:
-                target = header
-            elif implicit_left and implicit_left > 0:
-                target = implicits
-            else:
-                target = explicits
-            if implicit_left:
-                implicit_left -= 1
-            m = re.match(r"\{variant:([\d,]+)\}", line)
-            if m:
-                if not current or current not in m.group(1).split(","):
+        raw = _mark_implicits([line.strip() for line in block.strip().splitlines() if line.strip()])
+        for variant, lines in variant_choices(raw) if len(raw) > 1 else []:
+            unique: Dict[str, Any] = {"name": lines[0], "variant": variant, "base": lines[1]}
+            unique.update({"header": [], "implicits": [], "explicits": []})
+            for line in lines[2:]:
+                implicit = line.startswith(_IMPLICIT)
+                line = line[len(_IMPLICIT) :] if implicit else line
+                if line.startswith(_UNIQUE_SKIP):
                     continue
-                line = line[m.end() :]
-            target.append(line)
-        out.append(
-            {
-                "name": raw[0],
-                "base": raw[1],
-                "header": header,
-                "implicits": implicits,
-                "explicits": explicits,
-            }
-        )
+                if _UNIQUE_HEADER.match(line):
+                    unique["header"].append(line)
+                elif line:
+                    unique["implicits" if implicit else "explicits"].append(line)
+            out.append(unique)
     return out
+
+
+def _mark_implicits(raw: List[str]) -> List[str]:
+    """The lines without "Implicits: N", with the N lines after it marked."""
+    at = next((i for i, line in enumerate(raw) if line.startswith("Implicits:")), None)
+    if at is None:
+        return raw
+    end = at + 1 + int(raw[at].split(":")[1])
+    return raw[:at] + [_IMPLICIT + line for line in raw[at + 1 : end]] + raw[end:]
 
 
 def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
@@ -714,6 +716,18 @@ def slot_item_text(xml_text: str, slot: str) -> str:
     return (item.text or "") if item is not None else ""
 
 
+def _set_item_text(item: ET.Element, text: str) -> None:
+    """Replace an <Item>'s text together with the old item's <ModRange> tags.
+
+    PoB saves the roll of line N as <ModRange id="N" range="0.5"/> and applies it after
+    reading the text (Classes/ItemsTab.lua Load), so a tag left behind overrides the new
+    line's own {range:1} and a maximum roll is measured as an average one.
+    """
+    for tag in item.findall("ModRange"):
+        item.remove(tag)
+    item.text = text
+
+
 def with_item(xml_text: str, slot: str, text: str) -> str:
     """Build XML with ``slot``'s item text replaced ("" when the slot is empty)."""
     root = ET.fromstring(xml_text)
@@ -723,7 +737,7 @@ def with_item(xml_text: str, slot: str, text: str) -> str:
     item = next((i for i in items.findall("Item") if i.get("id") == s.get("itemId")), None)
     if item is None:
         return ""
-    item.text = text
+    _set_item_text(item, text)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -735,7 +749,7 @@ def with_item_id(xml_text: str, item_id: str, text: str) -> str:
         raise GearSearchError("Build XML has no <Items> section")
     for item in items.findall("Item"):
         if item.get("id") == item_id:
-            item.text = text
+            _set_item_text(item, text)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -824,6 +838,37 @@ def _short(o: Dict[str, Any], attr: str) -> float:
     return (o.get(f"Req{attr}") or 0) - (o.get(attr) or 0)
 
 
+def minion_dps_note(client: Any) -> str:
+    """Whose DPS the report shows when a minion or totem deals it, else ""."""
+    info = main_skill_info(client)
+    if info.get("used_by_totem"):
+        return TOTEM_NOTE
+    if not info.get("minion_name"):
+        return ""
+    return minion_note(info["minion_name"], info.get("minion_limit"))
+
+
+def quest_spirit(xml_text: str) -> float:
+    """Quest Spirit switched off in the build's PoB config: the character has it, PoB does not."""
+    try:
+        config = config_of(ET.fromstring(xml_text))
+    except ET.ParseError:  # only PoB has to understand the build; go by its numbers alone
+        return 0.0
+    off = {
+        i.get("name")
+        for i in (config.iter("Input") if config is not None else ())
+        if i.get("boolean") == "false"
+    }
+    return float(
+        sum(r["bonus"].get("spirit", 0) for key, r in QUEST_REWARD_CONFIG.items() if key in off)
+    )
+
+
+def _spirit_short(o: Dict[str, Any], base: Dict[str, Any]) -> float:
+    """Spirit the enabled buffs lack. PoB keeps counting them, so its DPS does not show it."""
+    return max(0.0, -((o.get("SpiritUnreserved") or 0) + (base.get("QuestSpirit") or 0)))
+
+
 def reject_reason(o: Dict[str, Any], base: Dict[str, Any]) -> str:
     """ "" when ``o`` passes every rule against the starting build ``base``; else why not."""
     if not o:
@@ -835,6 +880,8 @@ def reject_reason(o: Dict[str, Any], base: Dict[str, Any]) -> str:
     for a in ATTRS:
         if _short(o, a) > max(0, _short(base, a)):
             return f"{a} requirement unmet"
+    if _spirit_short(o, base) > _spirit_short(base, base):
+        return "not enough Spirit for the build's buffs"
     if not sustain_ok(o, sustain_deficit(base), base.get("ManaRegenRecovery") or 0):
         return "cannot sustain skill costs"
     return ""
@@ -847,6 +894,7 @@ def violation(o: Dict[str, Any], base: Dict[str, Any]) -> float:
     v = max(0.0, (base.get("TotalEHP") or 0) * 0.90 - (o.get("TotalEHP") or 0))
     for a in ATTRS:
         v += 50 * max(0.0, _short(o, a) - max(0, _short(base, a)))
+    v += 50 * max(0.0, _spirit_short(o, base) - _spirit_short(base, base))
     if not sustain_ok(o, sustain_deficit(base), base.get("ManaRegenRecovery") or 0):
         v += 1000
     return v
@@ -913,13 +961,28 @@ class _Runner:
         self.src = src  # the build being edited; the jewel/rune modes move it forward
         self.slot = slot
         self.errors_in_row = 0
+        self.zero_since = ""  # first item of the current run of results without DPS
 
     def item(self, text: str) -> Tuple[Dict[str, float], str]:
         """``text`` in this runner's slot of ``src``, measured."""
         xml = with_item(self.src, self.slot, text)
         if not xml:
             return {}, "slot is empty"
-        return self.xml(xml)
+        out, err = self.xml(xml)
+        if out.get("CombinedDPS"):
+            self.zero_since = ""
+        elif not self.zero_since:
+            self.zero_since = ", ".join(text.strip().splitlines()[1:3])
+        return out, err
+
+    def check_alive(self, xml: str) -> None:
+        """After an item PoB cannot read, PoB shows an error and every later result is 0."""
+        if self.zero_since and not self.m.measure(xml).get("CombinedDPS"):
+            raise GearSearchError(
+                f"Path of Building stopped calculating while trying '{self.zero_since}', so the "
+                "results are unusable. If its window shows an error, press Enter to dismiss it "
+                "(or restart Path of Building), then reload the build"
+            )
 
     def xml(self, xml: str) -> Tuple[Dict[str, float], str]:
         """Any edited build XML, measured; ({}, error) when this one measurement failed."""
@@ -991,8 +1054,22 @@ def search_uniques(
             limit = (data.bases.get(u["base"]) or {}).get("socket_limit")
             text = unique_item_text(u, old_text, limit=limit, allowed=allowed)
             out, err = run.item(text)
-            rows.append(_row(u["name"], u["base"], out, base_out, text, err))
-    return {"unique_files": list(files), "rows": rows}
+            name = u["name"] + (f" ({u['variant']})" if u["variant"] else "")
+            rows.append(_row(name, u["base"], out, base_out, text, err))
+    return {"unique_files": list(files), "tried": len(rows), "rows": _merge_equal(rows)}
+
+
+def _merge_equal(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One row per unique and result: variants that change nothing would fill the table."""
+    first: Dict[Tuple, Dict[str, Any]] = {}
+    for r in rows:
+        kept = first.setdefault((r["name"].split(" (")[0], r["dps"], r["ehp"], r["reject"]), r)
+        if kept is not r:
+            kept["equal_variants"] = kept.get("equal_variants", 0) + 1
+    for r in first.values():
+        if r.get("equal_variants"):
+            r["name"] += f" [same result: {r['equal_variants']} more]"
+    return list(first.values())
 
 
 Measure = Callable[[List[Dict]], Dict[str, float]]  # affix list -> PoB outputs
@@ -1007,7 +1084,7 @@ def _screen(measure: Measure, pool: List[Dict]) -> List[Tuple]:
     screen = []
     for a in pool:
         out = measure([a])
-        screen.append((a, out.get("CombinedDPS") or 0, out.get("TotalEHP") or 0))
+        screen.append((a, out.get("CombinedDPS") or 0, out.get("TotalEHP") or 0, out))
     return screen
 
 
@@ -1018,6 +1095,7 @@ def _greedy(
     max_suffix: int,
     base_out: Dict[str, float],
     max_total: Optional[int] = None,
+    held: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Tuple[List, List]:
     """Add one affix at a time: the step closest to passing the rules, then the most DPS,
     then the most EHP (so a slot no affix raises DPS in is not wasted).
@@ -1061,7 +1139,7 @@ def _greedy(
             }
         )
     if chosen:
-        _swap(measure, cands, chosen, steps, base_out)
+        _swap(measure, cands, chosen, steps, base_out, held=held)
     return chosen, steps
 
 
@@ -1072,11 +1150,13 @@ def _swap(
     steps: List[Dict[str, Any]],
     base_out: Dict[str, float],
     passes: int = 2,
+    held: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> None:
     """Replace single affixes of ``chosen`` (in place) while that gains DPS within the rules.
 
     The greedy fill picks survival affixes first when a bare item breaks the rules, and
     those can become unnecessary once later affixes are on. ``cands`` is ordered by DPS.
+    ``held`` collects, per affix group, the least rule-breaking item that has more DPS.
     """
     out = measure(chosen)
     worst, dps = violation(out, base_out), out.get("CombinedDPS") or 0
@@ -1089,7 +1169,19 @@ def _swap(
                     continue
                 out = measure(chosen[:k] + [a] + chosen[k + 1 :])
                 new = out.get("CombinedDPS") or 0
-                if violation(out, base_out) > worst or new <= dps * MIN_GAIN:
+                broken = violation(out, base_out)
+                if broken > worst and new > dps * MIN_GAIN and held is not None:
+                    was = held.get(a["group"])
+                    if was is None or (-broken, new) > (-was["broken"], was["dps"]):
+                        item = chosen[:k] + [a] + chosen[k + 1 :]
+                        held[a["group"]] = {
+                            "affix": a,
+                            "item": item,
+                            "dps": new,
+                            "broken": broken,
+                            "out": out,
+                        }
+                if broken > worst or new <= dps * MIN_GAIN:
                     continue
                 steps.append(
                     {
@@ -1104,10 +1196,88 @@ def _swap(
             return
 
 
+RELIEF = ATTRS + tuple(
+    f"{res}{k}" for res in ("Life", "Mana") for k in ("RegenRecovery", "LeechGainRate", "OnHitRate")
+)
+
+
+def _relief_affixes(screen: List[Tuple], blank: Dict[str, float]) -> List[Dict]:
+    """Affixes that on their own raise an attribute or a recovery the rules look at."""
+    return [
+        a
+        for a, _, _, out in screen
+        if any((out.get(key) or 0) > (blank.get(key) or 0) for key in RELIEF)
+    ]
+
+
+def _repair(
+    measure: Measure,
+    relief: List[Dict],
+    chosen: List[Dict],
+    steps: List[Dict[str, Any]],
+    held: Dict[str, Dict[str, Any]],
+    base_out: Dict[str, float],
+) -> None:
+    """Make a rule-breaking affix legal by a second swap (attack speed plus mana leech), which
+    one swap at a time cannot find. Changes ``chosen`` in place when that gains DPS."""
+    out = measure(chosen)
+    dps, worst = out.get("CombinedDPS") or 0, violation(out, base_out)
+    for h in sorted(held.values(), key=lambda h: -h["dps"])[:HELD_REPAIRS]:
+        for k, old in enumerate(h["item"]):
+            for a in relief:
+                if old is h["affix"] or a in h["item"] or a["type"] != old["type"]:
+                    continue
+                item = h["item"][:k] + [a] + h["item"][k + 1 :]
+                out = measure(item)
+                new = out.get("CombinedDPS") or 0
+                if violation(out, base_out) > worst or new <= dps * MIN_GAIN:
+                    continue
+                steps.append(
+                    {
+                        "added": h["affix"]["lines"] + a["lines"],
+                        "type": "Two swaps at once",
+                        "dps": round(new),
+                        "ehp": round(out.get("TotalEHP") or 0),
+                    }
+                )
+                chosen[:], dps, worst = item, new, violation(out, base_out)
+
+
+def _held_back(
+    held: Dict[str, Dict[str, Any]], chosen: List[Dict], dps: float, base_out: Dict[str, float]
+) -> List[Dict[str, Any]]:
+    """Report rows for the affixes with more DPS than the result that a rule keeps out."""
+    rows = []
+    for h in sorted(held.values(), key=lambda h: -h["dps"]):
+        if h["affix"] in chosen or h["dps"] <= dps * MIN_GAIN:
+            continue
+        reason = reject_reason(h["out"], base_out)
+        if reason.startswith("cannot sustain"):
+            reason = (
+                f"costs exceed recovery by {sustain_deficit(h['out']):,.0f} life + mana per second "
+                f"(your build now: {sustain_deficit(base_out):,.0f})"
+            )
+        elif reason.startswith("EHP"):
+            reason = (
+                f"EHP would be {h['out'].get('TotalEHP') or 0:,.0f}, below 90% of your build's "
+                f"{base_out.get('TotalEHP') or 0:,.0f}"
+            )
+        base_dps = base_out.get("CombinedDPS") or 0
+        rows.append(
+            {
+                "lines": h["affix"]["lines"],
+                "dps": round(h["dps"]),
+                "dps_change_pct": round((h["dps"] / base_dps - 1) * 100, 1) if base_dps else None,
+                "reason": reason,
+            }
+        )
+    return rows[:HELD_SHOWN]
+
+
 def _single_top(screen: List[Tuple], top_n: int) -> List[Dict[str, Any]]:
     return [
         {"type": a["type"], "lines": a["lines"], "dps": round(d), "ehp": round(e)}
-        for a, d, e in sorted(screen, key=lambda r: -r[1])[:top_n]
+        for a, d, e, _ in sorted(screen, key=lambda r: -r[1])[:top_n]
     ]
 
 
@@ -1137,7 +1307,10 @@ def search_rare_ceiling(
         rows = [r for r in screen if r[0]["type"] == typ]
         cands += [r[0] for r in sorted(rows, key=lambda r: -r[1])[:SCREEN_DPS]]
         cands += [r[0] for r in sorted(rows, key=lambda r: -r[2])[:SCREEN_EHP] if r[0] not in cands]
-    chosen, steps = _greedy(measure, cands, 3, 3, base_out)
+    held: Dict[str, Dict[str, Any]] = {}
+    chosen, steps = _greedy(measure, cands, 3, 3, base_out, held=held)
+    if held:
+        _repair(measure, _relief_affixes(screen, blank), chosen, steps, held, base_out)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -1155,6 +1328,7 @@ def search_rare_ceiling(
         "screened": len(cands),
         "blank_dps": round(blank.get("CombinedDPS") or 0),
         "steps": steps,
+        "held_back": _held_back(held, chosen, out.get("CombinedDPS") or 0, base_out),
         "single_affix_top": _single_top(screen, top_n),
     }
 
@@ -1196,7 +1370,10 @@ def search_reroll(
     measure = _item_measure(run, build)
     screen = _screen(measure, pool)
     cands = [r[0] for r in sorted(screen, key=lambda r: -r[1])[:REROLL_SCREEN]]
-    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out, n_all)
+    held: Dict[str, Dict[str, Any]] = {}
+    chosen, steps = _greedy(measure, cands, n_pre, n_suf, base_out, n_all, held=held)
+    if held:
+        _repair(measure, _relief_affixes(screen, measure([])), chosen, steps, held, base_out)
     text = build(chosen)
     out, err = run.item(text)
     row = _row(
@@ -1216,6 +1393,7 @@ def search_reroll(
         "suffixes": n_suf,
         "pool": len(pool),
         "steps": steps,
+        "held_back": _held_back(held, chosen, out.get("CombinedDPS") or 0, base_out),
         "single_affix_top": _single_top(screen, top_n),
     }
 
@@ -1333,6 +1511,7 @@ def search_runes(
     text = old_text
     current = base_out.get("CombinedDPS") or 0
     sockets: List[Dict[str, Any]] = []
+    held: Dict[str, Dict[str, Any]] = {}
     tried = valid = 0
     for i, old in enumerate(list(runes)):
         if (table.get(old) or {}).get("structural"):
@@ -1350,8 +1529,12 @@ def search_runes(
             n += 1
             out, _ = run.item(set_runes(text, trial))
             n_ok += violation(out, base_out) == 0
+            new = out.get("CombinedDPS") or 0
             if _beats(out, base_out, best_dps):
-                best_dps, best_name = out.get("CombinedDPS") or 0, name
+                best_dps, best_name = new, name
+            elif new > best_dps * MIN_GAIN:
+                label = {"lines": [f"Socket {i + 1}: {name} instead of {old}"]}
+                held[label["lines"][0]] = {"affix": label, "dps": new, "out": out}
         tried += n
         valid += n_ok
         if best_name != old:
@@ -1376,6 +1559,7 @@ def search_runes(
         "tried": tried,
         "valid": valid,
         "sockets": sockets,
+        "held_back": _held_back(held, [], out.get("CombinedDPS") or 0, base_out),
         "rune_categories": sorted(keys),
         "rune_pool": len(cands),
     }
@@ -1449,6 +1633,49 @@ def _over_rune_limit(
         limit = (table.get(name) or {}).get("limit")
         if limit is not None and count > max(limit, allowed.get(name, 0)):
             out.append(name)
+    return out
+
+
+# Lines that raise how many totems, storms, minions... can be active. PoB reads them, but
+# its DPS is mostly for one of them, so they change nothing there.
+_LIMIT_LINE = re.compile(
+    r"^(?!.*curse limit)[^\n]*(?:\bto (?:[A-Z]\w+ )*Limit\b|maximum number of (?:Summoned|Spectres)"
+    r"|Companions of different types)",
+    re.IGNORECASE,
+)
+# Uncounted lines that say nothing about fighting, and Bonded ones, which most characters
+# cannot use.
+_NO_COMBAT = re.compile(
+    r"^(?:Bonded: |Can roll |Can have .* Crafted |Destroys all |Transforms all |Corrupting will )"
+    r"|Quantity of Gold"
+)
+
+
+def uncounted_lines(client: Any, text: str) -> List[str]:
+    """Combat lines of an item that PoB's DPS and EHP leave out, as PoB's parser sees it."""
+    plain = [re.sub(r"\{[^}]*\}", "", ln).strip() for ln in text.splitlines()]
+    lines = [ln for ln in plain if _LIMIT_LINE.search(ln)]
+    try:
+        lines += (client.check_item(text) or {}).get("uncounted") or []
+    except Exception as e:  # noqa: BLE001 - older addon: the limit lines are still known
+        logger.info(f"PoB did not check the item: {e}")
+    return [ln for ln in dict.fromkeys(lines) if not _NO_COMBAT.search(ln)]
+
+
+def uncounted_changes(
+    client: Any, swaps: Iterable[Tuple[str, str, str]]
+) -> List[Tuple[str, List[str], List[str]]]:
+    """(label, uncounted lines lost, uncounted lines gained) per (label, old text, new text)."""
+    known: Dict[str, List[str]] = {}
+    out = []
+    for label, old, new in swaps:
+        for text in (old, new):
+            if text not in known:
+                known[text] = uncounted_lines(client, text)
+        lost = [ln for ln in known[old] if ln not in known[new]]
+        gained = [ln for ln in known[new] if ln not in known[old]]
+        if lost or gained:
+            out.append((label, lost, gained))
     return out
 
 
@@ -1642,11 +1869,13 @@ def find_gear_upgrade(
     m = measurer or SkillMeasurer(client, load_timeout=load_timeout)
     run = _Runner(m, src, slot)
     report: Dict[str, Any] = {"slot": slot, "mode": mode}
-    try:
+    with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         m.measure(src)  # first load of a build can differ slightly from later reloads
         base_out = m.measure(src)
         if not base_out.get("CombinedDPS"):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
+        base_out["QuestSpirit"] = quest_spirit(src)
+        report["minion_note"] = minion_dps_note(client)
         if sweep:
             detail = sweep_all_slots(run, data, mode, src, base_out)
         elif mode == "jewel_ceiling":
@@ -1663,6 +1892,7 @@ def find_gear_upgrade(
                 detail = search_runes(run, data, parts, old_text, base_out)
             else:
                 detail = search_corruption(run, data, parts, old_text, base_out)
+        run.check_alive(src)
         rows = detail.pop("rows")
         tried = detail.pop("tried", len(rows))
         n_valid = detail.pop("valid", sum(r["valid"] for r in rows))
@@ -1671,6 +1901,15 @@ def find_gear_upgrade(
         current = (
             {"rarity": parts.rarity, "name": parts.name, "base": parts.base} if parts else None
         )
+        if sweep:
+            items = (detail.get("combined") or {}).get("items") or {}
+            swaps = [(s, slot_item_text(src, s), text) for s, text in items.items()]
+        elif mode == "jewel_ceiling":
+            worn = {item_id: text for item_id, _, text in tree_jewels(src)}
+            swaps = [(r["name"], worn[r["item_id"]], r["text"]) for r in rows if r["upgraded"]]
+        else:
+            swaps = [(r["name"], old_text, r["text"]) for r in rows[:top_n] if r.get("text")]
+        report["uncounted"] = uncounted_changes(client, swaps)
         report.update(
             {
                 "skill": m.skill,
@@ -1687,14 +1926,7 @@ def find_gear_upgrade(
                 **detail,
             }
         )
-    finally:
-        if restore and original_xml:
-            try:
-                client.load_build(xml=original_xml, name=original_name or "Restored build")
-                report["restored"] = True
-            except Exception as e:  # noqa: BLE001 - report, do not mask the result
-                report["restored"] = False
-                report["restore_error"] = str(e)
+    report.update(open_build.result)
     report["loads"] = m.loads
     report["seconds"] = round(time.monotonic() - started, 1)
     return report
@@ -1715,6 +1947,26 @@ def _verdict(r: Dict[str, Any]) -> str:
 
 def _item_block(title: str, text: str) -> List[str]:
     return ["", title, "```", text, "```"]
+
+
+def _format_uncounted(changes: List[Tuple[str, List[str], List[str]]]) -> List[str]:
+    """Item lines missing from the numbers above; the same loss for every item is said once."""
+    if not changes:
+        return []
+    out = [
+        "",
+        "**Not in the DPS and EHP above**, because PoB cannot calculate these lines. Check them "
+        "before you swap:",
+    ]
+    shared = changes[0][1] if all(lost == changes[0][1] for _, lost, _ in changes) else None
+    if shared:
+        out.append(f"- You would lose: {'; '.join(shared)}")
+    for label, lost, gained in changes:
+        if lost and not shared:
+            out.append(f"- {label}, you would lose: {'; '.join(lost)}")
+        if gained:
+            out.append(f"- {label}, you would gain: {'; '.join(gained)}")
+    return out
 
 
 def _format_jewels(report: Dict[str, Any]) -> List[str]:
@@ -1753,6 +2005,24 @@ def _format_jewels(report: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _format_held(report: Dict[str, Any]) -> List[str]:
+    """Stronger affixes or runes that a rule keeps out, and what breaks."""
+    held = report.get("held_back") or []
+    if not held:
+        return []
+    out = [
+        "",
+        "**Held back by a rule**: more DPS than the item above, if you solve the problem "
+        "elsewhere (another item, gem or flask):",
+    ]
+    for h in held:
+        out.append(
+            f"- {' / '.join(h['lines'])}: {h['dps']:,} DPS ({_pct(h['dps_change_pct'])}), "
+            f"but {h['reason']}"
+        )
+    return out
+
+
 def _format_runes(report: Dict[str, Any]) -> List[str]:
     out = [
         f"Rune categories: {', '.join(report.get('rune_categories') or [])}; "
@@ -1785,7 +2055,7 @@ def _format_runes(report: Dict[str, Any]) -> List[str]:
             out += _item_block("Item text with the new runes (Items > Create custom):", r["text"])
     if not changed:
         out += ["", "No rune beats the ones socketed now."]
-    return out
+    return out + _format_held(report)
 
 
 def _format_sweep(report: Dict[str, Any]) -> List[str]:
@@ -1891,6 +2161,7 @@ def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
             out.append(
                 f"- {s['type']}: {' / '.join(s['added'])} -> {s['dps']:,} DPS, {s['ehp']:,} EHP"
             )
+    out += _format_held(report)
     single = report.get("single_affix_top") or []
     if single:
         out += ["", "Best single affixes on a blank item:"]
@@ -1914,11 +2185,14 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         skill,
         f"Current build: {base.get('dps', 0):,} DPS, {base.get('ehp', 0):,} EHP.",
         f"Tried {report.get('tried', 0)}, {report.get('valid', 0)} pass the rules "
-        "(EHP >= 90% of the build as it was before the search, no new attribute shortfall, "
+        "(EHP >= 90% of the build as it was before the search, no new attribute "
+        "or Spirit shortfall, "
         f"skill costs still sustained). {report.get('loads', 0)} PoB loads in "
         f"{report.get('seconds', 0)} s.",
         "",
     ]
+    if report.get("minion_note"):
+        out += [report["minion_note"], ""]
     if report.get("per_hit_in_pob"):
         out += [PER_HIT_NOTE, ""]
     if report.get("slot_note"):
@@ -1950,6 +2224,7 @@ def format_gear_report(report: Dict[str, Any]) -> str:
             )
         else:
             out += ["", "No candidate passes the rules for this slot."]
+    out += _format_uncounted(report.get("uncounted") or [])
     if report.get("restored") is False:
         out += ["", f"Warning: the original build was not reloaded: {report.get('restore_error')}"]
     return "\n".join(out)

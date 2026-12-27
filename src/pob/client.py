@@ -387,6 +387,15 @@ class PoBClient:
         """
         return self._send_command("get_items")
 
+    def check_item(self, raw: str) -> Dict[str, Any]:
+        """
+        Modifier lines of an item text that PoB cannot calculate (addon 1.6.0+).
+
+        Returns:
+            Dict with uncounted: list of modifier lines
+        """
+        return self._send_command("check_item", {"raw": raw})
+
     # =========================================================================
     # Config Commands
     # =========================================================================
