@@ -79,6 +79,7 @@ try:
     from .optimizer.passive_optimizer import PassiveOptimizer
     from .optimizer.skill_optimizer import SkillOptimizer
     from .optimizer.support_validation import (
+        NO_GEM_NOTE,
         describe_type_expression,
         load_rule_data,
         support_damage_multiplier,
@@ -155,6 +156,7 @@ except ImportError:
     from src.optimizer.passive_optimizer import PassiveOptimizer
     from src.optimizer.skill_optimizer import SkillOptimizer
     from src.optimizer.support_validation import (
+        NO_GEM_NOTE,
         describe_type_expression,
         load_rule_data,
         support_damage_multiplier,
@@ -6267,6 +6269,8 @@ Consider:
             # Format response
             response = f"# {support_data.get('name', support_name)}\n\n"
             response += match_note
+            if load_rule_data().has_no_gem(support_data):
+                response += f"**Not in the game**: {NO_GEM_NOTE}.\n\n"
 
             # Basic info
             if support_data.get("tags"):
@@ -6973,9 +6977,12 @@ Consider:
             support_gems = fresh_provider.get_all_support_gems()
 
             # Extract and filter supports
+            support_rules = load_rule_data()
             all_supports = []
             for support_id, support_data in support_gems.items():
                 if not isinstance(support_data, dict) or "display_name" not in support_data:
+                    continue
+                if support_rules.has_no_gem(support_data):
                     continue
 
                 spirit_cost = support_data.get("spirit_cost", 0) or 0
