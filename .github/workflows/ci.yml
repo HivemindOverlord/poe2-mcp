@@ -88,6 +88,10 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
       - name: Call the data tools
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/package_smoke_test.py'
+      - name: Start the Claude Desktop extension
+        run: |
+          python scripts/build_mcpb_bundle.py
+          "$RUNNER_TEMP/venv/bin/python" scripts/extension_smoke_test.py poe2-mcp-*.mcpb
 
   # ---- Blocking: black formatting + isort import order -------------------
   # The codebase is black-clean (#197) and isort-clean, so both are gates.
