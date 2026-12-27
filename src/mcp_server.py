@@ -347,7 +347,6 @@ class PoE2BuildOptimizerMCP:
         self.pob_exporter: Optional[PoBExporter] = None
         # Live PoB bridge client (lazy — only built when a pob_* tool is called)
         self.pob_client = None
-        self.data_health = DataHealth()
 
         # Passive Tree Resolver (for poe.ninja node ID resolution)
         self.passive_tree_resolver: Optional[PassiveTreeResolver] = None
@@ -362,6 +361,7 @@ class PoE2BuildOptimizerMCP:
         # Redacted ring buffer of recent handler errors, packaged on demand by
         # the `report_error` tool. Stores arg keys only — never arg values.
         self._error_recorder = ErrorRecorder()
+        self.data_health = DataHealth()
         self._name_matcher = self._create_name_matcher()
         self._tool_options: Dict[str, Dict[str, Any]] = {}
 
