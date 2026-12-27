@@ -24,7 +24,7 @@ from mcp.server.models import InitializationOptions
 
 # Import with fallback for both direct and module execution
 try:
-    from . import mcp_content
+    from . import mcp_content, tool_labels
     from .ai.query_handler import QueryHandler
     from .ai.recommendation_engine import RecommendationEngine
     from .analyzer.character_comparator import CharacterComparator
@@ -100,7 +100,7 @@ try:
     )
 except ImportError:
     # Fallback for direct execution
-    from src import mcp_content
+    from src import mcp_content, tool_labels
     from src.ai.query_handler import QueryHandler
     from src.ai.recommendation_engine import RecommendationEngine
     from src.analyzer.character_comparator import CharacterComparator
@@ -2286,6 +2286,7 @@ class PoE2BuildOptimizerMCP:
                 ),
             ]
             add_minimums(tools)
+            tool_labels.add_labels(tools)
             self._tool_options = {t.name: t.inputSchema.get("properties", {}) for t in tools}
             return tools
 
