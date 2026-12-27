@@ -51,7 +51,8 @@ async def mcp():
     """Initialized MCP server — full async init done once per module."""
     instance = PoE2BuildOptimizerMCP()
     await instance.initialize()
-    return instance
+    yield instance
+    await instance.cleanup()  # an open database keeps the process alive with older aiosqlite
 
 
 class _MissingProvider:

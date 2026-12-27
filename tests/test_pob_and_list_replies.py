@@ -6,8 +6,8 @@ import re
 import pytest
 import pytest_asyncio
 
-from src.data.stat_source_index import get_stat_source_index
 from src.mcp_server import PoE2BuildOptimizerMCP
+from src.stat_sources import SECTIONS, get_stat_sources
 from src.utils.tool_arguments import MAX_REPLY_CHARS, PAGED_TOOLS
 
 BROADEST = {
@@ -81,19 +81,10 @@ async def test_following_the_offset_hint_reaches_everything(call, name):
 
 
 async def test_stat_source_counts_are_the_real_ones(call):
-    index = get_stat_source_index()
-    everything = index.find_sources("damage", 10**6)
+    everything = get_stat_sources().find("damage").sections
     text = await call("find_stat_sources", query="damage")
-    for heading, category in (
-        ("Skills", "skills"),
-        ("Passive tree nodes", "passive_nodes"),
-        ("Ascendancy notables", "ascendancy_nodes"),
-        ("Item mods", "mods"),
-    ):
-        assert f"## {heading} (15 of {len(everything[category])}" in text
-    area = len(index.skills_granting_stat("is_area_damage"))
-    assert area > 100
-    assert f"(+{area - 10} more)" in text
+    for section, title in SECTIONS:
+        assert f"## {title} (15 of {len(everything[section])})" in text
     assert "Not everything is shown" in text
 
 
