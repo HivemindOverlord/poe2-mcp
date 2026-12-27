@@ -10,7 +10,7 @@ This document describes the architecture of the Path of Exile 2 Build Optimizer 
 
 **MCP = Data Access Layer, Claude = Intelligence Layer**
 
-The server provides 32 focused tools that give AI assistants access to data they cannot obtain natively. The AI handles all analysis, optimization, and calculation using formulas provided by the `get_formula` tool.
+The server provides focused tools that give AI assistants access to data they cannot obtain natively. The AI handles all analysis, optimization, and calculation using formulas provided by the `get_formula` tool.
 
 ## System Components
 
@@ -19,25 +19,12 @@ The server provides 32 focused tools that give AI assistants access to data they
 **Purpose**: Main server implementing the Model Context Protocol
 
 **Key Features**:
-- 32 MCP tools for build analysis, validation, and data access
+- MCP tools for build analysis, validation, and data access
 - Character data fetching from multiple sources
 - Build comparison and recommendations
 - Path of Building import/export
 
-**Tool Categories (32 total)**:
-
-| Category | Tools | Purpose |
-|----------|-------|---------|
-| Character Analysis | 4 | Fetch and analyze character data |
-| Validation | 2 | Validate gem combos and build constraints |
-| Gem Inspection | 4 | Query spell and support gem data |
-| Passive Tree | 4 | Query passive nodes, keystones, notables |
-| Base Items | 2 | Query base item types |
-| Item Mods | 6 | Query and validate item modifiers |
-| Path of Building | 3 | Import/export PoB codes |
-| Trade | 3 | Search items and trade site |
-| Knowledge | 2 | Game mechanics and formulas |
-| Utility | 2 | Health check and cache management |
+The README lists the tools by category. `_register_tools()` in `src/mcp_server.py` is the source of truth.
 
 ### 2. API Integration Layer (`src/api/`)
 
@@ -71,7 +58,7 @@ The server provides 32 focused tools that give AI assistants access to data they
 ### 3. Data Layer (`src/data/`)
 
 **mod_data_provider.py** - Item Modifier Access
-- 14,269 modifiers (prefixes, suffixes, implicits)
+- Item modifiers (prefixes, suffixes, implicits)
 - Tier lookup and validation
 - Stat text search
 

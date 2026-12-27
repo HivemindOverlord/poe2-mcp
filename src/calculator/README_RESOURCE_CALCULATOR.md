@@ -4,7 +4,7 @@
 
 The `resource_calculator.py` module provides comprehensive resource calculations for Path of Exile 2, including the **new Spirit system** introduced in PoE2.
 
-**Location**: `C:\Users\tanki\ClaudesPathOfExile2EnhancementService\src\calculator\resource_calculator.py`
+**Location**: `src/calculator/resource_calculator.py`
 
 ## What's NEW in Path of Exile 2
 

@@ -48,7 +48,7 @@ try:
         poe_ninja_removed_markdown,
     )
     from .api.rate_limiter import RateLimiter
-    from .api.trade_api import TradeAPI
+    from .api.trade_api import CURRENCIES, TradeAPI, TradeError
     from .calculator.build_scorer import BuildScorer
     from .calculator.damage_calculator import DamageCalculator
     from .calculator.ehp_calculator import EHPCalculator
@@ -143,7 +143,7 @@ except ImportError:
         poe_ninja_removed_markdown,
     )
     from src.api.rate_limiter import RateLimiter
-    from src.api.trade_api import TradeAPI
+    from src.api.trade_api import CURRENCIES, TradeAPI, TradeError
     from src.calculator.build_scorer import BuildScorer
     from src.calculator.damage_calculator import DamageCalculator
     from src.calculator.ehp_calculator import EHPCalculator
@@ -279,7 +279,6 @@ try:
     from .affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from .affix_limits import check_affix_counts as _check_affix_counts
     from .affix_limits import get_affix_limits as _get_affix_limits
-    from .data.shared_json import load_shared_json
     from .gem_renames import older_names, skill_pairs, support_pairs
     from .item_mod_rules import DOMAIN_NAMES
     from .item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
@@ -298,7 +297,6 @@ except ImportError:
     from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from src.affix_limits import check_affix_counts as _check_affix_counts
     from src.affix_limits import get_affix_limits as _get_affix_limits
-    from src.data.shared_json import load_shared_json
     from src.gem_renames import older_names, skill_pairs, support_pairs
     from src.item_mod_rules import DOMAIN_NAMES
     from src.item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
@@ -463,9 +461,7 @@ class PoE2BuildOptimizerMCP:
 
             # Initialize trade API
             if settings.ENABLE_TRADE_INTEGRATION:
-                self.trade_api = TradeAPI(
-                    cache_manager=self.cache_manager, rate_limiter=self.rate_limiter
-                )
+                self.trade_api = TradeAPI()
                 logger.info("Trade API initialized")
 
             # Initialize calculators and optimizers
@@ -704,8 +700,8 @@ class PoE2BuildOptimizerMCP:
         gems = DATA_DIR / "game" / "skill_gems" / "skill_gems.json"
         supports = DATA_DIR / "game" / "support_gems" / "support_gems.json"
         return older_names(
-            support_pairs(load_shared_json(supports)["support_gems"])
-            + skill_pairs(load_shared_json(gems)["skill_gems"])
+            support_pairs(json.loads(supports.read_text(encoding="utf-8"))["support_gems"])
+            + skill_pairs(json.loads(gems.read_text(encoding="utf-8"))["skill_gems"])
         )
 
     async def _dispatch_tool(self, name: str, arguments: dict) -> List[types.TextContent]:
@@ -946,25 +942,51 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="search_trade_items",
-                    description="Search the official PoE2 trade site for items. Requires POESESSID (use setup_trade_auth first).",
+                    description=(
+                        "Find items for sale on the official PoE2 trade site, cheapest first, with "
+                        "price, mods and a link to buy. No login needed. Give slots and mods to "
+                        "find gear, or item_name to see what a unique costs."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
+                            "slots": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "maxItems": 4,
+                                "description": "Slots or item classes to search, e.g. ['helmet', 'ring', 'crossbow', 'charm']. One search each.",
+                            },
+                            "mods": {
+                                "type": "object",
+                                "additionalProperties": {"type": "number"},
+                                "description": "Mods the item must have, with their lowest value, e.g. {'maximum life': 80, 'fire resistance': 30, 'level of all spell skills': 2}. An item must have all of them, so 2 to 4 work best.",
+                            },
+                            "item_name": {
+                                "type": "string",
+                                "description": "Exact name of a unique, e.g. 'Headhunter'",
+                            },
+                            "max_price": {
+                                "type": "number",
+                                "description": "Highest price, in `currency`",
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": list(CURRENCIES),
+                                "default": CURRENCIES[0],
+                                "description": "Currency of max_price. 'exalted_equivalent' counts every currency by its worth; the others find only items priced in that currency.",
+                            },
                             "league": {
                                 "type": "string",
-                                "description": "League name",
-                                "default": "Standard",
+                                "description": "League name. Default: the current league.",
                             },
-                            "character_needs": {
-                                "type": "object",
-                                "description": "What the character needs (resistances, life, ES, item_slots)",
-                            },
-                            "max_price_chaos": {
+                            "limit": {
                                 "type": "integer",
-                                "description": "Maximum price in chaos orbs",
+                                "default": 5,
+                                "minimum": 1,
+                                "maximum": 10,
+                                "description": "Items to show per slot",
                             },
                         },
-                        "required": ["league", "character_needs"],
                     },
                 ),
                 # Gem Inspection
@@ -1433,7 +1455,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="setup_trade_auth",
-                    description="Set up trade API authentication by extracting POESESSID via browser login.",
+                    description="Optional: save a trade site login (POESESSID) by logging in through a browser. search_trade_items works without it; with it the site allows more filters per search.",
                     inputSchema={
                         "type": "object",
                         "properties": {"headless": {"type": "boolean", "default": False}},
@@ -3568,76 +3590,61 @@ class PoE2BuildOptimizerMCP:
             return [types.TextContent(type="text", text=f"Comparison failed: {str(e)}")]
 
     async def _handle_search_trade_items(self, args: dict) -> List[types.TextContent]:
-        """Handle trade item search"""
-        league = args.get("league", "Standard")
-        character_needs = args.get("character_needs", {})
-        max_price_chaos = args.get("max_price_chaos")
+        """Items for sale per slot, or the listings of one unique."""
 
-        if not self.trade_api:
-            return [
-                types.TextContent(
-                    type="text",
-                    text="Trade integration is not enabled. Please set ENABLE_TRADE_INTEGRATION=true in your config.",
-                )
-            ]
+        def reply(text: str) -> List[types.TextContent]:
+            return [types.TextContent(type="text", text=text)]
 
-        if not settings.POESESSID:
-            return [
-                types.TextContent(
-                    type="text",
-                    text="Trade search requires POESESSID cookie. Please set it up:\n\n"
-                    "**AUTOMATED SETUP (Recommended - 2 minutes):**\n\n"
-                    "Use the `setup_trade_auth` tool to automatically configure authentication.\n"
-                    "Just run it and log in when the browser opens - the tool will handle the rest!\n\n"
-                    'Example: "Set up trade authentication" or "Use the setup_trade_auth tool"\n\n'
-                    "**Requirements:**\n"
-                    "- Playwright must be installed: `pip install playwright`\n"
-                    "- Chromium must be downloaded: `playwright install chromium`\n\n"
-                    "**Manual Setup (Fallback):**\n"
-                    "1. Visit https://www.pathofexile.com/trade in your browser\n"
-                    "2. Log in to your account\n"
-                    "3. Open DevTools (F12) → Application → Cookies\n"
-                    "4. Find 'POESESSID' cookie and copy its value\n"
-                    "5. Add to .env: POESESSID=your_cookie_value\n"
-                    "6. Restart MCP server",
-                )
-            ]
+        if not settings.ENABLE_TRADE_INTEGRATION:
+            return reply(
+                "Error: trade search is turned off. Set ENABLE_TRADE_INTEGRATION=true to use it."
+            )
+        if self.trade_api is None:
+            self.trade_api = TradeAPI()
+
+        slots = args.get("slots") or []
+        slots = [slots] if isinstance(slots, str) else list(slots)
+        mods = args.get("mods") or {}
+        item_name = (args.get("item_name") or "").strip() or None
+        currency = args.get("currency") or CURRENCIES[0]
+        if not (slots or mods or item_name):
+            return reply("Error: give slots, mods or item_name to search for.")
+        if not isinstance(mods, dict) or not all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) for v in mods.values()
+        ):
+            return reply("Error: mods needs a lowest value for each mod: {'maximum life': 80}.")
+        if currency not in CURRENCIES:
+            return reply(f"Error: unknown currency. Use one of: {', '.join(CURRENCIES)}.")
+        if len(slots) > 4 or not all(isinstance(slot, str) and slot.strip() for slot in slots):
+            return reply("Error: slots needs 1 to 4 names, e.g. ['helmet', 'ring'].")
+        max_price = args.get("max_price")
+        if max_price is not None and max_price <= 0:
+            return reply("Error: max_price must be above 0.")
+        limit = max(1, min(int(args.get("limit") or 5), 10))
 
         try:
-            logger.info(f"Searching trade market for upgrades in {league}...")
+            league = await self.trade_api.find_league(args.get("league"))
+        except TradeError as error:
+            return reply(f"Error: {error}")
 
-            # Perform search
-            results = await self.trade_api.search_for_upgrades(
-                league=league, character_needs=character_needs, max_price_chaos=max_price_chaos
-            )
-
-            if not results:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"No items found matching your criteria in {league}. Try:\n"
-                        "- Increasing your budget\n"
-                        "- Broadening search criteria\n"
-                        "- Checking if the league name is correct",
-                    )
-                ]
-
-            # Format response
-            response = self._format_trade_search_results(results, character_needs, max_price_chaos)
-
-            return [types.TextContent(type="text", text=response)]
-
-        except Exception as e:
-            logger.error(f"Trade search failed: {e}", exc_info=True)
-            return [
-                types.TextContent(
-                    type="text",
-                    text=f"Trade search failed: {str(e)}\n\n"
-                    "If you see authentication errors, your POESESSID cookie may have expired.\n\n"
-                    "**To refresh:** Use the `setup_trade_auth` tool to get a new cookie.\n"
-                    "Or manually update POESESSID in your .env file and restart the server.",
+        lines = [f"# For sale in {league}", "_Instant buyout, cheapest first._"]
+        for slot in slots or [None]:
+            lines.append(f"\n## {(slot or item_name or 'Any item').strip().title()}")
+            try:
+                found = await self.trade_api.search(
+                    league,
+                    slot=slot,
+                    mods=mods,
+                    item_name=item_name,
+                    max_price=max_price,
+                    currency=currency,
+                    limit=limit,
                 )
-            ]
+            except TradeError as error:
+                lines.append(f"Error: {error}")
+                continue
+            lines.append(self._format_trade_listings(found))
+        return reply("\n".join(lines))
 
     async def _handle_detect_weaknesses(self, args: dict) -> List[types.TextContent]:
         """Handle character weakness detection"""
@@ -10943,101 +10950,23 @@ Could not extract account and character from URL.
 
         return response
 
-    def _format_trade_search_results(
-        self, results: Dict[str, List[Dict]], character_needs: Dict, max_price: Optional[int]
-    ) -> str:
-        """Format trade search results"""
-        response = "# Trade Market Search Results\n\n"
-
-        # Add search criteria
-        response += "## Search Criteria\n"
-        missing_res = character_needs.get("missing_resistances", {})
-        if missing_res:
-            res_str = ", ".join([f"{k.title()}: +{v}%" for k, v in missing_res.items()])
-            response += f"- **Missing Resistances**: {res_str}\n"
-
-        if character_needs.get("needs_life"):
-            response += "- **Needs**: More Life\n"
-        if character_needs.get("needs_es"):
-            response += "- **Needs**: More Energy Shield\n"
-
-        if max_price:
-            response += f"- **Max Budget**: {max_price} chaos orbs\n"
-
-        response += "\n"
-
-        # Format each item type
-        total_items = sum(len(items) for items in results.values())
-        response += f"**Found {total_items} items across {len(results)} categories**\n\n"
-
-        # Charms
-        if "charms" in results and results["charms"]:
-            response += "## Resistance Charms\n\n"
-            for i, item in enumerate(results["charms"][:8], 1):
-                response += self._format_trade_item(i, item)
-
-        # Amulets
-        if "amulets" in results and results["amulets"]:
-            response += "\n## Amulets (with Spell Levels)\n\n"
-            for i, item in enumerate(results["amulets"][:5], 1):
-                response += self._format_trade_item(i, item)
-
-        # Helmets
-        if "helmets" in results and results["helmets"]:
-            response += "\n## Helmets (Life/ES + Resistances)\n\n"
-            for i, item in enumerate(results["helmets"][:5], 1):
-                response += self._format_trade_item(i, item)
-
-        response += "\n---\n"
-        response += "\n**How to Purchase:**\n"
-        response += "1. Whisper the seller in-game (copy their account name)\n"
-        response += "2. Verify the item stats match what you need\n"
-        response += "3. Complete the trade\n"
-        response += "4. Re-check your resistances are capped after equipping\n"
-
-        return response
-
-    def _format_trade_item(self, index: int, item: Dict) -> str:
-        """Format a single trade item"""
-        name = item.get("name") or item.get("type", "Unknown")
-        item_type = item.get("type", "")
-        ilvl = item.get("item_level", 0)
-        corrupted = " [CORRUPTED]" if item.get("corrupted") else ""
-
-        # Price
-        price = item.get("price", {})
-        price_amount = price.get("amount", "?")
-        price_currency = price.get("currency", "chaos")
-
-        # Seller
-        seller = item.get("seller", {})
-        seller_name = seller.get("account", "Unknown")
-        online = "ONLINE" if seller.get("online") else "Offline"
-        online_emoji = "🟢" if seller.get("online") else "🔴"
-
-        result = f"**[{index}] {name}**{corrupted}\n"
-        result += f"- Type: {item_type} (iLvl {ilvl})\n"
-        result += f"- Price: **{price_amount} {price_currency}**\n"
-        result += f"- Seller: {seller_name} [{online_emoji} {online}]\n"
-
-        # Mods
-        explicit_mods = item.get("explicit_mods", [])
-        implicit_mods = item.get("implicit_mods", [])
-
-        if implicit_mods:
-            result += "- Implicit:\n"
-            for mod in implicit_mods[:2]:
-                result += f"  - {mod}\n"
-
-        if explicit_mods:
-            result += "- Explicit:\n"
-            for mod in explicit_mods[:4]:
-                result += f"  - {mod}\n"
-            if len(explicit_mods) > 4:
-                result += f"  - ... and {len(explicit_mods) - 4} more\n"
-
-        result += "\n"
-        return result
+    @staticmethod
+    def _format_trade_listings(found: Dict[str, Any]) -> str:
+        """Listings of one search as text."""
+        if not found["items"]:
+            return "Nothing for sale matches. Lower a value, remove a mod or raise the price."
+        # The site stops counting at 10,000.
+        total = "10,000 or more" if found["total"] >= 10000 else f"{found['total']:,}"
+        lines = [f"{total} matching. [Open on the trade site]({found['url']})"]
+        for item in found["items"]:
+            name = " ".join(filter(None, (item["name"], item["type"])))
+            state = ", corrupted" if item["corrupted"] else ""
+            price = item["price"] or "no price"
+            lines.append(f"\n**{price}**: {name} (item level {item['item_level']}{state})")
+            if item["properties"]:
+                lines.append(f"  {', '.join(item['properties'])}")
+            lines += [f"  - {mod}" for mod in item["mods"]]
+        return "\n".join(lines)
 
     async def run(self):
         """Run the MCP server"""

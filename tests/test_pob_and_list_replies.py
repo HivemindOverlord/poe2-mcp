@@ -40,10 +40,12 @@ async def test_paged_tools_lists_every_tool_with_a_limit():
     listed = await server.server.request_handlers[types.ListToolsRequest](
         types.ListToolsRequest(method="tools/list")
     )
+    # search_trade_items shows 40 items at most, and a retry would search the site again.
+    not_paged = {"report_error", "search_trade_items"}
     with_limit = {
         t.name: t.inputSchema["properties"]["limit"].get("default")
         for t in listed.root.tools
-        if "limit" in t.inputSchema.get("properties", {}) and t.name != "report_error"
+        if "limit" in t.inputSchema.get("properties", {}) and t.name not in not_paged
     }
     assert set(with_limit) == set(PAGED_TOOLS)
     for name, default in with_limit.items():
