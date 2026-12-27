@@ -34,7 +34,7 @@ def test_maximum_life_starts_with_the_plain_life_mod():
 def test_players_words_find_the_games_words():
     for question in ("cold penetration", "cold pen", "where can I get cold penetration?"):
         assert "Damage Penetrates" in first(question, "items").lines[0]
-        assert "The Pandemonius (Lapis Amulet)" in labels(question, "uniques")
+        assert "Agnar (Vampiric Longsword)" in labels(question, "uniques")
 
 
 def test_increased_is_no_reason_to_hide_flat_resistance():
