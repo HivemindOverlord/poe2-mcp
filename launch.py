@@ -75,11 +75,14 @@ if PRIVATE_PACKAGES.is_dir():
 # visible to subprocess-based helpers otherwise.
 try:
     from dotenv import load_dotenv
-    load_dotenv(Path(__file__).parent / ".env")
+    from src.settings_file import env_encoding
+    load_dotenv(ROOT_DIR / ".env", encoding=env_encoding(ROOT_DIR / ".env"))
 except ImportError:
     # python-dotenv is a regular dependency; if it's missing the deps
     # check below will report it. Don't crash here.
     pass
+except (OSError, ValueError) as e:  # locked, or not text at all
+    print(f"Could not read .env ({e}); using defaults")
 
 # ANSI color codes for pretty output
 class Colors:
@@ -206,16 +209,16 @@ def setup_directories():
     A single dir failing (e.g. read-only mount) is non-fatal: warn and keep
     going so the server still starts rather than crashing the whole launch.
     """
+    from src.writable_paths import writable_dir
+
     for dir_name in ['data', 'cache', 'logs']:
-        dir_path = ROOT_DIR / dir_name
-        if dir_path.exists():
-            print_info(f"{dir_name}/ directory exists")
-            continue
-        try:
-            dir_path.mkdir(parents=True, exist_ok=True)
-            print_success(f"Created {dir_name}/ directory")
-        except OSError as e:
-            print_warning(f"Could not create {dir_path} ({e}); continuing")
+        folder = writable_dir(dir_name)
+        if folder == ROOT_DIR / dir_name:
+            print_success(f"{dir_name}/ directory ready")
+        elif folder:
+            print_warning(f"Cannot write to {ROOT_DIR / dir_name}; using {folder}")
+        else:
+            print_warning(f"No writable folder for {dir_name}/ found; continuing without")
 
 
 def check_env_file():
