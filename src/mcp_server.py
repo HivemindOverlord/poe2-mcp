@@ -589,18 +589,18 @@ class PoE2BuildOptimizerMCP:
         """Dispatch; tools that use the open PoB build run one after the other."""
         if not needs_turn(name):
             return await self._dispatch_tool(name, arguments)
-        busy_with, start = self.pob_turns.busy_with(), time.monotonic()
-        started = start
+        start = started = time.monotonic()
+        waited_for = ""
 
         async def call() -> List[types.TextContent]:
-            nonlocal started
-            started = time.monotonic()
+            nonlocal started, waited_for
+            started, waited_for = time.monotonic(), self.pob_turns.waited_for
             return await self._dispatch_tool(name, arguments)
 
         result = await self.pob_turns.run(name, call)
         waited = started - start
-        if busy_with and waited >= 1:
-            note = f"> Waited {waited:.0f} s: Path of Building was busy with `{busy_with}`."
+        if waited_for and waited >= 1:
+            note = f"> Waited {waited:.0f} s: Path of Building was busy with {waited_for}."
             result = [types.TextContent(type="text", text=f"{note}\n\n{result[0].text}")]
         return result
 
@@ -2940,8 +2940,8 @@ class PoE2BuildOptimizerMCP:
         if not copies:
             return []
         return [
-            "  A search was cut off before it put this build back (unless another copy of "
-            f"this server is searching now): {copies[0]}. Load that file with pob_load_build."
+            f"  A search was cut off before it put this build back: {copies[0]}. "
+            "Load that file with pob_load_build."
         ]
 
     @staticmethod
