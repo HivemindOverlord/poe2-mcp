@@ -480,7 +480,8 @@ def test_run_given_xml_still_restores_open_build():
 
 def test_max_variants_caps_and_reports_skipped():
     report = _run(FakePoB(), max_variants=3)
-    assert len(report["variants"]) == 3 and report["skipped_variants"] > 0
+    parts = [r for r in report["variants"] if r["kind"] != "setting"]
+    assert len(parts) == 3 and report["skipped_variants"] > 0
 
 
 def test_format_report_labels_everything():

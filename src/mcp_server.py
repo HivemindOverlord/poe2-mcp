@@ -1241,7 +1241,8 @@ class PoE2BuildOptimizerMCP:
                         "passives, and favourable config), reloads, and reports the CombinedDPS, "
                         "TotalDPS, ailment/DoT DPS, AverageHit and EHP loss of each. Uses the build "
                         "open in PoB, or a given PoB code/XML/file. Shows neutral-config DPS next to "
-                        "the imported number. Takes about 0.5 s per part (15-30 s per build) and "
+                        "the imported number, and what each PoB setting (banner planted, charges, enemy "
+                        "chilled...) is worth. Takes about 0.5 s per part (15-30 s per build) and "
                         "reloads the original build at the end."
                     ),
                     inputSchema={
@@ -3321,9 +3322,9 @@ class PoE2BuildOptimizerMCP:
                 from src.pob.attribution import describe_dps
             meaning = describe_dps(calcs, calcs.get("ShowAverage"))
             try:
-                from .pob import assumed_ailments, live_build
+                from .pob import assumed_ailments, attribution, live_build
             except ImportError:
-                from src.pob import assumed_ailments, live_build
+                from src.pob import assumed_ailments, attribution, live_build
             extra = await asyncio.to_thread(client.get_output, list(live_build.EXTRA_STATS))
             calcs = live_build.tidy_stats(calcs, extra or {})
             header = "PoB calculation output"
@@ -3341,6 +3342,7 @@ class PoE2BuildOptimizerMCP:
             for note in (
                 trigger_note(calcs.get("MainSkill")),
                 assumed_ailments.note((build or {}).get("xml") or ""),
+                attribution.upkeep_note((build or {}).get("xml") or ""),
             ):
                 header += f"\nNote: {note}" if note else ""
             return [
