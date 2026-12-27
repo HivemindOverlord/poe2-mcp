@@ -92,6 +92,12 @@ try:
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
+    from .pob.known_builds import (
+        BUILD_ID_OPTION,
+        BUILD_ID_TOOLS,
+        KnownBuilds,
+        id_note,
+    )
     from .pob.untrusted_text import (
         AUTHOR_TEXT_NOTICE,
         one_line,
@@ -176,6 +182,12 @@ except ImportError:
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
+    from src.pob.known_builds import (
+        BUILD_ID_OPTION,
+        BUILD_ID_TOOLS,
+        KnownBuilds,
+        id_note,
+    )
     from src.pob.untrusted_text import (
         AUTHOR_TEXT_NOTICE,
         one_line,
@@ -363,6 +375,7 @@ class PoE2BuildOptimizerMCP:
         # Live PoB bridge client (lazy — only built when a pob_* tool is called)
         self.pob_client = None
         self.pob_turns = PoBTurns()
+        self.known_builds = KnownBuilds(PoBImporter().import_xml_sync)
 
         # Passive Tree Resolver (for poe.ninja node ID resolution)
         self.passive_tree_resolver: Optional[PassiveTreeResolver] = None
@@ -563,7 +576,14 @@ class PoE2BuildOptimizerMCP:
         if options is not None:
             typed = rename_options(name, typed, options)
         arguments = self._name_matcher.correct(name, typed)
-        result = await self._dispatch_in_turn(name, arguments)
+        try:
+            filled = self.known_builds.fill(name, arguments)
+        except ValueError as e:
+            return [types.TextContent(type="text", text=f"Error: {e}")]
+        result = await self._dispatch_in_turn(name, filled)
+        incomplete = self.known_builds.missing_parts(name, arguments)
+        if incomplete and result:
+            result = [types.TextContent(type="text", text=f"{incomplete}\n\n{result[0].text}")]
         # Shorten the page rather than the text: the tool then states the right
         # total and the offset of the next page itself.
         limit = arguments.get("limit") or PAGED_TOOLS.get(name, 0)
@@ -1006,7 +1026,7 @@ class PoE2BuildOptimizerMCP:
                 # Path of Building Integration
                 types.Tool(
                     name="import_pob",
-                    description="Import a Path of Building build. Accepts a local file path (most reliable — a saved .xml build or a .txt containing the share code, auto-detected), raw uncompressed PoB XML, or an inline base64 share code. Provide exactly one of the three inputs. Returns parsed build data: class/ascendancy, tree (with jewel sockets and weapon-set nodes), items with their slots (swap weapons and jewel sockets included), skill groups with PoB's main skill marked, keystones (tree and item-granted), config, and PoB's own saved stats (stats.player: CombinedDPS, TotalEHP, max hits, resistances, Spirit...) as last calculated by PoB at export. Warns when the config leaves quest rewards off. The output can be passed to export_pob, validate_build_constraints and reconcile_defensive_stats.",
+                    description="Import a Path of Building build. Accepts a local file path (most reliable — a saved .xml build or a .txt containing the share code, auto-detected), raw uncompressed PoB XML, or an inline base64 share code. Provide exactly one of the three inputs. Returns parsed build data: class/ascendancy, tree (with jewel sockets and weapon-set nodes), items with their slots (swap weapons and jewel sockets included), skill groups with PoB's main skill marked, keystones (tree and item-granted), config, and PoB's own saved stats (stats.player: CombinedDPS, TotalEHP, max hits, resistances, Spirit...) as last calculated by PoB at export. Warns when the config leaves quest rewards off. The reply has a build_id: pass that to export_pob, validate_build_constraints, reconcile_defensive_stats, analyze_passive_tree, pob_load_build and pob_attribute_damage instead of repeating the build.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -1034,10 +1054,10 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "character_data": {
                                 "type": "object",
-                                "description": "import_pob output, or character data with class/ascendancy/level/passives/equipment/skills",
+                                "description": 'With build_id: only the top-level parts to change, e.g. {"level": 95}; each replaces that whole part. Without it: the whole import_pob output, or character data with class/ascendancy/level/passives/equipment/skills',
                             }
                         },
-                        "required": ["character_data"],
+                        "required": [],
                     },
                 ),
                 types.Tool(
@@ -1779,7 +1799,7 @@ class PoE2BuildOptimizerMCP:
                                 ),
                             },
                         },
-                        "required": ["character_data"],
+                        "required": [],
                     },
                 ),
                 types.Tool(
@@ -1868,7 +1888,7 @@ class PoE2BuildOptimizerMCP:
                                 ),
                             },
                         },
-                        "required": ["node_ids"],
+                        "required": [],
                     },
                 ),
                 # URL Import Tool
@@ -2324,6 +2344,9 @@ class PoE2BuildOptimizerMCP:
                     },
                 ),
             ]
+            for tool in tools:
+                if tool.name in BUILD_ID_TOOLS:
+                    tool.inputSchema["properties"]["build_id"] = dict(BUILD_ID_OPTION)
             add_minimums(tools)
             self._tool_options = {t.name: t.inputSchema.get("properties", {}) for t in tools}
             return tools
@@ -2758,7 +2781,9 @@ class PoE2BuildOptimizerMCP:
                 build_data = await self.pob_importer.import_build(pob_code)
                 source = "share code"
 
-            header = f"Successfully imported build from {source}"
+            build_id = await asyncio.to_thread(self._remember_import, args, build_data)
+            build_data = {"build_id": build_id, **build_data}
+            header = f"Successfully imported build from {source}\n\n{id_note(build_id)}"
             warnings = build_data.get("warnings") or []
             if warnings:
                 header += "\n\nWarnings:\n" + "\n".join(f"- {w}" for w in warnings)
@@ -2772,9 +2797,29 @@ class PoE2BuildOptimizerMCP:
         except Exception as e:
             return [types.TextContent(type="text", text=f"PoB import failed: {str(e)}")]
 
+    def _remember_import(self, args: dict, build_data: Dict[str, Any]) -> str:
+        """Keep an imported build under an id, as the text it came from."""
+        text = args.get("pob_xml") or args.get("pob_code")
+        if args.get("pob_file_path"):
+            text = Path(args["pob_file_path"]).expanduser().read_text(encoding="utf-8-sig")
+        return self._remember_text(text, build_data)
+
+    def _remember_text(self, text: str, build_data: Optional[Dict[str, Any]] = None) -> str:
+        """Keep a share code or build XML under an id."""
+        if not text.lstrip("\ufeff \r\n\t").startswith("<"):
+            text = PoBImporter()._decode_pob_code(text)
+        return self.known_builds.remember(text, build_data)
+
     async def _handle_export_pob(self, args: dict) -> List[types.TextContent]:
         """Handle PoB export"""
-        character_data = args["character_data"]
+        character_data = args.get("character_data")
+        if not character_data:
+            return [
+                types.TextContent(
+                    type="text",
+                    text="Error: pass `build_id` (from import_pob) or `character_data`.",
+                )
+            ]
 
         if not self.pob_exporter:
             return [types.TextContent(type="text", text="Path of Building export is not enabled.")]
@@ -2784,7 +2829,10 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"Path of Building Code:\n{pob_code}\n\nCopy this code and import it in Path of Building.",
+                    text=(
+                        f"Path of Building Code:\n{pob_code}\n\nCopy this code and import it in "
+                        f"Path of Building.\n\n{id_note(self._remember_text(pob_code))}"
+                    ),
                 )
             ]
 
@@ -3034,18 +3082,23 @@ class PoE2BuildOptimizerMCP:
             fmt = args.get("format", "code")
             client = await asyncio.to_thread(self._get_pob_client)
             result = await asyncio.to_thread(client.get_build, fmt)
+            whole = result.get("code") or result.get("xml")
+            note = f"\n\n{id_note(self._remember_text(whole))}" if whole else ""
             if fmt == "code":
                 return [
                     types.TextContent(
                         type="text",
-                        text=f"PoB share code for '{result.get('name', 'build')}':\n\n{result.get('code', '')}",
+                        text=(
+                            f"PoB share code for '{result.get('name', 'build')}':\n\n"
+                            f"{result.get('code', '')}{note}"
+                        ),
                     )
                 ]
             return [
                 types.TextContent(
                     type="text",
                     text=(
-                        f"PoB build XML for '{one_line(result.get('name', 'build'))}':\n\n"
+                        f"PoB build XML for '{one_line(result.get('name', 'build'))}':{note}\n\n"
                         f"{AUTHOR_TEXT_NOTICE}\n\n{strip_invisible(result.get('xml', ''))[0]}"
                     ),
                 )
@@ -7709,7 +7762,12 @@ Consider:
             character_data = args.get("character_data", {})
 
             if not character_data:
-                return [types.TextContent(type="text", text="Error: character_data is required")]
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Error: pass `build_id` (from import_pob) or `character_data`",
+                    )
+                ]
 
             quests_completed = args.get("quests_completed")
             if quests_completed is None:
@@ -8087,7 +8145,7 @@ Consider:
                     types.TextContent(
                         type="text",
                         text=(
-                            "Error: pob_build (import_pob output) is required — or a "
+                            "Error: pass `build_id` (from import_pob), `pob_build` (its whole output), or a "
                             "legacy poe.ninja char_model dict."
                         ),
                     )
@@ -8194,7 +8252,7 @@ Consider:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: node_ids is required (list of allocated passive node IDs)",
+                        text="Error: pass `build_id` (from import_pob) or `node_ids` (allocated passive node IDs)",
                     )
                 ]
 
