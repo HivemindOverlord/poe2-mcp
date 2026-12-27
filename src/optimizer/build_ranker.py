@@ -383,7 +383,7 @@ def rank_builds(
         "skills_considered": len(specs),
         "skipped": skipped,
         "seconds": round(time.time() - t0, 1),
-        "assumptions": ASSUMPTIONS,
+        "assumptions": assumptions(gem_level),
     }
 
 
@@ -392,6 +392,14 @@ def _supports_by_name(names: Sequence[str]) -> List[SupportInfo]:
 
     want = set(names)
     return [s for s in load_supports() if s.name in want]
+
+
+def assumptions(gem_level: int) -> List[str]:
+    """ASSUMPTIONS with the gem level the caller chose."""
+    if gem_level == DEFAULT_GEM_LEVEL:
+        return list(ASSUMPTIONS)
+    first = f"Gem level {gem_level} as asked, plus the weapon's levels; 8 ascendancy points."
+    return [first, *ASSUMPTIONS[1:]]
 
 
 ASSUMPTIONS: List[str] = [

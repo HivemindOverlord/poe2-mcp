@@ -4752,10 +4752,10 @@ Consider:
         """Best five supports for one skill, from the 1.0 support gem data."""
         try:
             from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
-            from .optimizer.build_ranker import ASSUMPTIONS, optimize_skill
+            from .optimizer.build_ranker import assumptions, optimize_skill
         except ImportError:
             from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
-            from src.optimizer.build_ranker import ASSUMPTIONS, optimize_skill
+            from src.optimizer.build_ranker import assumptions, optimize_skill
 
         name = args.get("skill_name") or args.get("spell_name")
         if not name:
@@ -4780,7 +4780,7 @@ Consider:
                 types.TextContent(type="text", text=f"No modelled weapon or hit found for {name}.")
             ]
         payload = result.to_dict()
-        payload["assumptions"] = ASSUMPTIONS[:5]
+        payload["assumptions"] = assumptions(gem_level)[:5]
         return [types.TextContent(type="text", text=json.dumps(payload, indent=2))]
 
     async def _handle_rank_damage_builds(self, args: dict) -> List[types.TextContent]:
@@ -5588,7 +5588,7 @@ Consider:
                     lines.append("**Multipliers applied:**")
                     lines.append(f"- Increased: ×{mults.get('increased', 1.0)}")
                     lines.append(f"- More (multiplicative): ×{mults.get('more', 1.0)}")
-                    lines.append(f"- Crit: ×{mults.get('crit', 1.0)}")
+                    lines.append(f"- Damage of a critical hit: ×{mults.get('crit', 1.0)}")
                 lines.append("")
 
             notes = []
@@ -8338,7 +8338,9 @@ Consider:
             text = f"**Distance:** {best.distance} nodes from your current build\n\n**Path:**\n"
             for i, node in enumerate(best.nodes):
                 step = f"{i}." if i else "- from"
-                text += f"{step} {node.name} ({node.node_type}{'' if i else ', already yours'})\n"
+                is_start = node.node_id in resolver.CLASS_STARTS  # named SIX, WITCH, MARAUDER...
+                label = "the class starting point" if is_start else node.name
+                text += f"{step} {label} ({node.node_type}{'' if i else ', already yours'})\n"
         text += f"\n**{target.name} Stats:**\n"
         return text + "".join(f"- {stat}\n" for stat in target.stats)
 

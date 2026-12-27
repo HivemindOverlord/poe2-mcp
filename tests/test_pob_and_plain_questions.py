@@ -11,6 +11,7 @@ import pytest
 from src.calculator.v2_spell_db import trigger_note
 from src.gem_wording import skill_lines, support_lines
 from src.mcp_server import PoE2BuildOptimizerMCP
+from src.optimizer.build_ranker import assumptions
 from src.optimizer.gear_upgrade import reject_reason
 
 
@@ -177,3 +178,8 @@ def test_every_missing_attribute_is_named():
     base = {"CombinedDPS": 100, "TotalEHP": 100, "Str": 50, "Dex": 50, "Int": 50}
     needs = {"ReqStr": 60, "ReqDex": 50, "ReqInt": 70}
     assert reject_reason({**base, **needs}, base) == "Str, Int requirements unmet"
+
+
+def test_ranking_states_the_gem_level_it_used():
+    assert "Gem level 20" in assumptions(20)[0]
+    assert "gem level 18" in assumptions(18)[0]
