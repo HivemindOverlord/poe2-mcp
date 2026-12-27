@@ -119,7 +119,7 @@ def test_tracked_dataset_shape(constants):
     meta = constants.metadata
     assert meta["source"] == "gameconstants.datc64"
     assert meta["row_size"] == 16
-    assert meta["row_count"] == len(constants.ids()) == 257
+    assert meta["row_count"] == len(constants.ids()) == 261
 
 
 @pytest.mark.parametrize(

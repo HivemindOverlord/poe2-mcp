@@ -157,7 +157,7 @@ As of `data-v0.5.0-r5`, every non-empty stat entry in `data/game/mods/mods.json`
 1. **Steam patches the install.** Verify by checking the mtime on `Bundles2/_.index.bin`.
 2. **Re-run stage 1** (`scripts/extract_poe2_data.py`) — populates / refreshes `data/extracted/data/`.
 3. **Re-run each per-dataset stage 2 extractor** — overwrites `data/game/<dataset>/{<dataset>.json, metadata.json}`.
-4. **Update `data/game/version.json`** — bump `data_revision`, set new `released_as` (e.g. `data-v0.5.0-r6`), update `patch_version` / `patch_name` / `patch_released` if it's a new patch, refresh per-dataset `record_count` / notes.
+4. **Update `data/game/version.json`** — bump `data_revision`, set new `released_as` (e.g. `data-v0.5.0-r6`), update `patch_version` / `patch_name` / `patch_released` if it's a new patch, refresh per-dataset `record_count` / notes. Set `steam_build_id` to the `buildid` in `steamapps/appmanifest_2694490.acf`: a small patch keeps poe.ninja's tree tag, and this number is what tells users that their game is newer than the data. Point `POB_REPO`, `POB2_CLONE_DIR` and `extract_skill_gems_rich.py --pob-clone` at a PoB commit exported from the *same* patch, or the oracle tests report real balance changes as mismatches.
 5. **Diff review.** Sanity-check record-count deltas vs the patch notes (a patch that added 200 mods should bump `mods.record_count` by roughly that much; a 100-mod drop is a red flag).
 6. **Update `data/game/README.md`** — the "Current status" table should match `version.json`.
 7. **Tests:** `pytest tests/test_game_data.py` — catches obvious shape/manifest drift (e.g., `stats.json` count not matching `version.json`).

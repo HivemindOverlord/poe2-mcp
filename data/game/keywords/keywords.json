@@ -3,10 +3,10 @@
   "source": "keywordpopups.datc64",
   "patch_version": "1.0",
   "extractor": "scripts/extract_keyword_popups_v1.py",
-  "generated_at": "2026-12-15T21:25:59Z",
-  "row_count": 1171,
-  "keyword_count": 910,
-  "skipped_empty_or_test": 261
+  "generated_at": "2026-12-26T20:36:41Z",
+  "row_count": 1179,
+  "keyword_count": 914,
+  "skipped_empty_or_test": 265
  },
  "keywords": [
   {
@@ -1012,7 +1012,7 @@
   {
    "id": "Trap",
    "term": "Traps",
-   "definition": "Traps are Two-Handed ranged weapons that require Dexterity and Intelligence to equip.\n\nTraps cannot be used to Attack directly. Instead, they can be thrown to a target location, where they will arm after a short delay. Once it is armed, nearby enemies will Trigger the Trap. Trap Skills tend to be area of effect explosions, and have cooldowns that can store multiple uses.\n\nBy default:\n• Traps arm 0.4 seconds after landing, affected by modifiers to Detonation Time\n• Armed Traps Trigger if there is an enemy within 1.6 metres of them\n• Your Trap Limit is 5\n\nTraps will not Trigger while you are in Stealth, but throwing a Trap does not break Stealth. Entering Stealth causes Traps to regain a cooldown use.\n\nIf multiple Traps would Trigger at the same time (such as when you break Stealth), they Trigger in the order in which they were placed with a short delay between each.",
+   "definition": "Traps are Two-Handed ranged weapons that require Dexterity and Intelligence to equip.\n\nTraps cannot be used to Attack directly. Instead, they can be thrown to a target location, where they will arm after a short delay. Once it is armed, nearby enemies will Trigger the Trap. Trap Skills tend to be area of effect explosions, and have cooldowns that can store multiple uses.\n\nBy default:\n• Traps arm 0.4 seconds after landing, affected by modifiers to Detonation Time\n• Armed Traps Trigger if there is an enemy within 1.6 metres of them\n• Your Trap Limit is 7\n\nTraps will not Trigger while you are in Stealth, but throwing a Trap does not break Stealth. Entering Stealth causes Traps to regain a cooldown use.\n\nIf multiple Traps would Trigger at the same time (such as when you break Stealth), they Trigger in the order in which they were placed with a short delay between each.",
    "links": [
     "Two-Handed",
     "Dexterity",
@@ -2869,7 +2869,7 @@
   {
    "id": "ReapersTouch",
    "term": "Reaper's Touch",
-   "definition": "You can have up to 100 Reaper's Touch.\n\nYou lose 1 Reaper's Touch if able when Hitting a Normal or Magic target to give that Hit Culling Strike and infinite Culling Strike threshold.\n\nAll Reaper's Touch is lost if you go 10 seconds without gaining any.",
+   "definition": "You can have up to 100 Reaper's Touch.\n\nYou lose 1 Reaper's Touch if able when Hitting a Normal or Magic target to give that Hit Culling Strike and infinite Culling Strike threshold.\n\nAll Reaper's Touch is lost if you go 15 seconds without gaining any.",
    "links": [
     "Hit",
     "MonsterRarity",
@@ -3945,7 +3945,7 @@
   {
    "id": "ElectrifiedImpale",
    "term": "Electrified Impale",
-   "definition": "Electrified Impales behave identically to Impale, except that when Extracted they add unscalable Lightning damage instead of Physical damage, and cause an explosion that deals unscalable Lightning damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres. This explosion can Electrocute.",
+   "definition": "Electrified Impales behave identically to Impale, except that when Extracted they add unscalable Lightning damage instead of Physical damage, cause an explosion that deals unscalable Lightning damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres, and fire a Lightning beam at an enemy within 8 metres dealing the same damage. The damage of the explosion and beam can Electrocute.",
    "links": [
     "Impale",
     "Lightning",
@@ -6242,10 +6242,12 @@
   {
    "id": "ReadyStance",
    "term": "Ready Stance",
-   "definition": "Some Sword Skills can be held down to enter a Channelled Ready Stance after the Skill ends. Many Sword Skills have more powerful effects if used while in Ready Stance. The Skill that places you in Ready Stance may also be able to place you in Blood Stance or Sand Stance, which grant even more powerful effects to specific Skills. These stances otherwise function identically to, and count as, Ready Stance.\n\nUsing a Skill normally breaks you out of Ready Stance, but Warcries and Marks maintain Ready Stance when used.\n\nReady Stance can be Channelled indefinitely, but you move more slowly while doing so.",
+   "definition": "Some Sword Skills can be held down to enter a Channelled Ready Stance after the Skill ends. Many Sword Skills have more powerful effects if used while in Ready Stance. Skills may also be able to place you in Blood or Sand Stance, from which specific Skills gain additional benefits. These stances otherwise function identically to, and count as, Ready Stance. \n\nA Skill which could benefit from Blood or Sand Stance will only benefit from a single stance unless Dual Wielding. If multiple stances could be chosen when not Dual Wielding, Weapon Set 1 will prioritise Blood, and Weapon Set 2 will prioritise Sand.\n\nUsing a Skill normally breaks you out of Ready Stance, but Warcries and Marks maintain Ready Stance when used.\n\nReady Stance can be Channelled indefinitely, but you move more slowly while doing so.",
    "links": [
     "Sword",
     "Channelling",
+    "DualWield",
+    "WeaponSets",
     "Warcry",
     "Mark"
    ]
@@ -7479,7 +7481,7 @@
   {
    "id": "BuriedBlade",
    "term": "Buried Blade",
-   "definition": "Buried Blade is a Triggered skill which is Triggered certain skills and effects, such as Earthrend.\n\nIt makes a blade emerge from the ground, damaging nearby enemies and persisting for a duration. These Blades can be charged by Chaining Lightning beams, causing them to fire their own Chain Lightning at nearby targets.",
+   "definition": "Buried Blade is a Triggered skill which is Triggered by certain skills and effects, such as Earthrend.\n\nIt makes a blade emerge from the ground, damaging nearby enemies and persisting for a duration. These Blades can be charged by Chaining Lightning beams, causing them to fire their own Chain Lightning at nearby targets.",
    "links": [
     "Trigger",
     "Chain",
@@ -8018,7 +8020,7 @@
   {
    "id": "Killstreak",
    "term": "Killstreak",
-   "definition": "Killstreak causes you to become stronger the more monsters you kill within an area, unlocking bonuses at the milestones below.\n\nMilestone rewards are permanent within each area. If you go 8 seconds without killing an enemy, your Killstreak resets to the highest milestone you've achieved.\n\nMilestones:\n• 25: 15% More Evasion and Energy Shield\n• 60: Gain 20 Reapers Touch (once per area)\n• 100: Gain 5 life on Opening Blow\n• 150: Enemies in your Presence are Haunted\n• 250: 8% increased Skill Speed\n• 400: Intimidate enemies in your Presence on kill\n• 600: Gain 5% increased Critical Hit chance per second up to 40%, resetting when you Critically Hit\n• 800: 50% increased Opening Blow Threshold\n• 1000: Culling Strike against Unique Enemies, with 100% increased Culling Strike Threshold",
+   "definition": "Killstreak causes you to become stronger the more monsters you kill within an area, unlocking bonuses at the milestones below.\n\nMilestone rewards are permanent within each area. If you go 8 seconds without killing an enemy, your Killstreak resets to the highest milestone you've achieved.\n\nMilestones:\n• 25: 15% More Evasion and Energy Shield\n• 60: Gain 20 Reapers Touch (once per area)\n• 100: Gain 5 life on Opening Blow\n• 150: 30% increased Damage\n• 200: Enemies in your Presence are\nHaunted for 4 seconds\n• 250: 8% increased Skill Speed\n• 350: Intimidate enemies in your Presence on kill\n• 450: 10% increased Movement Speed\n• 600: Gain 5% increased Critical Hit chance per second up to 40%, resetting when you Critically Hit\n• 800: 50% increased Opening Blow Threshold\n• 1000: Culling Strike against Unique Enemies, with 100% increased Culling Strike Threshold",
    "links": [
     "Evasion",
     "EnergyShield",
@@ -8126,7 +8128,7 @@
   {
    "id": "FesteringWounds",
    "term": "Festering Wounds",
-   "definition": "Poison has 2% more Effect on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 4 seconds by default.",
+   "definition": "Poison has 2% more Effect on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 8 seconds by default.",
    "links": [
     "Poison",
     "BuffEffect"
@@ -8281,6 +8283,40 @@
    "term": "Cold Damage",
    "definition": "Deals 100% more Damage to Troops Vulnerable to Cold.\nDeals 50% less Damage to Troops Resistant to Cold",
    "links": []
+  },
+  {
+   "id": "ConquerorsSupplyChest",
+   "term": "Supply Chest",
+   "definition": "Supply Chests grant you Supplies.",
+   "links": [
+    "ConquerorsSupplies"
+   ]
+  },
+  {
+   "id": "ConquerorsSupplies",
+   "term": "Supplies",
+   "definition": "Supplies are used to run Missions and upgrade The Last Bastion.",
+   "links": []
+  },
+  {
+   "id": "EviscerateAdditionalStrikes",
+   "term": "Eviscerate Additional Strikes",
+   "definition": "Killing Blows with Eviscerate grant additional Strikes for that use of the Skill based on their Rarity.\n\nNormal monsters grant 1 additional Strike.\nMagic monsters grant 2 additional Strikes.\nRare and Unique monsters grant 3 additional Strikes.",
+   "links": [
+    "KillingBlow",
+    "Strike",
+    "Rarity"
+   ]
+  },
+  {
+   "id": "HulkingForm",
+   "term": "Hulking Form",
+   "definition": "Hulking Form Grants:\n• 7% increased Maximum Life\n• Gain 10% of Damage as Extra Physical Damage\n• 10% increased Area of Effect for Attacks\n\nMaximum 1 Hulking Form",
+   "links": [
+    "Gain",
+    "Physical",
+    "Attack"
+   ]
   }
  ]
 }

@@ -4,7 +4,7 @@
   "patch_version": "1.0",
   "patch_name": "1.0 Full Release",
   "patch_released": "2026-12-11",
-  "extracted_at": "2026-12-16T07:44:43Z",
+  "extracted_at": "2026-12-26T20:36:45Z",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_files": [
     "Data/balance/passiveskills.datc64",
@@ -18,20 +18,20 @@
     "Data/statdescriptions/passive_skill_stat_descriptions.csd (+ includes)",
     "metadata/passiveskillgraph.psg"
   ],
-  "source_row_count": 10948,
+  "source_row_count": 10953,
   "source_row_size": 500,
   "extractor": "scripts/extract_passive_tree_v2.py",
-  "record_count": 10948,
-  "graph_node_count": 5613,
-  "keystones": 165,
-  "notables": 2491,
+  "record_count": 10953,
+  "graph_node_count": 5631,
+  "keystones": 170,
+  "notables": 2488,
   "graph_keystones": 38,
-  "graph_notables": 1407,
+  "graph_notables": 1409,
   "ascendancy_classes_iterated": 37,
-  "ascendancy_nodes": 519,
+  "ascendancy_nodes": 520,
   "mastery_effects": 326,
-  "sha256": "14bcfb5ade5bcaeb752140f5d098a1cf714dfb3f6f1ff6ee65e208140cf20500",
-  "bytes": 8655813,
+  "sha256": "417bb865e2d19413258020c5fe730dd01e3f062b99f1a7b15a9e4a0fabe7f638",
+  "bytes": 8663683,
   "schema_notes": [
     "Top-level keys: metadata, ascendancy_classes, nodes (dict keyed by string Id), mastery_effects.",
     "node_id is PassiveSkillNodeId (@48) - the poe.ninja / PSG / PoB node id. The pre-1.0 'graph_id' field was the Stats list COUNT misread as an id and has been removed.",
@@ -47,7 +47,7 @@
     "1.0 layout: passiveskills row 487->500 bytes (ReminderTexts list removed at @119; 7 trailing columns added). See src/parsers/specifications/passiveskills_spec.py."
   ],
   "known_caveats": [
-    "62 stat ids have no description in the passive csd chain (mostly *_no_display / internal stack caps); they remain in stat_values only.",
+    "64 stat ids have no description in the passive csd chain (mostly *_no_display / internal stack caps); they remain in stat_values only.",
     "x/y in data/psg_passive_nodes.json use PSG group coordinates + client orbit radii (psg+pob precedent). Ascendancy groups keep raw PSG coordinates, not PoB's re-arranged display layout."
   ],
   "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data."

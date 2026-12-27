@@ -4,12 +4,12 @@
   "patch_version": "1.0",
   "patch_name": "1.0 Full Release",
   "patch_released": "2026-12-11",
-  "extracted_at": "2026-12-12T16:54:54Z",
+  "extracted_at": "2026-12-26T20:36:50Z",
   "extracted_by": "HivemindMinion (Claude Code) — port of scripts/extract_skill_gems_v2.py",
   "source_repo": "PathOfBuilding-Community/PathOfBuilding-PoE2",
   "source_ref": "HEAD",
-  "source_commit": "76a451c47424c483ed5efb1e90d8ce1db524119a",
-  "source_commit_date": "2026-12-12T11:00:28+02:00",
+  "source_commit": "60e8e7c4b761f12421c6b883e17cf6fa7a94ab65",
+  "source_commit_date": "2026-12-24T07:40:43-06:00",
   "source_files": [
     "src/Data/Gems.lua",
     "src/Data/Skills/act_dex.lua",
@@ -23,22 +23,22 @@
     "src/Data/Skills/spectre.lua"
   ],
   "extractor": "scripts/extract_skill_gems_v2.py",
-  "record_count": 1244,
-  "matched_effect_count": 1244,
+  "record_count": 1246,
+  "matched_effect_count": 1246,
   "unmatched_count": 0,
   "per_skills_file_counts": {
     "src/Data/Skills/act_dex.lua": 69,
-    "src/Data/Skills/act_int.lua": 219,
+    "src/Data/Skills/act_int.lua": 220,
     "src/Data/Skills/act_str.lua": 185,
-    "src/Data/Skills/sup_dex.lua": 207,
-    "src/Data/Skills/sup_int.lua": 256,
+    "src/Data/Skills/sup_dex.lua": 208,
+    "src/Data/Skills/sup_int.lua": 255,
     "src/Data/Skills/sup_str.lua": 257,
-    "src/Data/Skills/minion.lua": 57,
-    "src/Data/Skills/other.lua": 334,
+    "src/Data/Skills/minion.lua": 58,
+    "src/Data/Skills/other.lua": 335,
     "src/Data/Skills/spectre.lua": 258
   },
-  "bytes": 7865689,
-  "sha256": "ec32fdcf695eb92b43cfa1aa2c4a99970184b12725a3a9a95be897c66fb51403",
+  "bytes": 7911360,
+  "sha256": "82b531c40f5fc5651731e1d48e268ed21fc93ee4aabc7d1b8f1034cdca5f6dce",
   "schema_notes": [
     "schema_version=1. One record per gem (joined view): Gems.lua metadata + matched Skills/*.lua granted_effect.",
     "granted_effect MAY be null when grantedEffectId is missing or doesn't appear in any Skills file (e.g. UI-only gems, legacy entries).",
@@ -50,7 +50,7 @@
   "data_policy": "Extracted from the upstream PathOfBuilding-PoE2 community repo (open-source). No third-party wiki / scraped data.",
   "datc64_overlay": {
     "extractor": "scripts/extract_gems_datc64_v3.py",
-    "applied_at": "2026-12-16T03:30:20Z",
+    "applied_at": "2026-12-26T20:37:02Z",
     "fields": [
       "granted_effect.levels[*].level_requirement",
       "granted_effect.levels[*].cost / costs",
@@ -64,7 +64,7 @@
     ],
     "detail_reconciliation": {
       "base_multiplier": {
-        "match": 12764
+        "match": 12804
       },
       "attack_speed": {
         "match": 4777
@@ -78,26 +78,26 @@
         "mismatch": 2
       },
       "set_base_multiplier": {
-        "match": 6184
+        "match": 6228
       }
     },
     "damage_reconciliation": {
       "damage": {
-        "match": 9960,
+        "match": 10120,
         "pob_multiplier_form": 277,
         "mismatch": 2
       },
       "crit": {
-        "match": 4281
+        "match": 4321
       }
     },
-    "records_overlaid": 1244,
-    "levels_changed_vs_pob": 0,
+    "records_overlaid": 1246,
+    "levels_changed_vs_pob": 14121,
     "oracle_reconciliation": {
       "cost": {
         "gem_pct": 100.0,
         "level_pct": 100.0,
-        "gems": 338
+        "gems": 340
       },
       "spirit": {
         "gem_pct": 100.0,
@@ -107,12 +107,12 @@
       "level_req": {
         "gem_pct": 100.0,
         "level_pct": 100.0,
-        "gems": 1244
+        "gems": 1246
       },
       "attributes": {
         "gem_pct": 100.0,
         "level_pct": null,
-        "gems": 1244
+        "gems": 1246
       }
     },
     "note": "Record shape/names/tags/stat sets come from the PoB2 oracle commit; the listed per-level values are replaced by .datc64 values (game files are authoritative). Records carry datc64_values=true when overlaid."

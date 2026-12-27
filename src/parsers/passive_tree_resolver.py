@@ -22,6 +22,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Set, Tuple
 
+try:
+    from ..data.installed_game import note_if_game_is_newer
+except ImportError:
+    from src.data.installed_game import note_if_game_is_newer
+
 logger = logging.getLogger(__name__)
 
 
@@ -848,8 +853,17 @@ class PassiveTreeResolver:
                 "That is legal if a jewel or passive lets you allocate them unconnected; "
                 "otherwise the node list is incomplete or the tree is invalid."
             )
-        elif unresolved:
-            connectivity_note = f"Note: {len(unresolved)} nodes are ascendancy or special nodes not in the main tree database."
+        if unresolved:
+            # Also behind most "not linked" notes: the link ran through them.
+            shown = ", ".join(str(n) for n in unresolved[:10])
+            unknown_note = (
+                f"{len(unresolved)} allocated node(s) are not in this server's tree data "
+                f"(ids {shown}), so their stats and the paths through them are missing here."
+            )
+            newer = note_if_game_is_newer()
+            if newer:
+                unknown_note += f" {newer}."
+            connectivity_note = " ".join(filter(None, (connectivity_note, unknown_note)))
 
         return BuildAnalysis(
             total_nodes=len(node_ids),
