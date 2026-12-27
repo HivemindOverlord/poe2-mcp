@@ -43,8 +43,15 @@ def write_copy(xml: str, name: Optional[str], folder: Path, keep: int = KEEP_COP
     """Write a build to ``folder``, which keeps its newest ``keep`` files."""
     folder.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^\w-]+", "_", name or "build").strip("_")[:40] or "build"
-    path = folder / f"{datetime.now():%Y%m%d-%H%M%S-%f}_{safe}.xml"
-    path.write_text(xml, encoding="utf-8")
+    while True:
+        path = folder / f"{datetime.now():%Y%m%d-%H%M%S-%f}_{safe}.xml"
+        try:  # "x" never overwrites a file
+            with open(path, "x", encoding="utf-8") as file:
+                file.write(xml)
+            break
+        except FileExistsError:
+            # Before Python 3.13 the Windows clock moves in steps of up to 16 ms.
+            time.sleep(0.001)
     for old in sorted(folder.glob("*.xml"))[:-keep]:
         old.unlink(missing_ok=True)
     return path

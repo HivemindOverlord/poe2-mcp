@@ -70,6 +70,7 @@ try:
     )
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from .library_versions import REQUIREMENTS, outdated
     from .name_matching import NameMatcher, name_key
     from .optimizer.gear_optimizer import GearOptimizer
     from .optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
@@ -153,6 +154,7 @@ except ImportError:
     )
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from src.library_versions import REQUIREMENTS, outdated
     from src.name_matching import NameMatcher, name_key
     from src.optimizer.gear_optimizer import GearOptimizer
     from src.optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
@@ -4119,6 +4121,13 @@ Consider:
                 else:
                     response += f"✗ {name}: NOT initialized\n"
                     issues.append(f"{name} not initialized")
+
+            for library in outdated():
+                response += (
+                    f"⚠ Library too old: {library}. Update it with: "
+                    f'"{sys.executable}" -m pip install -r "{REQUIREMENTS}"\n'
+                )
+                warnings.append(f"Library too old: {library}")
 
             # Check 2: the game data every lookup tool reads
             response += "\n## Game Data\n\n"

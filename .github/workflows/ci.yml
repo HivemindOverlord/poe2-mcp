@@ -39,6 +39,34 @@ jobs:
           or changelog or fresh_provider or mod_spawn or round_trip or bad_tool_input or concurrent_tool
           or tools_agree or skill_damage or spell_db"
 
+  # ---- Both ends of what pyproject.toml promises ---------------------------
+  # The oldest Python with the oldest libraries it accepts, and the newest
+  # Python. Everything else here runs in between.
+  versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            resolution: lowest-direct
+          - python: "3.14"
+            resolution: highest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: |
+          python -m pip install uv
+          python -m uv pip install --system --resolution ${{ matrix.resolution }} -r requirements.txt
+          python -m uv pip install --system pytest pytest-asyncio
+      - name: Test the server and its tools
+        run: >
+          python -m pytest tests/ -q -p no:cacheprovider
+          -k "test_pob_and or bad_tool_input or concurrent_tool or tools_agree or schema or round_trip"
+
   # ---- Blocking: addon Lua syntax ----------------------------------------
   # The MCP bridge is Lua; a syntax error breaks the addon *silently* (it just
   # fails to load in PoB). luac -p is syntax-only, so PoB-provided globals don't
