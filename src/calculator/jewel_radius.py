@@ -4,11 +4,12 @@ Jewel Radius Calculator for Path of Exile 2
 This module calculates which passive nodes fall within a jewel socket's radius.
 Used for planning jewel placement and analyzing threshold jewel effects.
 
-Jewel Radius Reference (from passivejewelradii.datc64):
-- Small: 800 units
-- Medium: 1000 units
-- Large: 1075 units
-- Very Large: 1500 units
+Radius of a jewel (passivejewelradii.datc64) times PassiveTreeJewelDistanceMultiplier
+(gameconstants.datc64), which gives the distance on the tree:
+- Small: 1000 -> 840
+- Medium: 1150 -> 966
+- Large: 1300 -> 1092
+- Very Large: 1500 -> 1260
 
 Author: Claude (HivemindMinion)
 Date: 2025-01-16
@@ -27,12 +28,12 @@ logger = logging.getLogger(__name__)
 
 
 class JewelRadiusSize(Enum):
-    """Jewel radius sizes and their unit values."""
+    """Jewel radius sizes as distances on the tree."""
 
-    SMALL = 800
-    MEDIUM = 1000
-    LARGE = 1075
-    VERY_LARGE = 1500
+    SMALL = 840
+    MEDIUM = 966
+    LARGE = 1092
+    VERY_LARGE = 1260
 
     @classmethod
     def from_name(cls, name: str) -> "JewelRadiusSize":
@@ -208,8 +209,21 @@ def get_jewel_sockets(tree_data: Dict[str, Any]) -> List[JewelSocket]:
     return sockets
 
 
+def is_passive(node: Dict[str, Any]) -> bool:
+    """Whether a jewel can change this node.
+
+    Masteries, jewel sockets and class starts grant nothing themselves.
+    """
+    return bool(node.get("stats")) and not (
+        node.get("is_mastery") or node.get("is_jewel_socket") or node.get("class_start")
+    )
+
+
 def get_nodes_in_radius(
-    tree_data: Dict[str, Any], socket_id: int, radius: float = 1500.0, exclude_socket: bool = True
+    tree_data: Dict[str, Any],
+    socket_id: int,
+    radius: float = JewelRadiusSize.VERY_LARGE.value,
+    exclude_socket: bool = True,
 ) -> List[AffectedNode]:
     """
     Get all passive nodes within a specified radius of a jewel socket.
@@ -217,7 +231,7 @@ def get_nodes_in_radius(
     Args:
         tree_data: Dictionary of node_id -> node data
         socket_id: The psg_id of the jewel socket
-        radius: Radius in tree units (default: 1500 for Very Large)
+        radius: Radius in tree units (default: Very Large)
         exclude_socket: Whether to exclude the socket itself from results
 
     Returns:
@@ -248,7 +262,7 @@ def get_nodes_in_radius(
             continue
 
         # Skip ascendancy nodes (they're in separate tree space)
-        if node.get("is_ascendancy", False):
+        if node.get("is_ascendancy", False) or not is_passive(node):
             continue
 
         # Calculate distance
@@ -273,14 +287,16 @@ def get_nodes_in_radius(
 
 
 def analyze_socket_radius(
-    socket_id: int, radius: float = 1500.0, tree_data: Optional[Dict[str, Any]] = None
+    socket_id: int,
+    radius: float = JewelRadiusSize.VERY_LARGE.value,
+    tree_data: Optional[Dict[str, Any]] = None,
 ) -> RadiusAnalysis:
     """
     Analyze all nodes within a jewel socket's radius.
 
     Args:
         socket_id: The psg_id of the jewel socket
-        radius: Radius in tree units (default: 1500 for Very Large)
+        radius: Radius in tree units (default: Very Large)
         tree_data: Optional pre-loaded tree data. Loads from file if not provided.
 
     Returns:
@@ -317,13 +333,13 @@ def analyze_socket_radius(
 
 
 def analyze_all_sockets(
-    radius: float = 1500.0, tree_data: Optional[Dict[str, Any]] = None
+    radius: float = JewelRadiusSize.VERY_LARGE.value, tree_data: Optional[Dict[str, Any]] = None
 ) -> List[RadiusAnalysis]:
     """
     Analyze all jewel sockets in the passive tree.
 
     Args:
-        radius: Radius in tree units (default: 1500 for Very Large)
+        radius: Radius in tree units (default: Very Large)
         tree_data: Optional pre-loaded tree data
 
     Returns:
@@ -343,7 +359,9 @@ def analyze_all_sockets(
 
 
 def find_best_socket_for_notables(
-    target_notables: List[str], radius: float = 1500.0, tree_data: Optional[Dict[str, Any]] = None
+    target_notables: List[str],
+    radius: float = JewelRadiusSize.VERY_LARGE.value,
+    tree_data: Optional[Dict[str, Any]] = None,
 ) -> Optional[Tuple[JewelSocket, List[str]]]:
     """
     Find the jewel socket that covers the most target notables.

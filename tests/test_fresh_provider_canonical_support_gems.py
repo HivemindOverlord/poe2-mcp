@@ -57,11 +57,11 @@ def test_canonical_path_exists():
 
 def test_load_count_matches_canonical(provider):
     """Loaded gem count must equal canonical file's record count, not the
-    smaller complete_models count. 706 is the PoE2 1.0 number (real
+    smaller complete_models count. 708 is the PoE2 1.0.1 number (real
     support gems from skillgems.datc64, [DNT]/[UNUSED] excluded); 0.5 had
     680 (every IsSupport granted effect); the pre-0.5 file had 551."""
-    assert len(provider._support_gems) == 706, (
-        f"Expected 706 support gems from canonical file, got "
+    assert len(provider._support_gems) == 708, (
+        f"Expected 708 support gems from canonical file, got "
         f"{len(provider._support_gems)} — fresh_provider may still be reading "
         "the stale complete_models source."
     )
@@ -175,7 +175,7 @@ def test_pip_install_without_complete_models_has_support_gems(monkeypatch, tmp_p
     """The pip package ships data/game/ but not complete_models/, the cache or
     the raw tables. Support gems were empty there."""
     p = _reload(monkeypatch, tmp_path, "COMPLETE_MODELS_PATH", "CACHE_PATH", "EXTRACTED_DATA_PATH")
-    assert len(p.get_all_support_gems()) == 706
+    assert len(p.get_all_support_gems()) == 708
     heft = p.get_support_gem_by_name("Heft")
     assert "support_heft_maximum_physical_damage_+%_final" in str(heft)
 

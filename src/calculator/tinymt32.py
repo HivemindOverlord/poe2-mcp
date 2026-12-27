@@ -413,14 +413,6 @@ def create_timeless_rng(node_id: int, jewel_seed: int) -> TinyMT32:
     return TinyMT32.from_poe_seed(node_id, jewel_seed)
 
 
-# Test vectors for validation
-# These can be used to verify the implementation matches PoE's behavior
-TEST_VECTORS = [
-    # (node_id, jewel_seed, expected_first_values)
-    # TODO: Add verified test vectors from in-game testing
-]
-
-
 if __name__ == "__main__":
     # Basic demonstration
     print("TinyMT32 PRNG - Path of Exile Modified Version")

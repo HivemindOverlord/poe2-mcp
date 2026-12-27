@@ -4,6 +4,7 @@
   // Group transformed nodes by type
   $: notables = $analysisResult?.transformedNodes?.filter(n => n.originalType === 'notable') || [];
   $: keystones = $analysisResult?.transformedNodes?.filter(n => n.originalType === 'keystone') || [];
+  $: attributeCount = smallNodes.filter(n => n.newId === 'abyss_attribute_tribute').length;
   $: smallNodes = $analysisResult?.transformedNodes?.filter(n => n.originalType === 'small') || [];
 
   // Count notable occurrences
@@ -58,6 +59,7 @@
 
     <div class="section">
       <h4>Notable Distribution ({notables.length} total)</h4>
+      <p class="caution">Not yet checked against a jewel in the game. Compare one notable before you buy.</p>
       <div class="distribution">
         {#each sortedNotables as [name, count]}
           <div class="dist-item">
@@ -94,11 +96,11 @@
           <h4>Small Passives ({smallNodes.length})</h4>
         </summary>
         <div class="small-summary">
-          <p>All small passives become <strong>Tribute</strong> nodes.</p>
+          <p>Attribute passives stay and gain Tribute. All others become <strong>Tribute</strong>.</p>
           <p>Total tribute value: <strong>{$analysisResult.totalTribute}</strong></p>
           <ul>
-            <li>Base nodes: 5 tribute each</li>
-            <li>Attribute nodes: 8 tribute each (+3 bonus)</li>
+            <li>{smallNodes.length - attributeCount} replaced: +5 Tribute each</li>
+            <li>{attributeCount} attribute passives: +3 Tribute each</li>
           </ul>
         </div>
       </details>
@@ -130,6 +132,12 @@
     color: var(--text-primary);
     font-size: 0.85rem;
     margin: 0;
+  }
+
+  .caution {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    margin: 0.25rem 0 0.5rem;
   }
 
   .empty-state {

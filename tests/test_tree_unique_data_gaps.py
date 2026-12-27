@@ -413,13 +413,14 @@ def test_canonical_uniques_regenerated():
     uniques = {u["name"]: u for u in json.loads(UNIQUES_JSON.read_text("utf-8"))["uniques"]}
     # no variant label leaks into mod text
     assert not [(n, m) for n, u in uniques.items() for m in u["mods"] if m.startswith("[")]
-    assert len(uniques["Sunsplinter"]["variant_mods"]) == 12
+    assert len(uniques["Sunsplinter"]["variant_mods"]) == 9  # 6 max-res + 3 level lines (1.0.1)
     assert not any(
         "reduced Charm Charges gained" in m and "(-" in m for m in uniques["Ingenuity"]["mods"]
     )
     # live spelling (words.datc64 Text2), with the stash spelling kept as an alias
     assert "Byrnabas" in uniques and uniques["Byrnabas"]["alternate_names"] == ["Brynabas"]
-    assert uniques["Doedre's Tenure"]["possibly_stale"] is True
+    assert uniques["Irongrasp"]["possibly_stale"] is True
+    assert not uniques["Doedre's Tenure"].get("possibly_stale")  # corrected in 1.0.1
     for name, base in (("Prism of Belief", "Diamond"), ("Agnar", "Vampiric Longsword")):
         assert uniques[name]["base"] == base
     # every live roll fits one row, so it is now membership (game_unique_mod_rows)

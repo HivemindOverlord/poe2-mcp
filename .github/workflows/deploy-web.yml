@@ -42,6 +42,9 @@ jobs:
         working-directory: web
         run: npm run build
 
+      - name: Open every page
+        run: python3 scripts/check_web_pages_v1.py
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

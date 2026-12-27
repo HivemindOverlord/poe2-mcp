@@ -50,6 +50,7 @@
       <a href="#/" class:active={route === '/'}>Home</a>
       <a href="#/calculator" class:active={route === '/calculator'}>Undying Hate Calculator</a>
       <a href="#/interactions" class:active={route === '/interactions'}>Interaction Explorer</a>
+      <a href="./uniques.html">Unique Items</a>
     </nav>
     <h1>PoE2 Tools</h1>
   </header>

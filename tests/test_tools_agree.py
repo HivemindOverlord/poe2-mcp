@@ -136,5 +136,5 @@ def test_support_list_shows_all_tags_and_no_tier_zero(call):
 
 
 def test_unknown_unique_base_is_stated(call):
-    assert "**Base:** unknown" in call("inspect_unique", unique_name="Abyssus")
-    assert "base unknown" in call("search_items", query="Abyssus")
+    assert "**Base:** unknown" in call("inspect_unique", unique_name="Loreweave")
+    assert "base unknown" in call("search_items", query="Loreweave")

@@ -67,6 +67,9 @@ try:
         load_granted_skills,
         parse_base_damage,
     )
+    from .data.unique_sources import OLD_TIERS, SOURCE_TIERS
+    from .data.unique_sources import drop_tier as unique_drop_tier
+    from .data.unique_sources import source_text
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .name_matching import NameMatcher, name_key
@@ -79,6 +82,7 @@ try:
     from .optimizer.passive_optimizer import PassiveOptimizer
     from .optimizer.skill_optimizer import SkillOptimizer
     from .optimizer.support_validation import (
+        NO_GEM_NOTE,
         describe_type_expression,
         load_rule_data,
         support_damage_multiplier,
@@ -143,6 +147,9 @@ except ImportError:
         load_granted_skills,
         parse_base_damage,
     )
+    from src.data.unique_sources import OLD_TIERS, SOURCE_TIERS
+    from src.data.unique_sources import drop_tier as unique_drop_tier
+    from src.data.unique_sources import source_text
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.name_matching import NameMatcher, name_key
@@ -155,6 +162,7 @@ except ImportError:
     from src.optimizer.passive_optimizer import PassiveOptimizer
     from src.optimizer.skill_optimizer import SkillOptimizer
     from src.optimizer.support_validation import (
+        NO_GEM_NOTE,
         describe_type_expression,
         load_rule_data,
         support_damage_multiplier,
@@ -1936,8 +1944,8 @@ class PoE2BuildOptimizerMCP:
                     name="list_all_uniques",
                     description=(
                         "List PoE2 unique items with optional filters. Each entry carries base "
-                        "type, equipment slot, granted skill, league/drop source, and a rarity "
-                        "proxy (drop_tier: boss/league/vendor/general + base_competition). "
+                        "type, equipment slot, granted skill, the league that added it, and its "
+                        "drop_tier (boss/general/unknown/unobtainable). "
                         "Roster + mod text sourced from the PoB2 community dataset (verify "
                         "balance numbers against the in-game tooltip); in-game existence is "
                         "flagged per item via confirmed_in_game_data."
@@ -1959,12 +1967,13 @@ class PoE2BuildOptimizerMCP:
                             },
                             "league": {
                                 "type": "string",
-                                "description": "Filter by league restriction substring (e.g. 'Runes of Aldur')",
+                                "description": "Filter by the league that added the unique (e.g. 'Runes of Aldur'). It can drop in later leagues too.",
                             },
                             "drop_tier": {
                                 "type": "string",
-                                "enum": ["boss", "league", "vendor", "general"],
-                                "description": "Filter by rarity/drop tier. 'boss' = boss-locked (rarest), 'general' = shared drop pool.",
+                                "enum": list(SOURCE_TIERS),
+                                "description": "Filter by source: "
+                                + "; ".join(f"'{k}' = {v}" for k, v in SOURCE_TIERS.items()),
                             },
                             "confirmed_only": {
                                 "type": "boolean",
@@ -1975,7 +1984,7 @@ class PoE2BuildOptimizerMCP:
                                 "type": "string",
                                 "enum": ["name", "base", "slot", "rarity"],
                                 "default": "name",
-                                "description": "Sort order. 'rarity' sorts rarest-first (boss > league > vendor > general).",
+                                "description": "Sort order. 'rarity' groups by drop_tier, boss drops first.",
                             },
                             "limit": {"type": "integer", "default": 100},
                             "offset": {"type": "integer", "default": 0},
@@ -1987,7 +1996,7 @@ class PoE2BuildOptimizerMCP:
                     description=(
                         "Get complete details for a specific unique item by name: base type, "
                         "slot, granted skill, implicits, sockets, all explicit mods (with variant "
-                        "tags), league/drop source, and rarity proxy. Mod text is from the PoB2 "
+                        "tags), drop source, and the league that added it. Mod text is from the PoB2 "
                         "community dataset — verify balance-sensitive numbers against the in-game tooltip."
                     ),
                     inputSchema={
@@ -4073,6 +4082,11 @@ Consider:
                     response += f"✓ {name}: {count:,}\n"
                     successes.append(f"{name} loaded")
 
+            newer = await asyncio.to_thread(self._game_is_newer_note)
+            if newer:
+                response += f"⚠ {newer}.\n"
+                warnings.append(f"{newer}. Run `check_for_updates` to see if newer data is out")
+
             # Check 3: database and cache (both only store results; no game data)
             response += "\n## Storage\n\n"
             if self.db_manager:
@@ -4163,6 +4177,15 @@ Consider:
                     text=f"Health check failed with error: {str(e)}\n\nTraceback:\n{traceback.format_exc()}",
                 )
             ]
+
+    @staticmethod
+    def _game_is_newer_note() -> Optional[str]:
+        """Sentence saying the installed game is newer than our data, else None."""
+        try:
+            from .data.installed_game import note_if_game_is_newer
+        except ImportError:
+            from src.data.installed_game import note_if_game_is_newer
+        return note_if_game_is_newer()
 
     async def _handle_check_tree_freshness(self, args: dict) -> List[types.TextContent]:
         """Self-diagnostic: compare local data/game/version.json against poe.ninja's current PassiveTree tag.
@@ -4273,11 +4296,16 @@ Consider:
                 )
                 response += f"- **PassiveTree tag:** `{live_passive_tree}`\n\n"
 
-            # 3. Verdict
+            # 3. Verdict. The installed game comes first: the tree tag stays the
+            #    same over small patches (1.0.1 kept "PassiveTree-1.0").
             response += "## Verdict\n\n"
+            newer = await asyncio.to_thread(self._game_is_newer_note)
             if not local_version:
                 response += ":x: **Cannot verify** — no local version manifest found at `data/game/version.json` or `data/version.json`.\n\n"
                 response += "Fix: pull the latest from main (`git pull`) or run `python -m src.data.data_distributor` to fetch the data bundle from GitHub Releases.\n"
+            elif newer:
+                response += f":warning: **Behind your game.** {newer}.\n\n"
+                response += "Fix: run `check_for_updates`; it says whether newer data has been published and how to get it.\n"
             elif not live_passive_tree:
                 response += ":grey_question: **Cannot fully verify** — local patch `{local_patch}` is loaded, but the live PassiveTree tag from poe.ninja couldn't be fetched. Local data may or may not be current; try again later.\n".format(
                     local_patch=local_patch
@@ -6267,6 +6295,8 @@ Consider:
             # Format response
             response = f"# {support_data.get('name', support_name)}\n\n"
             response += match_note
+            if load_rule_data().has_no_gem(support_data):
+                response += f"**Not in the game**: {NO_GEM_NOTE}.\n\n"
 
             # Basic info
             if support_data.get("tags"):
@@ -6973,9 +7003,12 @@ Consider:
             support_gems = fresh_provider.get_all_support_gems()
 
             # Extract and filter supports
+            support_rules = load_rule_data()
             all_supports = []
             for support_id, support_data in support_gems.items():
                 if not isinstance(support_data, dict) or "display_name" not in support_data:
+                    continue
+                if support_rules.has_no_gem(support_data):
                     continue
 
                 spirit_cost = support_data.get("spirit_cost", 0) or 0
@@ -8517,7 +8550,7 @@ Could not extract account and character from URL.
     # =========================================================================
 
     # Rarest-first ordering for the 'rarity' sort + boss/league emphasis.
-    _UNIQUE_TIER_RANK = {"boss": 0, "league": 1, "vendor": 2, "general": 3, "unknown": 4}
+    _UNIQUE_TIER_RANK = {tier: rank for rank, tier in enumerate(SOURCE_TIERS)}
 
     async def _handle_list_all_uniques(self, args: dict) -> List[types.TextContent]:
         """List unique items with slot/base/name/league/drop_tier filters."""
@@ -8550,6 +8583,10 @@ Could not extract account and character from URL.
             name_f = (args.get("name") or "").strip().lower()
             league_f = (args.get("league") or "").strip().lower()
             drop_tier = (args.get("drop_tier") or "").strip().lower()
+            if drop_tier and drop_tier not in SOURCE_TIERS:
+                problem = OLD_TIERS.get(drop_tier, f"unknown drop_tier '{drop_tier}'.")
+                text = f"Error: {problem} Drop tiers: {', '.join(SOURCE_TIERS)}."
+                return [types.TextContent(type="text", text=text)]
             confirmed_only = bool(args.get("confirmed_only", False))
             sort_by = args.get("sort_by", "name")
             limit = int(args.get("limit", 100))
@@ -8566,7 +8603,7 @@ Could not extract account and character from URL.
                     return False
                 if league_f and league_f not in (u.get("league") or "").lower():
                     return False
-                if drop_tier and u.get("rarity", {}).get("drop_tier") != drop_tier:
+                if drop_tier and unique_drop_tier(u) != drop_tier:
                     return False
                 if confirmed_only and not u.get("confirmed_in_game_data"):
                     return False
@@ -8587,9 +8624,7 @@ Could not extract account and character from URL.
             elif sort_by == "rarity":
                 filtered.sort(
                     key=lambda u: (
-                        self._UNIQUE_TIER_RANK.get(
-                            u.get("rarity", {}).get("drop_tier", "unknown"), 5
-                        ),
+                        self._UNIQUE_TIER_RANK[unique_drop_tier(u)],
                         u["name"].lower(),
                     )
                 )
@@ -8609,7 +8644,7 @@ Could not extract account and character from URL.
                 lines.append(f"_Leagues in the data: {', '.join(leagues)}._")
             lines.append("")
             for u in page:
-                tier = u.get("rarity", {}).get("drop_tier", "unknown")
+                tier = unique_drop_tier(u)
                 bits = [f"**{u['name']}**"]
                 if u.get("base"):
                     bits.append(u["base"])
@@ -8617,7 +8652,7 @@ Could not extract account and character from URL.
                     bits.append(f"_{u['slot']}_")
                 tags = [tier]
                 if u.get("league"):
-                    tags.append(f"League: {u['league']}")
+                    tags.append(f"added in {u['league']}")
                 if not u.get("confirmed_in_game_data"):
                     tags.append("unconfirmed-in-game-data")
                 lines.append(f"- {' — '.join(bits)}  ({', '.join(tags)})")
@@ -8701,14 +8736,15 @@ Could not extract account and character from URL.
             if found.get("implicits"):
                 lines.append(f"**Implicits:** {found['implicits']}")
 
-            drop_bits = [f"tier `{rarity.get('drop_tier', 'unknown')}`"]
+            tier = unique_drop_tier(found)
+            drop_bits = [f"`{tier}`, {SOURCE_TIERS[tier]}"]
             if rarity.get("base_competition"):
                 drop_bits.append(f"{rarity['base_competition']} uniques share this base")
-            lines.append(f"**Rarity:** {', '.join(drop_bits)}")
+            lines.append(f"**Drop tier:** {'; '.join(drop_bits)}")
             if found.get("source"):
-                lines.append(f"**Drop Source:** {found['source']}")
+                lines.append(f"**Drop Source:** {source_text(found)}")
             if found.get("league"):
-                lines.append(f"**League:** {found['league']}")
+                lines.append(f"**Added in:** {found['league']}")
             lines.append(
                 f"**In extracted game data:** {'yes' if found.get('confirmed_in_game_data') else 'no (not in the unique stash layout)'}"
             )
