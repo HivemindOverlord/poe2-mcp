@@ -22,8 +22,10 @@ from pathlib import Path
 from typing import Any, Dict, FrozenSet, Iterable, List, Optional, Tuple
 
 try:
+    from .data.shared_json import load_shared_json
     from .stat_text_match import says, spell_out
 except ImportError:  # direct execution
+    from src.data.shared_json import load_shared_json
     from src.stat_text_match import says, spell_out
 
 logger = logging.getLogger(__name__)
@@ -72,18 +74,12 @@ def _read_json(path: Path) -> Dict[str, Any]:
         return {}
 
 
-@lru_cache(maxsize=4)
-def _load_mods(path: str, _mtime_ns: int) -> Dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
 def load_mods(path: Path) -> Dict[str, Any]:
     """The parsed mods file, re-read only when it changes on disk (it is 20+ MB).
 
     Callers share one object and must not modify it.
     """
-    return _load_mods(str(path), path.stat().st_mtime_ns)
+    return load_shared_json(path)
 
 
 def _name_key(name: str) -> str:

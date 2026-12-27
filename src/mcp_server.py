@@ -223,14 +223,20 @@ except ImportError:
 # Setup logging to both file and stderr (for Claude Desktop logs)
 import sys
 
+try:
+    from .utils.log_text import log_level, short_arguments
+except ImportError:
+    from src.utils.log_text import log_level, short_arguments
+
 # Configure logging to stderr for Claude Desktop
 logging.basicConfig(
-    level=logging.DEBUG,  # Use DEBUG for detailed logs
+    level=log_level(settings.LOG_LEVEL),
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(sys.stderr),  # Log to stderr for Claude Desktop
     ],
 )
+logging.getLogger("aiosqlite").setLevel(logging.INFO)  # DEBUG: two lines per cache lookup
 logger = logging.getLogger(__name__)
 
 
@@ -698,7 +704,7 @@ class PoE2BuildOptimizerMCP:
             List of TextContent responses
         """
         debug_log(f"Tool called: {name}")
-        debug_log(f"Arguments: {arguments}")
+        debug_log(f"Arguments: {short_arguments(arguments)}")
 
         try:
             # DATA ACCESS TOOLS (14 tools)
