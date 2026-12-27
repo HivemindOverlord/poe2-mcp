@@ -182,7 +182,16 @@ def check_dependencies():
     """Check that the required packages are there, and install them if not"""
     missing = missing_modules()
     if not missing:
-        print_success("All dependencies installed")
+        from src.library_versions import outdated
+
+        old = outdated(ROOT_DIR / "requirements.txt")
+        for library in old:
+            print_warning(f"Library too old: {library}")
+        if old:  # not upgraded here: other programs may share it
+            req_file = ROOT_DIR / "requirements.txt"
+            print_info(f'To update: "{sys.executable}" -m pip install -r "{req_file}"')
+        else:
+            print_success("All dependencies installed")
         return True
 
     print_warning(f"Missing packages: {', '.join(missing)}")

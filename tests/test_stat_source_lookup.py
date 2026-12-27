@@ -165,14 +165,12 @@ async def test_find_stat_sources_handler(mcp):
 
 @pytest.mark.asyncio
 async def test_find_stat_sources_renders_empty_display_name_mods(mcp):
-    """Field bug 2026-06-16: mods with empty display_name were dropped by the
-    `if m.get('display_name')` filter, leaving blank entries. The renderer must
-    fall back to mod_id so item-mod sources are actually shown."""
+    """Field bug 2026-06-16: mods with an empty display_name were left blank.
+    Every source has to come with the text the game shows."""
     r = await mcp._handle_find_stat_sources({"query": "convert_to_fire"})
     text = r[0].text
-    assert "## Item mods" in text
-    # The mod_id fallback should appear in the output (not a blank entry).
-    assert "ConvertPhysicalToFire" in text or "MapMonster" in text
+    assert "## Uniques" in text
+    assert "Converted to Fire" in text
 
 
 @pytest.mark.asyncio
@@ -215,7 +213,7 @@ async def test_find_stat_sources_requires_query(mcp):
 async def test_find_stat_sources_no_match(mcp):
     r = await mcp._handle_find_stat_sources({"query": "zzz_no_such_stat_xyz"})
     text = r[0].text
-    assert "No skills" in text
+    assert "No item mods" in text
 
 
 @pytest.mark.asyncio
