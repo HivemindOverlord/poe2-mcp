@@ -250,13 +250,13 @@ Once connected, you can ask your AI assistant to use these tools.
 | Tool | Description |
 |------|-------------|
 | `explain_mechanic` | Explain PoE2 mechanics / stat ids; tiered exact → substring → BM25 lexical; `cluster: true` dumps a mechanic's full stat-id + source web |
-| `find_stat_sources` | Reverse lookup: which skills / passives / ascendancy nodes / mods grant a stat |
+| `find_stat_sources` | Where to get a stat: item mods, base items, uniques, passives, supports and skills |
 | `get_formula` | Get calculation formulas |
 
 ### Path of Building (file-based)
 | Tool | Description |
 |------|-------------|
-| `import_pob` | Import a PoB build — from `pob_file_path`, raw `pob_xml`, or inline `pob_code` |
+| `import_pob` | Import a PoB build — from `pob_file_path`, raw `pob_xml`, or inline `pob_code`. The reply has a build id that the other tools take instead of the build |
 | `export_pob` | Export build to PoB format |
 | `get_pob_code` | **Disabled:** poe.ninja no longer allows this. Copy the PoB export from poe.ninja in your browser instead |
 
