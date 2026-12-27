@@ -19,8 +19,9 @@ Data flow:
 Assumptions, stated in results:
   * CLASS_TAGS was written by hand; the game's item files (mod_rules.json
     item_type_tags) give the same rollable affixes for every class;
-  * item level 82 crafting (mod level <= 82), character level 80 can wear
-    the result (item requirement ~ 80% of the highest mod level);
+  * item level 82 crafting (mod level <= 82), for a level 80 character unless
+    the caller gives a level; a lower level limits the base and the affixes
+    (level_limits.affix_level_cap);
   * 20% quality (+20% local physical damage on martial weapons);
   * implicits only count when they add local damage; unique-only
     (Runemastered / Runeforged) bases are skipped;
@@ -41,6 +42,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from ..data.shared_json import load_shared_json
+from .level_limits import affix_level_cap
 from .v2_damage_model import DAMAGE_TYPES, Mod
 from .v2_skill_db import WeaponStats
 from .v2_stat_translate import stat_id_mods
@@ -53,7 +55,7 @@ _MODS_PATH = _REPO / "data" / "game" / "mods" / "mods.json"
 _SPAWN_PATH = _REPO / "data" / "game" / "mods" / "spawn_tags.json"
 
 MAX_MOD_LEVEL = 82
-MAX_BASE_DROP_LEVEL = 80
+MAX_BASE_DROP_LEVEL = 80  # also the character level assumed unless the caller gives one
 QUALITY = 20
 
 CLASS_TAGS: Dict[str, Tuple[str, ...]] = {
@@ -158,13 +160,16 @@ def rollable_affixes(item_class: str, max_mod_level: int = MAX_MOD_LEVEL) -> Lis
     return list(best.values())
 
 
-def weapon_bases(item_class: str, top: int = 4) -> List[Dict[str, Any]]:
+def weapon_bases(
+    item_class: str, top: int = 4, character_level: int = MAX_BASE_DROP_LEVEL
+) -> List[Dict[str, Any]]:
     """Strongest craftable bases of a class (unique-only bases skipped)."""
     out = []
     for b in _load()["bases"]:
         if b.get("item_class") != item_class or b.get("unmodifiable"):
             continue
-        if (b.get("drop_level") or 0) > MAX_BASE_DROP_LEVEL:
+        # drop_level equals the level the base needs (all 413 weapon bases)
+        if (b.get("drop_level") or 0) > min(character_level, MAX_BASE_DROP_LEVEL):
             continue
         if _SKIP_BASE_RE.match(b.get("name") or ""):
             continue
@@ -317,11 +322,13 @@ def best_weapon(
     top_bases: int = 4,
     prefix_pool: int = 9,
     suffix_pool: int = 7,
+    character_level: int = MAX_BASE_DROP_LEVEL,
 ) -> Optional[CraftResult]:
     """Search 3+3 affix sets on the best bases and keep the highest score."""
     caster = item_class in CASTER_CLASSES
+    max_mod_level = affix_level_cap(character_level, max_mod_level)
     affixes = [a for a in rollable_affixes(item_class, max_mod_level) if _useful(a, caster)]
-    bases = weapon_bases(item_class, top_bases)
+    bases = weapon_bases(item_class, top_bases, character_level)
     if not bases:
         return None
 

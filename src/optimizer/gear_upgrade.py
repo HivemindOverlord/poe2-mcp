@@ -65,6 +65,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
+    from ..calculator.level_limits import affix_level_cap
     from ..calculator.v2_spell_db import trigger_note
     from ..pob import assumed_ailments, lost_sources
     from ..pob.attribution import (
@@ -80,6 +81,7 @@ try:
     from ..pob.open_build import KeptBuild
     from .unique_variants import variant_choices
 except ImportError:  # pragma: no cover - direct execution fallback
+    from src.calculator.level_limits import affix_level_cap  # type: ignore
     from src.calculator.v2_spell_db import trigger_note  # type: ignore
     from src.optimizer.unique_variants import variant_choices  # type: ignore
     from src.pob import assumed_ailments, lost_sources  # type: ignore
@@ -189,6 +191,7 @@ PER_HIT_NOTE = (
     "is per second: PoB's hit damage times its use rate, plus damage over time."
 )
 SPECIAL_PREFIXES = ("{fractured}", "{desecrated}", "{crafted}")
+_LEVEL_LINE = re.compile(r"(?:Requires:? Level|LevelReq:) (\d+)")
 _UNIQUE_SKIP = ("League:", "Source:", "Requires ", "LevelReq", "Base Type Id:")
 # Not "Grants Skill: ..." or "Left ring slot: ...": those are mods, and PoB ignores the implicit
 # count when a mod comes before it.
@@ -248,10 +251,13 @@ def parse_uniques(text: str) -> List[Dict[str, Any]]:
         raw = _mark_implicits([line.strip() for line in block.strip().splitlines() if line.strip()])
         for variant, lines in variant_choices(raw) if len(raw) > 1 else []:
             unique: Dict[str, Any] = {"name": lines[0], "variant": variant, "base": lines[1]}
-            unique.update({"header": [], "implicits": [], "explicits": []})
+            unique.update({"header": [], "implicits": [], "explicits": [], "level": 0})
             for line in lines[2:]:
                 implicit = line.startswith(_IMPLICIT)
                 line = line[len(_IMPLICIT) :] if implicit else line
+                level = _LEVEL_LINE.match(line)
+                if level:
+                    unique["level"] = int(level.group(1))
                 if line.startswith(_UNIQUE_SKIP):
                     continue
                 if _UNIQUE_HEADER.match(line):
@@ -286,6 +292,7 @@ def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
         sub = re.search(r'\bsubType = "([^"]*)"', chunk)
         tags = re.search(r"\btags = \{([^}]*)\}", chunk)
         limit = re.search(r"\bsocketLimit = (\d+)", chunk)
+        level = re.search(r"\breq = \{[^}]*\blevel = (\d+)", chunk)
         out.setdefault(
             name.group(1),
             {
@@ -295,9 +302,20 @@ def parse_bases(text: str) -> Dict[str, Dict[str, Any]]:
                 "weapon": bool(re.search(r"^\s*weapon = \{", chunk, re.M)),
                 "armour": bool(re.search(r"^\s*armour = \{", chunk, re.M)),
                 "socket_limit": int(limit.group(1)) if limit else None,
+                "level": int(level.group(1)) if level else 0,
             },
         )
     return out
+
+
+def character_level(xml_text: str) -> int:
+    """The build's character level; 100 (no limit) when it has none."""
+    try:
+        build = ET.fromstring(xml_text).find("Build")
+    except ET.ParseError:  # only PoB has to understand the build
+        return 100
+    level = (build.get("level") or "") if build is not None else ""
+    return int(level) if level.isdigit() and int(level) > 0 else 100
 
 
 def parse_affix_pool(
@@ -400,11 +418,13 @@ def parse_runes(text: str) -> Dict[str, Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
     for name, body in _RUNE_ENTRY.findall(text):
         limits = [int(v) for v in re.findall(r"\blimit = (\d+)", body)]
+        levels = [int(v) for v in re.findall(r"\blevelReq = (\d+)", body)]
         out[name] = {
             "keys": set(_RUNE_KEY.findall(body)),
             "unique_ok": "canSocketInUniqueItems = true" in body,
             "corrupted_ok": "canSocketInCorruptedSanctified = true" in body,
             "limit": min(limits) if limits else None,
+            "level": max(levels, default=0),
             "structural": bool(_STRUCTURAL_RUNE.search(body)),
         }
     return out
@@ -444,6 +464,7 @@ class PoBItemData:
     """Lazy reader for the item data files of an installed PoB (its Data/ folder)."""
 
     data_dir: Path
+    character_level: int = 100  # nothing this character cannot wear yet is proposed
     _bases: Optional[Dict[str, Dict[str, Any]]] = field(default=None, repr=False)
     _mod_text: Optional[str] = field(default=None, repr=False)
     _uniques: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict, repr=False)
@@ -534,7 +555,15 @@ class PoBItemData:
         info = self.bases.get(base)
         if info is None:
             raise GearSearchError(f"Base '{base}' is not in PoB's base item list")
+        if tuple(types) == tuple(AFFIX_TYPES):  # a corruption does not raise the requirement
+            ilvl = affix_level_cap(self.character_level, ilvl)
         return parse_affix_pool(self.mod_file(mod_file), info["tags"], ilvl, types)
+
+    def too_high(self, unique: Dict[str, Any]) -> str:
+        """Why the character cannot wear this unique yet, or ""."""
+        base = self.bases.get(unique["base"]) or {}
+        needed = max(unique.get("level") or 0, base.get("level") or 0)
+        return f"needs level {needed}" if needed > self.character_level else ""
 
 
 # ---------------------------------------------------------------------------
@@ -1065,8 +1094,11 @@ def search_uniques(
             limit = (data.bases.get(u["base"]) or {}).get("socket_limit")
             text = unique_item_text(u, old_text, limit=limit, allowed=allowed)
             out, err = run.item(text)
+            err = err or data.too_high(u)
             name = u["name"] + (f" ({u['variant']})" if u["variant"] else "")
-            rows.append(_row(name, u["base"], out, base_out, text, err))
+            rows.append(
+                _row(name, u["base"], out, base_out, text, err, level_known=bool(u.get("level")))
+            )
     return {"unique_files": list(files), "tried": len(rows), "rows": _merge_equal(rows)}
 
 
@@ -1513,6 +1545,7 @@ def search_runes(
         if r["keys"] & keys
         and (r["unique_ok"] or not unique)
         and (r["corrupted_ok"] or not corrupt)
+        and r["level"] <= data.character_level
         and not r["structural"]  # never swap in a rune that changes the item's mod allowance
     ]
     if not cands:
@@ -1869,6 +1902,7 @@ def find_gear_upgrade(
 
     if data is None:
         data = PoBItemData.from_install()
+    data.character_level = character_level(src)
     old_text = "" if mode in SLOTLESS_MODES or sweep else slot_item_text(src, slot)
     parts = split_item(old_text, data.bases.keys()) if old_text.strip() else None
     if parts is None and mode not in SLOTLESS_MODES and not sweep:
@@ -1879,7 +1913,11 @@ def find_gear_upgrade(
 
     m = measurer or SkillMeasurer(client, load_timeout=load_timeout)
     run = _Runner(m, src, slot)
-    report: Dict[str, Any] = {"slot": slot, "mode": mode}
+    report: Dict[str, Any] = {
+        "slot": slot,
+        "mode": mode,
+        "character_level": data.character_level,
+    }
     with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         m.measure(src)  # first load of a build can differ slightly from later reloads
         base_out = m.measure(src)
@@ -2190,6 +2228,37 @@ def _format_rare(report: Dict[str, Any]) -> Tuple[List[str], Optional[Dict]]:
     return out, best if best and best["valid"] else None
 
 
+def _format_unknown_levels(report: Dict[str, Any]) -> List[str]:
+    """Valid uniques whose own level PoB does not list; only while the level still matters."""
+    if affix_level_cap(report.get("character_level") or 100, ILVL) >= ILVL:
+        return []
+    names = [
+        r["name"]
+        for r in report.get("candidates") or []
+        if r["valid"] and r.get("level_known") is False
+    ]
+    if not names:
+        return []
+    return [
+        "",
+        f"Path of Building lists no level for {', '.join(names)}; only the base item's level was "
+        "checked. Look at the level on the item before you buy it.",
+    ]
+
+
+def _format_level(level: int) -> List[str]:
+    """What the character level rules out; nothing once every affix can be worn."""
+    cap = affix_level_cap(level, ILVL)
+    if cap >= ILVL:
+        return []
+    return [
+        f"The character is level {level}: uniques and runes it cannot use yet are not valid, and "
+        f"rare affixes stop at affix level {cap}, the highest it can wear. Search again after "
+        "some levels.",
+        "",
+    ]
+
+
 def format_gear_report(report: Dict[str, Any]) -> str:
     """Markdown summary of a find_gear_upgrade() result."""
     base = report.get("base") or {}
@@ -2213,6 +2282,7 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         f"{report.get('seconds', 0)} s.",
         "",
     ]
+    out += _format_level(report.get("character_level") or 100)
     if report.get("minion_note"):
         out += [report["minion_note"], ""]
     if report.get("per_hit_in_pob"):
@@ -2231,6 +2301,7 @@ def format_gear_report(report: Dict[str, Any]) -> str:
             lines, best = _format_table(
                 report, "Unique" if mode == "unique" else "Corruption implicit"
             )
+            lines += _format_unknown_levels(report)
         else:
             lines, best = _format_rare(report)
         out += lines

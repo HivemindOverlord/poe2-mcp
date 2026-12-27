@@ -6,6 +6,7 @@ so every "maximum roll" candidate was measured with average rolls.
 """
 
 import xml.etree.ElementTree as ET
+from types import SimpleNamespace
 
 import pytest
 
@@ -69,7 +70,7 @@ def test_jewel_search_names_lines_pob_leaves_out(monkeypatch, upgraded, lines):
         "",
         "jewel_ceiling",
         xml_text=JEWEL_BUILD,
-        data=object(),
+        data=SimpleNamespace(),
         restore=False,
         measurer=Measurer(),
     )

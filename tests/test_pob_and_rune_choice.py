@@ -33,8 +33,10 @@ class Runner:
 
 def search(names, limit=None):
     rune = {"keys": {"weapon"}, "unique_ok": True, "corrupted_ok": True, "structural": False}
+    rune["level"] = 0
     table = {n: {**rune, "limit": limit} for n in names}
-    data = SimpleNamespace(bases={"Bow": {"type": "Bow", "tags": {"weapon"}}}, runes=lambda: table)
+    bases = {"Bow": {"type": "Bow", "tags": {"weapon"}}}
+    data = SimpleNamespace(bases=bases, runes=lambda: table, character_level=100)
     return gu.search_runes(Runner(), data, gu.split_item(ITEM), ITEM, BASE)
 
 

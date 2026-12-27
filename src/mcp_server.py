@@ -53,6 +53,7 @@ try:
     from .calculator.build_scorer import BuildScorer
     from .calculator.damage_calculator import DamageCalculator
     from .calculator.ehp_calculator import EHPCalculator
+    from .calculator.level_limits import gem_level_for
     from .calculator.spirit_calculator import SpiritCalculator
     from .config import CACHE_DIR, DATA_DIR, LOGS_DIR, SETTING_PROBLEMS, settings
 
@@ -157,6 +158,7 @@ except ImportError:
     from src.calculator.build_scorer import BuildScorer
     from src.calculator.damage_calculator import DamageCalculator
     from src.calculator.ehp_calculator import EHPCalculator
+    from src.calculator.level_limits import gem_level_for
     from src.calculator.spirit_calculator import SpiritCalculator
     from src.config import CACHE_DIR, DATA_DIR, LOGS_DIR, SETTING_PROBLEMS, settings
 
@@ -360,6 +362,14 @@ debug_log("=== PoE2 Build Optimizer MCP Server ===")
 debug_log(f"Python version: {sys.version}")
 debug_log(f"Working directory: {Path.cwd()}")
 debug_log(f"Script location: {__file__}")
+
+
+def _levels_for(args: dict, default_gem_level: int) -> Tuple[int, int]:
+    """(character level, gem level) for the offline optimizers."""
+    given = args.get("character_level")
+    level = max(1, min(int(given), 100)) if given else 80
+    usual = gem_level_for(level) if given else default_gem_level
+    return level, int(args.get("gem_level") or usual)
 
 
 def _parse_resistances(raw: Any) -> Dict[str, float]:
@@ -1584,7 +1594,8 @@ class PoE2BuildOptimizerMCP:
                         "Pick the five support gems that give one skill the most single-"
                         "target hit DPS, using the 1.0 support gem data (more/less, "
                         "increased, gain-as, conversion, crit, speed). Works for spells "
-                        "and attacks; attacks are scored on a crafted level 80 weapon. "
+                        "and attacks; attacks are scored on a crafted level 80 weapon, "
+                        "or one for character_level. "
                         "Lineage, spirit, cooldown and life-cost supports are left out. "
                         "Returns the supports, weapon, DPS and a damage breakdown."
                     ),
@@ -1597,7 +1608,19 @@ class PoE2BuildOptimizerMCP:
                             },
                             "gem_level": {
                                 "type": "integer",
-                                "description": "Base gem level before weapon levels (default 18)",
+                                "description": (
+                                    "Base gem level before weapon levels (default 18, or the "
+                                    "highest that character_level can use)"
+                                ),
+                            },
+                            "character_level": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "description": (
+                                    "Give it for a levelling character: the weapon and gem "
+                                    "level are then ones it can use (default 80)"
+                                ),
                             },
                             "enemy_resistance": {
                                 "type": "object",
@@ -1643,7 +1666,19 @@ class PoE2BuildOptimizerMCP:
                             },
                             "gem_level": {
                                 "type": "integer",
-                                "description": "Base gem level before weapon levels (default 18)",
+                                "description": (
+                                    "Base gem level before weapon levels (default 18, or the "
+                                    "highest that character_level can use)"
+                                ),
+                            },
+                            "character_level": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100,
+                                "description": (
+                                    "Give it for a levelling character: the weapon and gem "
+                                    "level are then ones it can use (default 80)"
+                                ),
                             },
                             "enemy_resistance": {
                                 "type": "object",
@@ -4900,7 +4935,7 @@ Consider:
         name = args.get("skill_name") or args.get("spell_name")
         if not name:
             return [types.TextContent(type="text", text="Error: skill_name is required")]
-        gem_level = int(args.get("gem_level") or DEFAULT_GEM_LEVEL)
+        level, gem_level = _levels_for(args, DEFAULT_GEM_LEVEL)
         resist = _parse_resistances(args.get("enemy_resistance"))
         spec = resolve_skill(name, gem_level)
         if spec is None:
@@ -4914,13 +4949,13 @@ Consider:
                     ),
                 )
             ]
-        result = await asyncio.to_thread(optimize_skill, spec, resist=resist)
+        result = await asyncio.to_thread(optimize_skill, spec, resist=resist, character_level=level)
         if result is None:
             return [
                 types.TextContent(type="text", text=f"No modelled weapon or hit found for {name}.")
             ]
         payload = result.to_dict()
-        payload["assumptions"] = assumptions(gem_level)[:5]
+        payload["assumptions"] = assumptions(gem_level, level)[:5]
         return [types.TextContent(type="text", text=json.dumps(payload, indent=2))]
 
     async def _handle_rank_damage_builds(self, args: dict) -> List[types.TextContent]:
@@ -4939,7 +4974,7 @@ Consider:
         skills = args.get("skills") or None
         if isinstance(skills, str):  # one name instead of a list
             skills = [skills]
-        gem_level = int(args.get("gem_level") or DEFAULT_GEM_LEVEL)
+        level, gem_level = _levels_for(args, DEFAULT_GEM_LEVEL)
         resist = _parse_resistances(args.get("enemy_resistance"))
         result = await asyncio.to_thread(
             rank_builds,
@@ -4948,6 +4983,7 @@ Consider:
             enemy_resistance=resist,
             gem_level=gem_level,
             skills=skills,
+            character_level=level,
         )
         return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
 
