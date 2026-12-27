@@ -25,6 +25,7 @@ try:
         ItemModRules,
         split_numbers,
     )
+    from .stat_text_match import pick, same_stat
 except ImportError:
     from src.item_mod_rules import (
         DOMAIN_DESECRATED,
@@ -34,6 +35,7 @@ except ImportError:
         ItemModRules,
         split_numbers,
     )
+    from src.stat_text_match import pick, same_stat
 
 Mod = Dict[str, Any]
 Ladder = Tuple[str, ...]  # mod ids, best first
@@ -121,7 +123,14 @@ def _find_mods(rules: ItemModRules, mods: List[Mod], query: str) -> List[Mod]:
     found = [(rank, m) for rank, m in ranked if rank is not None]
     if any(rank < 2 for rank, _ in found):
         found = [(rank, m) for rank, m in found if rank < 2]
-    return [m for _, m in found]
+    named = [m for _, m in found]
+
+    def text_of(mod: Mod) -> List[str]:
+        return rules.text.get(mod["mod_id"], [])
+
+    if not named:
+        return pick(query, mods, text_of)[0]
+    return named + same_stat(query, mods, text_of, named)[0]
 
 
 def asked_mods(rules: ItemModRules, mods: List[Mod], query: str) -> FrozenSet[str]:
