@@ -149,14 +149,37 @@ def bundle_overwrites() -> List[str]:
     return found
 
 
+def repair_damaged_data(files: List[str]) -> Dict[str, Any]:
+    """Put back damaged or missing files (paths under data/) from git; keep a backup.
+
+    A packaged install has no second copy of its files, so it must be reinstalled.
+    """
+    if detect_install_kind() != "git":
+        return {"ok": False, "message": "this install cannot repair itself; reinstall the server"}
+    repaired = _put_back([f"data/{name}" for name in files])
+    failed = sorted({f"data/{name}" for name in files} - set(repaired))
+    if failed:
+        return {"ok": False, "message": f"git could not put back {', '.join(failed)}"}
+    return {
+        "ok": True,
+        "message": f"repaired {', '.join(repaired)}; damaged copies are in {_REPLACED_DIR}",
+    }
+
+
 def restore_bundle_overwrites() -> List[str]:
     """Put back git's copy of files the data bundle overwrote; keep a backup."""
+    return _put_back(bundle_overwrites())
+
+
+def _put_back(paths: List[str]) -> List[str]:
+    """Check out git's copy of each path after backing up the file that is there."""
     restored = []
-    for path in bundle_overwrites():
+    for path in paths:
         backup = _REPLACED_DIR / path
         try:
             backup.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(_BASE_DIR / path, backup)
+            if (_BASE_DIR / path).exists():
+                shutil.copy2(_BASE_DIR / path, backup)
         except OSError as e:
             logger.warning("Could not back up %s, leaving it alone: %s", path, e)
             continue
