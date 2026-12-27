@@ -118,6 +118,7 @@ try:
     from .utils.list_filters import damage_elements, has_any_tag, words_match
     from .utils.option_names import add_note, rename_options, unused_options
     from .utils.pob_turns import PoBTurns, needs_turn
+    from .utils.progress import with_progress
     from .utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -226,6 +227,7 @@ except ImportError:
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
     from src.utils.option_names import add_note, rename_options, unused_options
     from src.utils.pob_turns import PoBTurns, needs_turn
+    from src.utils.progress import with_progress
     from src.utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -2457,7 +2459,7 @@ class PoE2BuildOptimizerMCP:
         @self.server.call_tool()
         async def handle_call_tool(name: str, arguments: dict) -> List[types.TextContent]:
             """Handle tool calls (MCP SDK callback - delegates to class method)"""
-            return await self.handle_call_tool(name, arguments)
+            return await with_progress(self.server, self.handle_call_tool(name, arguments))
 
     def _register_resources(self):
         """Register MCP resources (content in src/mcp_content.py)"""

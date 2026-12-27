@@ -30,6 +30,8 @@ except ImportError:  # not Windows
     msvcrt = None  # type: ignore[assignment]
     import fcntl
 
+from .progress import NOTE
+
 logger = logging.getLogger(__name__)
 
 # Set when nobody waits for the running call any more (Esc, or the app was closed).
@@ -137,12 +139,17 @@ class PoBTurns:
         the search then still has to put the build back.
         """
         before = f"`{self._tool}`" if self._tool else ""
+        note = NOTE.get()
+        if note:
+            note.waiting_for = before
         await self._lock.acquire()
         try:
             while not self._shared.try_take(tool):
                 other = self._shared.holder()
                 if other:
                     before = f"`{other['tool']}` in another copy of this server"
+                    if note:
+                        note.waiting_for = before
                 await asyncio.sleep(RETRY_S)
         except BaseException:  # cancelled while waiting
             self._lock.release()
@@ -150,6 +157,8 @@ class PoBTurns:
         self.waited_for = before
         self._tool, self._since = tool, time.monotonic()
         stop = threading.Event()
+        if note:
+            note.waiting_for, note.search = "", stop
         token = STOP.set(stop)
         try:
             task = asyncio.ensure_future(call())  # the task keeps a copy of STOP
