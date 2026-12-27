@@ -298,7 +298,7 @@ function cardHtml(u) {
   if (u.grants_skill) meta.push(`<div class="meta">Grants: <b>${escapeHtml(u.grants_skill)}</b></div>`);
   if (u.league) meta.push(`<div class="meta">Added in: <b>${escapeHtml(u.league)}</b></div>`);
   if (u.source && tier === "boss") meta.push(`<div class="meta">${escapeHtml(u.source)}</b></div>`);
-  if (tier === "general" && comp) meta.push(`<div class="meta"><b>${comp}</b> uniques share this base</div>`);
+  if (comp > 1) meta.push(`<div class="meta"><b>${comp}</b> uniques share this base</div>`);
   if (u.sockets) meta.push(`<div class="meta">Sockets: <b>${escapeHtml(u.sockets)}</b></div>`);
 
   if (u.possibly_stale) badges.push(`<span class="badge unconfirmed">possibly stale vs live items</span>`);
