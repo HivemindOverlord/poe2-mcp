@@ -4,6 +4,7 @@ Keeps the player's open build safe while a search changes it in Path of Building
     open build --write_copy()--> file --> search changes the build in PoB
         --> put back: the file is deleted
         --> PoB closed, crashed or hangs: the file stays and the message names it
+        --> call cancelled: the next command raises SearchStopped, then put back as above
 
 The file is written before the search starts, so it is also there when this server
 is closed in the middle of a search.
@@ -20,10 +21,12 @@ from typing import Any, Dict, List, Optional
 
 try:
     from ..config import CACHE_DIR
+    from ..utils.pob_turns import STOP
     from .client import FROZEN
 except ImportError:  # direct execution
     from src.config import CACHE_DIR  # type: ignore
     from src.pob.client import FROZEN  # type: ignore
+    from src.utils.pob_turns import STOP  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +71,7 @@ class KeptBuild:
         self.sent = False  # PoB is frozen, but the command that puts the build back waits there
 
     def __enter__(self) -> "KeptBuild":
+        self.client.stop = STOP.get()
         if self.xml:
             try:
                 self.copy = write_copy(self.xml, self.name, SEARCH_DIR)
@@ -76,6 +80,7 @@ class KeptBuild:
         return self
 
     def __exit__(self, kind: Any, error: Optional[BaseException], trace: Any) -> None:
+        self.client.stop = None  # putting the build back must not be stopped
         if not self.xml:
             return
         name = self.name or "Restored build"

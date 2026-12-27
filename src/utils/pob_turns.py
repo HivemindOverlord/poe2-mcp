@@ -18,7 +18,9 @@ import json
 import logging
 import os
 import tempfile
+import threading
 import time
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, Optional
 
@@ -29,6 +31,10 @@ except ImportError:  # not Windows
     import fcntl
 
 logger = logging.getLogger(__name__)
+
+# Set when nobody waits for the running call any more (Esc, or the app was closed).
+# asyncio.to_thread passes it on to the worker thread; KeptBuild hands it to the client.
+STOP: ContextVar[Optional[threading.Event]] = ContextVar("pob_stop", default=None)
 
 RETRY_S = 0.2
 # Windows also blocks reading of a locked byte, so the lock is behind the text.
@@ -127,8 +133,8 @@ class PoBTurns:
         """Run ``call`` when it is this tool's turn.
 
         A call cancelled while it waits never runs. One cancelled while it runs
-        keeps the turn until it is done: its worker thread cannot be stopped and
-        still has to put the build back.
+        keeps the turn until it is done: STOP ends a search at its next command, and
+        the search then still has to put the build back.
         """
         before = f"`{self._tool}`" if self._tool else ""
         await self._lock.acquire()
@@ -143,9 +149,18 @@ class PoBTurns:
             raise
         self.waited_for = before
         self._tool, self._since = tool, time.monotonic()
-        task = asyncio.ensure_future(call())
+        stop = threading.Event()
+        token = STOP.set(stop)
+        try:
+            task = asyncio.ensure_future(call())  # the task keeps a copy of STOP
+        finally:
+            STOP.reset(token)
         task.add_done_callback(self._finish)
-        return await asyncio.shield(task)
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            stop.set()
+            raise
 
     def _finish(self, task: "asyncio.Future[Any]") -> None:
         self._tool = None

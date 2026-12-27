@@ -8,6 +8,7 @@ https://github.com/HivemindOverlord/poe2-mcp
 import json
 import logging
 import socket
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, Optional, Union
 
@@ -45,6 +46,13 @@ class PoBCommandError(Exception):
     pass
 
 
+class SearchStopped(BaseException):
+    """The call behind a search was cancelled.
+
+    Not an Exception: a search notes a failing candidate and goes on with the next one.
+    """
+
+
 class PoBClient:
     """
     Client for communicating with Path of Building's MCP Bridge addon.
@@ -75,6 +83,7 @@ class PoBClient:
         self._connected = False
         self._last_error: Optional[str] = None
         self._frozen = False
+        self.stop: Optional[threading.Event] = None  # set by KeptBuild for a search
 
     def _send_command(self, method: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
@@ -91,6 +100,8 @@ class PoBClient:
             PoBConnectionError: If connection fails
             PoBCommandError: If command returns an error
         """
+        if self.stop is not None and self.stop.is_set():
+            raise SearchStopped("the call was cancelled")
         if self._frozen and method != "ping":
             raise PoBConnectionError(FROZEN)
         self._request_id += 1
