@@ -23,13 +23,13 @@ def words_match(query: str, line: str) -> bool:
 _TAG_NAMES = {"aoe": "area", "channelling": "channel", "channeling": "channel"}
 
 
+def plain_tag(tag: str) -> str:
+    return _TAG_NAMES.get(tag.strip().lower(), tag.strip().lower())
+
+
 def has_any_tag(tags: Iterable[str], wanted: Iterable[str]) -> bool:
     """True when one of the ``wanted`` tags is in ``tags``."""
-
-    def plain(tag: str) -> str:
-        return _TAG_NAMES.get(tag.strip().lower(), tag.strip().lower())
-
-    return not {plain(t) for t in tags}.isdisjoint(plain(t) for t in wanted)
+    return not {plain_tag(t) for t in tags}.isdisjoint(plain_tag(t) for t in wanted)
 
 
 def damage_elements(skill_types: Iterable[str], damage_types: Iterable[str]) -> List[str]:

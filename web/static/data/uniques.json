@@ -1008,7 +1008,7 @@
       "base": "Grand Cuisses",
       "slot": "boots",
       "league": null,
-      "source": "Drops from unique{Arbiter of Ash} in normal{The Burning Monolith}",
+      "source": "Drops from Arbiter of Ash in The Burning Monolith",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -1128,7 +1128,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -1582,7 +1582,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -1702,7 +1702,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -1811,7 +1811,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -2010,7 +2010,7 @@
       "base": "Closed Helm",
       "slot": "helmet",
       "league": null,
-      "source": "Drops from unique{Kosis, The Revelation}",
+      "source": "Drops from Kosis, The Revelation",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -2197,7 +2197,7 @@
       "base": "Pronged Spear",
       "slot": "spear",
       "league": "Fate of the Vaal",
-      "source": "Drops from unique{Atziri's Vault} in normal{Vaal Temple}",
+      "source": "Drops from Atziri's Vault in Vaal Temple",
       "implicits": 3,
       "sockets": null,
       "variants": [],
@@ -2306,7 +2306,7 @@
       "base": "Reflecting Staff",
       "slot": "staff",
       "league": "Fate of the Vaal",
-      "source": "Drops from unique{Atziri's Vault} in normal{Vaal Temple}",
+      "source": "Drops from Atziri's Vault in Vaal Temple",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -2357,7 +2357,7 @@
       "base": "Sacrificial Regalia",
       "slot": "body",
       "league": "Fate of the Vaal",
-      "source": "Drops from unique{Atziri's Vault} in normal{Vaal Temple}",
+      "source": "Drops from Atziri's Vault in Vaal Temple",
       "implicits": 1,
       "sockets": "S S S S S S",
       "variants": [
@@ -2520,7 +2520,7 @@
       "base": "Cinched Boots",
       "slot": "boots",
       "league": "Fate of the Vaal",
-      "source": "Drops from unique{Atziri's Vault} in normal{Vaal Temple}",
+      "source": "Drops from Atziri's Vault in Vaal Temple",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -2669,7 +2669,7 @@
       "base": "Velour Shoes",
       "slot": "boots",
       "league": null,
-      "source": "Drops from unique{The King in the Mists} in normal{Crux of Nothingness}",
+      "source": "Drops from The King in the Mists in Crux of Nothingness",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -2752,7 +2752,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -2932,7 +2932,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -2983,7 +2983,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -3034,7 +3034,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -3043,7 +3043,7 @@
       "base": "Visceral Quiver",
       "slot": "quiver",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -3136,7 +3136,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -3584,7 +3584,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 2
       }
     },
@@ -3687,7 +3687,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -3735,7 +3735,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -3783,7 +3783,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -4093,7 +4093,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -4344,7 +4344,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -4440,7 +4440,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -4607,7 +4607,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -4658,7 +4658,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -4907,7 +4907,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -4960,7 +4960,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -5016,7 +5016,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -5076,7 +5076,7 @@
       "base": "Jade Amulet",
       "slot": "amulet",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 2,
       "sockets": null,
       "variants": [],
@@ -5167,7 +5167,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -5274,7 +5274,7 @@
       "base": "Aeonic Quarterstaff",
       "slot": "staff",
       "league": null,
-      "source": "Drops from unique{Kosis, The Revelation}",
+      "source": "Drops from Kosis, The Revelation",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -5366,7 +5366,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -5375,7 +5375,7 @@
       "base": "Diamond",
       "slot": "jewel",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -5614,7 +5614,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -5988,7 +5988,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -6237,7 +6237,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -6290,7 +6290,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -6405,7 +6405,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -6504,7 +6504,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -6776,7 +6776,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -6832,7 +6832,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -6883,7 +6883,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -7242,7 +7242,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -7399,7 +7399,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -7445,7 +7445,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -7558,7 +7558,7 @@
       "base": "Penetrating Quiver",
       "slot": "quiver",
       "league": "Fate of the Vaal",
-      "source": "Drops from unique{Atziri's Vault} in normal{Vaal Temple}",
+      "source": "Drops from Atziri's Vault in Vaal Temple",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -7654,7 +7654,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -7702,7 +7702,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8026,7 +8026,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8146,7 +8146,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8361,7 +8361,7 @@
       "base": "Ring",
       "slot": "ring",
       "league": null,
-      "source": "Drops from unique{Zarokh, the Temporal}",
+      "source": "Drops from Zarokh, the Temporal",
       "implicits": 0,
       "sockets": "J",
       "variants": [],
@@ -8453,7 +8453,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8504,7 +8504,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8549,7 +8549,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -8644,7 +8644,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8745,7 +8745,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -8802,7 +8802,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -9248,7 +9248,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 2
       }
     },
@@ -9300,7 +9300,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -9347,7 +9347,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -9573,7 +9573,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -9702,7 +9702,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -9840,7 +9840,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -9849,7 +9849,7 @@
       "base": "Tribal Mask",
       "slot": "helmet",
       "league": null,
-      "source": "Drops from unique{Trialmaster} in normal{The Trial of Chaos}",
+      "source": "Drops from Trialmaster in The Trial of Chaos",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -9942,7 +9942,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -10129,7 +10129,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -10967,7 +10967,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 6
       }
     },
@@ -11019,7 +11019,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 6
       }
     },
@@ -11071,7 +11071,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 6
       }
     },
@@ -11107,7 +11107,7 @@
       "base": "Variant: Pre 0.2.0",
       "slot": "gloves",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -11154,7 +11154,7 @@
       "base": "Moulded Mitts",
       "slot": "gloves",
       "league": null,
-      "source": "Drops from unique{Trialmaster} in normal{The Trial of Chaos}",
+      "source": "Drops from Trialmaster in The Trial of Chaos",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -12131,7 +12131,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -12140,7 +12140,7 @@
       "base": "Timeless Jewel",
       "slot": "jewel",
       "league": null,
-      "source": "Drops from unique{Olroth, Origin of the Fall}",
+      "source": "Drops from Olroth, Origin of the Fall",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -12256,7 +12256,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 4
       }
     },
@@ -12437,7 +12437,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -12541,7 +12541,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -12600,7 +12600,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -12654,7 +12654,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 4
       }
     },
@@ -12903,7 +12903,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -12951,7 +12951,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -13003,7 +13003,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 3
       }
     },
@@ -13012,7 +13012,7 @@
       "base": "Utility Belt",
       "slot": "belt",
       "league": null,
-      "source": "Drops from unique{The King in the Mists} in normal{Crux of Nothingness}",
+      "source": "Drops from The King in the Mists in Crux of Nothingness",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -13158,7 +13158,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -13405,7 +13405,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -13615,7 +13615,7 @@
       "base": "Spiritbone Crown",
       "slot": "helmet",
       "league": null,
-      "source": "Drops from unique{Olroth, Origin of the Fall}",
+      "source": "Drops from Olroth, Origin of the Fall",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -13862,7 +13862,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -14008,7 +14008,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -14164,7 +14164,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -14266,7 +14266,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -14322,7 +14322,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -14610,7 +14610,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -14619,7 +14619,7 @@
       "base": "Omen Crest Shield",
       "slot": "shield",
       "league": null,
-      "source": "Drops from unique{Trialmaster} in normal{The Trial of Chaos}",
+      "source": "Drops from Trialmaster in The Trial of Chaos",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -14793,7 +14793,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15052,7 +15052,7 @@
       "base": "Ultimate Mana Flask",
       "slot": "flask",
       "league": null,
-      "source": "Drops from unique{Kosis, The Revelation}",
+      "source": "Drops from Kosis, The Revelation",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -15135,7 +15135,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 1
       }
     },
@@ -15244,7 +15244,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15394,7 +15394,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -15403,7 +15403,7 @@
       "base": "Grand Regalia",
       "slot": "body",
       "league": null,
-      "source": "Drops from unique{Arbiter of Ash} in normal{The Burning Monolith}",
+      "source": "Drops from Arbiter of Ash in The Burning Monolith",
       "implicits": 0,
       "sockets": "S S S S",
       "variants": [],
@@ -15528,7 +15528,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15620,7 +15620,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15719,7 +15719,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15814,7 +15814,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15868,7 +15868,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -15960,7 +15960,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -16038,7 +16038,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -16190,7 +16190,7 @@
       "base": "Ultimate Life Flask",
       "slot": "flask",
       "league": null,
-      "source": "Drops from unique{Olroth, Origin of the Fall}",
+      "source": "Drops from Olroth, Origin of the Fall",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -16231,7 +16231,7 @@
       "base": "Torment Club",
       "slot": "mace",
       "league": null,
-      "source": "Drops from unique{Olroth, Origin of the Fall}",
+      "source": "Drops from Olroth, Origin of the Fall",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -16333,7 +16333,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -16883,7 +16883,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 6
       }
     },
@@ -17012,7 +17012,7 @@
       "base": "Knight Armour",
       "slot": "body",
       "league": null,
-      "source": "Drops from unique{Kosis, The Revelation}",
+      "source": "Drops from Kosis, The Revelation",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -17109,7 +17109,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -17346,7 +17346,7 @@
       "base": "Explorer Armour",
       "slot": "body",
       "league": null,
-      "source": "Drops from unique{The King in the Mists} in normal{Crux of Nothingness}",
+      "source": "Drops from The King in the Mists in Crux of Nothingness",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -17504,7 +17504,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -17601,7 +17601,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 4
       }
     },
@@ -17975,7 +17975,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18024,7 +18024,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18115,7 +18115,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18167,7 +18167,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18697,7 +18697,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18748,7 +18748,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18853,7 +18853,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -18942,7 +18942,7 @@
       "base": "Shrine Sceptre",
       "slot": "sceptre",
       "league": null,
-      "source": "Drops from unique{Arbiter of Ash} in normal{The Burning Monolith}",
+      "source": "Drops from Arbiter of Ash in The Burning Monolith",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -19048,7 +19048,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19100,7 +19100,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19160,7 +19160,7 @@
       "base": "Ring",
       "slot": "ring",
       "league": null,
-      "source": "Drops from unique{Zarokh, the Temporal}",
+      "source": "Drops from Zarokh, the Temporal",
       "implicits": 0,
       "sockets": "J",
       "variants": [],
@@ -19269,7 +19269,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19332,7 +19332,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19341,7 +19341,7 @@
       "base": "Chain Tiara",
       "slot": "helmet",
       "league": null,
-      "source": "Drops from unique{Zarokh, the Temporal}",
+      "source": "Drops from Zarokh, the Temporal",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -19472,7 +19472,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19525,7 +19525,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19601,7 +19601,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -19753,7 +19753,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20036,7 +20036,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20189,7 +20189,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20326,7 +20326,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20401,7 +20401,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20410,7 +20410,7 @@
       "base": "Grand Manchettes",
       "slot": "gloves",
       "league": null,
-      "source": "Drops from unique{Arbiter of Ash} in normal{The Burning Monolith}",
+      "source": "Drops from Arbiter of Ash in The Burning Monolith",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -20499,7 +20499,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -20508,7 +20508,7 @@
       "base": "Garment",
       "slot": "body",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -20598,7 +20598,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20649,7 +20649,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -20897,7 +20897,7 @@
       "base": "Grand Visage",
       "slot": "helmet",
       "league": null,
-      "source": "Drops from unique{Arbiter of Ash} in normal{The Burning Monolith}",
+      "source": "Drops from Arbiter of Ash in The Burning Monolith",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -21014,7 +21014,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21145,7 +21145,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21202,7 +21202,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21257,7 +21257,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21392,7 +21392,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -21467,7 +21467,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21512,7 +21512,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -21731,7 +21731,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21829,7 +21829,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21838,7 +21838,7 @@
       "base": "Crucible Tower Shield",
       "slot": "shield",
       "league": null,
-      "source": "Drops from unique{Olroth, Origin of the Fall}",
+      "source": "Drops from Olroth, Origin of the Fall",
       "implicits": 2,
       "sockets": null,
       "variants": [],
@@ -21934,7 +21934,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -21970,7 +21970,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -22023,7 +22023,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -22080,7 +22080,7 @@
       "base": "Silk Robe",
       "slot": "body",
       "league": null,
-      "source": "Drops from unique{Zarokh, the Temporal}",
+      "source": "Drops from Zarokh, the Temporal",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -22181,7 +22181,7 @@
       "base": "Diamond",
       "slot": "jewel",
       "league": null,
-      "source": "Drops from unique{Trialmaster} in normal{The Trial of Chaos}",
+      "source": "Drops from Trialmaster in The Trial of Chaos",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -22318,7 +22318,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -22408,7 +22408,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -22503,7 +22503,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -22665,7 +22665,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -22674,7 +22674,7 @@
       "base": "Chiming Staff",
       "slot": "staff",
       "league": null,
-      "source": "Drops from unique{The King in the Mists} in normal{Crux of Nothingness}",
+      "source": "Drops from The King in the Mists in Crux of Nothingness",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -22854,7 +22854,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -23069,7 +23069,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "unobtainable",
         "base_competition": 2
       }
     },
@@ -23168,7 +23168,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -23305,7 +23305,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -23358,7 +23358,7 @@
       ],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "unobtainable",
         "base_competition": 1
       }
     },
@@ -23549,7 +23549,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -23597,7 +23597,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -23799,7 +23799,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24037,7 +24037,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24090,7 +24090,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24168,7 +24168,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24224,7 +24224,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24233,7 +24233,7 @@
       "base": "Lapis Amulet",
       "slot": "amulet",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -24323,7 +24323,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24419,7 +24419,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -24470,7 +24470,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 1
       }
     },
@@ -24725,7 +24725,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -24823,7 +24823,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -25058,7 +25058,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -25108,7 +25108,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -25285,7 +25285,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 1
       }
     },
@@ -25398,7 +25398,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -25446,7 +25446,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -25646,7 +25646,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -25691,7 +25691,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 1
       }
     },
@@ -25739,7 +25739,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26078,7 +26078,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26132,7 +26132,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26185,7 +26185,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26239,7 +26239,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -26248,7 +26248,7 @@
       "base": "Timeless Jewel",
       "slot": "jewel",
       "league": null,
-      "source": "Drops from unique{Vessel of Kulemak}",
+      "source": "Drops from Vessel of Kulemak",
       "implicits": 0,
       "sockets": null,
       "variants": [],
@@ -26375,7 +26375,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26426,7 +26426,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26525,7 +26525,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 4
       }
     },
@@ -26593,7 +26593,7 @@
       },
       "possibly_stale": true,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 4
       }
     },
@@ -26695,7 +26695,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26749,7 +26749,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -26848,7 +26848,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -26957,7 +26957,7 @@
         "Corrupted"
       ],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -27049,7 +27049,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -27105,7 +27105,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -27301,7 +27301,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -27399,7 +27399,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 3
       }
     },
@@ -27485,7 +27485,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -27815,7 +27815,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "vendor",
+        "drop_tier": "unobtainable",
         "base_competition": 1
       }
     },
@@ -27824,7 +27824,7 @@
       "base": "Amber Amulet",
       "slot": "amulet",
       "league": null,
-      "source": "Drops from unique{Xesht, We That Are One} in normal{Twisted Domain}",
+      "source": "Drops from Xesht, We That Are One in Twisted Domain",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -27915,7 +27915,7 @@
       },
       "possibly_stale": false,
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 2
       }
     },
@@ -27969,7 +27969,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     },
@@ -27978,7 +27978,7 @@
       "base": "Ring",
       "slot": "ring",
       "league": null,
-      "source": "Drops from unique{Zarokh, the Temporal}",
+      "source": "Drops from Zarokh, the Temporal",
       "implicits": 0,
       "sockets": "J",
       "variants": [],
@@ -28053,7 +28053,7 @@
       "base": "Heavy Belt",
       "slot": "belt",
       "league": null,
-      "source": "Drops from unique{Trialmaster} in normal{The Trial of Chaos}",
+      "source": "Drops from Trialmaster in The Trial of Chaos",
       "implicits": 1,
       "sockets": null,
       "variants": [],
@@ -28154,7 +28154,7 @@
       "unresolved_mod_ids": [],
       "pob_literal_lines_dropped": [],
       "rarity": {
-        "drop_tier": "league",
+        "drop_tier": "general",
         "base_competition": 1
       }
     }

@@ -67,6 +67,9 @@ try:
         load_granted_skills,
         parse_base_damage,
     )
+    from .data.unique_sources import OLD_TIERS, SOURCE_TIERS
+    from .data.unique_sources import drop_tier as unique_drop_tier
+    from .data.unique_sources import source_text
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .name_matching import NameMatcher, name_key
@@ -79,6 +82,7 @@ try:
     from .optimizer.passive_optimizer import PassiveOptimizer
     from .optimizer.skill_optimizer import SkillOptimizer
     from .optimizer.support_validation import (
+        NO_GEM_NOTE,
         describe_type_expression,
         load_rule_data,
         support_damage_multiplier,
@@ -98,6 +102,7 @@ try:
         add_minimums,
         normalize_arguments,
     )
+    from .utils.value_checks import unknown_tags_note, wrong_dps_value, wrong_tolerance
 except ImportError:
     # Fallback for direct execution
     from src import mcp_content
@@ -143,6 +148,9 @@ except ImportError:
         load_granted_skills,
         parse_base_damage,
     )
+    from src.data.unique_sources import OLD_TIERS, SOURCE_TIERS
+    from src.data.unique_sources import drop_tier as unique_drop_tier
+    from src.data.unique_sources import source_text
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.name_matching import NameMatcher, name_key
@@ -155,6 +163,7 @@ except ImportError:
     from src.optimizer.passive_optimizer import PassiveOptimizer
     from src.optimizer.skill_optimizer import SkillOptimizer
     from src.optimizer.support_validation import (
+        NO_GEM_NOTE,
         describe_type_expression,
         load_rule_data,
         support_damage_multiplier,
@@ -174,6 +183,7 @@ except ImportError:
         add_minimums,
         normalize_arguments,
     )
+    from src.utils.value_checks import unknown_tags_note, wrong_dps_value, wrong_tolerance
 
 # Setup logging to both file and stderr (for Claude Desktop logs)
 import sys
@@ -955,7 +965,10 @@ class PoE2BuildOptimizerMCP:
                                 "items": {"type": "string"},
                                 "description": "Show skills with any of these tags, e.g. ['aoe']",
                             },
-                            "min_damage": {"type": "number"},
+                            "min_damage": {
+                                "type": "number",
+                                "description": "Lowest average base hit at gem level 20. Leaves out weapon attacks and skills with only damage over time.",
+                            },
                             "sort_by": {
                                 "type": "string",
                                 "enum": ["name", "base_damage", "cast_time", "dps"],
@@ -1361,12 +1374,9 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="explain_mechanic",
                     description=(
-                        "Explain PoE2 game mechanics or look up a stat_id. PRIMARY source: "
-                        "data/game/stat_descriptions/ (canonical game-shipped text, "
-                        "16,533 entries extracted from .csd). FALLBACK: hand-authored "
-                        "summaries in src/knowledge/poe2_mechanics.py (clearly labeled as "
-                        "community interpretation in the response). Call without "
-                        "mechanic_name to see what's available."
+                        "Explain PoE2 game mechanics or look up a stat_id. Shows the game's own "
+                        "definition and stat texts first, then hand-written summaries, labelled "
+                        "as such. Call without mechanic_name to see what's available."
                     ),
                     inputSchema={
                         "type": "object",
@@ -1517,19 +1527,15 @@ class PoE2BuildOptimizerMCP:
                                 "type": "string",
                                 "description": (
                                     "Spell name (e.g. 'Ice Nova', 'Fireball', 'Spark'). "
-                                    "Looked up first in the built-in SPELL_DATABASE "
-                                    "(arc/spark/fireball), then in data/game/skill_gems/"
-                                    "skill_gems_v2.json (~1,842 skill records, post-#119). "
-                                    "If neither resolves, supply spell_stats."
+                                    "Its damage, crit and cast time come from the game files. "
+                                    "For anything else, supply spell_stats."
                                 ),
                             },
                             "gem_level": {
                                 "type": "integer",
                                 "description": (
-                                    "Gem level for the v2 lookup (1..40, clamped). "
-                                    "Defaults to 20, PoB's natural-max for most "
-                                    "player skills. Ignored when using SPELL_DATABASE "
-                                    "or spell_stats."
+                                    "Gem level of spell_name (1 to 40). Default 20. "
+                                    "Not used with spell_stats."
                                 ),
                             },
                             "spell_stats": {
@@ -1936,11 +1942,10 @@ class PoE2BuildOptimizerMCP:
                     name="list_all_uniques",
                     description=(
                         "List PoE2 unique items with optional filters. Each entry carries base "
-                        "type, equipment slot, granted skill, league/drop source, and a rarity "
-                        "proxy (drop_tier: boss/league/vendor/general + base_competition). "
-                        "Roster + mod text sourced from the PoB2 community dataset (verify "
-                        "balance numbers against the in-game tooltip); in-game existence is "
-                        "flagged per item via confirmed_in_game_data."
+                        "type, equipment slot, granted skill, the league that added it, and its "
+                        "drop_tier (boss/general/unknown/unobtainable). "
+                        "Names and mod texts come from the game files; which mods a unique has "
+                        "comes from Path of Building, and some newer uniques have no mods listed yet."
                     ),
                     inputSchema={
                         "type": "object",
@@ -1959,23 +1964,19 @@ class PoE2BuildOptimizerMCP:
                             },
                             "league": {
                                 "type": "string",
-                                "description": "Filter by league restriction substring (e.g. 'Runes of Aldur')",
+                                "description": "Filter by the league that added the unique (e.g. 'Runes of Aldur'). It can drop in later leagues too.",
                             },
                             "drop_tier": {
                                 "type": "string",
-                                "enum": ["boss", "league", "vendor", "general"],
-                                "description": "Filter by rarity/drop tier. 'boss' = boss-locked (rarest), 'general' = shared drop pool.",
-                            },
-                            "confirmed_only": {
-                                "type": "boolean",
-                                "default": False,
-                                "description": "If true, only uniques whose name is confirmed present in the local extracted game data.",
+                                "enum": list(SOURCE_TIERS),
+                                "description": "Filter by source: "
+                                + "; ".join(f"'{k}' = {v}" for k, v in SOURCE_TIERS.items()),
                             },
                             "sort_by": {
                                 "type": "string",
                                 "enum": ["name", "base", "slot", "rarity"],
                                 "default": "name",
-                                "description": "Sort order. 'rarity' sorts rarest-first (boss > league > vendor > general).",
+                                "description": "Sort order. 'rarity' groups by drop_tier, boss drops first.",
                             },
                             "limit": {"type": "integer", "default": 100},
                             "offset": {"type": "integer", "default": 0},
@@ -1987,8 +1988,8 @@ class PoE2BuildOptimizerMCP:
                     description=(
                         "Get complete details for a specific unique item by name: base type, "
                         "slot, granted skill, implicits, sockets, all explicit mods (with variant "
-                        "tags), league/drop source, and rarity proxy. Mod text is from the PoB2 "
-                        "community dataset — verify balance-sensitive numbers against the in-game tooltip."
+                        "tags), drop source, and the league that added it. Mod text is from "
+                        "the game files; which mods the unique has comes from Path of Building."
                     ),
                     inputSchema={
                         "type": "object",
@@ -5091,6 +5092,10 @@ Consider:
 
             calc = SpellDPSCalculator()
 
+            problem = wrong_dps_value(args)
+            if problem:
+                return [types.TextContent(type="text", text=f"Error: {problem}")]
+
             # ---- Resolve spell ----
             spell_name = (args.get("spell_name") or "").strip()
             spell_stats_override = args.get("spell_stats") or {}
@@ -5178,16 +5183,6 @@ Consider:
 
             # ---- Build character modifiers ----
             added = args.get("added_damage") or {}
-            for option in ("added_damage", "enemy"):
-                for key, value in (args.get(option) or {}).items():
-                    if not isinstance(value, (int, float)):
-                        return [
-                            types.TextContent(
-                                type="text",
-                                text=f"Error: {option}.{key} must be one number, not {value!r}. "
-                                "For a damage range, give its average.",
-                            )
-                        ]
             char_mods = CharacterModifiers(
                 increased_spell_damage=float(args.get("increased_spell_damage", 0)),
                 increased_cast_speed=float(args.get("increased_cast_speed", 0)),
@@ -6267,6 +6262,8 @@ Consider:
             # Format response
             response = f"# {support_data.get('name', support_name)}\n\n"
             response += match_note
+            if load_rule_data().has_no_gem(support_data):
+                response += f"**Not in the game**: {NO_GEM_NOTE}.\n\n"
 
             # Basic info
             if support_data.get("tags"):
@@ -6973,9 +6970,12 @@ Consider:
             support_gems = fresh_provider.get_all_support_gems()
 
             # Extract and filter supports
+            support_rules = load_rule_data()
             all_supports = []
             for support_id, support_data in support_gems.items():
                 if not isinstance(support_data, dict) or "display_name" not in support_data:
+                    continue
+                if support_rules.has_no_gem(support_data):
                     continue
 
                 spirit_cost = support_data.get("spirit_cost", 0) or 0
@@ -7054,6 +7054,8 @@ Consider:
                     "Support Gems",
                     item_formatter=lambda s: self._format_support_item(s, detail),
                 )
+                known_tags = (t for s in support_gems.values() for t in s.get("tags") or [])
+                response = unknown_tags_note(filter_tags or [], known_tags) + response
 
             return [types.TextContent(type="text", text=response)]
 
@@ -7115,6 +7117,7 @@ Consider:
             } or {"spell"}
 
             all_spells = []
+            known_tags: set = set()
             canonical_records = 0
 
             # --- Tier 1: prefer the fresh 0.5 dataset ---
@@ -7159,6 +7162,7 @@ Consider:
                         continue
                     ge = gem.get("granted_effect") or {}
                     skill_types = ge.get("skill_types") or []
+                    known_tags.update(skill_types)
 
                     if filter_tags:
                         if not has_any_tag(skill_types, filter_tags):
@@ -7259,6 +7263,7 @@ Consider:
 
                     name = skill_data.get("name", skill_id)
                     skill_types = skill_data.get("skillTypes", [])
+                    known_tags.update(skill_types)
 
                     if filter_tags:
                         if not has_any_tag(skill_types, filter_tags):
@@ -7331,6 +7336,7 @@ Consider:
                     "Spell Gems" if gem_types == {"spell"} and not include_granted else "Skills",
                     item_formatter=lambda s: self._format_spell_item(s, detail),
                 )
+                response = unknown_tags_note(filter_tags or [], known_tags) + response
                 if sort_by in ("dps", "base_damage"):
                     response += (
                         "\n_Base DPS = average base hit / cast time + base damage over time, "
@@ -7340,6 +7346,11 @@ Consider:
                         "(curses, buffs, meta gems) sort last. For real DPS use the live PoB "
                         "bridge (pob_get_calcs)._\n"
                     )
+                    if "attack" in gem_types:
+                        response += (
+                            "_Attacks hit with the weapon's damage, which is not counted here: only "
+                            "their own damage over time is. Rank attacks with rank_damage_builds._\n"
+                        )
 
             return [types.TextContent(type="text", text=response)]
 
@@ -8037,6 +8048,9 @@ Consider:
                 )
 
             tolerance_pct = args.get("tolerance_pct") or None
+            problem = wrong_tolerance(tolerance_pct)
+            if problem:
+                return [types.TextContent(type="text", text=f"Error: {problem}")]
             pob_build = args.get("pob_build")
             char_model = args.get("char_model")
             # import_pob output passed under the legacy argument still works
@@ -8517,7 +8531,7 @@ Could not extract account and character from URL.
     # =========================================================================
 
     # Rarest-first ordering for the 'rarity' sort + boss/league emphasis.
-    _UNIQUE_TIER_RANK = {"boss": 0, "league": 1, "vendor": 2, "general": 3, "unknown": 4}
+    _UNIQUE_TIER_RANK = {tier: rank for rank, tier in enumerate(SOURCE_TIERS)}
 
     async def _handle_list_all_uniques(self, args: dict) -> List[types.TextContent]:
         """List unique items with slot/base/name/league/drop_tier filters."""
@@ -8550,6 +8564,10 @@ Could not extract account and character from URL.
             name_f = (args.get("name") or "").strip().lower()
             league_f = (args.get("league") or "").strip().lower()
             drop_tier = (args.get("drop_tier") or "").strip().lower()
+            if drop_tier and drop_tier not in SOURCE_TIERS:
+                problem = OLD_TIERS.get(drop_tier, f"unknown drop_tier '{drop_tier}'.")
+                text = f"Error: {problem} Drop tiers: {', '.join(SOURCE_TIERS)}."
+                return [types.TextContent(type="text", text=text)]
             confirmed_only = bool(args.get("confirmed_only", False))
             sort_by = args.get("sort_by", "name")
             limit = int(args.get("limit", 100))
@@ -8566,7 +8584,7 @@ Could not extract account and character from URL.
                     return False
                 if league_f and league_f not in (u.get("league") or "").lower():
                     return False
-                if drop_tier and u.get("rarity", {}).get("drop_tier") != drop_tier:
+                if drop_tier and unique_drop_tier(u) != drop_tier:
                     return False
                 if confirmed_only and not u.get("confirmed_in_game_data"):
                     return False
@@ -8587,9 +8605,7 @@ Could not extract account and character from URL.
             elif sort_by == "rarity":
                 filtered.sort(
                     key=lambda u: (
-                        self._UNIQUE_TIER_RANK.get(
-                            u.get("rarity", {}).get("drop_tier", "unknown"), 5
-                        ),
+                        self._UNIQUE_TIER_RANK[unique_drop_tier(u)],
                         u["name"].lower(),
                     )
                 )
@@ -8609,7 +8625,7 @@ Could not extract account and character from URL.
                 lines.append(f"_Leagues in the data: {', '.join(leagues)}._")
             lines.append("")
             for u in page:
-                tier = u.get("rarity", {}).get("drop_tier", "unknown")
+                tier = unique_drop_tier(u)
                 bits = [f"**{u['name']}**"]
                 if u.get("base"):
                     bits.append(u["base"])
@@ -8617,7 +8633,7 @@ Could not extract account and character from URL.
                     bits.append(f"_{u['slot']}_")
                 tags = [tier]
                 if u.get("league"):
-                    tags.append(f"League: {u['league']}")
+                    tags.append(f"added in {u['league']}")
                 if not u.get("confirmed_in_game_data"):
                     tags.append("unconfirmed-in-game-data")
                 lines.append(f"- {' — '.join(bits)}  ({', '.join(tags)})")
@@ -8701,14 +8717,15 @@ Could not extract account and character from URL.
             if found.get("implicits"):
                 lines.append(f"**Implicits:** {found['implicits']}")
 
-            drop_bits = [f"tier `{rarity.get('drop_tier', 'unknown')}`"]
+            tier = unique_drop_tier(found)
+            drop_bits = [f"`{tier}`, {SOURCE_TIERS[tier]}"]
             if rarity.get("base_competition"):
                 drop_bits.append(f"{rarity['base_competition']} uniques share this base")
-            lines.append(f"**Rarity:** {', '.join(drop_bits)}")
+            lines.append(f"**Drop tier:** {'; '.join(drop_bits)}")
             if found.get("source"):
-                lines.append(f"**Drop Source:** {found['source']}")
+                lines.append(f"**Drop Source:** {source_text(found)}")
             if found.get("league"):
-                lines.append(f"**League:** {found['league']}")
+                lines.append(f"**Added in:** {found['league']}")
             lines.append(
                 f"**In extracted game data:** {'yes' if found.get('confirmed_in_game_data') else 'no (not in the unique stash layout)'}"
             )
