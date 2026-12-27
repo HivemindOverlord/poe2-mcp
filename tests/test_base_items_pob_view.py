@@ -53,7 +53,10 @@ def _inspect(*names):
         ),
         (
             "Linen Belt",
-            ["- Has (1-3) Charm Slot", "- (30-40)% increased Mana Recovery from Flasks"],
+            [
+                "- Has (1-2) Charm Slots (1 below item level 30)",
+                "- (30-40)% increased Mana Recovery from Flasks",
+            ],
         ),
         (
             "Explorer Armour",

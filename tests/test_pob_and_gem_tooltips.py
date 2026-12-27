@@ -91,3 +91,11 @@ async def test_supports_and_lists(ask):
     assert "no attribute requirement of its own" in support
     listed = await ask("list_all_spells", filter_tags=["Channel"], limit=20)
     assert "Mana per second" in listed and "PerMinute" not in listed
+
+
+@pytest.mark.asyncio
+async def test_belts_have_at_most_two_charm_slots(ask):
+    belt = await ask("inspect_base_item", item_name="Double Belt")
+    assert "Has (1-2) Charm Slots (1 below item level 30)" in belt and "(1-3)" not in belt
+    sources = await ask("find_stat_sources", query="charm slots")
+    assert "(1-2) Charm Slots" in sources and "(1-3) Charm Slot" not in sources

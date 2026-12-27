@@ -23,10 +23,12 @@ from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Tuple
 
 try:
+    from .base_item_view import implicit_lines
     from .data.stat_source_index import StatSourceIndex, get_stat_source_index
     from .item_mod_rules import DOMAIN_NAMES, ItemModRules, get_item_mod_rules, load_mods
     from .stat_text_match import NUMBER, StatQuery, merge_rolls, pattern
 except ImportError:  # direct execution
+    from src.base_item_view import implicit_lines
     from src.data.stat_source_index import StatSourceIndex, get_stat_source_index
     from src.item_mod_rules import (
         DOMAIN_NAMES,
@@ -207,7 +209,7 @@ class StatSources:
         groups: Dict[tuple, List[str]] = {}
         ids: Dict[tuple, FrozenSet[str]] = {}
         for base in _read(self.game / "base_items" / "base_items.json").get("base_items") or []:
-            lines = tuple((details.get(base.get("id")) or {}).get("implicits") or [])
+            lines = tuple(implicit_lines(details.get(base.get("id")) or {}))
             name = base.get("name") or ""
             if not lines or not name or "DNT" in name:
                 continue
