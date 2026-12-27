@@ -1439,20 +1439,18 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="find_stat_sources",
                     description=(
-                        "Reverse lookup: which skills, passive/ascendancy nodes, and "
-                        "item mods grant or reference a stat. Accepts a stat_id, a "
-                        "stat_id substring, or stat text (e.g. 'withered', "
-                        "'spell_minimum_base_fire_damage', 'chance to Shock'). Sources: "
-                        "skill_gems_v2 statSets (~1,842 records), psg_passive_nodes "
-                        "(keystones/notables/smalls), ascendancy notables (when local "
-                        "data present), and the canonical mods table."
+                        "Where a player can get a stat: item mods with the item types they "
+                        "roll on, base item implicits, uniques, passive and ascendancy nodes, "
+                        "support gems and skills. Accepts words in any form ('cold "
+                        "penetration', 'maximum life', 'crit chance with bows') or a stat_id "
+                        "('base_maximum_life'). Best matches first. Runes are not covered."
                     ),
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "query": {
                                 "type": "string",
-                                "description": "stat_id, stat_id substring, or stat text fragment",
+                                "description": "The stat in words, or a stat_id or part of one",
                             },
                             "limit": {
                                 "type": "integer",
@@ -5637,16 +5635,11 @@ Consider:
             return [types.TextContent(type="text", text=f"Error in cluster dump: {str(e)}")]
 
     async def _handle_find_stat_sources(self, args: dict) -> List[types.TextContent]:
-        """Reverse lookup: which skills/passives/ascendancies/mods grant stat X.
-
-        The field-feedback gap this closes: the reporter could find every
-        infusion scaling stat_id but never WHAT spawns the effect — the
-        granting source was unqueryable.
-        """
+        """Reverse lookup: which items, uniques, passives and gems grant stat X."""
         try:
-            from .data.stat_source_index import get_stat_source_index
+            from .stat_sources import format_sources, get_stat_sources
         except ImportError:
-            from src.data.stat_source_index import get_stat_source_index
+            from src.stat_sources import format_sources, get_stat_sources
 
         try:
             query = (args.get("query") or "").strip()
@@ -5654,21 +5647,17 @@ Consider:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: provide `query` — a stat_id, stat_id substring, or stat text fragment.",
+                        text="Error: provide `query`, e.g. `cold penetration` or a stat_id.",
                     )
                 ]
             limit = int(args.get("limit") or 15)
 
-            # Run the (synchronous, CPU-bound) index lookup in a worker thread
-            # under a hard timeout. A single pathological query must never hang
-            # the whole MCP session — it returns a graceful error instead
-            # (field bug #4, 2026-06-16).
-            index = get_stat_source_index()
+            # In a worker thread under a hard timeout: one query must never hang the
+            # whole MCP session (field bug #4, 2026-06-16).
             loop = asyncio.get_event_loop()
             try:
-                sources = await asyncio.wait_for(
-                    loop.run_in_executor(None, index.find_sources, query, limit),
-                    timeout=15.0,
+                found = await asyncio.wait_for(
+                    loop.run_in_executor(None, get_stat_sources().find, query), timeout=15.0
                 )
             except asyncio.TimeoutError:
                 logger.error(f"find_stat_sources timed out for query={query!r}")
@@ -5677,89 +5666,11 @@ Consider:
                         type="text",
                         text=(
                             f"Error: stat-source lookup for `{query}` exceeded 15s "
-                            "and was aborted. Try a more specific substring."
+                            "and was aborted. Try a more specific query."
                         ),
                     )
                 ]
-
-            totals, stat_totals = sources["totals"], sources["stat_totals"]
-            total = sum(totals.values())
-            lines = [f"# Stat sources for `{query}`", ""]
-
-            def count(category: str, noun: str = "") -> str:
-                shown, found = len(sources[category]), totals[category]
-                return f"({f'{shown} of ' if shown < found else ''}{found}{noun})"
-
-            if total == 0:
-                lines.append(
-                    "No skills, passive nodes, ascendancy notables, or item mods "
-                    "match that query. Try a broader substring (`wither` instead "
-                    "of `withered_on_hit_for_2_seconds_%_chance`), or "
-                    "`explain_mechanic` with `cluster: true` for the wide net."
-                )
-            else:
-                if sources["skills"]:
-                    lines.append(f"## Skills {count('skills', ' matching stat_ids')}")
-                    for stat_id, skills in sources["skills"].items():
-                        shown = ", ".join(skills[:10])
-                        rest = stat_totals["skills"][stat_id] - len(skills[:10])
-                        more = f" (+{rest} more)" if rest else ""
-                        lines.append(f"- `{stat_id}`")
-                        lines.append(f"  {shown}{more}")
-                    lines.append("")
-                if sources["passive_nodes"]:
-                    lines.append(f"## Passive tree nodes {count('passive_nodes')}")
-                    for n in sources["passive_nodes"]:
-                        lines.append(
-                            f"- **{n['name']}** ({n['kind']}): {'; '.join(n['stats'][:3])}"
-                        )
-                    lines.append("")
-                if sources["ascendancy_nodes"]:
-                    lines.append(f"## Ascendancy notables {count('ascendancy_nodes')}")
-                    for n in sources["ascendancy_nodes"]:
-                        lines.append(
-                            f"- **{n['name']}** ({n['ascendancy']}/{n['base_class']}): "
-                            f"{'; '.join(n['stats'][:3])}"
-                        )
-                    lines.append("")
-                if sources["mods"]:
-                    lines.append(f"## Item mods {count('mods', ' matching stat_ids')}")
-                    for stat_id, mods in sources["mods"].items():
-                        # display_name is empty for IMPLICITs on uniques /
-                        # monsters / maps — fall back to the descriptive mod_id
-                        # so the player still gets an actionable source label
-                        # instead of a blank entry (field bug, 2026-06-16).
-                        names = ", ".join(
-                            f"{m.get('display_name') or m.get('mod_id') or '?'} "
-                            f"({m.get('generation_type') or '?'})"
-                            for m in mods[:6]
-                        )
-                        rest = stat_totals["mods"][stat_id] - len(mods[:6])
-                        extra = f" (+{rest} more)" if rest else ""
-                        lines.append(f"- `{stat_id}`: {names}{extra}")
-                    lines.append("")
-                if any(len(sources[c]) < found for c, found in totals.items()):
-                    lines.append(
-                        "*Not everything is shown. Use a more specific query, or a higher "
-                        "`limit` (at most 500).*"
-                    )
-                    lines.append("")
-
-            if not sources["ascendancy_data_available"]:
-                lines.append(
-                    "*Note: ascendancy node data unavailable in this checkout — "
-                    "data/game/ascendancies/nodes.json is missing.*"
-                )
-                lines.append("")
-
-            lines.append("---")
-            lines.append(
-                "**Sources**: skill_gems_v2 statSets (skills), psg_passive_nodes "
-                "(passives, stat-text match), game/ascendancies/nodes.json "
-                "(ascendancy nodes, stat-text match), canonical mods table "
-                "(stat_id match)."
-            )
-            return [types.TextContent(type="text", text="\n".join(lines))]
+            return [types.TextContent(type="text", text=format_sources(query, found, limit))]
 
         except Exception as e:
             logger.error(f"find_stat_sources error: {e}", exc_info=True)

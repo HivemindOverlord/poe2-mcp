@@ -250,7 +250,7 @@ Once connected, you can ask your AI assistant to use these tools.
 | Tool | Description |
 |------|-------------|
 | `explain_mechanic` | Explain PoE2 mechanics / stat ids; tiered exact → substring → BM25 lexical; `cluster: true` dumps a mechanic's full stat-id + source web |
-| `find_stat_sources` | Reverse lookup: which skills / passives / ascendancy nodes / mods grant a stat |
+| `find_stat_sources` | Where to get a stat: item mods, base items, uniques, passives, supports and skills |
 | `get_formula` | Get calculation formulas |
 
 ### Path of Building (file-based)
