@@ -34,6 +34,7 @@ try:
     from .analyzer.gear_evaluator import GearEvaluator
     from .analyzer.top_player_fetcher import TopPlayerFetcher
     from .analyzer.weakness_detector import WeaknessDetector
+    from .answers_in_docker import add_note as container_note
     from .api.cache_manager import CacheManager
     from .api.character_fetcher import CharacterFetcher
 
@@ -52,7 +53,7 @@ try:
     from .calculator.damage_calculator import DamageCalculator
     from .calculator.ehp_calculator import EHPCalculator
     from .calculator.spirit_calculator import SpiritCalculator
-    from .config import DATA_DIR, settings
+    from .config import CACHE_DIR, DATA_DIR, LOGS_DIR, settings
 
     # Fresh data provider - Single Source of Truth
     from .data.fresh_data_provider import get_fresh_data_provider
@@ -110,6 +111,7 @@ except ImportError:
     from src.analyzer.gear_evaluator import GearEvaluator
     from src.analyzer.top_player_fetcher import TopPlayerFetcher
     from src.analyzer.weakness_detector import WeaknessDetector
+    from src.answers_in_docker import add_note as container_note
     from src.api.cache_manager import CacheManager
     from src.api.character_fetcher import CharacterFetcher
 
@@ -128,7 +130,7 @@ except ImportError:
     from src.calculator.damage_calculator import DamageCalculator
     from src.calculator.ehp_calculator import EHPCalculator
     from src.calculator.spirit_calculator import SpiritCalculator
-    from src.config import DATA_DIR, settings
+    from src.config import CACHE_DIR, DATA_DIR, LOGS_DIR, settings
 
     # Fresh data provider - Single Source of Truth
     from src.data.fresh_data_provider import get_fresh_data_provider
@@ -560,6 +562,7 @@ class PoE2BuildOptimizerMCP:
             hinted = self._name_matcher.add_suggestions(name, arguments, text)
             if options is not None:
                 hinted = add_note(hinted, unused_options(name, arguments, options))
+            hinted = container_note(name, arguments, hinted)
             if hinted != text:
                 result = [types.TextContent(type="text", text=hinted)]
         if name != "report_error":  # don't let the reporter observe itself
@@ -4098,6 +4101,9 @@ Consider:
                 response += "⚠ Cache on disk is not open (online lookups will be slower)\n"
                 warnings.append("Cache on disk is not open")
 
+            if CACHE_DIR.parent != DATA_DIR.parent:
+                response += f"ℹ The install folder is write-protected; using {CACHE_DIR.parent}\n"
+
             # Check 4: Character Fetcher
             response += "\n## Character Fetcher Status\n\n"
             if self.char_fetcher:
@@ -4492,7 +4498,7 @@ Consider:
                 reports_dir = Path(
                     os.environ.get(
                         "POE2_MCP_REPORT_DIR",
-                        str(Path(__file__).resolve().parent.parent / "logs"),
+                        str(LOGS_DIR),
                     )
                 )
                 reports_dir.mkdir(parents=True, exist_ok=True)

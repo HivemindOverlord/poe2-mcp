@@ -206,16 +206,16 @@ def setup_directories():
     A single dir failing (e.g. read-only mount) is non-fatal: warn and keep
     going so the server still starts rather than crashing the whole launch.
     """
+    from src.writable_paths import writable_dir
+
     for dir_name in ['data', 'cache', 'logs']:
-        dir_path = ROOT_DIR / dir_name
-        if dir_path.exists():
-            print_info(f"{dir_name}/ directory exists")
-            continue
-        try:
-            dir_path.mkdir(parents=True, exist_ok=True)
-            print_success(f"Created {dir_name}/ directory")
-        except OSError as e:
-            print_warning(f"Could not create {dir_path} ({e}); continuing")
+        folder = writable_dir(dir_name)
+        if folder == ROOT_DIR / dir_name:
+            print_success(f"{dir_name}/ directory ready")
+        elif folder:
+            print_warning(f"Cannot write to {ROOT_DIR / dir_name}; using {folder}")
+        else:
+            print_warning(f"No writable folder for {dir_name}/ found; continuing without")
 
 
 def check_env_file():
@@ -374,6 +374,10 @@ async def main():
 
     # Game data freshness check (downloads bundle from GitHub Releases if needed)
     print_header("Game Data")
+    from src.data.image_data import fill
+    added = fill()  # containers only
+    if added:
+        print_success(f"Added {added} file(s) from the image to the data folder")
     check_data_freshness()
 
     # Initialize database
@@ -389,7 +393,20 @@ async def main():
     await start_mcp_server()
 
 
+def stop_on_sigterm():
+    """Let `docker stop` end the server at once.
+
+    The first process of a container ignores this signal unless it has a
+    handler, so Docker waited 10 s and then killed it.
+    """
+    if os.getpid() == 1:
+        import signal
+
+        signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+
+
 if __name__ == "__main__":
+    stop_on_sigterm()
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

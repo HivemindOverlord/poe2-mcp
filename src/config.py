@@ -11,19 +11,21 @@ import yaml
 from pydantic import ConfigDict, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
+try:
+    from .writable_paths import can_write, writable_dir
+except ImportError:
+    from src.writable_paths import can_write, writable_dir
+
 logger = logging.getLogger(__name__)
 
 
 # Define paths first - use absolute paths based on script location
 BASE_DIR = Path(__file__).parent.parent.resolve()
 DATA_DIR = BASE_DIR / "data"
-CACHE_DIR = BASE_DIR / "cache"
-LOGS_DIR = BASE_DIR / "logs"
-
-# Ensure directories exist
-DATA_DIR.mkdir(exist_ok=True, parents=True)
-CACHE_DIR.mkdir(exist_ok=True, parents=True)
-LOGS_DIR.mkdir(exist_ok=True, parents=True)
+# In a write-protected install these are in the user's own folder. If nothing can be
+# written at all, the default path stays and each writer reports its own error.
+CACHE_DIR = writable_dir("cache") or BASE_DIR / "cache"
+LOGS_DIR = writable_dir("logs") or BASE_DIR / "logs"
 
 
 class Settings(BaseSettings):
@@ -51,14 +53,25 @@ class Settings(BaseSettings):
         PermissionError creating ./data, then 'unable to open database
         file'. Rewrite relative sqlite URLs against BASE_DIR and normalize
         to forward slashes so SQLAlchemy gets a clean absolute URL.
+
+        A database inside a write-protected install moves to the user's own
+        folder, or into memory if nothing can be written.
         """
         for scheme in ("sqlite+aiosqlite:///", "sqlite:///"):
             if v.startswith(scheme):
                 raw = v[len(scheme) :]
+                if raw in ("", ":memory:"):
+                    return v
                 path = Path(raw)
                 if not path.is_absolute():
                     path = BASE_DIR / raw
-                return f"{scheme}{path.resolve().as_posix()}"
+                path = path.resolve()
+                if BASE_DIR in path.parents and not can_write(path.parent):
+                    folder = writable_dir("data")
+                    if folder is None:
+                        return f"{scheme}:memory:"
+                    path = folder / path.name
+                return f"{scheme}{path.as_posix()}"
         return v
 
     # Redis
