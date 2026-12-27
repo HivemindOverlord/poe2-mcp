@@ -75,11 +75,14 @@ if PRIVATE_PACKAGES.is_dir():
 # visible to subprocess-based helpers otherwise.
 try:
     from dotenv import load_dotenv
-    load_dotenv(Path(__file__).parent / ".env")
+    from src.settings_file import env_encoding
+    load_dotenv(ROOT_DIR / ".env", encoding=env_encoding(ROOT_DIR / ".env"))
 except ImportError:
     # python-dotenv is a regular dependency; if it's missing the deps
     # check below will report it. Don't crash here.
     pass
+except (OSError, ValueError) as e:  # locked, or not text at all
+    print(f"Could not read .env ({e}); using defaults")
 
 # ANSI color codes for pretty output
 class Colors:

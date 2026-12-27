@@ -52,7 +52,7 @@ try:
     from .calculator.damage_calculator import DamageCalculator
     from .calculator.ehp_calculator import EHPCalculator
     from .calculator.spirit_calculator import SpiritCalculator
-    from .config import CACHE_DIR, DATA_DIR, LOGS_DIR, settings
+    from .config import CACHE_DIR, DATA_DIR, LOGS_DIR, SETTING_PROBLEMS, settings
 
     # Fresh data provider - Single Source of Truth
     from .data.fresh_data_provider import get_fresh_data_provider
@@ -128,7 +128,7 @@ except ImportError:
     from src.calculator.damage_calculator import DamageCalculator
     from src.calculator.ehp_calculator import EHPCalculator
     from src.calculator.spirit_calculator import SpiritCalculator
-    from src.config import CACHE_DIR, DATA_DIR, LOGS_DIR, settings
+    from src.config import CACHE_DIR, DATA_DIR, LOGS_DIR, SETTING_PROBLEMS, settings
 
     # Fresh data provider - Single Source of Truth
     from src.data.fresh_data_provider import get_fresh_data_provider
@@ -4100,6 +4100,10 @@ Consider:
 
             if CACHE_DIR.parent != DATA_DIR.parent:
                 response += f"ℹ The install folder is write-protected; using {CACHE_DIR.parent}\n"
+
+            for name, problem in SETTING_PROBLEMS.items():
+                response += f"⚠ Setting {name} is ignored, using the default: {problem}\n"
+                warnings.append(f"Setting {name} ignored; correct it in .env or the environment")
 
             # Check 4: Character Fetcher
             response += "\n## Character Fetcher Status\n\n"
