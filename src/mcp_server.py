@@ -2888,9 +2888,10 @@ class PoE2BuildOptimizerMCP:
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
             lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
-            lines += self._left_over_build_lines()
             if busy := self.pob_turns.describe():
                 lines.append(f"  {busy}")
+            else:  # while a search runs, its copy is there for a good reason
+                lines += self._left_over_build_lines()
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
@@ -2921,8 +2922,8 @@ class PoE2BuildOptimizerMCP:
         if not copies:
             return []
         return [
-            "  A search is running or was cut off before it put this build back: "
-            f"{copies[0]}. If it was cut off, load that file with pob_load_build."
+            "  A search was cut off before it put this build back (unless another copy of "
+            f"this server is searching now): {copies[0]}. Load that file with pob_load_build."
         ]
 
     @staticmethod

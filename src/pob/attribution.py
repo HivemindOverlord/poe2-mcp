@@ -50,10 +50,10 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 try:
     from .client import settle_numbers
     from .open_build import KeptBuild
+    from .untrusted_text import inflate
 except ImportError:  # direct execution
     from src.pob.client import settle_numbers  # type: ignore
     from src.pob.open_build import KeptBuild  # type: ignore
-    from .untrusted_text import inflate
     from src.pob.untrusted_text import inflate  # type: ignore
 
 logger = logging.getLogger(__name__)

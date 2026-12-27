@@ -25,7 +25,7 @@ try:
     from .attribution import decode_pob_code
     from .client import PoBCommandError, PoBConnectionError, settle_numbers
     from .open_build import write_copy
-    from .untrusted_text import check_size
+    from .untrusted_text import MAX_XML_BYTES, check_size
 except ImportError:  # direct execution
     from src.config import CACHE_DIR  # type: ignore
     from src.pob.attribution import decode_pob_code  # type: ignore
@@ -35,13 +35,12 @@ except ImportError:  # direct execution
         settle_numbers,
     )
     from src.pob.open_build import write_copy  # type: ignore
-    from src.pob.untrusted_text import check_size  # type: ignore
+    from src.pob.untrusted_text import MAX_XML_BYTES, check_size  # type: ignore
 
 logger = logging.getLogger(__name__)
 
 REPLACED_DIR = Path(CACHE_DIR) / "pob_replaced_builds"
 KEEP_REPLACED = 10
-MAX_FILE_BYTES = 20_000_000
 
 # Defences and costs that get_calcs leaves out; read with get_output, which every addon has.
 EXTRA_STATS = (
@@ -92,7 +91,7 @@ def read_file(path: str) -> str:
     file = Path(path).expanduser()
     if not file.is_file():
         raise ValueError(f"File not found: {file}")
-    if file.stat().st_size > MAX_FILE_BYTES:
+    if file.stat().st_size > MAX_XML_BYTES:
         raise ValueError("That file is too large to be a build.")
     try:
         return file.read_text(encoding="utf-8-sig")
