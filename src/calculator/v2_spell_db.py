@@ -19,11 +19,12 @@ back to its existing SPELL_DATABASE or accept a spell_stats override.
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from ..data.shared_json import load_shared_json
 
 logger = logging.getLogger(__name__)
 
@@ -65,8 +66,7 @@ def _load_v2_skills() -> Dict[str, Dict[str, Any]]:
         _CACHE = {}
         return _CACHE
     try:
-        with open(p, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        data = load_shared_json(p)
         _CACHE = data.get("skills", {}) or {}
     except Exception as e:
         logger.warning(f"Failed to load skill_gems_v2.json: {e}")

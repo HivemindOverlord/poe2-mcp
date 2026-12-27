@@ -40,7 +40,9 @@ def is_question(query: str) -> bool:
     return len(q.split()) > 1 and (q.endswith("?") or bool(_QUESTION_START.match(q)))
 
 
-def find_topics(question: str, is_known: Callable[[str], bool], limit: int = 3) -> List[str]:
+def find_topics(
+    question: str, is_known: Callable[[str], bool], limit: int = 3, any_text: bool = False
+) -> List[str]:
     """Known terms in ``question``, in order; [] if it is not a question.
 
     Longer terms win: "energy shield" is found before "shield" is tried, and
@@ -50,8 +52,9 @@ def find_topics(question: str, is_known: Callable[[str], bool], limit: int = 3) 
         question: The raw query.
         is_known: Whether a phrase has an entry of its own.
         limit: Most terms to return.
+        any_text: Look for terms in text that is not a question too.
     """
-    if not is_question(question):
+    if not any_text and not is_question(question):
         return []
     words = re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.sub(r"['\u2019]", "", question.lower()))
     taken = [False] * len(words)
