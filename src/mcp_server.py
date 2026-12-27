@@ -56,6 +56,7 @@ try:
     from .config import DATA_DIR, settings
 
     # Fresh data provider - Single Source of Truth
+    from .data.data_health import TOOLS_WITHOUT_GAME_DATA, DataHealth
     from .data.fresh_data_provider import get_fresh_data_provider
     from .data.item_search import EQUIPMENT_CLASSES, format_search_results
     from .data.item_search import search_items as search_canonical_items
@@ -152,6 +153,7 @@ except ImportError:
     from src.config import DATA_DIR, settings
 
     # Fresh data provider - Single Source of Truth
+    from src.data.data_health import TOOLS_WITHOUT_GAME_DATA, DataHealth
     from src.data.fresh_data_provider import get_fresh_data_provider
     from src.data.item_search import EQUIPMENT_CLASSES, format_search_results
     from src.data.item_search import search_items as search_canonical_items
@@ -427,6 +429,7 @@ class PoE2BuildOptimizerMCP:
         # Redacted ring buffer of recent handler errors, packaged on demand by
         # the `report_error` tool. Stores arg keys only — never arg values.
         self._error_recorder = ErrorRecorder()
+        self.data_health = DataHealth()
         self._name_matcher = self._create_name_matcher()
         self._tool_options: Dict[str, Dict[str, Any]] = {}
 
@@ -643,6 +646,10 @@ class PoE2BuildOptimizerMCP:
                 self._error_recorder.observe(name, arguments, result)
             except Exception:  # pragma: no cover - defensive
                 pass
+        if name not in TOOLS_WITHOUT_GAME_DATA:
+            warning = await asyncio.to_thread(self.data_health.warning)
+            if warning:  # its own block: some replies are JSON
+                result = [types.TextContent(type="text", text=warning), *result]
         return result
 
     async def _dispatch_in_turn(self, name: str, arguments: dict) -> List[types.TextContent]:
@@ -1442,7 +1449,8 @@ class PoE2BuildOptimizerMCP:
                     name="check_for_updates",
                     description=(
                         "Check whether newer game data or server code is available, and "
-                        "optionally apply it WITH THE USER'S PERMISSION. Reports both layers: "
+                        "optionally apply it WITH THE USER'S PERMISSION. Also finds damaged data "
+                        "files and repairs them with apply=true. Reports both layers: "
                         "game-data bundle (GitHub Releases) and code (git fast-forward for "
                         "source installs, or reinstall guidance for packaged/.mcpb installs). "
                         "By default it only reports (no changes). Pass apply=true to grant "
@@ -4642,7 +4650,22 @@ Consider:
             # Network + git calls are blocking; keep the event loop responsive.
             status = await asyncio.to_thread(um.get_update_status, True)
 
+            damaged = await asyncio.to_thread(self.data_health.problems)
+
             response = "# Update Check\n\n"
+            if damaged:
+                response += "**Damaged game data:**\n"
+                response += "".join(f"- `data/{n}` {why}\n" for n, why in damaged.items())
+                if apply and layer in ("all", "data"):
+                    fix = await asyncio.to_thread(um.repair_damaged_data, list(damaged))
+                    response += f"\nRepair: {'OK' if fix['ok'] else 'FAILED'} — {fix['message']}\n"
+                    if fix["ok"]:
+                        response += "*Restart the MCP server to load the repaired files.*\n"
+                elif status["code"]["install_kind"] == "git":
+                    response += "\nRe-run with `apply=true` to repair them.\n"
+                else:
+                    response += "\nReinstall the server to repair them.\n"
+                response += "\n"
             available = "yes" if status["update_available"] else "no"
             if not status["update_available"] and not status["checked"]:
                 available = "unknown"
