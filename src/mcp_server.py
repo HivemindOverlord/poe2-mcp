@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -92,6 +93,7 @@ try:
     from .pob.importer import PoBImporter, format_build_json
     from .utils.list_filters import damage_elements, has_any_tag, words_match
     from .utils.option_names import add_note, rename_options, unused_options
+    from .utils.pob_turns import PoBTurns, needs_turn
     from .utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -168,6 +170,7 @@ except ImportError:
     from src.pob.importer import PoBImporter, format_build_json
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
     from src.utils.option_names import add_note, rename_options, unused_options
+    from src.utils.pob_turns import PoBTurns, needs_turn
     from src.utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -345,6 +348,7 @@ class PoE2BuildOptimizerMCP:
         self.pob_exporter: Optional[PoBExporter] = None
         # Live PoB bridge client (lazy — only built when a pob_* tool is called)
         self.pob_client = None
+        self.pob_turns = PoBTurns()
 
         # Passive Tree Resolver (for poe.ninja node ID resolution)
         self.passive_tree_resolver: Optional[PassiveTreeResolver] = None
@@ -545,7 +549,7 @@ class PoE2BuildOptimizerMCP:
         if options is not None:
             typed = rename_options(name, typed, options)
         arguments = self._name_matcher.correct(name, typed)
-        result = await self._dispatch_tool(name, arguments)
+        result = await self._dispatch_in_turn(name, arguments)
         # Shorten the page rather than the text: the tool then states the right
         # total and the offset of the next page itself.
         limit = arguments.get("limit") or PAGED_TOOLS.get(name, 0)
@@ -567,6 +571,25 @@ class PoE2BuildOptimizerMCP:
                 self._error_recorder.observe(name, arguments, result)
             except Exception:  # pragma: no cover - defensive
                 pass
+        return result
+
+    async def _dispatch_in_turn(self, name: str, arguments: dict) -> List[types.TextContent]:
+        """Dispatch; tools that use the open PoB build run one after the other."""
+        if not needs_turn(name):
+            return await self._dispatch_tool(name, arguments)
+        busy_with, start = self.pob_turns.busy_with(), time.monotonic()
+        started = start
+
+        async def call() -> List[types.TextContent]:
+            nonlocal started
+            started = time.monotonic()
+            return await self._dispatch_tool(name, arguments)
+
+        result = await self.pob_turns.run(name, call)
+        waited = started - start
+        if busy_with and waited >= 1:
+            note = f"> Waited {waited:.0f} s: Path of Building was busy with `{busy_with}`."
+            result = [types.TextContent(type="text", text=f"{note}\n\n{result[0].text}")]
         return result
 
     async def _options_of(self, tool: str) -> Optional[Dict[str, Any]]:
@@ -2849,6 +2872,8 @@ class PoE2BuildOptimizerMCP:
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
             lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
+            if busy := self.pob_turns.describe():
+                lines.append(f"  {busy}")
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
