@@ -19,11 +19,12 @@ back to its existing SPELL_DATABASE or accept a spell_stats override.
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from ..data.shared_json import load_shared_json
 
 logger = logging.getLogger(__name__)
 
@@ -65,8 +66,7 @@ def _load_v2_skills() -> Dict[str, Dict[str, Any]]:
         _CACHE = {}
         return _CACHE
     try:
-        with open(p, "r", encoding="utf-8") as f:
-            data = json.load(f)
+        data = load_shared_json(p)
         _CACHE = data.get("skills", {}) or {}
     except Exception as e:
         logger.warning(f"Failed to load skill_gems_v2.json: {e}")
@@ -78,6 +78,11 @@ _HIT_MINIMUM = re.compile(r"^(?:spell|secondary)_minimum_base_\w+_damage$")
 _HIT_MAXIMUM = re.compile(r"^(?:spell|secondary)_maximum_base_\w+_damage$")
 
 
+def skill_by_id(skill_id: str) -> Dict[str, Any]:
+    """The record with exactly this game id ("SupportForkPlayer"), else {}."""
+    return _load_v2_skills().get(skill_id) or {}
+
+
 def _find_skill(
     needle: str, skills: Dict[str, Dict[str, Any]]
 ) -> Optional[Tuple[str, Dict[str, Any]]]:
@@ -85,10 +90,13 @@ def _find_skill(
     if not needle:
         return None
     n = needle.strip().lower()
-    # Exact name match first
-    for sid, rec in skills.items():
-        if (rec.get("name") or "").lower() == n:
-            return sid, rec
+    # Exact name match first. Monsters, uniques and supports have their own copies of
+    # some skills (five are called Spark): the gem a player socks in is "<Name>Player".
+    named = [sid for sid, rec in skills.items() if (rec.get("name") or "").lower() == n]
+    if named:
+        own_gem = re.sub(r"[^a-z0-9]", "", n) + "player"
+        best = min(named, key=lambda sid: (sid.lower() != own_gem, "Player" not in sid))
+        return best, skills[best]
     # Exact id match
     if needle in skills:
         return needle, skills[needle]
@@ -185,6 +193,20 @@ def get_v2_skill_record(spell_name: str) -> Optional[Dict[str, Any]]:
     out = dict(record)
     out["_v2_skill_id"] = skill_id
     return out
+
+
+def trigger_note(skill_name: Optional[str]) -> str:
+    """A warning for a main skill that something else sets off; "" for one the player uses."""
+    record = get_v2_skill_record(skill_name) if skill_name else None
+    if not record or (record.get("name") or "").lower() != skill_name.strip().lower():
+        return ""
+    if "Triggered" not in (record.get("skillTypes") or []):
+        return ""
+    return (
+        f"{record['name']} is triggered, not used by you. Its DPS assumes it keeps triggering: "
+        "check what sets it off. If that is a kill, the real number against a single boss is "
+        "far lower, and another skill may be the one to improve."
+    )
 
 
 def resolve_spell_from_v2(spell_name: str, gem_level: int = 20) -> Optional[Dict[str, Any]]:

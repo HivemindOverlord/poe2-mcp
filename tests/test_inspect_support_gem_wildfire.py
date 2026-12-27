@@ -51,7 +51,8 @@ async def mcp():
     """Initialized MCP server — full async init done once per module."""
     instance = PoE2BuildOptimizerMCP()
     await instance.initialize()
-    return instance
+    yield instance
+    await instance.cleanup()  # an open database keeps the process alive with older aiosqlite
 
 
 class _MissingProvider:
@@ -165,7 +166,7 @@ async def test_tier2_surfaces_locked_metadata(mcp, force_tier2):
     # str/dex/int fields sum to 100 and are a weighting, not a flat
     # requirement, so the formatter labels them as such since 1.0)
     assert "**Tier**: 1" in text
-    assert "Attribute weighting 100% Str" in text
+    assert "**Attribute**: 100% Str (a support has no attribute requirement" in text
 
 
 # ---------------------------------------------------------------------------

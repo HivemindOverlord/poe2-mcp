@@ -20,7 +20,15 @@ def words_match(query: str, line: str) -> bool:
 
 
 # Gems and skills use different words for the same tag.
-_TAG_NAMES = {"aoe": "area", "channelling": "channel", "channeling": "channel"}
+_TAG_NAMES = {
+    "aoe": "area",
+    "channelling": "channel",
+    "channeling": "channel",
+    "chaining": "chains",
+    "chain": "chains",
+    "totem": "totemable",
+    "curse": "appliescurse",
+}
 
 
 def has_any_tag(tags: Iterable[str], wanted: Iterable[str]) -> bool:
