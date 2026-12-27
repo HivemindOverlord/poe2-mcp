@@ -43,6 +43,7 @@ import re
 import shutil
 import subprocess
 import urllib.request
+from importlib import metadata
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -54,6 +55,8 @@ except ImportError:  # direct-execution fallback
 logger = logging.getLogger(__name__)
 
 GITHUB_REPO = _dd.GITHUB_REPO
+PACKAGE = "poe2-mcp"  # name on PyPI
+PYPI_API = f"https://pypi.org/pypi/{PACKAGE}/json"
 RELEASES_API = _dd.RELEASES_API
 
 _BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -105,17 +108,27 @@ def _git(*args: str, timeout: int = 10) -> Optional[str]:
 
 
 def detect_install_kind() -> str:
-    """Classify how this server was installed: 'git', 'packaged', or 'unknown'.
+    """Classify how this server was installed: 'git', 'pip' or 'packaged'.
 
-    A git checkout has a working `.git` and resolves a toplevel. Anything else
-    (the .mcpb bundle, a pip install) is 'packaged' — it can detect newer
-    versions but must be replaced externally, not self-modified.
+    A git checkout has a working `.git` and resolves a toplevel. The others (a
+    pip install, the .mcpb bundle, a container) can detect newer versions but
+    must be replaced externally, not self-modified.
     """
     if (_BASE_DIR / ".git").exists() and _git("rev-parse", "--show-toplevel"):
         return "git"
-    if _MANIFEST_FILE.exists() or (_BASE_DIR / "server").exists():
-        return "packaged"
+    if _pip_version():
+        return "pip"
     return "packaged"  # default: assume we can't self-modify code
+
+
+def _pip_version() -> Optional[str]:
+    """Version of the installed pip package, if this code runs from it."""
+    try:
+        package = metadata.distribution(PACKAGE)
+        own_file = Path(str(package.locate_file("src/data/update_manager.py")))
+        return package.version if own_file.resolve() == Path(__file__).resolve() else None
+    except (metadata.PackageNotFoundError, OSError):
+        return None
 
 
 def uncommitted_changes() -> List[str]:
@@ -204,6 +217,46 @@ def _packaged_code_version() -> Optional[str]:
         except (OSError, json.JSONDecodeError):
             return None
     return None
+
+
+def _latest_pip_version() -> Optional[str]:
+    """Newest version on PyPI, or None if it can't be read."""
+    try:
+        request = urllib.request.Request(
+            PYPI_API, headers={"User-Agent": "poe2-mcp-update-manager"}
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return json.loads(response.read())["info"]["version"]
+    except (OSError, ValueError, KeyError, TypeError) as e:  # offline is non-fatal
+        logger.warning("Failed to query PyPI: %s", e)
+        return None
+
+
+def _version_order(version: str) -> List[int]:
+    """Sort key of a version such as 1.0.74."""
+    return [int(number) for number in re.findall(r"\d+", version)]
+
+
+def _check_pip(status: Dict[str, Any], allow_network: bool) -> Dict[str, Any]:
+    """Compare the installed pip package with PyPI."""
+    status["current"] = _pip_version()
+    if not allow_network:
+        status["reason"] = "network off; cannot check for a newer version"
+        return status
+    status["latest"] = _latest_pip_version()
+    if not status["latest"]:
+        status["reason"] = "could not get the newest version from PyPI (offline?)"
+        return status
+    status["checked"] = True
+    if _version_order(status["latest"]) > _version_order(status["current"] or ""):
+        status["update_available"] = True
+        status["reason"] = (
+            f"version {status['latest']} is out; run `pip install --upgrade {PACKAGE}` "
+            "in the Python this server uses, then restart it"
+        )
+    else:
+        status["reason"] = "this is the newest version"
+    return status
 
 
 def _latest_code_release() -> Optional[Dict[str, Any]]:
@@ -323,21 +376,31 @@ def get_code_status(allow_network: bool = True) -> Dict[str, Any]:
             status["reason"] = "up to date with origin/main"
         return status
 
-    # packaged (.mcpb / pip): can detect, cannot self-replace
+    if kind == "pip":
+        return _check_pip(status, allow_network)
+
+    # packaged (.mcpb): can detect, cannot self-replace
+    mine = _build_commit()
     status["current"] = _packaged_code_version()
+    if mine:
+        status["current"] = f"{status['current'] or 'build'} ({mine[:7]})"
     if not allow_network:
         status["reason"] = "network off; cannot check for newer build"
         return status
     rel = _latest_code_release()
     if rel:
-        status["checked"] = True
         status["latest"] = rel.get("tag_name")
+        if not mine:
+            status["reason"] = (
+                "this copy doesn't record which build it is, so it can't be compared with "
+                f"the latest published build '{rel.get('tag_name')}'"
+            )
+            return status
+        status["checked"] = True
         # Packaged installs can't reliably semver-compare a rolling tag, so we
         # only flag availability; the user decides whether to reinstall.
-        mine = _build_commit()
         published = re.search(r"Commit: ([0-9a-f]{40})", rel.get("body") or "")
-        if mine and published and mine == published[1]:
-            status["current"] = f"{status['current'] or 'build'} ({mine[:7]})"
+        if published and mine == published[1]:
             status["reason"] = "this is the latest published build"
             return status
         status["update_available"] = True
@@ -388,6 +451,8 @@ def _recommend(data: Dict[str, Any], code: Dict[str, Any]) -> str:
                 )
         elif code["install_kind"] == "git":
             parts.append("code behind but working tree dirty — `git pull` manually")
+        elif code["install_kind"] == "pip":
+            parts.append(code["reason"])
         else:
             parts.append(f"newer build '{code['latest']}' — reinstall the .mcpb to update")
     unchecked = [

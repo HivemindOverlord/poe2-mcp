@@ -4708,7 +4708,7 @@ Consider:
                 if results.get("code") is not None:
                     r = results["code"]
                     response += f"- Code: {'OK' if r['ok'] else 'FAILED'} — {r['message']}\n"
-                if c["install_kind"] != "git" and c["update_available"]:
+                if c["install_kind"] == "packaged" and c["update_available"]:
                     response += (
                         "\n> Note: a running packaged (.mcpb) install can't replace its own "
                         "code. Reinstall the newer `.mcpb` in Claude Desktop to update code.\n"
