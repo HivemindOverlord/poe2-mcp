@@ -21,6 +21,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, Iterable, List, Optional, Tuple
 
+try:
+    from .stat_text_match import says, spell_out
+except ImportError:  # direct execution
+    from src.stat_text_match import says, spell_out
+
 logger = logging.getLogger(__name__)
 
 MOD_RULES_SOURCE = "mods.datc64 (Family, SpawnTags, SpawnWeight) + item type tags (.it)"
@@ -262,13 +267,16 @@ class ItemModRules:
         lines = self.text.get(mod_id)
         if not lines or not query.words:
             return None
+        query = TextQuery(spell_out(query.words), query.numbers)
         if mod_id.rstrip("0123456789_").lower() == query.words.replace(" ", ""):
             return 1
         for line in lines:
             if split_numbers(line).words == query.words:
                 return 0 if self._numbers_fit(line, query.numbers) else 1
         words = set(split_numbers(" ".join(lines)).words.split())
-        return 2 if all(word in words for word in query.words.split()) else None
+        if all(word in words for word in query.words.split()):
+            return 2
+        return 2 if says(query.words, " ".join(lines)) else None
 
     @staticmethod
     def _numbers_fit(line: str, numbers: List[float]) -> bool:

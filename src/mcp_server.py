@@ -70,6 +70,7 @@ try:
     )
     from .database.manager import DatabaseManager
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from .knowledge.question_topics import find_topics
     from .library_versions import REQUIREMENTS, outdated
     from .name_matching import NameMatcher, name_key
     from .optimizer.gear_optimizer import GearOptimizer
@@ -104,6 +105,9 @@ try:
         shorten,
         strip_invisible,
     )
+    from .stat_text_match import StatQuery
+    from .stat_text_match import pick as pick_by_text
+    from .stat_text_match import same_stat, spell_out
     from .utils.list_filters import damage_elements, has_any_tag, words_match
     from .utils.option_names import add_note, rename_options, unused_options
     from .utils.pob_turns import PoBTurns, needs_turn
@@ -160,6 +164,7 @@ except ImportError:
     )
     from src.database.manager import DatabaseManager
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from src.knowledge.question_topics import find_topics
     from src.library_versions import REQUIREMENTS, outdated
     from src.name_matching import NameMatcher, name_key
     from src.optimizer.gear_optimizer import GearOptimizer
@@ -194,6 +199,9 @@ except ImportError:
         shorten,
         strip_invisible,
     )
+    from src.stat_text_match import StatQuery
+    from src.stat_text_match import pick as pick_by_text
+    from src.stat_text_match import same_stat, spell_out
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
     from src.utils.option_names import add_note, rename_options, unused_options
     from src.utils.pob_turns import PoBTurns, needs_turn
@@ -4834,10 +4842,6 @@ Consider:
             #      Shown first; the hand-authored entry, if any, follows it. ----
             keyword_block = ""
             try:
-                try:
-                    from .data.keyword_definitions import get_keyword_definitions
-                except ImportError:
-                    from src.data.keyword_definitions import get_keyword_definitions
                 keywords = get_keyword_definitions()
                 keyword = keywords.find(raw_query)
                 if keyword:
@@ -4934,6 +4938,15 @@ Consider:
             if answer:
                 return [types.TextContent(type="text", text=answer)]
 
+            # ---- "life regen" is "life regeneration" to the game. ----
+            spelled = spell_out(raw_query)
+            if spelled.lower() != mechanic_name and self._is_game_term(spelled):
+                return await self._handle_explain_mechanic({**args, "mechanic_name": spelled})
+
+            # ---- "cold penetration" has no entry, "penetration" has: explain the
+            #      terms it is made of above the list of stats. ----
+            terms = self._explain_terms_in(spelled)
+
             # ---- Tier 1b: substring search across the canonical dataset ----
             # Augmented to also search the per-skill bundle (#129) — that's
             # +1,240 descriptions vs the root-level 16,533. Both sources tagged
@@ -4944,7 +4957,7 @@ Consider:
             if combined_hits:
                 # Trim to top 12 across both sources to keep the response tight
                 combined_hits = combined_hits[:12]
-                response = f"# Suggestions for `{raw_query}`\n\n"
+                response = f"{terms}# Suggestions for `{raw_query}`\n\n"
                 response += (
                     f"No exact match in either tier. Found "
                     f"{len(combined_hits)} stat_id"
@@ -4981,7 +4994,7 @@ Consider:
                 from src.data.lexical_search import search_stat_descriptions_ranked
             ranked = search_stat_descriptions_ranked(raw_query, k=10)
             if ranked:
-                response = f"# Lexical matches for `{raw_query}`\n\n"
+                response = f"{terms}# Lexical matches for `{raw_query}`\n\n"
                 response += (
                     f"No exact or substring match, but BM25 ranking over the "
                     f"canonical stat descriptions (stemmed — handles "
@@ -5009,7 +5022,7 @@ Consider:
                 types.TextContent(
                     type="text",
                     text=(
-                        f"No match for `{raw_query}` in any tier:\n"
+                        f"{terms}No match for `{raw_query}` in any tier:\n"
                         f"- Tier 1a (root canonical stat_descriptions, 16,533 entries): "
                         f"no exact stat_id match\n"
                         f"- Tier 1a-bis (per-skill canonical descriptions, 1,240 entries "
@@ -5030,39 +5043,44 @@ Consider:
             logger.error(f"Error explaining mechanic: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error explaining mechanic: {str(e)}")]
 
+    def _is_game_term(self, term: str) -> bool:
+        """Whether explain_mechanic has an entry with this name."""
+        if get_keyword_definitions().find(term):
+            return True
+        return bool(self.mechanics_kb is not None and self.mechanics_kb.get_mechanic(term))
+
+    def _summarize_term(self, term: str) -> str:
+        """The in-game definition of a known term, or else the one-line summary."""
+        keywords = get_keyword_definitions()
+        keyword = keywords.find(term)
+        if keyword:
+            text = keywords.format(keyword)
+        else:
+            entry = self.mechanics_kb.get_mechanic(term)
+            text = f"## {entry.name}\n\n{entry.short_description}\n"
+        return f"{text}\nFull entry: call `explain_mechanic` with `{term}`.\n"
+
+    def _explain_terms_in(self, search: str) -> str:
+        """Definitions of the game terms inside a search such as "cold penetration"."""
+        if "_" in search:  # a stat_id
+            return ""
+        terms = find_topics(search, self._is_game_term, limit=2, any_text=True)
+        return "".join(f"{self._summarize_term(term)}\n" for term in terms)
+
     async def _answer_mechanic_question(self, question: str) -> str:
         """Answer the game terms named in a full question; "" if there are none.
 
         The first term gets its full entry. Further terms ("the difference
         between freeze and chill") get their in-game definition or summary.
         """
-        try:
-            from .data.keyword_definitions import get_keyword_definitions
-            from .knowledge.question_topics import find_topics
-        except ImportError:
-            from src.data.keyword_definitions import get_keyword_definitions
-            from src.knowledge.question_topics import find_topics
-
-        keywords = get_keyword_definitions()
-        kb = self.mechanics_kb
-
-        def is_known(term: str) -> bool:
-            return bool(keywords.find(term) or (kb is not None and kb.get_mechanic(term)))
-
-        topics = find_topics(question, is_known)
+        topics = find_topics(question, self._is_game_term)
         if not topics:
             return ""
         response = f"*Game terms found in your question: {', '.join(topics)}.*\n\n"
         main = await self._handle_explain_mechanic({"mechanic_name": topics[0]})
         response += main[0].text
         for topic in topics[1:]:
-            keyword = keywords.find(topic)
-            if keyword:
-                response += "\n\n" + keywords.format(keyword)
-            else:
-                entry = kb.get_mechanic(topic)
-                response += f"\n\n## {entry.name}\n\n{entry.short_description}\n"
-            response += f"\nFull entry: call `explain_mechanic` with `{topic}`.\n"
+            response += "\n\n" + self._summarize_term(topic)
         return response
 
     @staticmethod
@@ -8417,16 +8435,16 @@ Could not extract account and character from URL.
             detail = args.get("detail", "standard")
             output_format = args.get("format", "markdown")
 
+            match_note = ""
+
             # Get keystones from PassiveTreeResolver
             keystones = self.passive_tree_resolver.get_all_keystones()
 
             # Filter by stat text if provided
             if filter_stat:
-                keystones = [
-                    k
-                    for k in keystones
-                    if k and any(words_match(filter_stat, stat) for stat in k.stats)
-                ]
+                keystones, match_note = pick_by_text(
+                    filter_stat, filter(None, keystones), lambda k: k.stats, words_match
+                )
 
             # Sort
             if sort_by == "stat_count":
@@ -8468,6 +8486,7 @@ Could not extract account and character from URL.
                     "Keystones",
                     item_formatter=lambda k: self._format_keystone_item(k, detail),
                 )
+                response += match_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -8862,13 +8881,12 @@ Could not extract account and character from URL.
             ]
 
             # Filter by stat text if provided
+            match_note = ""
             if filter_stat:
                 # Choice nodes (Implanted Gems...) match on their options' text too.
-                notables = [
-                    n
-                    for n in notables
-                    if n and any(words_match(filter_stat, stat) for stat in n.search_stats)
-                ]
+                notables, match_note = pick_by_text(
+                    filter_stat, notables, lambda n: n.search_stats, words_match
+                )
 
             # Sort
             if sort_by == "stat_count":
@@ -8904,6 +8922,7 @@ Could not extract account and character from URL.
 
             if not notables:
                 response += "*No notables found matching filter.*\n"
+            response += match_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9396,14 +9415,19 @@ Could not extract account and character from URL.
             for mod in mods_data.get("mods", []):
                 if generation_type and mod.get("generation_type_name") != generation_type:
                     continue
-                if filter_stat:
-                    lines = [mod.get("mod_id", ""), describe(mod.get("mod_id", "")) or ""]
-                    lines += [
-                        r["stat_id"] for r in _iter_resolved_stats(mod, stat_lookup=stat_lookup)
-                    ]
-                    if not any(words_match(filter_stat, line) for line in lines):
-                        continue
                 filtered_mods.append(mod)
+
+            def lines_of(mod: dict) -> List[str]:
+                stats = _iter_resolved_stats(mod, stat_lookup=stat_lookup)
+                text = describe(mod.get("mod_id", "")) or ""
+                ids = (r["stat_id"] for r in stats)
+                return [mod.get("mod_id", ""), text, *text.split(" / "), *ids]
+
+            match_note = ""
+            if filter_stat:
+                filtered_mods, match_note = pick_by_text(
+                    filter_stat, filtered_mods, lines_of, words_match
+                )
 
             # Sort by level requirement
             filtered_mods.sort(key=lambda m: m.get("level_requirement", 0))
@@ -9426,6 +9450,7 @@ Could not extract account and character from URL.
                     "Mods",
                     item_formatter=lambda m: self._format_mod_item(m, detail),
                 )
+                response += match_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9509,7 +9534,7 @@ Could not extract account and character from URL.
 
             # Tokenize the query — split on whitespace/underscore so 'life regeneration'
             # matches snake_case stat IDs like 'base_life_regeneration_rate_per_second'.
-            tokens = [t for t in stat_keyword.replace("_", " ").split() if t]
+            tokens = [t for t in spell_out(stat_keyword).lower().replace("_", " ").split() if t]
 
             # Canonical data path first, legacy fallback
             game_mods_file = DATA_DIR / "game" / "mods" / "mods.json"
@@ -9549,6 +9574,7 @@ Could not extract account and character from URL.
                 return all(t in lc for t in tokens)
 
             matching_mods = []
+            candidates = []  # the mods the filters leave, for a second look by looser words
             text_ranks: Dict[str, int] = {}
             for mod in mods_data.get("mods", []):
                 # Apply generation type filter first (cheap)
@@ -9560,6 +9586,7 @@ Could not extract account and character from URL.
 
                 if item is not None and not rules.can_roll(mod, item):
                     continue
+                candidates.append(mod)
 
                 # Surface 0: the text an item shows
                 rank = rules.text_rank(mod_id, query)
@@ -9584,12 +9611,35 @@ Could not extract account and character from URL.
                         matching_mods.append(mod)
                         continue
 
+            match_note = ""
+            if not matching_mods:
+                matching_mods, match_note = pick_by_text(
+                    stat_keyword, candidates, lambda m: rules.text.get(m["mod_id"], [])
+                )
+            else:
+                also, match_note = same_stat(
+                    stat_keyword,
+                    candidates,
+                    lambda m: rules.text.get(m["mod_id"], []),
+                    matching_mods,
+                )
+                matching_mods += also
+                text_ranks.update({mod["mod_id"]: 1 for mod in also})
+
+            asked = StatQuery(stat_keyword)
+
+            def closeness(mod: dict) -> int:
+                """'+(10-19) to maximum Life' before 'Recover 1% of maximum Life on Kill'."""
+                found = [asked.rank(line) for line in rules.text.get(mod["mod_id"], [])]
+                return min((rank[0] for rank in found if rank), default=9)
+
             # Best text match first, mods a player can roll before the rest, then level
             matching_mods.sort(
                 key=lambda m: (
                     text_ranks.get(m["mod_id"], 3),
                     not rules.is_random_roll(m["mod_id"]),
                     m.get("domain") not in _DOMAIN_NAMES,
+                    closeness(m),
                     m.get("level_requirement", 0),
                 )
             )
@@ -9610,6 +9660,7 @@ Could not extract account and character from URL.
                 response += f" + stat cross-reference ({len(stat_lookup):,} stat IDs)"
             response += "\n"
 
+            response += match_note
             if generation_type:
                 response += f"**Filter:** {generation_type}\n"
             if item is not None:
