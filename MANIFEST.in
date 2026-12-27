@@ -10,6 +10,7 @@ include launch.py
 
 recursive-include data *.json
 recursive-include src *.py
+recursive-include pob_addon *
 recursive-include tests *.py
 
 exclude .env

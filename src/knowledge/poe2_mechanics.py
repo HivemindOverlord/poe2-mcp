@@ -223,7 +223,7 @@ Example (with Escalating Poison - stack limit 2):
             related_mechanics=["bleed", "ignite", "chaos_damage", "escalating_poison"],
             important_notes=[
                 "DEFAULT STACK LIMIT OF 1 - This is NOT like PoE1!",
-                "Escalating Poison Support is almost mandatory for poison builds",
+                "To have more than one poison deal damage, raise the limit: supports, passives, uniques (`find_stat_sources` with `additional poison` lists them)",
                 "Poison damage = {gc.PoisonHitDamagePercentPerMinute/60}% of phys+chaos per second (not 30% like PoE1)",
                 "Duration is {gc.BasePoisonDuration} seconds base (1.0; was 2 seconds in 0.5)",
                 "Bypasses Energy Shield completely",
@@ -748,7 +748,8 @@ HEAVY STUN:
 2. When buildup reaches 100%, Heavy Stun triggers
 3. Heavy Stun = several seconds of being unable to act
 4. Buildup decays over time if not maintained
-5. PLAYERS CANNOT BE HEAVY STUNNED
+5. Players and their Minions usually cannot be Heavy Stunned. The exceptions build it
+   up on you: blocking with a raised Shield, parrying with a Buckler, being mounted
 
 BOSS MECHANIC:
 - "Primed for Stun" at 40% buildup (normal), 50% (magic), 60% (rare), 70% (unique)
@@ -764,7 +765,8 @@ Heavy Stun Buildup = Accumulates from hits
 - Triggers at 100% buildup
 - Decays over time
 
-Player Stun Threshold = Maximum Life x (1 + stun avoidance)
+Your own Stun Threshold starts from your maximum Life; "+# to Stun Threshold" adds to it
+and "#% increased Stun Threshold" scales it (`get_formula` with `stun` has the full formula)
 Players have 50% more stun threshold per light stun in past 4 seconds
 """,
             examples=[
@@ -774,7 +776,8 @@ Players have 50% more stun threshold per light stun in past 4 seconds
                 "Use Crushing Blows to instantly heavy stun primed enemies",
             ],
             common_questions={
-                "Can I be Heavy Stunned?": "No. Players can only receive Light Stuns.",
+                "Can I be Heavy Stunned?": "Usually not. Only what says so builds it up on you, such as blocking with a raised Shield, parrying or being mounted.",
+                "How do I get stunned less?": "Raise your Stun Threshold: more maximum Life, flat Stun Threshold on gear, increased Stun Threshold on the passive tree. `find_stat_sources` with `stun threshold` lists where to get it.",
                 "What is 'Primed for Stun'?": "When enemy has 40-70% heavy stun buildup. Crushing Blows instant-stun primed enemies.",
                 "How do I stun bosses?": "Build up heavy stun with consistent damage. Use Crushing Blow when primed.",
                 "Does stun threshold scale with life?": "Yes. Higher life = higher stun threshold = harder to stun.",
@@ -782,7 +785,7 @@ Players have 50% more stun threshold per light stun in past 4 seconds
             related_mechanics=["heavy_stun", "light_stun", "crushing_blow", "poise"],
             important_notes=[
                 "Two-tier system: Light Stun and Heavy Stun",
-                "Players CANNOT be Heavy Stunned",
+                "Players usually cannot be Heavy Stunned (raised Shield, Parry and mounts are exceptions)",
                 "Physical and melee have bonus stun chance",
                 "Heavy Stun buildup decays over time",
                 "Crushing Blows trigger instant Heavy Stun on Primed enemies",
@@ -792,7 +795,7 @@ Players have 50% more stun threshold per light stun in past 4 seconds
 COMPLETELY REDESIGNED from PoE1:
 - Two-tier system (Light + Heavy) is new
 - Heavy Stun buildup mechanic is new
-- Players cannot be Heavy Stunned
+- Players usually cannot be Heavy Stunned
 - "Primed for Stun" indicator is new
 - Crushing Blow mechanic is new
 - Much more interactive than PoE1's simple stun system
@@ -932,7 +935,7 @@ MAJOR CHANGES from PoE1:
         self.mechanics["energy_shield"] = MechanicExplanation(
             name="Energy Shield",
             category=MechanicCategory.DEFENSE,
-            short_description="Extra HP pool that recharges - absorbs all damage except bleed/poison",
+            short_description="Extra HP pool that recharges - absorbs all damage except bleed/poison; Chaos damage removes twice as much",
             detailed_explanation="""
 Energy Shield (ES) is an additional hit point pool that sits on top of your life.
 Damage goes to ES first before reaching life. ES naturally recharges after
@@ -940,7 +943,8 @@ not taking damage for a short time.
 
 Important: Poison and Bleed BYPASS Energy Shield and damage life directly!
 
-NOTE: In PoE2, Chaos Inoculation grants immunity to BOTH chaos AND bleed/poison!
+NOTE: Chaos Inoculation makes you immune to Chaos Damage and Bleeding. Poison deals Chaos
+Damage, so it does nothing to you either, although the keystone does not name it.
 This makes CI much more viable for ES builds than in PoE1.
 """,
             how_it_works="""
@@ -948,15 +952,16 @@ This makes CI much more viable for ES builds than in PoE1.
 2. Damage is taken from ES before life
 3. EXCEPTION: Poison and Bleed bypass ES, damage life directly
 4. ES starts recharging {gc.BaseShieldRegenCooldownTimeMs/1000} seconds after last damage taken
-5. Recharge rate is 33.3% of maximum ES per second (base)
+5. Recharge rate is 12.5% of maximum ES per second (base)
 6. Any damage interrupts the recharge
 """,
             calculation_formula="""
 Effective HP = Life + Energy Shield (against non-bypass damage)
+Against Chaos damage = Life + Energy Shield / 2 (Chaos removes twice as much Energy Shield)
 
 Recharge:
 - Delay: {gc.BaseShieldRegenCooldownTimeMs/1000} seconds after last damage
-- Rate: 33.3% of max ES per second (base)
+- Rate: 12.5% of max ES per second (base)
 - Interrupted by any damage taken
 
 Bypass:
@@ -966,37 +971,36 @@ Bypass:
 
 PoE2 CHAOS INOCULATION:
 - Immune to chaos damage
-- Immune to BLEED (NEW in PoE2!)
-- Immune to POISON (NEW in PoE2!)
+- Immune to Bleeding
+- Poison deals no damage to you, because its damage is Chaos
 - Life set to 1
 """,
             examples=[
                 "Bleed/poison bypass ES - use CI for immunity in PoE2",
                 "Recharges for free - don't need flasks",
                 "{gc.BaseShieldRegenCooldownTimeMs/1000} second delay after damage before recharge starts",
-                "CI in PoE2 = chaos + bleed + poison immunity (life = 1)",
+                "CI: immune to Chaos Damage (so poison too) and Bleeding, maximum Life is 1",
             ],
             common_questions={
                 "Does bleed hurt through ES?": "Yes! Bleed bypasses ES. Use Chaos Inoculation for immunity in PoE2.",
                 "Does poison hurt through ES?": "Yes! Poison bypasses ES. Use Chaos Inoculation for immunity in PoE2.",
-                "How fast does ES recharge?": "33.3% per second base, after {gc.BaseShieldRegenCooldownTimeMs/1000} second delay.",
+                "How fast does ES recharge?": "12.5% per second base, after {gc.BaseShieldRegenCooldownTimeMs/1000} second delay.",
                 "Is ES better than life?": "Different tradeoffs. ES recharges but is bypassed by bleed/poison without CI.",
-                "What does CI do in PoE2?": "Chaos Inoculation in PoE2 grants immunity to chaos, bleed, AND poison. Life = 1.",
+                "What does CI do in PoE2?": "Maximum Life is 1, and you are immune to Chaos Damage and Bleeding. Poison deals Chaos Damage, so it does not hurt you either.",
             },
             related_mechanics=["life", "chaos_inoculation", "recharge", "leech"],
             important_notes=[
                 "Poison and Bleed BYPASS ES (unless you have CI)",
                 "Recharges after {gc.BaseShieldRegenCooldownTimeMs/1000} seconds of no damage",
-                "Base recharge rate: 33.3% per second",
+                "Base recharge rate: 12.5% per second",
                 "Damage is taken from ES before life",
-                "PoE2 CI = chaos + bleed + poison immunity (life = 1)",
+                "CI: immune to Chaos Damage (so poison too) and Bleeding, maximum Life is 1",
             ],
             changed_from_poe1="""
 CHANGES from PoE1:
 - Chaos Inoculation now grants BLEED immunity (NEW!)
-- Chaos Inoculation now grants POISON immunity (NEW!)
 - This makes CI much more viable for ES builds in PoE2
-- ES recharge mechanics similar to PoE1
+- Recharge is slower: 12.5% per second after 4 seconds
 """,
         )
 

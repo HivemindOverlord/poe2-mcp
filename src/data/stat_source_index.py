@@ -147,7 +147,14 @@ class StatSourceIndex:
                 kind = "ascendancy"
             else:
                 kind = "small"
-            self._passive_nodes.append({"name": name, "kind": kind, "stats": stats})
+            self._passive_nodes.append(
+                {
+                    "name": name,
+                    "kind": kind,
+                    "stats": stats,
+                    "is_ascendancy": bool(node.get("is_ascendancy")),
+                }
+            )
 
     def _build_ascendancy_nodes(self):
         if self._build_ascendancy_nodes_canonical():

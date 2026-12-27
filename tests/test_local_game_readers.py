@@ -199,7 +199,7 @@ class TestGameConfigReader:
         assert s["gateway"] == "America"
         assert s["input_mode"] == "wasd"
         assert s["current_act_environment"] == "6"
-        assert s["current_act_hint"] == "Act 3 (Cruel) / endgame"
+        assert s["current_act_hint"] == "Act 6, or already past the campaign"
         assert s["resolution"] == "2560x1440"
         assert s["renderer"] == "DirectX12"
         assert s["gpu"] == "AMD Radeon RX 9060 XT"

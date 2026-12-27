@@ -22,7 +22,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     # The image has no git checkout, so launch.py's code self-update check
     # cannot run. Update by pulling or rebuilding the image instead.
-    POE2_MCP_NO_CODE_CHECK=1
+    POE2_MCP_NO_CODE_CHECK=1 \
+    # Replies then give advice that works in a container (src/answers_in_docker.py).
+    POE2_MCP_CONTAINER=1
 
 WORKDIR /app
 
@@ -38,7 +40,9 @@ RUN useradd --create-home --uid 1000 poe2 \
     # read-only /app. Configure the container with `docker run -e` instead.
     && touch .env \
     && if [ "$FETCH_DATA" = "1" ]; then python -m src.data.data_distributor; fi \
-    && chown -R poe2:poe2 data cache logs
+    && chown -R poe2:poe2 data cache logs \
+    # Fills a mounted data folder (src/data/image_data.py). Links take no space.
+    && cp -al data image_data
 
 USER poe2
 

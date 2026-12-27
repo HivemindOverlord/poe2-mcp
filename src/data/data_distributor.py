@@ -37,6 +37,12 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+try:
+    from ..writable_paths import can_write
+except ImportError:  # direct execution
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.writable_paths import can_write
+
 logger = logging.getLogger(__name__)
 
 GITHUB_REPO = "HivemindOverlord/poe2-mcp"
@@ -51,7 +57,7 @@ _VERSION_FILE = _DATA_DIR / "version.json"
 
 def release_order(tag: Optional[str]) -> Optional[Tuple[Tuple[int, ...], int]]:
     """Sort key for a tag like ``data-v1.0.0-2``; None if it has another shape."""
-    match = re.fullmatch(r"data-v(\d+(?:\.\d+)*)-(\d+)", tag or "")
+    match = re.fullmatch(r"data-v(\d+(?:\.\d+)*)-(\d+)", str(tag or ""))
     if not match:
         return None
     return tuple(int(n) for n in match[1].split(".")), int(match[2])
@@ -75,18 +81,36 @@ def git_tracked_data_files() -> Optional[Set[str]]:
     return {n[len("data/") :] for n in names if n}
 
 
-def get_local_data_version() -> Optional[Dict[str, Any]]:
-    """Read data/version.json describing the locally-installed data bundle.
-
-    Returns None if no version file exists (fresh install) or it's unreadable.
-    """
-    if not _VERSION_FILE.exists():
+def _read_version(path: Path) -> Optional[Dict[str, Any]]:
+    """Contents of a version file, or None if it is missing or unreadable."""
+    if not path.exists():
         return None
     try:
-        return json.loads(_VERSION_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
-        logger.warning("Failed to read local data version: %s", e)
+        content = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        logger.warning("Failed to read %s: %s", path, e)
         return None
+    return content if isinstance(content, dict) else None
+
+
+def get_local_data_version() -> Optional[Dict[str, Any]]:
+    """Describe the installed game data; ``release_tag`` says which release it is.
+
+    Two files name a version: data/version.json is written by the last download,
+    data/game/version.json comes with the code. A reinstall or git pull brings
+    newer data but leaves the download's file behind, so the newer tag counts.
+
+    Returns None if neither file can be read.
+    """
+    downloaded = _read_version(_VERSION_FILE)
+    shipped_tag = (_read_version(_DATA_DIR / "game" / "version.json") or {}).get("released_as")
+    shipped = release_order(shipped_tag)
+    if shipped is None:
+        return downloaded
+    order = release_order((downloaded or {}).get("release_tag"))
+    if order is not None and order >= shipped:
+        return downloaded
+    return {**(downloaded or {}), "release_tag": shipped_tag}
 
 
 def get_latest_release_info() -> Optional[Dict[str, Any]]:
@@ -180,22 +204,30 @@ def install_bundle(zip_path: Path) -> Tuple[int, List[str]]:
     are often newer than the bundle, so they are kept:
 
       * git checkout: every tracked file that exists (git updates those)
-      * first install of a package or container: every file already there
+      * package or container: every file already there, unless the bundle is a
+        newer release than the installed data; then everything is replaced
 
-    Upgrading a package to a newer release replaces everything. New files are
-    unpacked next to data/ first, and version.json goes last, so a failed
+    New files are unpacked next to data/ first, and version.json goes last, so a failed
     install leaves the old data in place and is tried again.
 
     Returns (number of files written, files kept).
     """
+    if not can_write(_DATA_DIR):  # tempfile below would retry for hours on Windows
+        raise PermissionError(f"cannot write to {_DATA_DIR}")
     tracked = git_tracked_data_files()
-    first_install = not _VERSION_FILE.exists()
-    _DATA_DIR.mkdir(parents=True, exist_ok=True)
+    installed = release_order((get_local_data_version() or {}).get("release_tag"))
     kept: List[str] = []
     written = 0
     with tempfile.TemporaryDirectory(dir=_DATA_DIR, prefix=".bundle-") as staging:
         with zipfile.ZipFile(zip_path) as zf:
             zf.extractall(staging)
+        bundle = release_order(
+            (_read_version(Path(staging) / "version.json") or {}).get("release_tag")
+        )
+        if installed and bundle:
+            keep_existing = bundle <= installed
+        else:
+            keep_existing = not _VERSION_FILE.exists()
         files = sorted(
             (p for p in Path(staging).rglob("*") if p.is_file()),
             key=lambda p: p.name == "version.json" and p.parent == Path(staging),
@@ -203,7 +235,7 @@ def install_bundle(zip_path: Path) -> Tuple[int, List[str]]:
         for source in files:
             rel = source.relative_to(staging).as_posix()
             target = _DATA_DIR / rel
-            keep = rel in tracked if tracked is not None else first_install
+            keep = rel in tracked if tracked is not None else keep_existing
             if keep and target.exists():
                 kept.append(rel)
                 continue
@@ -225,6 +257,10 @@ def download_and_install(release: Dict[str, Any]) -> bool:
     tag = release.get("tag_name", "unknown")
     if not url:
         logger.error("Release %s has no %s asset", tag, BUNDLE_ASSET_NAME)
+        return False
+
+    if not can_write(_DATA_DIR):
+        logger.error("Cannot write to %s; bundle %s was not downloaded", _DATA_DIR, tag)
         return False
 
     # Close mkstemp's handle at once: Windows cannot delete an open file, so the
@@ -285,6 +321,11 @@ def ensure_data_current(
     update, reason = needs_update()
     if not update:
         return True, reason
+    if not can_write(_DATA_DIR):
+        return not consent, (
+            f"{reason}, but {_DATA_DIR} is write-protected — using the data that came with the "
+            "server. To update, reinstall it or give this user write access to that folder"
+        )
 
     # Distinguish a first-time bootstrap (no local data) from upgrading existing
     # data. Bootstrap is always allowed; upgrades require consent.

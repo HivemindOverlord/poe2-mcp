@@ -29,7 +29,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest pytest-asyncio
+          pip install pytest pytest-asyncio "lupa==2.6"
       - name: Run hermetic test subset
         run: >
           python -m pytest tests/ -q -p no:cacheprovider
@@ -38,6 +38,34 @@ jobs:
           archetype or optimizer or readiness or comparator or schema or removed_stub
           or changelog or fresh_provider or mod_spawn or round_trip or bad_tool_input or concurrent_tool
           or tools_agree or skill_damage or spell_db"
+
+  # ---- Both ends of what pyproject.toml promises ---------------------------
+  # The oldest Python with the oldest libraries it accepts, and the newest
+  # Python. Everything else here runs in between.
+  versions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            resolution: lowest-direct
+          - python: "3.14"
+            resolution: highest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: |
+          python -m pip install uv
+          python -m uv pip install --system --resolution ${{ matrix.resolution }} -r requirements.txt
+          python -m uv pip install --system pytest pytest-asyncio
+      - name: Test the server and its tools
+        run: >
+          python -m pytest tests/ -q -p no:cacheprovider
+          -k "test_pob_and or bad_tool_input or concurrent_tool or tools_agree or schema or round_trip"
 
   # ---- Blocking: addon Lua syntax ----------------------------------------
   # The MCP bridge is Lua; a syntax error breaks the addon *silently* (it just
@@ -67,6 +95,11 @@ jobs:
         run: docker build -t poe2-mcp .
       - name: MCP stdio smoke test
         run: python3 scripts/docker_smoke_test.py poe2-mcp
+      - name: Use it the ways the README describes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/docker-test"
+          "$RUNNER_TEMP/docker-test/bin/pip" install -q "mcp>=1.10.0,<2.0.0"
+          "$RUNNER_TEMP/docker-test/bin/python" scripts/docker_usage_test.py poe2-mcp
 
   # ---- Blocking: pip package ----------------------------------------------
   # Builds the wheel the way publish-pypi.yml does, installs it clean and calls
@@ -88,6 +121,29 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
       - name: Call the data tools
         run: '"$RUNNER_TEMP/venv/bin/python" scripts/package_smoke_test.py'
+      - name: Start the Claude Desktop extension
+        run: |
+          python scripts/build_mcpb_bundle.py
+          "$RUNNER_TEMP/venv/bin/python" scripts/extension_smoke_test.py poe2-mcp-*.mcpb
+
+  # ---- Blocking: every page of the public site opens in a browser --------
+  # A page can build cleanly and still hang (#339). The runner has Chrome.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Open every page
+        run: python3 scripts/check_web_pages_v1.py
 
   # ---- Blocking: black formatting + isort import order -------------------
   # The codebase is black-clean (#197) and isort-clean, so both are gates.

@@ -49,10 +49,17 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
     from .client import settle_numbers
+    from .open_build import KeptBuild
+    from .untrusted_text import inflate
 except ImportError:  # direct execution
     from src.pob.client import settle_numbers  # type: ignore
+    from src.pob.open_build import KeptBuild  # type: ignore
+    from src.pob.untrusted_text import inflate  # type: ignore
 
 logger = logging.getLogger(__name__)
+
+# This many failures one after the other mean that PoB is gone, not that a part is odd.
+MAX_ERRORS_IN_ROW = 5
 
 # Output fields read from PoB for every measurement.
 METRIC_KEYS = [
@@ -70,6 +77,7 @@ METRIC_KEYS = [
     "CullingDPS",
     "ReservationDpsMultiplier",
     "Speed",
+    "CritChance",
     "Life",
     "EnergyShield",
     "Mana",
@@ -81,7 +89,24 @@ LOSS_METRICS = ["CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageHit", "TotalEH
 
 # Config inputs that assume a favourable situation (enemy ignited, charges,
 # buffs up). Removing them gives the "neutral config" number.
-FAVOURABLE_CONFIG = re.compile(r"^(condition|multiplier|buff)", re.I)
+FAVOURABLE_CONFIG = re.compile(
+    r"^(minions?)?(condition|multiplier|buff|(use|override)\w*charges$|banner(planted|valour)$"
+    r"|winddancerstacks$|enemycriticalweaknessstacks$)",
+    re.I,
+)
+# Settings that mean nothing without another one: measured together with it.
+_BELONGS_TO = {
+    "bannerValour": "bannerPlanted",
+    "overridePowerCharges": "usePowerCharges",
+    "overrideFrenzyCharges": "useFrenzyCharges",
+    "overrideEnduranceCharges": "useEnduranceCharges",
+    "enemyCriticalWeaknessStacks": "conditionEnemyCriticalWeakness",
+}
+RECENTLY_S = 4.0  # keywords.json: "Recently refers to the past 4 seconds."
+_SETTING_NOTES = {
+    "bannerPlanted": "A banner can only be placed at full Glory, which you gain by attacking "
+    "monsters while it is active.",
+}
 
 # Item/passive text that makes a config condition permanent, so the neutral
 # config must keep that input. (pattern on mod text, config input names)
@@ -110,7 +135,15 @@ UNMEASURED_NAME_HINT = re.compile(
 )
 
 # Variant metadata copied into each report row.
-ROW_META_KEYS = ("slots", "node_id", "unmeasured", "inactive_weapon_set", "dependents", "grants")
+ROW_META_KEYS = (
+    "setting",
+    "slots",
+    "node_id",
+    "unmeasured",
+    "inactive_weapon_set",
+    "dependents",
+    "grants",
+)
 
 # A 0-change removal within this fraction is reported as "no measurable effect".
 DEFAULT_NOISE_FLOOR_PCT = 0.3
@@ -128,7 +161,7 @@ def decode_pob_code(code: str) -> str:
         raise ValueError("Empty PoB code")
     padded = code.replace("+", "-").replace("/", "_") + "=" * (-len(code) % 4)
     try:
-        return zlib.decompress(base64.urlsafe_b64decode(padded)).decode("utf-8")
+        return inflate(base64.urlsafe_b64decode(padded)).decode("utf-8")
     except (ValueError, zlib.error) as e:
         raise ValueError(f"Not a valid PoB code: {e}") from e
 
@@ -363,6 +396,10 @@ def profile_build(xml_text: str) -> BuildProfile:
         inp.get("name") or "" for inp in (config.iter("Input") if config is not None else [])
     ]
     stats = {p.get("stat"): p.get("value") for p in build.findall("PlayerStat")}
+    minion = {p.get("stat"): p.get("value") for p in build.findall("MinionStat")}
+    if not _num(stats.get("CombinedDPS")) and _num(minion.get("CombinedDPS")):
+        # a summoner: the damage is the minion's, life and defences stay the character's
+        stats.update({k: minion.get(k) for k in ("CombinedDPS", "TotalDPS", "AverageHit")})
     try:
         xml_main = int(build.get("mainSocketGroup") or 1)
     except ValueError:
@@ -453,6 +490,94 @@ def _disable_group(group_index: int) -> Callable[[ET.Element], None]:
             groups[group_index - 1].set("enabled", "false")
 
     return edit
+
+
+def _without_settings(names: Set[str]) -> Callable[[ET.Element], None]:
+    def edit(root: ET.Element) -> None:
+        config = root.find("Config")
+        for parent in list(config.iter()) if config is not None else ():
+            for inp in parent.findall("Input"):
+                if inp.get("name") in names:
+                    parent.remove(inp)
+
+    return edit
+
+
+def setting_labels(client: Any) -> Dict[str, str]:
+    """PoB's own label of every config setting; {} when the addon cannot list them."""
+    try:
+        options = (client.list_config_options(limit=2000) or {}).get("options") or []
+    except Exception as e:  # noqa: BLE001 - the setting's name is a usable label
+        logger.info(f"PoB did not list its config settings: {e}")
+        return {}
+    return {
+        o["var"]: re.sub(r"\^x[0-9A-Fa-f]{6}|\^\d", "", o["label"]).strip(" :?")
+        for o in options
+        if o.get("var") and o.get("label")
+    }
+
+
+def _setting_variants(names: List[str], labels: Dict[str, str]) -> List[Variant]:
+    """One variant per favourable setting, with the settings that depend on it."""
+    together: Dict[str, List[str]] = {}
+    for name in dict.fromkeys(names):
+        owner = _BELONGS_TO.get(name, name)
+        together.setdefault(owner if owner in names else name, []).append(name)
+    return [
+        Variant(
+            "setting",
+            labels.get(owner) or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", owner),
+            _without_settings(set(members)),
+            [_SETTING_NOTES[owner]] if owner in _SETTING_NOTES else [],
+            {"setting": owner},
+        )
+        for owner, members in together.items()
+    ]
+
+
+# What a player has to keep up, in the words for a one-line note.
+_UPKEEP = {
+    "usePowerCharges": "Power Charges",
+    "useFrenzyCharges": "Frenzy Charges",
+    "useEnduranceCharges": "Endurance Charges",
+    "bannerPlanted": "a planted banner",
+    "buffArcaneSurge": "Arcane Surge",
+    "multiplierRage": "Rage",
+}
+
+
+def upkeep_note(xml_text: str) -> str:
+    """One line on the charges and buffs that the PoB settings count as always on."""
+    try:
+        config = config_of(ET.fromstring(xml_text))
+    except ET.ParseError:  # only PoB has to understand the build
+        return ""
+    on = {
+        inp.get("name")
+        for inp in (config.iter("Input") if config is not None else ())
+        if inp.get("boolean") != "false" and inp.get("number") != "0"
+    }
+    names = [words for name, words in _UPKEEP.items() if name in on]
+    if not names:
+        return ""
+    return (
+        f"The build's PoB settings also count as always on: {', '.join(names)}. "
+        "pob_attribute_damage shows what each is worth."
+    )
+
+
+def crit_recently_note(output: Dict[str, Any]) -> str:
+    """How likely the main skill is to have crit within the time "Recently" covers."""
+    crit, rate = output.get("CritChance") or 0, output.get("Speed") or 0
+    if crit <= 0:
+        return "PoB shows a 0% critical hit chance for the main skill."
+    if rate <= 0:
+        return ""
+    chance = 1 - (1 - min(crit, 100) / 100) ** (rate * RECENTLY_S)
+    return (
+        f"With {crit:.1f}% critical hit chance and {rate:.2f} uses per second, true about "
+        f"{chance:.0%} of the time (one hit per use; more hits make it likelier)."
+    )
 
 
 def _neutral_config(keep: Set[str]) -> Callable[[ET.Element], None]:
@@ -729,8 +854,17 @@ def _num(value: Any) -> Optional[float]:
         return None
 
 
+def minion_note(name: str, limit: Any = None) -> str:
+    """Whose damage a summoner's DPS is; PoB calculates it for a single minion."""
+    count = f" (the build can have {limit:g})" if (_num(limit) or 0) > 1 else ""
+    return f"The damage is that of ONE minion, {name}{count}, not of the character."
+
+
+TOTEM_NOTE = "The damage is that of ONE totem; more totems at once multiply it."
+
+
 def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) -> Dict[str, Any]:
-    """Label what PoB's CombinedDPS means for this skill.
+    """Label what PoB's CombinedDPS means for this skill (``output`` may name the minion).
 
     PoB sets CombinedDPS = AverageDamage (no rate, no DoT) for skills it shows
     as an average hit (skillData.showAverage). Ranking those by "DPS" silently
@@ -774,6 +908,10 @@ def describe_dps(output: Dict[str, Any], show_average: Optional[bool] = None) ->
             f" PoB itself shows one average hit ({_fmt(avg_dmg)}) for this skill; here it is "
             "turned into damage per second."
         )
+    if kind != "none" and output.get("MinionName"):
+        meaning += " " + minion_note(output["MinionName"], output.get("ActiveMinionLimit"))
+    if kind != "none" and output.get("UsedByTotem"):
+        meaning += " " + TOTEM_NOTE
     return {"kind": kind, "meaning": meaning, "show_average": bool(show_average)}
 
 
@@ -971,7 +1109,7 @@ def run_attribution(
 
     m = measurer or LiveMeasurer(client, load_timeout=load_timeout)
     report: Dict[str, Any] = {}
-    try:
+    with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         first = m.measure(xml_text)
         baseline = m.measure(xml_text)  # the second load is the baseline
         skill = main_skill_info(client)
@@ -990,6 +1128,9 @@ def run_attribution(
         )
         skipped = max(0, len(variants) - max_variants)
         variants = variants[:max_variants]
+        # Outside the cap: a build has few settings, and they can decide the whole number.
+        removed = info["neutral_config"]["removed"]
+        variants += _setting_variants(removed, setting_labels(client) if removed else {})
 
         noise = 0.0
         for key in ("CombinedDPS", "TotalEHP"):
@@ -999,6 +1140,7 @@ def run_attribution(
         noise_floor = max(noise, DEFAULT_NOISE_FLOOR_PCT)
 
         rows = []
+        errors_in_row = 0
         for v in variants:
             row: Dict[str, Any] = {"kind": v.kind, "label": v.label, "notes": list(v.notes)}
             row.update({k: val for k, val in v.meta.items() if k in ROW_META_KEYS})
@@ -1009,10 +1151,18 @@ def run_attribution(
             except Exception as e:  # noqa: BLE001 - one bad variant must not stop the run
                 row["error"] = f"{type(e).__name__}: {e}"
                 rows.append(row)
+                errors_in_row += 1
+                if errors_in_row >= MAX_ERRORS_IN_ROW:
+                    raise RuntimeError(
+                        f"{errors_in_row} measurements failed in a row; last: {e}"
+                    ) from e
                 continue
+            errors_in_row = 0
             row["values"] = out
             row["loss_pct"] = {k: _loss_pct(baseline.get(k), out.get(k)) for k in LOSS_METRICS}
             dps_loss = row["loss_pct"].get("CombinedDPS")
+            if v.meta.get("setting") == "conditionCritRecently":
+                row["notes"] += filter(None, [crit_recently_note(baseline)])
             if m.skill_gone:
                 row["notes"].append("The build no longer has the main skill without this part.")
             if row.get("inactive_weapon_set") and abs(dps_loss or 0) >= noise_floor:
@@ -1021,7 +1171,7 @@ def run_attribution(
                     ", but it still affects the main skill"
                     + (" (see the skill it grants)." if row.get("grants") else "."),
                 )
-            if dps_loss is not None and dps_loss < -noise_floor:
+            if dps_loss is not None and dps_loss < -noise_floor and v.kind != "setting":
                 row["notes"].append(
                     f"Removing this RAISES CombinedDPS by {-dps_loss:.1f}%: PoB says this part "
                     "costs you DPS."
@@ -1033,7 +1183,15 @@ def run_attribution(
             "first_load": first,
             "noise_floor_pct": round(noise_floor, 2),
             "main_skill": skill,
-            "dps_meaning": describe_dps(baseline, skill.get("show_average")),
+            "dps_meaning": describe_dps(
+                {
+                    **baseline,
+                    "MinionName": skill.get("minion_name"),
+                    "ActiveMinionLimit": skill.get("minion_limit"),
+                    "UsedByTotem": skill.get("used_by_totem"),
+                },
+                skill.get("show_average"),
+            ),
             "variants": rows,
             "skipped_variants": skipped,
             "average_hit_from_damage": bool(m.average_hit_from_damage),
@@ -1041,14 +1199,7 @@ def run_attribution(
         }
         neutral = next((r for r in rows if r["kind"] == "config" and "values" in r), None)
         report["neutral_config_dps"] = neutral["values"].get("CombinedDPS") if neutral else None
-    finally:
-        if restore and original_xml:
-            try:
-                client.load_build(xml=original_xml, name=original_name or "Restored build")
-                report["restored"] = True
-            except Exception as e:  # noqa: BLE001 - report, do not mask the result
-                report["restored"] = False
-                report["restore_error"] = str(e)
+    report.update(open_build.result)
     report["loads"] = m.loads
     report["seconds"] = round(time.monotonic() - started, 1)
     return report
@@ -1069,6 +1220,38 @@ def _fmt(value: Optional[float]) -> str:
 
 def _pct(value: Optional[float]) -> str:
     return "n/a" if value is None else f"{value:+.1f}%"
+
+
+def _format_settings(report: Dict[str, Any], noise: float) -> List[str]:
+    """What each favourable PoB setting is worth on its own."""
+    rows = [r for r in report.get("variants") or [] if r["kind"] == "setting" and "values" in r]
+    if not rows:
+        return []
+
+    def effect(r: Dict[str, Any]) -> float:
+        return max(abs(r["loss_pct"].get(k) or 0) for k in ("CombinedDPS", "TotalEHP"))
+
+    shown = sorted((r for r in rows if effect(r) >= noise), key=lambda r: -effect(r))
+    idle = [r["label"] for r in rows if effect(r) < noise]
+    out = ["", "## What the PoB settings assume, and what each is worth", ""]
+    if shown:
+        out += [
+            "PoB counts these as always true. Check that you keep them up; the numbers do not "
+            "add up, because settings work together.",
+            "",
+            "| Setting | CombinedDPS without it | TotalEHP without it | Notes |",
+            "|---|---|---|---|",
+        ]
+        for r in shown:
+            dps, ehp = (r["loss_pct"].get(k) for k in ("CombinedDPS", "TotalEHP"))
+            out.append(
+                f"| {r['label']} | {_pct(None if dps is None else 0 - dps)} "
+                f"| {_pct(None if ehp is None else 0 - ehp)} | {' '.join(r.get('notes') or [])} |"
+            )
+        out.append("")
+    if idle:
+        out.append(f"No measurable effect: {', '.join(idle)}.")
+    return out
 
 
 def format_report(report: Dict[str, Any], top: int = 60) -> str:
@@ -1144,7 +1327,9 @@ def format_report(report: Dict[str, Any], top: int = 60) -> str:
     for w in report.get("warnings") or []:
         lines.append(f"- Warning: {w}")
 
-    rows = [r for r in report.get("variants") or [] if "values" in r]
+    lines += _format_settings(report, noise)
+
+    rows = [r for r in report.get("variants") or [] if "values" in r and r["kind"] != "setting"]
     idle = [
         r["label"]
         for r in rows

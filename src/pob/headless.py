@@ -48,14 +48,16 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 try:
+    from ..writable_paths import writable_dir
     from . import installer
 except ImportError:  # pragma: no cover - direct execution fallback
     from src.pob import installer  # type: ignore
+    from src.writable_paths import writable_dir  # type: ignore
 
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CACHE_DIR = REPO_ROOT / "cache" / "pob_headless"
+DEFAULT_CACHE_DIR = (writable_dir("cache") or REPO_ROOT / "cache") / "pob_headless"
 DEFAULT_HEADLESS_PORT = 49100  # clear of the GUI add-on's 49085-49088
 GUI_BRIDGE_PORTS = range(49085, 49089)
 

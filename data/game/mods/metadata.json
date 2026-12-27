@@ -4,28 +4,28 @@
   "patch_version": "1.0",
   "patch_name": "PoE2 1.0 full release",
   "patch_released": "2026-12-11",
-  "extracted_at": "2026-12-12T16:50:48.551976+00:00",
+  "extracted_at": "2026-12-26T20:36:42.357770+00:00",
   "extracted_by": "HivemindMinion (Claude Code) from HivemindOverlord's licensed PoE2 install",
   "source_file": "Bundles2/data/balance/mods.datc64",
-  "source_bytes": 15462293,
-  "source_row_count": 18697,
+  "source_bytes": 15525920,
+  "source_row_count": 18770,
   "source_row_size": 693,
   "extractor": "scripts/extract_mods_datc64_v2.py",
-  "record_count": 18697,
+  "record_count": 18770,
   "skipped": 0,
-  "sha256": "7d09bbd335d027850955620e6d9d09f423a25ee59bfb0c62513973018554aa0b",
-  "bytes": 22542192,
-  "enriched_stat_entries": 28175,
-  "extended_stat_entries": 1243,
+  "sha256": "7426e43569057f42eaf5bd30ff918480515d5665b536e164802813f8398fe1b2",
+  "bytes": 22629605,
+  "enriched_stat_entries": 28251,
+  "extended_stat_entries": 1245,
   "cross_reference_source": "data/game/stats/stats.json",
   "legacy_copy": "data/poe2_mods_extracted.json (byte-identical)",
   "generation_type_counts": {
-    "PREFIX": 3074,
-    "SUFFIX": 2820,
-    "IMPLICIT": 11691,
+    "PREFIX": 3096,
+    "SUFFIX": 2831,
+    "IMPLICIT": 11728,
     "CORRUPTED": 126,
     "OTHER": 0,
-    "UNKNOWN(11)": 117,
+    "UNKNOWN(11)": 120,
     "UNKNOWN(33)": 10,
     "UNKNOWN(4)": 36,
     "UNKNOWN(6)": 46,
@@ -53,7 +53,6 @@
     "generation_type values outside PREFIX/SUFFIX/IMPLICIT/CORRUPTED appear as UNKNOWN(n) (1.0: 4,6,7,8,9,11,13,14,15,16,17,18,20,23,26,33,34 \u2014 986 mods). Pre-existing spec gap: GenerationType enum is not fully enumerated in mods_spec.py.",
     "Companion file spawn_tags.json (scripts/extract_mod_spawn_tags.py, 1.0): spawn_tags = SpawnTags entries whose parallel SpawnWeight is > 0 (true roll eligibility; 5,805 mods) and spawn_weights = full ordered [tag, weight] pairs (8,182 mods). Client SpawnWeight values are 0/1 flags only. Tag names now resolve against the SAME-patch balance/tags.datc64; the 0.5 file had resolved indices against a stale tag mirror (bogus tags like 'sanctum_monster', 'Claw_onhit_audio') and included weight-0 entries such as 'default'."
   ],
-  "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data.",
   "companion_files": {
     "spawn_tags.json": {
       "sha256": "81c5b7ce444ee1e2366e234670e878603b4b05bbeb13acf53a22da32dcb3779c",
@@ -61,5 +60,6 @@
       "mods_with_tags": 5805,
       "mods_with_weights": 8182
     }
-  }
+  },
+  "data_policy": "Extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction pipeline. No third-party wiki / scraped data."
 }
