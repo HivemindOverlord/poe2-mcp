@@ -65,6 +65,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
+    from ..calculator.v2_spell_db import trigger_note
     from ..pob.attribution import (
         TOTEM_NOTE,
         LiveMeasurer,
@@ -78,6 +79,7 @@ try:
     from ..pob.open_build import KeptBuild
     from .unique_variants import variant_choices
 except ImportError:  # pragma: no cover - direct execution fallback
+    from src.calculator.v2_spell_db import trigger_note  # type: ignore
     from src.optimizer.unique_variants import variant_choices  # type: ignore
     from src.pob.attribution import (  # type: ignore
         TOTEM_NOTE,
@@ -877,9 +879,9 @@ def reject_reason(o: Dict[str, Any], base: Dict[str, Any]) -> str:
         return "no DPS"
     if (o.get("TotalEHP") or 0) < (base.get("TotalEHP") or 0) * 0.90:
         return "EHP below 90% of current"
-    for a in ATTRS:
-        if _short(o, a) > max(0, _short(base, a)):
-            return f"{a} requirement unmet"
+    unmet = [a for a in ATTRS if _short(o, a) > max(0, _short(base, a))]
+    if unmet:
+        return f"{', '.join(unmet)} requirement{'s' if len(unmet) > 1 else ''} unmet"
     if _spirit_short(o, base) > _spirit_short(base, base):
         return "not enough Spirit for the build's buffs"
     if not sustain_ok(o, sustain_deficit(base), base.get("ManaRegenRecovery") or 0):
@@ -2181,8 +2183,10 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         skill += (
             f" Current item: {cur.get('name')} ({cur.get('rarity', '').lower()} {cur.get('base')})."
         )
+    note = trigger_note(report.get("skill"))
     out += [
         skill,
+        *([note] if note else []),
         f"Current build: {base.get('dps', 0):,} DPS, {base.get('ehp', 0):,} EHP.",
         f"Tried {report.get('tried', 0)}, {report.get('valid', 0)} pass the rules "
         "(EHP >= 90% of the build as it was before the search, no new attribute "

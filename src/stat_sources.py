@@ -25,13 +25,22 @@ from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Tup
 try:
     from .base_item_view import implicit_lines
     from .data.stat_source_index import StatSourceIndex, get_stat_source_index
-    from .item_mod_rules import DOMAIN_NAMES, ItemModRules, get_item_mod_rules, load_mods
+    from .gem_wording import support_lines
+    from .item_mod_rules import (
+        DOMAIN_NAMES,
+        GENESIS_TREE_ONLY,
+        ItemModRules,
+        get_item_mod_rules,
+        load_mods,
+    )
     from .stat_text_match import NUMBER, StatQuery, merge_rolls, pattern
 except ImportError:  # direct execution
     from src.base_item_view import implicit_lines
     from src.data.stat_source_index import StatSourceIndex, get_stat_source_index
+    from src.gem_wording import support_lines
     from src.item_mod_rules import (
         DOMAIN_NAMES,
+        GENESIS_TREE_ONLY,
         ItemModRules,
         get_item_mod_rules,
         load_mods,
@@ -54,6 +63,8 @@ _GEM_TEXT_FILES = (
     "skill_stat_descriptions.json",
     "stat_descriptions.json",
 )
+_SPIRIT_CHANGE = re.compile(r".*% (?:increased|reduced) Spirit")
+_ON_ITEM = re.compile(r"(.+?) (?:on|for|from) (?:an? |the )?(.+)", re.I)  # "life on a ring"
 _SLOT = re.compile(r"\{(\d+)(:\+d)?\}")  # {0} or {0:+d}
 _LINK = re.compile(r"\[(?:[^\]|]*\|)?([^\]]*)\]")  # [Shown] or [InternalName|Shown]
 
@@ -80,6 +91,7 @@ class Source:
     stat_ids: FrozenSet[str] = frozenset()
     order: int = 0  # among equally good answers, lower comes first
     is_gem: bool = False  # some gem stats have no text, only an id
+    items: FrozenSet[str] = frozenset()  # the item types a rolled mod is on
 
 
 @dataclass
@@ -88,6 +100,7 @@ class Found:
 
     sections: Dict[str, List[Source]] = field(default_factory=dict)
     left_out: str = ""  # the word dropped from the question to find anything
+    item_type: str = ""  # "... on ring": only this item type's mods are listed
 
     @property
     def total(self) -> int:
@@ -135,7 +148,7 @@ class StatSources:
                     "uniques": self._uniques(mods),
                     "passive_nodes": self._passives(),
                     "ascendancy_nodes": self._ascendancies(),
-                    "supports": self._supports(gems, texts),
+                    "supports": self._supports(gems),
                     "skills": self._skills(gems, texts),
                 }
         return self._sources
@@ -157,6 +170,7 @@ class StatSources:
         names = [*rules.item_classes(), *_FLASKS_AND_CHARMS]
         kinds = [(name, rules.find_item(name)) for name in names]
         known: Dict[tuple, FrozenSet[str]] = {}
+        grown: Dict[tuple, FrozenSet[str]] = {}
         groups: Dict[tuple, List[Tuple[Dict[str, Any], FrozenSet[str]]]] = {}
         for mod in mods.values():
             roll = GEAR_ROLLS.get(mod.get("generation_type"))
@@ -167,13 +181,21 @@ class StatSources:
             key = (mod["domain"], tuple(map(tuple, weights)))
             if key not in known:
                 known[key] = frozenset(n for n, kind in kinds if kind and rules.can_roll(mod, kind))
-            if known[key]:
-                group = (tuple(map(pattern, lines)), roll, mod["domain"])
-                groups.setdefault(group, []).append((mod, known[key]))
-        return [
-            self._item_source(rules, roll, domain, members)
-            for (_, roll, domain), members in groups.items()
-        ]
+                grown[key] = frozenset(
+                    n for n, kind in kinds if kind and rules.needs_genesis_tree(mod, kind)
+                )
+            for classes, tree in ((known[key] - grown[key], False), (grown[key], True)):
+                if classes:
+                    group = (tuple(map(pattern, lines)), roll, mod["domain"], tree)
+                    groups.setdefault(group, []).append((mod, classes))
+        sources = []
+        for (_, roll, domain, tree), members in groups.items():
+            source = self._item_source(rules, roll, domain, members)
+            if tree:
+                source.label += f" ({GENESIS_TREE_ONLY})"
+                source.order = 1
+            sources.append(source)
+        return sources
 
     @staticmethod
     def _item_source(
@@ -202,6 +224,7 @@ class StatSources:
             [merge_rolls(list(tiers)) for tiers in zip(*texts)],
             frozenset().union(*(_stat_ids(mod) for mod, _ in members)),
             order=1 if kind != roll or roll == "corruption" else 0,
+            items=everywhere,
         )
 
     def _bases(self, mods: Dict[str, Dict[str, Any]]) -> List[Source]:
@@ -209,7 +232,8 @@ class StatSources:
         groups: Dict[tuple, List[str]] = {}
         ids: Dict[tuple, FrozenSet[str]] = {}
         for base in _read(self.game / "base_items" / "base_items.json").get("base_items") or []:
-            lines = tuple(implicit_lines(details.get(base.get("id")) or {}))
+            detail = details.get(base.get("id")) or {}
+            lines = tuple([*_base_spirit(detail), *implicit_lines(detail)])
             name = base.get("name") or ""
             if not lines or not name or "DNT" in name:
                 continue
@@ -222,12 +246,18 @@ class StatSources:
         ]
 
     def _uniques(self, mods: Dict[str, Dict[str, Any]]) -> List[Source]:
+        details = _read(self.game / "base_items" / "base_item_details.json").get("items") or {}
+        bases = _read(self.game / "base_items" / "base_items.json").get("base_items") or []
+        spirit = {
+            base.get("name"): _base_spirit(details.get(base.get("id")) or {}) for base in bases
+        }
         sources = []
         for unique in _read(self.game / "uniques" / "uniques.json").get("uniques") or []:
             lines = unique.get("mods") or []
             if lines and unique.get("name"):
                 ids = [_stat_ids(mods.get(i) or {}) for i in unique.get("mod_ids") or []]
                 label = " ".join(filter(None, [unique["name"], f"({unique.get('base') or '?'})"]))
+                lines = _with_base_spirit(lines, spirit.get(unique.get("base")) or [])
                 sources.append(Source(label, lines, frozenset().union(*ids)))
         return sources
 
@@ -262,11 +292,11 @@ class StatSources:
         return texts
 
     @staticmethod
-    def _supports(gems: List[Dict[str, Any]], texts: Dict[str, Any]) -> List[Source]:
+    def _supports(gems: List[Dict[str, Any]]) -> List[Source]:
         return [
             Source(
                 gem.get("gem_name") or gem.get("name") or "?",
-                [_gem_line(stat_id, value, texts)],
+                support_lines({stat_id: value})[0] or [f"{stat_id}: {value}"],
                 frozenset({stat_id}),
                 is_gem=True,
             )
@@ -295,6 +325,17 @@ class StatSources:
         if "_" in question:
             wanted = question.lower().strip()
             return self._pick(sources, lambda source: self._rank_ids(source, wanted))
+        on_item = _ON_ITEM.fullmatch(question.strip())
+        kind = get_item_mod_rules(self.data_dir).find_item(on_item[2]) if on_item else None
+        if kind:
+            rolled = [s for s in sources.get("items", []) if kind.label in s.items]
+            found = self._pick(
+                {"items": rolled},
+                lambda source, q=StatQuery(on_item[1]): self._rank_text(source, q),
+            )
+            if found.total:
+                found.item_type = kind.label
+                return found
         query = StatQuery(question)
         found = self._pick(sources, lambda source: self._rank_text(source, query))
         if found.total:
@@ -350,6 +391,21 @@ class StatSources:
         return None
 
 
+def _base_spirit(details: Dict[str, Any]) -> List[str]:
+    """The Spirit a sceptre has of its own: a property of the item, not a mod."""
+    return [f"{details['spirit']} Spirit"] if details.get("spirit") else []
+
+
+def _with_base_spirit(lines: List[str], base: List[str]) -> List[str]:
+    """A unique sceptre's lines plus its base's Spirit, which some raise, halve or remove."""
+    if not base or "Has No Spirit" in lines:
+        return lines
+    changes = [line for line in lines if _SPIRIT_CHANGE.fullmatch(line)]
+    if not changes:
+        return [*lines, f"{base[0]} (from its base)"]
+    return [f"{line} (its base has {base[0]})" if line in changes else line for line in lines]
+
+
 def _stat_ids(mod: Dict[str, Any]) -> FrozenSet[str]:
     return frozenset(s["stat_id"] for s in mod.get("stats") or [] if s.get("stat_id"))
 
@@ -369,22 +425,6 @@ def _plain(template: Optional[str]) -> str:
     return _LINK.sub(r"\1", text)
 
 
-def _gem_line(stat_id: str, value: Any, texts: Dict[str, Dict[str, Any]]) -> str:
-    """The game's words with the value filled in, or "stat id: value" when that is not safe."""
-    record = texts.get(stat_id) or {}
-    template = _plain(record.get("primary_template"))
-    converted = any(
-        variant.get("handlers")
-        for variant in record.get("variants") or []
-        if variant.get("template") == record.get("primary_template")
-    )
-    plain = isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
-    if plain and not converted and template.count("#") == 1:
-        if (record.get("stat_ids") or [None])[0] == stat_id:
-            return template.replace("#", f"{value:g}")
-    return f"{stat_id}: {value}"
-
-
 _SHARED: Dict[Path, StatSources] = {}
 
 
@@ -401,6 +441,13 @@ def format_sources(question: str, found: Found, limit: int) -> str:
             "No item mods, uniques, passive nodes or gems match that. Try fewer words "
             "(`cold penetration` instead of a whole sentence), or `explain_mechanic` with "
             "`cluster: true` for the wide net.",
+            "",
+        ]
+    if found.item_type:
+        lines += [
+            f"*Only mods that roll on {found.item_type}. The numbers span every item type listed: "
+            f'`get_mod_tiers` with `item_type: "{found.item_type}"` has the exact rolls and item '
+            "levels. Leave the item out of the query to see uniques, passives and gems too.*",
             "",
         ]
     if found.left_out:

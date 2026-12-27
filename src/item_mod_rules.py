@@ -43,6 +43,10 @@ DOMAIN_DESECRATED = 28  # rolls on ordinary items and jewels, by the same tags
 # src/Export/Scripts/bases.lua, commit 76a451c47).
 _RUNTIME_TAGS = frozenset({"genesis_tree_minion", "genesis_tree_caster"})
 
+# What the tools call that. The Genesis Tree grows items from Breach Wombgifts
+# (keywordpopups.datc64 "Wombgifts"); ordinary drops never have its mods.
+GENESIS_TREE_ONLY = "only on items grown on the Genesis Tree, never on ordinary drops"
+
 _NUMBER = re.compile(r"\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)")
 
 
@@ -215,6 +219,12 @@ class ItemModRules:
             return False
         extra = frozenset(extra_tags)
         return any(self._tags_allow(mod["mod_id"], tags | extra) for tags in item.tag_sets)
+
+    def needs_genesis_tree(self, mod: Dict[str, Any], item: ItemKind) -> bool:
+        """True when the item can have the mod, but only if it was grown on the Genesis Tree."""
+        return self.can_roll(mod, item) and not any(
+            self._tags_allow(mod["mod_id"], tags - _RUNTIME_TAGS) for tags in item.tag_sets
+        )
 
     def family_conflicts(self, mod_ids: Iterable[str]) -> List[Tuple[str, str, str]]:
         """(first mod, second mod, family) for every pair that excludes each other."""

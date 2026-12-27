@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:
+    from ..calculator.v2_spell_db import trigger_note
     from ..pob.open_build import KeptBuild
     from .gear_upgrade import (
         MAX_CONSECUTIVE_ERRORS,
@@ -64,6 +65,7 @@ try:
     )
     from .support_validation import SupportRuleData, load_rule_data, support_applies
 except ImportError:  # pragma: no cover - direct execution fallback
+    from src.calculator.v2_spell_db import trigger_note  # type: ignore
     from src.optimizer.gear_upgrade import (  # type: ignore
         MAX_CONSECUTIVE_ERRORS,
         OUTPUT_KEYS,
@@ -577,6 +579,8 @@ def format_support_report(report: Dict[str, Any]) -> str:
         f"Current build: {base['dps']:,} DPS, {base['ehp']:,} EHP. Socket group "
         f"{report['group']}, {report['slots']} support slots searched.",
     ]
+    if trigger_note(report["skill"]):
+        out.append(trigger_note(report["skill"]))
     if report.get("minion_note"):
         out.append(report["minion_note"])
     if report["per_hit_in_pob"]:

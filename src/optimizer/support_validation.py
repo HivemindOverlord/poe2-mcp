@@ -352,6 +352,21 @@ def load_rule_data(game_data_dir: Optional[Path] = None) -> SupportRuleData:
     return data
 
 
+def with_first_tier(names: Sequence[str]) -> Tuple[List[str], Dict[str, str]]:
+    """'Brutality' -> 'Brutality I', for families where players leave the tier out.
+
+    Returns the names to check and {name as asked: name used}.
+    """
+    data = load_rule_data()
+    used, changed = [], {}
+    for name in names:
+        record = None if data.find_support(name) else data.find_support(f"{name} I")
+        if record:
+            changed[name] = record.get("gem_name") or f"{name} I"
+        used.append(changed.get(name, name))
+    return used, changed
+
+
 def support_applies(
     support: Dict[str, Any],
     skill_types: Set[str],

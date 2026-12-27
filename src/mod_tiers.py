@@ -22,6 +22,7 @@ try:
         DOMAIN_DESECRATED,
         GENERATION_PREFIX,
         GENERATION_SUFFIX,
+        GENESIS_TREE_ONLY,
         ItemKind,
         ItemModRules,
         roll_range,
@@ -33,6 +34,7 @@ except ImportError:
         DOMAIN_DESECRATED,
         GENERATION_PREFIX,
         GENERATION_SUFFIX,
+        GENESIS_TREE_ONLY,
         ItemKind,
         ItemModRules,
         roll_range,
@@ -110,10 +112,15 @@ def mod_ladders(rules: ItemModRules, mods: List[Mod], item: ItemKind) -> Dict[La
 
 
 def _column_names(
-    rules: ItemModRules, item: ItemKind, ladders: Dict[Ladder, List[int]], wanted: set
+    rules: ItemModRules,
+    mods: List[Mod],
+    item: ItemKind,
+    ladders: Dict[Ladder, List[int]],
+    wanted: set,
 ) -> Dict[Ladder, str]:
     """Name each ladder after the item, and name the few special bases that differ."""
     names = {}
+    mods_by_id = {mod["mod_id"]: mod for mod in mods}
     chosen = [ladder for ladder in ladders if wanted & set(ladder)]
     for ladder in chosen:
         names[ladder] = item.label
@@ -122,6 +129,15 @@ def _column_names(
             bases = {base for tags in tag_sets for base in rules.bases_by_tags.get(tags, [])}
             special = 0 < len(bases) <= MAX_NAMED_BASES
             names[ladder] += f" ({', '.join(sorted(bases)) if special else 'other bases'})"
+        grown = [i for i in ladder if rules.needs_genesis_tree(mods_by_id[i], item)]
+        if grown:
+            tag_sets = [item.tag_sets[i] for i in ladders[ladder]]
+            bases = sorted({b for tags in tag_sets for b in rules.bases_by_tags.get(tags, [])})
+            if len(ladders[ladder]) < len(item.tag_sets) and "(" not in names[ladder]:
+                shown = ", ".join(bases[:MAX_NAMED_BASES])
+                names[ladder] += f" ({shown}{' and more' if len(bases) > MAX_NAMED_BASES else ''})"
+            some = "" if len(grown) == len(ladder) else f"{', '.join(grown)}: "
+            names[ladder] += f" ({some}{GENESIS_TREE_ONLY})"
     return names
 
 
@@ -200,7 +216,7 @@ def tier_tables(
     columns: Dict[Ladder, List[str]] = defaultdict(list)
     for kind in items:
         ladders = mod_ladders(rules, related, kind)
-        for ladder, name in _column_names(rules, kind, ladders, wanted_ids).items():
+        for ladder, name in _column_names(rules, related, kind, ladders, wanted_ids).items():
             columns[ladder].append(name)
 
     tables: List[Tuple[set, List[Tuple[str, Ladder]]]] = []

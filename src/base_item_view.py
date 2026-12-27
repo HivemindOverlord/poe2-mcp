@@ -145,6 +145,36 @@ def implicit_lines(details: Dict[str, Any]) -> List[str]:
     return [BELT_CHARM_SLOTS if line == POB_CHARM_SLOTS else line for line in lines]
 
 
+def base_level(item_id: str, item: Dict[str, Any]) -> int:
+    """The character level the base needs."""
+    return load_details().get(item_id, {}).get("level") or 0
+
+
+def base_summary(item_id: str, item: Dict[str, Any]) -> str:
+    """What tells one base from another in a list: level, damage or defences."""
+    if item.get("item_class") not in EQUIPMENT_CLASSES:
+        return ""
+    details = load_details().get(item_id, {})
+    parts = [f"level {base_level(item_id, item)}"] if base_level(item_id, item) else []
+    weapon = item.get("weapon") or {}
+    if weapon.get("attack_time_ms"):
+        damage = details.get("weapon_damage") or {
+            "physical": [weapon.get("damage_min", 0), weapon.get("damage_max", 0)]
+        }
+        rate = 1000 / weapon["attack_time_ms"]
+        average = sum(low + high for low, high in damage.values()) / 2
+        parts.append(f"{average * rate:.1f} DPS at {rate:.2f} attacks/s")
+        parts.append(f"{weapon.get('crit_chance', 0):g}% crit")
+    parts += [
+        line.replace("**", "").replace(":", "")
+        for line in _armour_lines(item)
+        if "Penalty" not in line
+    ]
+    if details.get("spirit"):
+        parts.append(f"{details['spirit']} Spirit")
+    return ", ".join(parts)
+
+
 def format_base_item(item_id: str, item: Dict[str, Any]) -> str:
     """One base item as markdown, tooltip order first and internal data last."""
     details = load_details().get(item_id, {})

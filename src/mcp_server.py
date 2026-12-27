@@ -90,6 +90,7 @@ try:
         support_damage_multiplier,
         template_gem_name,
         validate_support_rules,
+        with_first_tier,
     )
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
@@ -191,6 +192,7 @@ except ImportError:
         support_damage_multiplier,
         template_gem_name,
         validate_support_rules,
+        with_first_tier,
     )
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
@@ -249,11 +251,13 @@ def debug_log(message):
 # Shared text-search helpers (P2 / #115). Lives in a separate module so test
 # files can import the helper without triggering full mcp_server init.
 try:
-    from .base_item_view import describe_base_items, find_base_items
-    from .text_search import did_you_mean, rank_name_matches
+    from .base_item_view import base_level, base_summary, describe_base_items, find_base_items
+    from .gem_wording import skill_lines, support_lines
+    from .text_search import abbreviated, did_you_mean, rank_name_matches
 except ImportError:
-    from src.base_item_view import describe_base_items, find_base_items
-    from src.text_search import did_you_mean, rank_name_matches
+    from src.base_item_view import base_level, base_summary, describe_base_items, find_base_items
+    from src.gem_wording import skill_lines, support_lines
+    from src.text_search import abbreviated, did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
 # at module top.
@@ -282,6 +286,7 @@ try:
     from .gem_renames import older_names, skill_pairs, support_pairs
     from .item_mod_rules import DOMAIN_NAMES
     from .item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from .item_mod_rules import GENESIS_TREE_ONLY
     from .item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
     from .item_mod_rules import get_item_mod_rules as _get_item_mod_rules
     from .item_mod_rules import load_mods as _load_mods
@@ -300,6 +305,7 @@ except ImportError:
     from src.gem_renames import older_names, skill_pairs, support_pairs
     from src.item_mod_rules import DOMAIN_NAMES
     from src.item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from src.item_mod_rules import GENESIS_TREE_ONLY
     from src.item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
     from src.item_mod_rules import get_item_mod_rules as _get_item_mod_rules
     from src.item_mod_rules import load_mods as _load_mods
@@ -350,6 +356,9 @@ def _parse_resistances(raw: Any) -> Dict[str, float]:
             except (TypeError, ValueError):
                 continue
     return out
+
+
+NEAREST_WITH_STAT = 12  # notables analyze_passive_tree lists for one filter_stat
 
 
 class PoE2BuildOptimizerMCP:
@@ -1915,10 +1924,25 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="analyze_passive_tree",
-                    description="Analyze passive tree allocation, find the shortest path to a notable or keystone this build can actually allocate, and list the nearest unallocated notables. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
+                    description="Analyze a build's passive tree, or with `start_class` look from a class's starting point: find the shortest path to a notable or keystone this build can actually allocate, and list the nearest unallocated notables. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
                     inputSchema={
                         "type": "object",
                         "properties": {
+                            "filter_stat": {
+                                "type": "string",
+                                "description": (
+                                    "Only list the nearest notables that give this, e.g. 'poison' "
+                                    "or 'maximum energy shield', with the points each costs. One "
+                                    "call instead of a target_notable call per candidate."
+                                ),
+                            },
+                            "start_class": {
+                                "type": "string",
+                                "description": (
+                                    "Without a build: the class to start from (e.g. 'Witch'), "
+                                    "for 'what is near the Witch start' or 'how many points to X'."
+                                ),
+                            },
                             "node_ids": {
                                 "type": "array",
                                 "items": {"type": "integer"},
@@ -2125,7 +2149,7 @@ class PoE2BuildOptimizerMCP:
                 # ============================================
                 types.Tool(
                     name="list_all_base_items",
-                    description="List base item types (weapons, armour, accessories, flasks, jewels). With a filter it searches every kind of item, including currency, gems and maps.",
+                    description="List base item types (weapons, armour, accessories, flasks, jewels) with the level they need and their main numbers (DPS, defences). With a filter it searches every kind of item, including currency, gems and maps.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -2136,6 +2160,10 @@ class PoE2BuildOptimizerMCP:
                             "filter_name": {
                                 "type": "string",
                                 "description": "Filter by name substring",
+                            },
+                            "max_level": {
+                                "type": "integer",
+                                "description": "Only bases a character of this level can equip, highest level first",
                             },
                             "limit": {"type": "integer", "default": 100},
                             "offset": {"type": "integer", "default": 0},
@@ -3234,6 +3262,12 @@ class PoE2BuildOptimizerMCP:
                     f"PoB socket group {calcs.get('MainSocketGroup')})"
                 )
             header += f":\nCombinedDPS meaning: {meaning['meaning']}"
+            try:
+                from .calculator.v2_spell_db import trigger_note
+            except ImportError:
+                from src.calculator.v2_spell_db import trigger_note
+            note = trigger_note(calcs.get("MainSkill"))
+            header += f"\nNote: {note}" if note else ""
             return [
                 types.TextContent(type="text", text=header + "\n" + json.dumps(calcs, indent=2))
             ]
@@ -5234,7 +5268,7 @@ Consider:
             f"**Data source**: `data/game/stat_descriptions/{source_file}` "
             f"line {source_line} (extracted from `data/extracted/Data/statdescriptions/{source_csd}`)\n"
             f"**Provenance**: Canonical game-shipped text (UTF-16 .csd, "
-            f"PoE2 0.5). Not hand-authored interpretation.\n"
+            f"game files). Not hand-authored interpretation.\n"
         )
         return response
 
@@ -5600,9 +5634,7 @@ Consider:
             lines.append(
                 f"**Source**: {spell_source} → "
                 f"`src/calculator/spell_dps_calculator.py::SpellDPSCalculator.calculate_dps`. "
-                f"Math is canonical (PoE2 formula); spell base stats from the built-in "
-                f"database are CURRENT-AS-OF-AUTHORING — verify against patch notes if "
-                f"results look off."
+                f"PoE2 damage formula on that data."
             )
             if v:
                 lines.append(
@@ -6159,6 +6191,7 @@ Consider:
                     )
                 ]
 
+            support_gems, first_tiers = with_first_tier(support_gems)
             result = validate_support_rules(list(support_gems), active_skills or None)
 
             if result["valid"]:
@@ -6177,6 +6210,9 @@ Consider:
                 response += "Problems:\n"
                 for err in result.get("errors") or [result["reason"]]:
                     response += f"  - {err}\n"
+
+            for asked, used in first_tiers.items():
+                response += f"\n'{asked}' has several tiers; checked as {used}.\n"
 
             for skill in result.get("active_skills") or []:
                 response += (
@@ -6346,7 +6382,10 @@ Consider:
                                     pool.append(n)
                     except Exception:
                         pass
-                suggestions = did_you_mean(support_name, pool, k=5)
+                short = abbreviated(
+                    support_name, {**{n: [n] for n in pool}, **self._older_gem_names()}
+                )
+                suggestions = short[:5] or did_you_mean(support_name, pool, k=5)
                 if suggestions:
                     response = (
                         f"# Support Gem Not Found\n\n"
@@ -6419,6 +6458,10 @@ Consider:
             effects = support_data.get("effects", {})
             if effects:
                 response += "**Effects**:\n"
+                in_words, effects = support_lines(effects)
+                response += "".join(f"- {line}\n" for line in in_words)
+                if in_words and effects:
+                    response += "\n**Also in the game files, without tooltip text**:\n"
                 for effect_name, effect_value in effects.items():
                     # Format effect names nicely
                     formatted_name = effect_name.replace("_", " ").title()
@@ -6990,6 +7033,10 @@ Consider:
                     const_stats = stat_set.get("constantStats", [])
                     if const_stats:
                         response += f"  - Built-in Modifiers:\n"
+                        pairs = [s for s in const_stats if isinstance(s, list) and len(s) >= 2]
+                        in_words, unworded = skill_lines({s[0]: s[1] for s in pairs})
+                        response += "".join(f"    - {line}\n" for line in in_words)
+                        const_stats = [s for s in pairs if s[0] in unworded]
                         for stat in const_stats[:10]:  # Limit to first 10
                             if isinstance(stat, list) and len(stat) >= 2:
                                 stat_id, value = stat[0], stat[1]
@@ -7120,7 +7167,8 @@ Consider:
                             key_effects.append(k.replace("_", " ").title())
                         else:
                             key_effects.append(f"{k.replace('_', ' ').title()}: {v}")
-                    effect_summary = ", ".join(key_effects)
+                    in_words = support_lines(effects)[0]
+                    effect_summary = "; ".join(in_words[:3]) or ", ".join(key_effects)
 
                 damage_multiplier, damage_stats = support_damage_multiplier(effects)
                 all_supports.append(
@@ -8289,8 +8337,8 @@ Consider:
         else:
             text = f"**Distance:** {best.distance} nodes from your current build\n\n**Path:**\n"
             for i, node in enumerate(best.nodes):
-                in_build = "*" if i == 0 else " "
-                text += f"{in_build} {i+1}. {node.name} ({node.node_type})\n"
+                step = f"{i}." if i else "- from"
+                text += f"{step} {node.name} ({node.node_type}{'' if i else ', already yours'})\n"
         text += f"\n**{target.name} Stats:**\n"
         return text + "".join(f"- {stat}\n" for stat in target.stats)
 
@@ -8304,7 +8352,52 @@ Consider:
                 f"it belongs to the {target.ascendancy} ascendancy. If that is this "
                 "character's ascendancy, pass it as `ascendancy`."
             )
+        if not self.passive_tree_resolver.on_main_tree(node_ids):
+            return (
+                "none of these node ids is on the main tree. Pass `start_class` to count from a "
+                "class's starting point."
+            )
         return "no line of allocatable nodes leads to it."
+
+    @staticmethod
+    def _allocated_text(analysis: Any) -> str:
+        """Every allocated node of a build, by kind."""
+        response = f"""## Keystones ({len(analysis.keystones)})
+"""
+        if analysis.keystones:
+            for node in analysis.keystones:
+                response += f"### {node.name}\n"
+                for stat in node.stats:
+                    response += f"- {stat}\n"
+                response += "\n"
+        else:
+            response += "*None allocated*\n"
+
+        response += f"\n## Notables ({len(analysis.notables)})\n"
+        if analysis.notables:
+            for node in analysis.notables:
+                response += f"### {node.name}\n"
+                for stat in node.stats[:3]:  # Limit to first 3 stats
+                    response += f"- {stat}\n"
+                response += "\n"
+        else:
+            response += "*None allocated*\n"
+
+        response += f"\n## Small Nodes ({len(analysis.small_nodes)})\n"
+        # Group small nodes by name
+        small_by_name = {}
+        for node in analysis.small_nodes:
+            small_by_name.setdefault(node.name, []).append(node)
+
+        for name, nodes in sorted(small_by_name.items(), key=lambda x: -len(x[1])):
+            stat_preview = nodes[0].stats[0] if nodes[0].stats else "No stats"
+            response += f"- {len(nodes)}x {name}: {stat_preview}\n"
+
+        if analysis.jewel_sockets:
+            response += f"\n## Jewel Sockets ({len(analysis.jewel_sockets)})\n"
+            for node in analysis.jewel_sockets:
+                response += f"- Socket at ({node.x:.0f}, {node.y:.0f})\n"
+        return response
 
     async def _handle_analyze_passive_tree(self, args: dict) -> List[types.TextContent]:
         """Analyze passive tree allocation with pathfinding and recommendations"""
@@ -8320,16 +8413,31 @@ Consider:
             node_ids = args.get("node_ids", [])
             target_notable = args.get("target_notable")
             find_recommendations = args.get("find_recommendations", True)
+            ascendancy = (args.get("ascendancy") or "").strip() or None
 
+            start_class = (args.get("start_class") or "").strip()
+            start_node = self.passive_tree_resolver.start_node(start_class or ascendancy or "")
+            if start_class and start_node is None:
+                known = ", ".join(self.passive_tree_resolver.class_names())
+                return [
+                    types.TextContent(
+                        type="text",
+                        text=f"Error: '{start_class}' is not a class. Classes: {known}",
+                    )
+                ]
+            from_start = not node_ids and start_node is not None
+            if from_start:
+                node_ids = [start_node]
             if not node_ids:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: pass `build_id` (from import_pob) or `node_ids` (allocated passive node IDs)",
+                        text="Error: pass `build_id` (from import_pob), `node_ids` (allocated "
+                        "passive node IDs), or `start_class` to look from a class's start",
                     )
                 ]
-
-            ascendancy = (args.get("ascendancy") or "").strip() or None
+            if start_node is not None and not self.passive_tree_resolver.on_main_tree(node_ids):
+                node_ids = [start_node, *node_ids]  # only ascendancy nodes were given
 
             # Analyze the build
             analysis = self.passive_tree_resolver.analyze_build(
@@ -8337,6 +8445,20 @@ Consider:
                 find_recommendations=find_recommendations,
                 ascendancy=ascendancy,
             )
+
+            filter_stat = (args.get("filter_stat") or "").strip()
+            nearest, nearest_title = analysis.nearest_notables[:5], "Nearest Unallocated Notables"
+            filter_note = ""
+            if filter_stat:
+                everything = self.passive_tree_resolver.find_nearest_notables(
+                    node_ids, limit=10_000, ascendancy=ascendancy
+                )
+                nearest, filter_note = pick_by_text(
+                    filter_stat, everything, lambda pair: pair[0].search_stats, words_match
+                )
+                found = len(nearest)
+                nearest = sorted(nearest, key=lambda pair: pair[1])[:NEAREST_WITH_STAT]
+                nearest_title = f"Nearest notables with '{filter_stat}' ({len(nearest)} of {found})"
 
             allocated_nodes = [
                 *analysis.keystones,
@@ -8352,6 +8474,27 @@ Consider:
                 )
 
             # Build response
+            if from_start:
+                name = (start_class or ascendancy).title()
+                response = (
+                    f"# Passive tree from the {name} start\n\n"
+                    f"No build given: distances count from the {name} starting point "
+                    f"(node {start_node}), with nothing allocated.\n"
+                )
+                if target_notable:
+                    response += f"\n## Path to '{target_notable}'\n"
+                    path = self._passive_path_text(node_ids, target_notable, ascendancy)
+                    response += path.replace("nodes from your current build", "points")
+                if filter_stat or (find_recommendations and nearest):
+                    response += f"\n## {nearest_title.replace('Unallocated ', '')}\n"
+                    response += "" if nearest else "*None can be reached.*\n"
+                    for node, dist in nearest:
+                        kind = f", {node.ascendancy} ascendancy" if node.ascendancy else ""
+                        response += f"\n### {node.name} ({dist} points{kind})\n"
+                        response += "".join(f"- {stat}\n" for stat in node.stats)
+                response += filter_note
+                return [types.TextContent(type="text", text=response)]
+
             response = f"""# Passive Tree Analysis
 
 ## Summary
@@ -8359,41 +8502,15 @@ Consider:
 - **Starting Class:** {analysis.class_start or 'Unknown'}
 - **Build Connected:** {'Yes' if analysis.is_connected else 'No'}
 {f'- {analysis.connectivity_note}' if analysis.connectivity_note else ''}{ascendancy_note}
-## Keystones ({len(analysis.keystones)})
 """
-            if analysis.keystones:
-                for node in analysis.keystones:
-                    response += f"### {node.name}\n"
-                    for stat in node.stats:
-                        response += f"- {stat}\n"
-                    response += "\n"
+            if target_notable or filter_stat:  # a question about where to go, not what is there
+                response += (
+                    f"- **Allocated:** {len(analysis.keystones)} keystones, "
+                    f"{len(analysis.notables)} notables, {len(analysis.small_nodes)} small nodes "
+                    "(listed when you leave out `target_notable` and `filter_stat`)\n"
+                )
             else:
-                response += "*None allocated*\n"
-
-            response += f"\n## Notables ({len(analysis.notables)})\n"
-            if analysis.notables:
-                for node in analysis.notables:
-                    response += f"### {node.name}\n"
-                    for stat in node.stats[:3]:  # Limit to first 3 stats
-                        response += f"- {stat}\n"
-                    response += "\n"
-            else:
-                response += "*None allocated*\n"
-
-            response += f"\n## Small Nodes ({len(analysis.small_nodes)})\n"
-            # Group small nodes by name
-            small_by_name = {}
-            for node in analysis.small_nodes:
-                small_by_name.setdefault(node.name, []).append(node)
-
-            for name, nodes in sorted(small_by_name.items(), key=lambda x: -len(x[1])):
-                stat_preview = nodes[0].stats[0] if nodes[0].stats else "No stats"
-                response += f"- {len(nodes)}x {name}: {stat_preview}\n"
-
-            if analysis.jewel_sockets:
-                response += f"\n## Jewel Sockets ({len(analysis.jewel_sockets)})\n"
-                for node in analysis.jewel_sockets:
-                    response += f"- Socket at ({node.x:.0f}, {node.y:.0f})\n"
+                response += self._allocated_text(analysis)
 
             # Pathfinding to target notable
             if target_notable:
@@ -8401,13 +8518,15 @@ Consider:
                 response += self._passive_path_text(node_ids, target_notable, ascendancy)
 
             # Recommendations
-            if find_recommendations and analysis.nearest_notables:
-                response += "\n## Nearest Unallocated Notables\n"
-                for node, dist in analysis.nearest_notables[:5]:
+            if filter_stat or (find_recommendations and nearest):
+                response += f"\n## {nearest_title}\n"
+                response += "" if nearest else "*None can be reached.*\n"
+                for node, dist in nearest:
                     kind = f", {node.ascendancy} ascendancy" if node.ascendancy else ""
                     response += f"\n### {node.name} ({dist} nodes away{kind})\n"
-                    for stat in node.stats[:2]:
+                    for stat in node.stats if filter_stat else node.stats[:2]:
                         response += f"- {stat}\n"
+                response += filter_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9118,6 +9237,18 @@ Could not extract account and character from URL.
             found = None
             same_name: List[Any] = []
 
+            start_node = self.passive_tree_resolver.start_node(node_name)
+            if node_id is None and start_node is not None:
+                return [
+                    types.TextContent(
+                        type="text",
+                        text=f"# {node_name.title()} starting point\n\n**Node ID:** {start_node}\n\n"
+                        "The start itself has no stats. `analyze_passive_tree` with "
+                        f'`start_class: "{node_name.title()}"` lists the nearest notables, and '
+                        "the points to any one with `target_notable`.",
+                    )
+                ]
+
             # Search by ID first if provided
             if node_id is not None:
                 found = self.passive_tree_resolver.resolve(node_id)
@@ -9148,6 +9279,12 @@ Could not extract account and character from URL.
 
             # Format detailed response
             response = f"# {found.name}\n\n"
+            asked_name = self._split_ascendancy(node_name)[0]
+            if node_name and node_id is None and asked_name.lower() != found.name.strip().lower():
+                response += (
+                    f"> **Near match**: no keystone or notable is named exactly '{node_name}'. "
+                    f"Showing the closest, **{found.name}**.\n\n"
+                )
             if found.ascendancy:
                 try:
                     from .parsers.ascendancy_resolver import AscendancyResolver
@@ -9251,10 +9388,21 @@ Could not extract account and character from URL.
                     if not (filter_type or filter_name) and iclass not in EQUIPMENT_CLASSES:
                         continue
 
-                    items_list.append({"id": item_id, "name": name, "type": itype})
+                    items_list.append(
+                        {
+                            "id": item_id,
+                            "name": name,
+                            "type": itype,
+                            "level": base_level(item_id, item_data),
+                            "summary": base_summary(item_id, item_data),
+                        }
+                    )
 
-            # Sort by name
-            items_list.sort(key=lambda x: x["name"])
+            max_level = args.get("max_level")
+            if max_level is not None:
+                items_list = [i for i in items_list if i["level"] <= max_level]
+            # By name, or with a level limit the most advanced bases first
+            items_list.sort(key=lambda x: (-x["level"] if max_level is not None else 0, x["name"]))
 
             # Limit
             total_count = len(items_list)
@@ -9273,7 +9421,8 @@ Could not extract account and character from URL.
 
             for item in items_list:
                 type_suffix = f" — *{item['type']}*" if item.get("type") else ""
-                response += f"- **{item['name']}**{type_suffix} (`{item['id']}`)\n"
+                summary = f": {item['summary']}" if item["summary"] else ""
+                response += f"- **{item['name']}**{type_suffix}{summary} (`{item['id']}`)\n"
 
             if not items_list:
                 response += "*No base items found matching filters.*\n"
@@ -10097,6 +10246,11 @@ Could not extract account and character from URL.
                 text = rules.describe(highest_tier["mod_id"])
                 if text:
                     response += f"- Text: {text}\n"
+                if item is not None:
+                    grown = [m["mod_id"] for m in mods if rules.needs_genesis_tree(m, item)]
+                    if grown:
+                        some = "" if len(grown) == len(mods) else f" ({', '.join(grown)})"
+                        response += f"- Note: {GENESIS_TREE_ONLY}{some}\n"
                 response += f"- Excludes: other {', '.join(rules.mod_families(highest_tier['mod_id']))} mods\n\n"
 
             next_offset = offset + len(limited_families)
