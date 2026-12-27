@@ -56,6 +56,7 @@ from typing import Dict, List, Optional, Tuple
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
+from src.data.unique_sources import drop_tier, source_text  # noqa: E402
 from src.parsers import csd_renderer as csdm  # noqa: E402
 from src.parsers.csd_renderer import CsdRenderer, clean_markup  # noqa: E402
 
@@ -552,7 +553,7 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
             elif key == "league":
                 rec["league"] = val
             elif key == "source":
-                rec["source"] = val
+                rec["source"] = source_text({"source": val})
             elif key == "sockets":
                 rec["sockets"] = val
             elif key == "base implicits":
@@ -703,23 +704,12 @@ def _slot_from_stash(category: Optional[str]) -> Optional[str]:
 def classify_rarity(rec: Dict, base_counts: Counter) -> Dict:
     """Rarity is emergent in PoE2, not a stored stat. We expose proxies.
 
-    drop_tier: boss / league / vendor / general (from Source/League), or
-      "unknown" when no membership-layer metadata exists.
+    drop_tier: see src/data/unique_sources.py.
     base_competition: how many uniques share this exact base.
     """
-    if rec.get("mod_membership_source") != "pob2_export_mod_ids":
-        # Only the PoB layer carries Source/League; game-row records have neither.
-        return {"drop_tier": "unknown", "base_competition": 0}
-    src = (rec.get("source") or "").lower()
-    if "drops from unique" in src or "boss" in src:
-        tier = "boss"
-    elif rec.get("league"):
-        tier = "league"
-    elif src:
-        tier = "vendor"
-    else:
-        tier = "general"
-    return {"drop_tier": tier, "base_competition": base_counts[rec["base"]] if rec["base"] else 0}
+    tier = drop_tier(rec)
+    known = tier != "unknown" and rec["base"]
+    return {"drop_tier": tier, "base_competition": base_counts[rec["base"]] if known else 0}
 
 
 def _load_bases() -> Dict[str, Dict]:
