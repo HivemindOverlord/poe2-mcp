@@ -279,6 +279,9 @@ try:
     from .affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from .affix_limits import check_affix_counts as _check_affix_counts
     from .affix_limits import get_affix_limits as _get_affix_limits
+    from .data.shared_json import load_shared_json
+    from .gem_renames import older_names, skill_pairs, support_pairs
+    from .item_mod_rules import DOMAIN_NAMES
     from .item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
     from .item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
     from .item_mod_rules import get_item_mod_rules as _get_item_mod_rules
@@ -295,6 +298,9 @@ except ImportError:
     from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from src.affix_limits import check_affix_counts as _check_affix_counts
     from src.affix_limits import get_affix_limits as _get_affix_limits
+    from src.data.shared_json import load_shared_json
+    from src.gem_renames import older_names, skill_pairs, support_pairs
+    from src.item_mod_rules import DOMAIN_NAMES
     from src.item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
     from src.item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
     from src.item_mod_rules import get_item_mod_rules as _get_item_mod_rules
@@ -689,7 +695,17 @@ class PoE2BuildOptimizerMCP:
                 "base": bases,
                 "item": lambda: bases() + uniques(),
                 "mechanic": lambda: get_keyword_definitions().terms,
-            }
+            },
+            renamed_gems=self._older_gem_names,
+        )
+
+    @staticmethod
+    def _older_gem_names() -> Dict[str, List[str]]:
+        gems = DATA_DIR / "game" / "skill_gems" / "skill_gems.json"
+        supports = DATA_DIR / "game" / "support_gems" / "support_gems.json"
+        return older_names(
+            support_pairs(load_shared_json(supports)["support_gems"])
+            + skill_pairs(load_shared_json(gems)["skill_gems"])
         )
 
     async def _dispatch_tool(self, name: str, arguments: dict) -> List[types.TextContent]:
@@ -2268,7 +2284,7 @@ class PoE2BuildOptimizerMCP:
                                     "Optional: the item. A base ('Vile Robe') is most "
                                     "exact; a class ('Ring', 'Boots', 'Two Hand Sword', "
                                     "'Jewel', 'Charm') lists what any base in it can roll. "
-                                    "Omit for all item types."
+                                    "Omit for all gear, jewels, flasks and charms."
                                 ),
                             },
                             "max_level": {
@@ -10014,6 +10030,11 @@ Could not extract account and character from URL.
                     continue
                 if item is not None and not rules.can_roll(mod, item):
                     continue
+                if item is None and rules.available:  # leave out monster, map, essence-only mods
+                    if mod.get("domain") not in DOMAIN_NAMES:
+                        continue
+                    if not rules.is_random_roll(mod.get("mod_id", "")):
+                        continue
                 available_mods.append(mod)
 
             # Sort by level requirement

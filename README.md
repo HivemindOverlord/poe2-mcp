@@ -298,7 +298,7 @@ Once configured, just talk to your AI naturally:
 
 > "Import this PoB code and analyze my build: eNrtW..."
 
-> "Can I use Faster Projectiles and Slower Projectiles together?" (uses `validate_support_combination`)
+> "Can I use Rapid Attacks I and Rapid Attacks II together?" (uses `validate_support_combination`)
 
 > "Show me all support gems that work with projectiles" (uses `list_all_supports`)
 
@@ -330,7 +330,7 @@ playwright install chromium
 python scripts/setup_trade_auth.py
 ```
 
-This opens a browser for you to log in, then saves your session cookie.
+This opens a browser for you to log in, then saves your session cookie. The script is part of the source checkout; if you installed with pip, [copy the cookie by hand](docs/guides/TRADE_AUTH_SETUP_GUIDE.md#option-2-copy-it-by-hand).
 
 In Docker, `setup_trade_auth` can't open a browser. Copy the `POESESSID` cookie by hand (see `.env.example`) and pass it with `-e`, as shown in [Docker](#docker).
 
@@ -496,15 +496,14 @@ docker build -t poe2-mcp .
 
 ## Local Game Database
 
-The server includes a local database with:
-- 4,975+ passive tree nodes
-- 335+ ascendancy nodes (99% coverage)
-- 14,269 item modifiers (2,252 prefixes, 2,037 suffixes, 8,930 implicits)
-- Complete skill gem data from Path of Building
-- Support gem effects and interactions
+The server includes local data from the PoE2 1.0 game files:
+- The passive tree with all ascendancies
+- Item mods with their tiers, roll ranges and the items they roll on
+- Skill and support gems, with damage values from Path of Building
 - Base items and unique items
+- The game's own descriptions of stats and keywords
 
-Data is loaded from `data/` directory on startup.
+`health_check` shows how many entries of each are loaded.
 
 ### Centralized Game-Data Distribution (new in 1.0.2)
 
@@ -521,7 +520,7 @@ You no longer need to extract `.datc64` files from your own PoE2 install. The MC
 export POE2_MCP_NO_DATA_FETCH=1   # macOS/Linux
 $env:POE2_MCP_NO_DATA_FETCH=1     # PowerShell
 ```
-Then extract via `scripts/extract_poe2_data.py` against your own licensed PoE2 install.
+See [the extraction guide](docs/EXTRACTION_PIPELINE.md) to extract from your own licensed PoE2 install.
 
 **Manual refresh:**
 ```bash
@@ -531,9 +530,9 @@ python -m src.data.data_distributor
 **Data policy:** The bundle is extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction scripts. No third-party wiki / scraped data is bundled. See `CLAUDE.md` "Data Source Policy" for details.
 
 **Data currency & drift protection:** The shipped datasets are extracted
-from the full Patch 0.5 table set (1,019 canonical `.datc64` balance tables
+from the full table set of the game (over 1,100 `.datc64` balance tables
 via `scripts/extract_balance_tables_v1.py`), versioned in
-`data/game/version.json` (`data-v0.5.0-r12`). `data/game/schema_fingerprints.json`
+`data/game/version.json`. `data/game/schema_fingerprints.json`
 records every table's row-count/row-size/hash; re-extraction diffs against it
 so a future patch that adds, moves, or resizes columns fails loudly instead
 of serving silently-wrong data. See `docs/GAME_DATA_RESEARCH.md` for the
@@ -547,7 +546,7 @@ reverse-engineered file format and extraction methodology.
 poe2-mcp/
 ├── launch.py              # Entry point
 ├── src/
-│   ├── mcp_server.py      # Main MCP server (40 tools registered)
+│   ├── mcp_server.py      # Main MCP server
 │   ├── api/               # External API clients
 │   │   ├── poe_ninja_api.py
 │   │   ├── character_fetcher.py
@@ -575,8 +574,7 @@ poe2-mcp/
 │       └── manager.py
 ├── data/                  # Game data files
 │   ├── psg_passive_nodes.json
-│   ├── game/              # 1.0 canonical datasets (gems, tree, mods, items)
-│   └── poe2_mods_extracted.json
+│   └── game/              # 1.0 canonical datasets (gems, tree, mods, items)
 └── tests/                 # Test suite
 ```
 
@@ -599,12 +597,12 @@ python launch.py
 ```
 
 ### Key Files
-- `src/mcp_server.py` - MCP server with 40 registered tools
+- `src/mcp_server.py` - MCP server and tool list
 - `src/data/mod_data_provider.py` - Item mod data access layer
 - `src/calculator/ehp_calculator.py` - EHP calculations
 - `src/optimizer/gem_synergy_calculator.py` - Support gem logic
-- `data/psg_passive_nodes.json` - Passive tree database
-- `data/poe2_mods_extracted.json` - Item modifier database (14,269 mods)
+- `data/game/passive_tree/tree.json` - Passive tree database
+- `data/game/mods/mods.json` - Item modifier database
 
 ---
 
@@ -620,8 +618,8 @@ python launch.py
 - Open your character on poe.ninja in a browser, copy its Path of Building export, and pass it to `import_pob`
 
 ### Tools return empty results
-- Database may need initialization: `python launch.py` handles this
-- Check `data/` directory exists with JSON files
+- Ask your assistant to run `health_check`: it lists each data set and what is missing
+- If data is missing, restart the server with an internet connection. It downloads the game data
 
 ---
 
