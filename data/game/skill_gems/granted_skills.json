@@ -4,15 +4,15 @@
     "patch_version": "1.0",
     "patch_name": "1.0 Full Release",
     "patch_released": "2026-12-11",
-    "extracted_at": "2026-12-16T03:04:46Z",
+    "extracted_at": "2026-12-26T20:37:02Z",
     "extractor": "scripts/extract_gems_datc64_v3.py",
-    "record_count": 258,
+    "record_count": 256,
     "by_source_type": {
       "item_mod": 14,
-      "base_item": 2,
       "gem": 144,
-      "passive": 13,
-      "support": 93
+      "passive": 12,
+      "support": 93,
+      "base_item": 1
     },
     "damage_reconciliation": {
       "damage": {
@@ -62,12 +62,17 @@
         "physical",
         "usablewhilemoving",
         "duration",
-        "triggerable"
+        "triggerable",
+        "cascadable"
       ],
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueAbyssalLivingBomb1"
+          "mod_id": "UniqueAbyssalLivingBomb1",
+          "uniques": [
+            "The Master's Reach"
+          ],
+          "uniques_source": "pob2_export_mod_ids"
         }
       ],
       "max_level": 40,
@@ -84,7 +89,8 @@
           "Physical",
           "UsableWhileMoving",
           "Duration",
-          "Triggerable"
+          "Triggerable",
+          "Cascadable"
         ],
         "cast_time": 0.6,
         "levels": {
@@ -660,635 +666,12 @@
             "constant_stats": {
               "base_skill_effect_duration": 6000,
               "active_skill_base_area_of_effect_radius": 21,
+              "active_skill_base_secondary_area_of_effect_radius": 20,
               "living_bomb_base_number_of_bombs_allowed": 5,
               "movement_speed_+%_final_while_performing_action": -70,
               "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
               "movement_speed_while_performing_action_locked_duration_%": 50,
               "living_bomb_damage_threshold_%_of_ailment_threshold": 100
-            }
-          }
-        ]
-      }
-    },
-    {
-      "effect_id": "AbyssalPactPlayer",
-      "name": "Abyssal Pact",
-      "gem_type": "Granted",
-      "granted_skill_kind": "Spell",
-      "description": "Sacrifice some of a damageable [Minion|Minion's] life to deal [Physical] damage in an area around it.",
-      "tags": [
-        "spell",
-        "hit",
-        "totemable",
-        "area",
-        "triggerable",
-        "multicastable",
-        "physical",
-        "minion",
-        "unleashable",
-        "areaspell",
-        "usablewhilemoving"
-      ],
-      "granted_by": [
-        {
-          "type": "base_item",
-          "name": "Rotwood Oar"
-        }
-      ],
-      "max_level": 40,
-      "granted_effect": {
-        "effect_id": "AbyssalPactPlayer",
-        "active_skill_id": "abyssal_pact",
-        "skill_types": [
-          "Spell",
-          "Hit",
-          "Totemable",
-          "Area",
-          "Triggerable",
-          "Multicastable",
-          "Physical",
-          "Minion",
-          "Unleashable",
-          "AreaSpell",
-          "UsableWhileMoving"
-        ],
-        "cast_time": 0.7,
-        "levels": {
-          "1": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 1,
-              "spell_maximum_base_physical_damage": 3
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "2": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 2,
-              "spell_maximum_base_physical_damage": 3
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "3": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 3,
-              "spell_maximum_base_physical_damage": 5
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "4": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 3,
-              "spell_maximum_base_physical_damage": 6
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "5": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 4,
-              "spell_maximum_base_physical_damage": 8
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "6": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 5,
-              "spell_maximum_base_physical_damage": 10
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "7": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 6,
-              "spell_maximum_base_physical_damage": 12
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "8": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 7,
-              "spell_maximum_base_physical_damage": 14
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "9": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 9,
-              "spell_maximum_base_physical_damage": 16
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "10": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 10,
-              "spell_maximum_base_physical_damage": 19
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "11": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 12,
-              "spell_maximum_base_physical_damage": 23
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "12": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 14,
-              "spell_maximum_base_physical_damage": 26
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "13": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 16,
-              "spell_maximum_base_physical_damage": 30
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "14": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 19,
-              "spell_maximum_base_physical_damage": 35
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "15": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 21,
-              "spell_maximum_base_physical_damage": 40
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "16": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 25,
-              "spell_maximum_base_physical_damage": 46
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "17": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 28,
-              "spell_maximum_base_physical_damage": 52
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "18": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 32,
-              "spell_maximum_base_physical_damage": 60
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "19": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 37,
-              "spell_maximum_base_physical_damage": 68
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "20": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 42,
-              "spell_maximum_base_physical_damage": 77
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "21": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 47,
-              "spell_maximum_base_physical_damage": 88
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "22": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 54,
-              "spell_maximum_base_physical_damage": 100
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "23": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 61,
-              "spell_maximum_base_physical_damage": 114
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "24": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 69,
-              "spell_maximum_base_physical_damage": 129
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "25": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 79,
-              "spell_maximum_base_physical_damage": 146
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "26": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 90,
-              "spell_maximum_base_physical_damage": 166
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "27": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 102,
-              "spell_maximum_base_physical_damage": 189
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "28": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 115,
-              "spell_maximum_base_physical_damage": 214
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "29": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 131,
-              "spell_maximum_base_physical_damage": 244
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "30": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 149,
-              "spell_maximum_base_physical_damage": 277
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "31": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 170,
-              "spell_maximum_base_physical_damage": 315
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "32": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 193,
-              "spell_maximum_base_physical_damage": 359
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "33": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 220,
-              "spell_maximum_base_physical_damage": 408
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "34": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 250,
-              "spell_maximum_base_physical_damage": 465
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "35": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 286,
-              "spell_maximum_base_physical_damage": 530
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "36": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 326,
-              "spell_maximum_base_physical_damage": 605
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "37": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 372,
-              "spell_maximum_base_physical_damage": 691
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "38": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 426,
-              "spell_maximum_base_physical_damage": 790
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "39": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 487,
-              "spell_maximum_base_physical_damage": 904
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          },
-          "40": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 558,
-              "spell_maximum_base_physical_damage": 1036
-            },
-            "crit_chance": 14.0,
-            "cost": {
-              "type": "Mana",
-              "value": 0
-            },
-            "costs": {
-              "Mana": 0
-            }
-          }
-        },
-        "stat_sets": [
-          {
-            "index": 1,
-            "id": "AbyssalPactPlayer",
-            "label": "Abyssal Pact",
-            "base_effectiveness": 0.64,
-            "incremental_effectiveness": 0.13,
-            "damage_incremental_effectiveness": 0.0082,
-            "constant_stats": {
-              "movement_speed_+%_final_while_performing_action": -70,
-              "movement_speed_acceleration_+%_per_second_while_performing_action": 160,
-              "movement_speed_while_performing_action_locked_duration_%": 50,
-              "active_skill_base_area_of_effect_radius": 25,
-              "active_skill_base_secondary_area_of_effect_radius": 25
             }
           }
         ]
@@ -3663,10 +3046,10 @@
             "base_multiplier": 0.25,
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "2": {
@@ -3674,10 +3057,10 @@
             "base_multiplier": 0.27,
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "3": {
@@ -3685,10 +3068,10 @@
             "base_multiplier": 0.3,
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 1
             },
             "costs": {
-              "Mana": 3
+              "Mana": 1
             }
           },
           "4": {
@@ -3696,10 +3079,10 @@
             "base_multiplier": 0.33,
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 2
             },
             "costs": {
-              "Mana": 3
+              "Mana": 2
             }
           },
           "5": {
@@ -3707,10 +3090,10 @@
             "base_multiplier": 0.36,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "6": {
@@ -3718,10 +3101,10 @@
             "base_multiplier": 0.39,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "7": {
@@ -3729,15 +3112,92 @@
             "base_multiplier": 0.42,
             "cost": {
               "type": "Mana",
-              "value": 5
+              "value": 2
             },
             "costs": {
-              "Mana": 5
+              "Mana": 2
             }
           },
           "8": {
             "attack_speed_multiplier": 325,
             "base_multiplier": 0.44,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "9": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.47,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "10": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.49,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "11": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.52,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "12": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.55,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "13": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.59,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "14": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.62,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "15": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.66,
             "cost": {
               "type": "Mana",
               "value": 5
@@ -3746,9 +3206,31 @@
               "Mana": 5
             }
           },
-          "9": {
+          "16": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.47,
+            "base_multiplier": 0.7,
+            "cost": {
+              "type": "Mana",
+              "value": 5
+            },
+            "costs": {
+              "Mana": 5
+            }
+          },
+          "17": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.75,
+            "cost": {
+              "type": "Mana",
+              "value": 5
+            },
+            "costs": {
+              "Mana": 5
+            }
+          },
+          "18": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.8,
             "cost": {
               "type": "Mana",
               "value": 6
@@ -3757,9 +3239,20 @@
               "Mana": 6
             }
           },
-          "10": {
+          "19": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.49,
+            "base_multiplier": 0.85,
+            "cost": {
+              "type": "Mana",
+              "value": 6
+            },
+            "costs": {
+              "Mana": 6
+            }
+          },
+          "20": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 0.91,
             "cost": {
               "type": "Mana",
               "value": 7
@@ -3768,9 +3261,20 @@
               "Mana": 7
             }
           },
-          "11": {
+          "21": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.52,
+            "base_multiplier": 0.97,
+            "cost": {
+              "type": "Mana",
+              "value": 7
+            },
+            "costs": {
+              "Mana": 7
+            }
+          },
+          "22": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 1.03,
             "cost": {
               "type": "Mana",
               "value": 8
@@ -3779,9 +3283,9 @@
               "Mana": 8
             }
           },
-          "12": {
+          "23": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.55,
+            "base_multiplier": 1.1,
             "cost": {
               "type": "Mana",
               "value": 8
@@ -3790,9 +3294,20 @@
               "Mana": 8
             }
           },
-          "13": {
+          "24": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.59,
+            "base_multiplier": 1.17,
+            "cost": {
+              "type": "Mana",
+              "value": 8
+            },
+            "costs": {
+              "Mana": 8
+            }
+          },
+          "25": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 1.25,
             "cost": {
               "type": "Mana",
               "value": 9
@@ -3801,9 +3316,20 @@
               "Mana": 9
             }
           },
-          "14": {
+          "26": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.62,
+            "base_multiplier": 1.33,
+            "cost": {
+              "type": "Mana",
+              "value": 9
+            },
+            "costs": {
+              "Mana": 9
+            }
+          },
+          "27": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 1.42,
             "cost": {
               "type": "Mana",
               "value": 10
@@ -3812,9 +3338,9 @@
               "Mana": 10
             }
           },
-          "15": {
+          "28": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.66,
+            "base_multiplier": 1.52,
             "cost": {
               "type": "Mana",
               "value": 11
@@ -3823,9 +3349,20 @@
               "Mana": 11
             }
           },
-          "16": {
+          "29": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.7,
+            "base_multiplier": 1.62,
+            "cost": {
+              "type": "Mana",
+              "value": 11
+            },
+            "costs": {
+              "Mana": 11
+            }
+          },
+          "30": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 1.73,
             "cost": {
               "type": "Mana",
               "value": 12
@@ -3834,9 +3371,20 @@
               "Mana": 12
             }
           },
-          "17": {
+          "31": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.75,
+            "base_multiplier": 1.84,
+            "cost": {
+              "type": "Mana",
+              "value": 12
+            },
+            "costs": {
+              "Mana": 12
+            }
+          },
+          "32": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 1.96,
             "cost": {
               "type": "Mana",
               "value": 13
@@ -3845,9 +3393,9 @@
               "Mana": 13
             }
           },
-          "18": {
+          "33": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.8,
+            "base_multiplier": 2.09,
             "cost": {
               "type": "Mana",
               "value": 14
@@ -3856,9 +3404,20 @@
               "Mana": 14
             }
           },
-          "19": {
+          "34": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.85,
+            "base_multiplier": 2.23,
+            "cost": {
+              "type": "Mana",
+              "value": 14
+            },
+            "costs": {
+              "Mana": 14
+            }
+          },
+          "35": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 2.38,
             "cost": {
               "type": "Mana",
               "value": 15
@@ -3867,9 +3426,20 @@
               "Mana": 15
             }
           },
-          "20": {
+          "36": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.91,
+            "base_multiplier": 2.54,
+            "cost": {
+              "type": "Mana",
+              "value": 16
+            },
+            "costs": {
+              "Mana": 16
+            }
+          },
+          "37": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 2.71,
             "cost": {
               "type": "Mana",
               "value": 17
@@ -3878,9 +3448,20 @@
               "Mana": 17
             }
           },
-          "21": {
+          "38": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 0.97,
+            "base_multiplier": 2.89,
+            "cost": {
+              "type": "Mana",
+              "value": 17
+            },
+            "costs": {
+              "Mana": 17
+            }
+          },
+          "39": {
+            "attack_speed_multiplier": 325,
+            "base_multiplier": 3.08,
             "cost": {
               "type": "Mana",
               "value": 18
@@ -3889,213 +3470,15 @@
               "Mana": 18
             }
           },
-          "22": {
+          "40": {
             "attack_speed_multiplier": 325,
-            "base_multiplier": 1.03,
+            "base_multiplier": 3.29,
             "cost": {
               "type": "Mana",
               "value": 19
             },
             "costs": {
               "Mana": 19
-            }
-          },
-          "23": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.1,
-            "cost": {
-              "type": "Mana",
-              "value": 21
-            },
-            "costs": {
-              "Mana": 21
-            }
-          },
-          "24": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.17,
-            "cost": {
-              "type": "Mana",
-              "value": 23
-            },
-            "costs": {
-              "Mana": 23
-            }
-          },
-          "25": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.25,
-            "cost": {
-              "type": "Mana",
-              "value": 24
-            },
-            "costs": {
-              "Mana": 24
-            }
-          },
-          "26": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.33,
-            "cost": {
-              "type": "Mana",
-              "value": 26
-            },
-            "costs": {
-              "Mana": 26
-            }
-          },
-          "27": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.42,
-            "cost": {
-              "type": "Mana",
-              "value": 28
-            },
-            "costs": {
-              "Mana": 28
-            }
-          },
-          "28": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.52,
-            "cost": {
-              "type": "Mana",
-              "value": 30
-            },
-            "costs": {
-              "Mana": 30
-            }
-          },
-          "29": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.62,
-            "cost": {
-              "type": "Mana",
-              "value": 32
-            },
-            "costs": {
-              "Mana": 32
-            }
-          },
-          "30": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.73,
-            "cost": {
-              "type": "Mana",
-              "value": 35
-            },
-            "costs": {
-              "Mana": 35
-            }
-          },
-          "31": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.84,
-            "cost": {
-              "type": "Mana",
-              "value": 37
-            },
-            "costs": {
-              "Mana": 37
-            }
-          },
-          "32": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 1.96,
-            "cost": {
-              "type": "Mana",
-              "value": 40
-            },
-            "costs": {
-              "Mana": 40
-            }
-          },
-          "33": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 2.09,
-            "cost": {
-              "type": "Mana",
-              "value": 42
-            },
-            "costs": {
-              "Mana": 42
-            }
-          },
-          "34": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 2.23,
-            "cost": {
-              "type": "Mana",
-              "value": 45
-            },
-            "costs": {
-              "Mana": 45
-            }
-          },
-          "35": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 2.38,
-            "cost": {
-              "type": "Mana",
-              "value": 48
-            },
-            "costs": {
-              "Mana": 48
-            }
-          },
-          "36": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 2.54,
-            "cost": {
-              "type": "Mana",
-              "value": 51
-            },
-            "costs": {
-              "Mana": 51
-            }
-          },
-          "37": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 2.71,
-            "cost": {
-              "type": "Mana",
-              "value": 55
-            },
-            "costs": {
-              "Mana": 55
-            }
-          },
-          "38": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 2.89,
-            "cost": {
-              "type": "Mana",
-              "value": 59
-            },
-            "costs": {
-              "Mana": 59
-            }
-          },
-          "39": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 3.08,
-            "cost": {
-              "type": "Mana",
-              "value": 62
-            },
-            "costs": {
-              "Mana": 62
-            }
-          },
-          "40": {
-            "attack_speed_multiplier": 325,
-            "base_multiplier": 3.29,
-            "cost": {
-              "type": "Mana",
-              "value": 66
-            },
-            "costs": {
-              "Mana": 66
             }
           }
         },
@@ -10460,8 +9843,7 @@
               "active_skill_projectile_speed_+%_variation_final": 90,
               "projectile_ballistic_angle_override": 70,
               "projectile_ballistic_gravity_override": 1400,
-              "inflict_impale_X_times_on_hit": 1,
-              "cluster_trap_bomblet_minimum_detonation_time_ms": 1500
+              "inflict_impale_X_times_on_hit": 1
             }
           }
         ]
@@ -20316,7 +19698,9 @@
         "inbuilttrigger",
         "wind",
         "createsgroundeffect",
-        "skillconsumesfreeze"
+        "skillconsumesfreeze",
+        "projectile",
+        "projectilesnotfromuser"
       ],
       "granted_by": [
         {
@@ -20339,7 +19723,9 @@
           "InbuiltTrigger",
           "Wind",
           "CreatesGroundEffect",
-          "SkillConsumesFreeze"
+          "SkillConsumesFreeze",
+          "Projectile",
+          "ProjectilesNotFromUser"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -20657,12 +20043,13 @@
           },
           {
             "index": 3,
-            "id": "ConcussiveTrapFireExplosionPlayer",
-            "label": "Embers",
+            "id": "ConcussiveTrapFireProjectilesPlayer",
+            "label": "Projectiles",
             "base_effectiveness": 1.0,
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
+              "base_number_of_projectiles": 3,
               "active_skill_base_area_of_effect_radius": 15,
               "active_skill_base_physical_damage_%_to_convert_to_fire": 100,
               "base_skill_effect_duration": 4000
@@ -24221,11 +23608,7 @@
       "granted_by": [
         {
           "type": "item_mod",
-          "mod_id": "UniqueKulemakHisDarkHorizon_1",
-          "uniques": [
-            "The Unborn Lich"
-          ],
-          "uniques_source": "pob2_export_mod_ids"
+          "mod_id": "UniqueKulemakHisDarkHorizon_1"
         }
       ],
       "max_level": 40,
@@ -26187,7 +25570,8 @@
         "duration",
         "attack",
         "hit",
-        "generatesremnants"
+        "generatesremnants",
+        "doesnotbreakstealth"
       ],
       "granted_by": [
         {
@@ -26215,7 +25599,8 @@
           "Duration",
           "Attack",
           "Hit",
-          "GeneratesRemnants"
+          "GeneratesRemnants",
+          "DoesNotBreakStealth"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -27132,118 +26517,118 @@
             "base_multiplier": 1.21
           },
           "3": {
-            "base_multiplier": 1.33
+            "base_multiplier": 1.34
           },
           "4": {
-            "base_multiplier": 1.45
+            "base_multiplier": 1.47
           },
           "5": {
-            "base_multiplier": 1.58
+            "base_multiplier": 1.6
           },
           "6": {
-            "base_multiplier": 1.7
+            "base_multiplier": 1.73
           },
           "7": {
-            "base_multiplier": 1.83
+            "base_multiplier": 1.87
           },
           "8": {
-            "base_multiplier": 1.95
+            "base_multiplier": 2.0
           },
           "9": {
-            "base_multiplier": 2.06
+            "base_multiplier": 2.12
           },
           "10": {
-            "base_multiplier": 2.17
+            "base_multiplier": 2.26
           },
           "11": {
-            "base_multiplier": 2.3
+            "base_multiplier": 2.41
           },
           "12": {
-            "base_multiplier": 2.44
+            "base_multiplier": 2.57
           },
           "13": {
-            "base_multiplier": 2.58
-          },
-          "14": {
             "base_multiplier": 2.74
           },
+          "14": {
+            "base_multiplier": 2.93
+          },
           "15": {
-            "base_multiplier": 2.91
+            "base_multiplier": 3.13
           },
           "16": {
-            "base_multiplier": 3.09
+            "base_multiplier": 3.36
           },
           "17": {
-            "base_multiplier": 3.29
+            "base_multiplier": 3.61
           },
           "18": {
-            "base_multiplier": 3.51
+            "base_multiplier": 3.87
           },
           "19": {
-            "base_multiplier": 3.74
+            "base_multiplier": 4.17
           },
           "20": {
-            "base_multiplier": 3.98
+            "base_multiplier": 4.49
           },
           "21": {
-            "base_multiplier": 4.25
+            "base_multiplier": 4.84
           },
           "22": {
-            "base_multiplier": 4.53
+            "base_multiplier": 5.21
           },
           "23": {
-            "base_multiplier": 4.83
+            "base_multiplier": 5.62
           },
           "24": {
-            "base_multiplier": 5.16
+            "base_multiplier": 6.05
           },
           "25": {
-            "base_multiplier": 5.5
+            "base_multiplier": 6.52
           },
           "26": {
-            "base_multiplier": 5.87
+            "base_multiplier": 7.02
           },
           "27": {
-            "base_multiplier": 6.26
+            "base_multiplier": 7.56
           },
           "28": {
-            "base_multiplier": 6.67
+            "base_multiplier": 8.15
           },
           "29": {
-            "base_multiplier": 7.12
+            "base_multiplier": 8.78
           },
           "30": {
-            "base_multiplier": 7.59
+            "base_multiplier": 9.46
           },
           "31": {
-            "base_multiplier": 8.1
+            "base_multiplier": 10.19
           },
           "32": {
-            "base_multiplier": 8.64
+            "base_multiplier": 10.97
           },
           "33": {
-            "base_multiplier": 9.21
+            "base_multiplier": 11.82
           },
           "34": {
-            "base_multiplier": 9.83
+            "base_multiplier": 12.74
           },
           "35": {
-            "base_multiplier": 10.48
+            "base_multiplier": 13.72
           },
           "36": {
-            "base_multiplier": 11.18
+            "base_multiplier": 14.78
           },
           "37": {
-            "base_multiplier": 11.93
+            "base_multiplier": 15.92
           },
           "38": {
-            "base_multiplier": 12.72
+            "base_multiplier": 17.15
           },
           "39": {
-            "base_multiplier": 13.57
+            "base_multiplier": 18.48
           },
           "40": {
-            "base_multiplier": 14.47
+            "base_multiplier": 19.91
           }
         },
         "stat_sets": [
@@ -27854,10 +27239,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 8
+              "value": 7
             },
             "costs": {
-              "Mana": 8
+              "Mana": 7
             }
           },
           "3": {
@@ -27867,10 +27252,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 9
+              "value": 8
             },
             "costs": {
-              "Mana": 9
+              "Mana": 8
             }
           },
           "4": {
@@ -27880,10 +27265,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 10
+              "value": 9
             },
             "costs": {
-              "Mana": 10
+              "Mana": 9
             }
           },
           "5": {
@@ -27893,10 +27278,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 11
+              "value": 10
             },
             "costs": {
-              "Mana": 11
+              "Mana": 10
             }
           },
           "6": {
@@ -27906,10 +27291,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 13
+              "value": 11
             },
             "costs": {
-              "Mana": 13
+              "Mana": 11
             }
           },
           "7": {
@@ -27919,10 +27304,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 14
+              "value": 13
             },
             "costs": {
-              "Mana": 14
+              "Mana": 13
             }
           },
           "8": {
@@ -27932,10 +27317,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 16
+              "value": 14
             },
             "costs": {
-              "Mana": 16
+              "Mana": 14
             }
           },
           "9": {
@@ -27945,10 +27330,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 18
+              "value": 16
             },
             "costs": {
-              "Mana": 18
+              "Mana": 16
             }
           },
           "10": {
@@ -27958,10 +27343,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 20
+              "value": 18
             },
             "costs": {
-              "Mana": 20
+              "Mana": 18
             }
           },
           "11": {
@@ -27971,10 +27356,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 22
+              "value": 19
             },
             "costs": {
-              "Mana": 22
+              "Mana": 19
             }
           },
           "12": {
@@ -27984,10 +27369,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 24
+              "value": 21
             },
             "costs": {
-              "Mana": 24
+              "Mana": 21
             }
           },
           "13": {
@@ -27997,10 +27382,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 26
+              "value": 23
             },
             "costs": {
-              "Mana": 26
+              "Mana": 23
             }
           },
           "14": {
@@ -28010,10 +27395,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 28
+              "value": 26
             },
             "costs": {
-              "Mana": 28
+              "Mana": 26
             }
           },
           "15": {
@@ -28023,10 +27408,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 31
+              "value": 28
             },
             "costs": {
-              "Mana": 31
+              "Mana": 28
             }
           },
           "16": {
@@ -28036,10 +27421,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 34
+              "value": 30
             },
             "costs": {
-              "Mana": 34
+              "Mana": 30
             }
           },
           "17": {
@@ -28049,10 +27434,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 37
+              "value": 33
             },
             "costs": {
-              "Mana": 37
+              "Mana": 33
             }
           },
           "18": {
@@ -28062,10 +27447,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 40
+              "value": 36
             },
             "costs": {
-              "Mana": 40
+              "Mana": 36
             }
           },
           "19": {
@@ -28075,10 +27460,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 43
+              "value": 39
             },
             "costs": {
-              "Mana": 43
+              "Mana": 39
             }
           },
           "20": {
@@ -28088,10 +27473,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 47
+              "value": 42
             },
             "costs": {
-              "Mana": 47
+              "Mana": 42
             }
           },
           "21": {
@@ -28101,10 +27486,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 50
+              "value": 45
             },
             "costs": {
-              "Mana": 50
+              "Mana": 45
             }
           },
           "22": {
@@ -28114,10 +27499,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 54
+              "value": 49
             },
             "costs": {
-              "Mana": 54
+              "Mana": 49
             }
           },
           "23": {
@@ -28127,10 +27512,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 59
+              "value": 53
             },
             "costs": {
-              "Mana": 59
+              "Mana": 53
             }
           },
           "24": {
@@ -28140,10 +27525,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 63
+              "value": 57
             },
             "costs": {
-              "Mana": 63
+              "Mana": 57
             }
           },
           "25": {
@@ -28152,10 +27537,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 68
+              "value": 61
             },
             "costs": {
-              "Mana": 68
+              "Mana": 61
             }
           },
           "26": {
@@ -28165,10 +27550,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 73
+              "value": 65
             },
             "costs": {
-              "Mana": 73
+              "Mana": 65
             }
           },
           "27": {
@@ -28178,10 +27563,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 78
+              "value": 70
             },
             "costs": {
-              "Mana": 78
+              "Mana": 70
             }
           },
           "28": {
@@ -28191,10 +27576,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 84
+              "value": 75
             },
             "costs": {
-              "Mana": 84
+              "Mana": 75
             }
           },
           "29": {
@@ -28204,10 +27589,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 90
+              "value": 81
             },
             "costs": {
-              "Mana": 90
+              "Mana": 81
             }
           },
           "30": {
@@ -28217,10 +27602,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 96
+              "value": 86
             },
             "costs": {
-              "Mana": 96
+              "Mana": 86
             }
           },
           "31": {
@@ -28230,10 +27615,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 103
+              "value": 92
             },
             "costs": {
-              "Mana": 103
+              "Mana": 92
             }
           },
           "32": {
@@ -28243,10 +27628,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 110
+              "value": 99
             },
             "costs": {
-              "Mana": 110
+              "Mana": 99
             }
           },
           "33": {
@@ -28256,10 +27641,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 117
+              "value": 105
             },
             "costs": {
-              "Mana": 117
+              "Mana": 105
             }
           },
           "34": {
@@ -28269,10 +27654,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 125
+              "value": 113
             },
             "costs": {
-              "Mana": 125
+              "Mana": 113
             }
           },
           "35": {
@@ -28282,10 +27667,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 134
+              "value": 120
             },
             "costs": {
-              "Mana": 134
+              "Mana": 120
             }
           },
           "36": {
@@ -28295,10 +27680,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 143
+              "value": 128
             },
             "costs": {
-              "Mana": 143
+              "Mana": 128
             }
           },
           "37": {
@@ -28308,10 +27693,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 152
+              "value": 136
             },
             "costs": {
-              "Mana": 152
+              "Mana": 136
             }
           },
           "38": {
@@ -28321,10 +27706,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 162
+              "value": 145
             },
             "costs": {
-              "Mana": 162
+              "Mana": 145
             }
           },
           "39": {
@@ -28334,10 +27719,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 172
+              "value": 155
             },
             "costs": {
-              "Mana": 172
+              "Mana": 155
             }
           },
           "40": {
@@ -28347,10 +27732,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 183
+              "value": 165
             },
             "costs": {
-              "Mana": 183
+              "Mana": 165
             }
           }
         },
@@ -28945,10 +28330,10 @@
             "base_multiplier": 0.3,
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "2": {
@@ -28956,10 +28341,10 @@
             "base_multiplier": 0.33,
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 1
             },
             "costs": {
-              "Mana": 3
+              "Mana": 1
             }
           },
           "3": {
@@ -28967,10 +28352,10 @@
             "base_multiplier": 0.36,
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 1
             },
             "costs": {
-              "Mana": 3
+              "Mana": 1
             }
           },
           "4": {
@@ -28978,10 +28363,10 @@
             "base_multiplier": 0.4,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "5": {
@@ -28989,10 +28374,10 @@
             "base_multiplier": 0.43,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "6": {
@@ -29000,15 +28385,92 @@
             "base_multiplier": 0.46,
             "cost": {
               "type": "Mana",
-              "value": 5
+              "value": 2
             },
             "costs": {
-              "Mana": 5
+              "Mana": 2
             }
           },
           "7": {
             "attack_speed_multiplier": 300,
             "base_multiplier": 0.5,
+            "cost": {
+              "type": "Mana",
+              "value": 2
+            },
+            "costs": {
+              "Mana": 2
+            }
+          },
+          "8": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.53,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "9": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.56,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "10": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.59,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "11": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.63,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "12": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.66,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "13": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.7,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "14": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.75,
             "cost": {
               "type": "Mana",
               "value": 5
@@ -29017,9 +28479,31 @@
               "Mana": 5
             }
           },
-          "8": {
+          "15": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.53,
+            "base_multiplier": 0.79,
+            "cost": {
+              "type": "Mana",
+              "value": 5
+            },
+            "costs": {
+              "Mana": 5
+            }
+          },
+          "16": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.84,
+            "cost": {
+              "type": "Mana",
+              "value": 5
+            },
+            "costs": {
+              "Mana": 5
+            }
+          },
+          "17": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 0.9,
             "cost": {
               "type": "Mana",
               "value": 6
@@ -29028,9 +28512,20 @@
               "Mana": 6
             }
           },
-          "9": {
+          "18": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.56,
+            "base_multiplier": 0.96,
+            "cost": {
+              "type": "Mana",
+              "value": 6
+            },
+            "costs": {
+              "Mana": 6
+            }
+          },
+          "19": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 1.02,
             "cost": {
               "type": "Mana",
               "value": 7
@@ -29039,9 +28534,9 @@
               "Mana": 7
             }
           },
-          "10": {
+          "20": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.59,
+            "base_multiplier": 1.09,
             "cost": {
               "type": "Mana",
               "value": 7
@@ -29050,9 +28545,9 @@
               "Mana": 7
             }
           },
-          "11": {
+          "21": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.63,
+            "base_multiplier": 1.16,
             "cost": {
               "type": "Mana",
               "value": 8
@@ -29061,9 +28556,31 @@
               "Mana": 8
             }
           },
-          "12": {
+          "22": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.66,
+            "base_multiplier": 1.24,
+            "cost": {
+              "type": "Mana",
+              "value": 8
+            },
+            "costs": {
+              "Mana": 8
+            }
+          },
+          "23": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 1.32,
+            "cost": {
+              "type": "Mana",
+              "value": 8
+            },
+            "costs": {
+              "Mana": 8
+            }
+          },
+          "24": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 1.41,
             "cost": {
               "type": "Mana",
               "value": 9
@@ -29072,9 +28589,9 @@
               "Mana": 9
             }
           },
-          "13": {
+          "25": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.7,
+            "base_multiplier": 1.5,
             "cost": {
               "type": "Mana",
               "value": 10
@@ -29083,9 +28600,20 @@
               "Mana": 10
             }
           },
-          "14": {
+          "26": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.75,
+            "base_multiplier": 1.6,
+            "cost": {
+              "type": "Mana",
+              "value": 10
+            },
+            "costs": {
+              "Mana": 10
+            }
+          },
+          "27": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 1.71,
             "cost": {
               "type": "Mana",
               "value": 11
@@ -29094,9 +28622,20 @@
               "Mana": 11
             }
           },
-          "15": {
+          "28": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.79,
+            "base_multiplier": 1.82,
+            "cost": {
+              "type": "Mana",
+              "value": 11
+            },
+            "costs": {
+              "Mana": 11
+            }
+          },
+          "29": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 1.94,
             "cost": {
               "type": "Mana",
               "value": 12
@@ -29105,9 +28644,9 @@
               "Mana": 12
             }
           },
-          "16": {
+          "30": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.84,
+            "base_multiplier": 2.07,
             "cost": {
               "type": "Mana",
               "value": 13
@@ -29116,9 +28655,20 @@
               "Mana": 13
             }
           },
-          "17": {
+          "31": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.9,
+            "base_multiplier": 2.21,
+            "cost": {
+              "type": "Mana",
+              "value": 13
+            },
+            "costs": {
+              "Mana": 13
+            }
+          },
+          "32": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 2.36,
             "cost": {
               "type": "Mana",
               "value": 14
@@ -29127,9 +28677,9 @@
               "Mana": 14
             }
           },
-          "18": {
+          "33": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 0.96,
+            "base_multiplier": 2.51,
             "cost": {
               "type": "Mana",
               "value": 15
@@ -29138,9 +28688,20 @@
               "Mana": 15
             }
           },
-          "19": {
+          "34": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 1.02,
+            "base_multiplier": 2.68,
+            "cost": {
+              "type": "Mana",
+              "value": 15
+            },
+            "costs": {
+              "Mana": 15
+            }
+          },
+          "35": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 2.86,
             "cost": {
               "type": "Mana",
               "value": 16
@@ -29149,9 +28710,20 @@
               "Mana": 16
             }
           },
-          "20": {
+          "36": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 1.09,
+            "base_multiplier": 3.05,
+            "cost": {
+              "type": "Mana",
+              "value": 17
+            },
+            "costs": {
+              "Mana": 17
+            }
+          },
+          "37": {
+            "attack_speed_multiplier": 300,
+            "base_multiplier": 3.25,
             "cost": {
               "type": "Mana",
               "value": 18
@@ -29160,9 +28732,9 @@
               "Mana": 18
             }
           },
-          "21": {
+          "38": {
             "attack_speed_multiplier": 300,
-            "base_multiplier": 1.16,
+            "base_multiplier": 3.47,
             "cost": {
               "type": "Mana",
               "value": 19
@@ -29171,202 +28743,15 @@
               "Mana": 19
             }
           },
-          "22": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.24,
-            "cost": {
-              "type": "Mana",
-              "value": 21
-            },
-            "costs": {
-              "Mana": 21
-            }
-          },
-          "23": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.32,
-            "cost": {
-              "type": "Mana",
-              "value": 22
-            },
-            "costs": {
-              "Mana": 22
-            }
-          },
-          "24": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.41,
-            "cost": {
-              "type": "Mana",
-              "value": 24
-            },
-            "costs": {
-              "Mana": 24
-            }
-          },
-          "25": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.5,
-            "cost": {
-              "type": "Mana",
-              "value": 26
-            },
-            "costs": {
-              "Mana": 26
-            }
-          },
-          "26": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.6,
-            "cost": {
-              "type": "Mana",
-              "value": 28
-            },
-            "costs": {
-              "Mana": 28
-            }
-          },
-          "27": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.71,
-            "cost": {
-              "type": "Mana",
-              "value": 30
-            },
-            "costs": {
-              "Mana": 30
-            }
-          },
-          "28": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.82,
-            "cost": {
-              "type": "Mana",
-              "value": 32
-            },
-            "costs": {
-              "Mana": 32
-            }
-          },
-          "29": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 1.94,
-            "cost": {
-              "type": "Mana",
-              "value": 34
-            },
-            "costs": {
-              "Mana": 34
-            }
-          },
-          "30": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 2.07,
-            "cost": {
-              "type": "Mana",
-              "value": 37
-            },
-            "costs": {
-              "Mana": 37
-            }
-          },
-          "31": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 2.21,
-            "cost": {
-              "type": "Mana",
-              "value": 39
-            },
-            "costs": {
-              "Mana": 39
-            }
-          },
-          "32": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 2.36,
-            "cost": {
-              "type": "Mana",
-              "value": 42
-            },
-            "costs": {
-              "Mana": 42
-            }
-          },
-          "33": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 2.51,
-            "cost": {
-              "type": "Mana",
-              "value": 45
-            },
-            "costs": {
-              "Mana": 45
-            }
-          },
-          "34": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 2.68,
-            "cost": {
-              "type": "Mana",
-              "value": 48
-            },
-            "costs": {
-              "Mana": 48
-            }
-          },
-          "35": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 2.86,
-            "cost": {
-              "type": "Mana",
-              "value": 51
-            },
-            "costs": {
-              "Mana": 51
-            }
-          },
-          "36": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 3.05,
-            "cost": {
-              "type": "Mana",
-              "value": 55
-            },
-            "costs": {
-              "Mana": 55
-            }
-          },
-          "37": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 3.25,
-            "cost": {
-              "type": "Mana",
-              "value": 58
-            },
-            "costs": {
-              "Mana": 58
-            }
-          },
-          "38": {
-            "attack_speed_multiplier": 300,
-            "base_multiplier": 3.47,
-            "cost": {
-              "type": "Mana",
-              "value": 62
-            },
-            "costs": {
-              "Mana": 62
-            }
-          },
           "39": {
             "attack_speed_multiplier": 300,
             "base_multiplier": 3.7,
             "cost": {
               "type": "Mana",
-              "value": 66
+              "value": 19
             },
             "costs": {
-              "Mana": 66
+              "Mana": 19
             }
           },
           "40": {
@@ -29374,10 +28759,10 @@
             "base_multiplier": 3.95,
             "cost": {
               "type": "Mana",
-              "value": 70
+              "value": 20
             },
             "costs": {
-              "Mana": 70
+              "Mana": 20
             }
           }
         },
@@ -31483,46 +30868,126 @@
         ],
         "cast_time": 1.0,
         "levels": {
-          "1": {},
-          "2": {},
-          "3": {},
-          "4": {},
-          "5": {},
-          "6": {},
-          "7": {},
-          "8": {},
-          "9": {},
-          "10": {},
-          "11": {},
-          "12": {},
-          "13": {},
-          "14": {},
-          "15": {},
-          "16": {},
-          "17": {},
-          "18": {},
-          "19": {},
-          "20": {},
-          "21": {},
-          "22": {},
-          "23": {},
-          "24": {},
-          "25": {},
-          "26": {},
-          "27": {},
-          "28": {},
-          "29": {},
-          "30": {},
-          "31": {},
-          "32": {},
-          "33": {},
-          "34": {},
-          "35": {},
-          "36": {},
-          "37": {},
-          "38": {},
-          "39": {},
-          "40": {}
+          "1": {
+            "attack_time_ms": 600
+          },
+          "2": {
+            "attack_time_ms": 600
+          },
+          "3": {
+            "attack_time_ms": 600
+          },
+          "4": {
+            "attack_time_ms": 600
+          },
+          "5": {
+            "attack_time_ms": 600
+          },
+          "6": {
+            "attack_time_ms": 600
+          },
+          "7": {
+            "attack_time_ms": 600
+          },
+          "8": {
+            "attack_time_ms": 600
+          },
+          "9": {
+            "attack_time_ms": 600
+          },
+          "10": {
+            "attack_time_ms": 600
+          },
+          "11": {
+            "attack_time_ms": 600
+          },
+          "12": {
+            "attack_time_ms": 600
+          },
+          "13": {
+            "attack_time_ms": 600
+          },
+          "14": {
+            "attack_time_ms": 600
+          },
+          "15": {
+            "attack_time_ms": 600
+          },
+          "16": {
+            "attack_time_ms": 600
+          },
+          "17": {
+            "attack_time_ms": 600
+          },
+          "18": {
+            "attack_time_ms": 600
+          },
+          "19": {
+            "attack_time_ms": 600
+          },
+          "20": {
+            "attack_time_ms": 600
+          },
+          "21": {
+            "attack_time_ms": 600
+          },
+          "22": {
+            "attack_time_ms": 600
+          },
+          "23": {
+            "attack_time_ms": 600
+          },
+          "24": {
+            "attack_time_ms": 600
+          },
+          "25": {
+            "attack_time_ms": 600
+          },
+          "26": {
+            "attack_time_ms": 600
+          },
+          "27": {
+            "attack_time_ms": 600
+          },
+          "28": {
+            "attack_time_ms": 600
+          },
+          "29": {
+            "attack_time_ms": 600
+          },
+          "30": {
+            "attack_time_ms": 600
+          },
+          "31": {
+            "attack_time_ms": 600
+          },
+          "32": {
+            "attack_time_ms": 600
+          },
+          "33": {
+            "attack_time_ms": 600
+          },
+          "34": {
+            "attack_time_ms": 600
+          },
+          "35": {
+            "attack_time_ms": 600
+          },
+          "36": {
+            "attack_time_ms": 600
+          },
+          "37": {
+            "attack_time_ms": 600
+          },
+          "38": {
+            "attack_time_ms": 600
+          },
+          "39": {
+            "attack_time_ms": 600
+          },
+          "40": {
+            "attack_time_ms": 600
+          }
         },
         "stat_sets": [
           {
@@ -32661,10 +32126,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "5": {
@@ -32675,10 +32140,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "6": {
@@ -32703,10 +32168,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 2
             },
             "costs": {
-              "Mana": 3
+              "Mana": 2
             }
           },
           "8": {
@@ -32717,10 +32182,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 2
             },
             "costs": {
-              "Mana": 3
+              "Mana": 2
             }
           },
           "9": {
@@ -32731,10 +32196,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 2
             },
             "costs": {
-              "Mana": 3
+              "Mana": 2
             }
           },
           "10": {
@@ -32745,10 +32210,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "11": {
@@ -32759,10 +32224,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 3
             },
             "costs": {
-              "Mana": 4
+              "Mana": 3
             }
           },
           "12": {
@@ -32773,10 +32238,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 5
+              "value": 3
             },
             "costs": {
-              "Mana": 5
+              "Mana": 3
             }
           },
           "13": {
@@ -32787,10 +32252,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 5
+              "value": 3
             },
             "costs": {
-              "Mana": 5
+              "Mana": 3
             }
           },
           "14": {
@@ -32801,10 +32266,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 6
+              "value": 4
             },
             "costs": {
-              "Mana": 6
+              "Mana": 4
             }
           },
           "15": {
@@ -32815,10 +32280,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 6
+              "value": 4
             },
             "costs": {
-              "Mana": 6
+              "Mana": 4
             }
           },
           "16": {
@@ -32829,10 +32294,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 7
+              "value": 4
             },
             "costs": {
-              "Mana": 7
+              "Mana": 4
             }
           },
           "17": {
@@ -32843,10 +32308,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 7
+              "value": 5
             },
             "costs": {
-              "Mana": 7
+              "Mana": 5
             }
           },
           "18": {
@@ -32857,10 +32322,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 8
+              "value": 5
             },
             "costs": {
-              "Mana": 8
+              "Mana": 5
             }
           },
           "19": {
@@ -32871,10 +32336,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 9
+              "value": 5
             },
             "costs": {
-              "Mana": 9
+              "Mana": 5
             }
           },
           "20": {
@@ -32885,10 +32350,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 9
+              "value": 6
             },
             "costs": {
-              "Mana": 9
+              "Mana": 6
             }
           },
           "21": {
@@ -32899,10 +32364,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 10
+              "value": 6
             },
             "costs": {
-              "Mana": 10
+              "Mana": 6
             }
           },
           "22": {
@@ -32913,10 +32378,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 11
+              "value": 7
             },
             "costs": {
-              "Mana": 11
+              "Mana": 7
             }
           },
           "23": {
@@ -32927,10 +32392,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 12
+              "value": 7
             },
             "costs": {
-              "Mana": 12
+              "Mana": 7
             }
           },
           "24": {
@@ -32941,10 +32406,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 13
+              "value": 8
             },
             "costs": {
-              "Mana": 13
+              "Mana": 8
             }
           },
           "25": {
@@ -32955,10 +32420,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 14
+              "value": 8
             },
             "costs": {
-              "Mana": 14
+              "Mana": 8
             }
           },
           "26": {
@@ -32969,10 +32434,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 15
+              "value": 9
             },
             "costs": {
-              "Mana": 15
+              "Mana": 9
             }
           },
           "27": {
@@ -32983,10 +32448,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 16
+              "value": 9
             },
             "costs": {
-              "Mana": 16
+              "Mana": 9
             }
           },
           "28": {
@@ -32997,10 +32462,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 17
+              "value": 10
             },
             "costs": {
-              "Mana": 17
+              "Mana": 10
             }
           },
           "29": {
@@ -33011,10 +32476,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 18
+              "value": 11
             },
             "costs": {
-              "Mana": 18
+              "Mana": 11
             }
           },
           "30": {
@@ -33025,10 +32490,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 20
+              "value": 11
             },
             "costs": {
-              "Mana": 20
+              "Mana": 11
             }
           },
           "31": {
@@ -33039,10 +32504,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 21
+              "value": 12
             },
             "costs": {
-              "Mana": 21
+              "Mana": 12
             }
           },
           "32": {
@@ -33053,10 +32518,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 23
+              "value": 13
             },
             "costs": {
-              "Mana": 23
+              "Mana": 13
             }
           },
           "33": {
@@ -33067,10 +32532,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 24
+              "value": 13
             },
             "costs": {
-              "Mana": 24
+              "Mana": 13
             }
           },
           "34": {
@@ -33081,10 +32546,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 26
+              "value": 14
             },
             "costs": {
-              "Mana": 26
+              "Mana": 14
             }
           },
           "35": {
@@ -33095,10 +32560,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 28
+              "value": 15
             },
             "costs": {
-              "Mana": 28
+              "Mana": 15
             }
           },
           "36": {
@@ -33109,10 +32574,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 29
+              "value": 16
             },
             "costs": {
-              "Mana": 29
+              "Mana": 16
             }
           },
           "37": {
@@ -33123,10 +32588,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 31
+              "value": 17
             },
             "costs": {
-              "Mana": 31
+              "Mana": 17
             }
           },
           "38": {
@@ -33137,10 +32602,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 33
+              "value": 18
             },
             "costs": {
-              "Mana": 33
+              "Mana": 18
             }
           },
           "39": {
@@ -33151,10 +32616,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 36
+              "value": 19
             },
             "costs": {
-              "Mana": 36
+              "Mana": 19
             }
           },
           "40": {
@@ -33165,10 +32630,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 38
+              "value": 20
             },
             "costs": {
-              "Mana": 38
+              "Mana": 20
             }
           }
         },
@@ -33442,7 +32907,7 @@
               "base_skill_detonation_time": 2500,
               "base_number_of_projectiles": 5,
               "skill_fragment_min_firing_distance": 1,
-              "skill_fragment_max_firing_distance": 35,
+              "skill_fragment_max_firing_distance": 25,
               "active_skill_projectile_speed_+%_final": 50
             }
           }
@@ -39234,201 +38699,8 @@
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
-              "active_skill_base_physical_damage_%_to_convert_to_fire": 100
-            }
-          }
-        ]
-      }
-    },
-    {
-      "effect_id": "QueensProcessionReservationPlayer",
-      "name": "Queen's Procession",
-      "gem_type": "Granted",
-      "granted_skill_kind": "Attack",
-      "description": "While active, Sprinting turns you into a locust swarm which deals [Physical] [Attack] damage, which is not based on your [MartialWeapon|Weapon]'s damage, in an area around you. You take damage and gain [HeavyStun|Heavy Stun] buildup if this [Hit|Hits] any targets, but damage you take from other sources while sprinting will not apply [HeavyStun|Heavy Stun] or interrupt your sprinting.",
-      "tags": [
-        "ongoingskill",
-        "hasreservation",
-        "buff",
-        "persistent",
-        "dodgereplacement",
-        "attackinplace",
-        "attack",
-        "hit",
-        "area",
-        "physical",
-        "useglobalstats",
-        "nonweaponattack",
-        "noattackorcasttime",
-        "affectedbycooldownrate"
-      ],
-      "granted_by": [
-        {
-          "type": "passive",
-          "name": "Devotion to the King",
-          "passive_id": "AscendancyHuntress3Notable8",
-          "node_id": 38813
-        }
-      ],
-      "max_level": 40,
-      "granted_effect": {
-        "effect_id": "QueensProcessionReservationPlayer",
-        "active_skill_id": "queens_procession_reservation",
-        "skill_types": [
-          "OngoingSkill",
-          "HasReservation",
-          "Buff",
-          "Persistent",
-          "DodgeReplacement",
-          "AttackInPlace",
-          "Attack",
-          "Hit",
-          "Area",
-          "Physical",
-          "UseGlobalStats",
-          "NonWeaponAttack",
-          "NoAttackOrCastTime",
-          "AffectedByCooldownRate"
-        ],
-        "cast_time": 1.0,
-        "levels": {
-          "1": {
-            "base_multiplier": 0.25
-          },
-          "2": {
-            "base_multiplier": 0.27
-          },
-          "3": {
-            "base_multiplier": 0.3
-          },
-          "4": {
-            "base_multiplier": 0.33
-          },
-          "5": {
-            "base_multiplier": 0.36
-          },
-          "6": {
-            "base_multiplier": 0.38
-          },
-          "7": {
-            "base_multiplier": 0.41
-          },
-          "8": {
-            "base_multiplier": 0.43
-          },
-          "9": {
-            "base_multiplier": 0.46
-          },
-          "10": {
-            "base_multiplier": 0.48
-          },
-          "11": {
-            "base_multiplier": 0.5
-          },
-          "12": {
-            "base_multiplier": 0.53
-          },
-          "13": {
-            "base_multiplier": 0.55
-          },
-          "14": {
-            "base_multiplier": 0.58
-          },
-          "15": {
-            "base_multiplier": 0.61
-          },
-          "16": {
-            "base_multiplier": 0.64
-          },
-          "17": {
-            "base_multiplier": 0.67
-          },
-          "18": {
-            "base_multiplier": 0.71
-          },
-          "19": {
-            "base_multiplier": 0.74
-          },
-          "20": {
-            "base_multiplier": 0.78
-          },
-          "21": {
-            "base_multiplier": 0.82
-          },
-          "22": {
-            "base_multiplier": 0.86
-          },
-          "23": {
-            "base_multiplier": 0.9
-          },
-          "24": {
-            "base_multiplier": 0.95
-          },
-          "25": {},
-          "26": {
-            "base_multiplier": 1.04
-          },
-          "27": {
-            "base_multiplier": 1.1
-          },
-          "28": {
-            "base_multiplier": 1.15
-          },
-          "29": {
-            "base_multiplier": 1.21
-          },
-          "30": {
-            "base_multiplier": 1.27
-          },
-          "31": {
-            "base_multiplier": 1.33
-          },
-          "32": {
-            "base_multiplier": 1.4
-          },
-          "33": {
-            "base_multiplier": 1.47
-          },
-          "34": {
-            "base_multiplier": 1.54
-          },
-          "35": {
-            "base_multiplier": 1.62
-          },
-          "36": {
-            "base_multiplier": 1.7
-          },
-          "37": {
-            "base_multiplier": 1.79
-          },
-          "38": {
-            "base_multiplier": 1.88
-          },
-          "39": {
-            "base_multiplier": 1.97
-          },
-          "40": {
-            "base_multiplier": 2.07
-          }
-        },
-        "stat_sets": [
-          {
-            "index": 1,
-            "id": "QueensProcessionReservationPlayer",
-            "label": "Queen's Procession",
-            "base_effectiveness": 2.0,
-            "incremental_effectiveness": 0.055,
-            "damage_incremental_effectiveness": 0.0,
-            "constant_stats": {
-              "skill_desired_amount_override": 1,
-              "locust_dash_additional_travel_distance": 5,
-              "active_skill_base_area_of_effect_radius": 30,
-              "locust_sprint_turn_rate": 300,
-              "active_skill_heavy_stun_decay_after_action_delay_ms": 4000,
-              "locust_dash_damage_+%_final_per_stack": 2,
-              "maximum_locust_stacks": 50,
-              "base_cooldown_modifiable_repeat_interval_ms": 300,
-              "locust_dash_self_hit_stun_multiplier_+%_final": 100
+              "active_skill_base_physical_damage_%_to_convert_to_fire": 100,
+              "active_skill_ignite_chance_+%_final": 100
             }
           }
         ]
@@ -39999,10 +39271,10 @@
             "base_multiplier": 0.31,
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "4": {
@@ -40010,10 +39282,10 @@
             "base_multiplier": 0.34,
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "5": {
@@ -40021,10 +39293,10 @@
             "base_multiplier": 0.37,
             "cost": {
               "type": "Mana",
-              "value": 2
+              "value": 1
             },
             "costs": {
-              "Mana": 2
+              "Mana": 1
             }
           },
           "6": {
@@ -40043,10 +39315,10 @@
             "base_multiplier": 0.43,
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 2
             },
             "costs": {
-              "Mana": 3
+              "Mana": 2
             }
           },
           "8": {
@@ -40054,10 +39326,10 @@
             "base_multiplier": 0.46,
             "cost": {
               "type": "Mana",
-              "value": 3
+              "value": 2
             },
             "costs": {
-              "Mana": 3
+              "Mana": 2
             }
           },
           "9": {
@@ -40065,10 +39337,10 @@
             "base_multiplier": 0.49,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "10": {
@@ -40076,10 +39348,10 @@
             "base_multiplier": 0.51,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 2
             },
             "costs": {
-              "Mana": 4
+              "Mana": 2
             }
           },
           "11": {
@@ -40087,10 +39359,10 @@
             "base_multiplier": 0.54,
             "cost": {
               "type": "Mana",
-              "value": 4
+              "value": 3
             },
             "costs": {
-              "Mana": 4
+              "Mana": 3
             }
           },
           "12": {
@@ -40098,15 +39370,81 @@
             "base_multiplier": 0.58,
             "cost": {
               "type": "Mana",
-              "value": 5
+              "value": 3
             },
             "costs": {
-              "Mana": 5
+              "Mana": 3
             }
           },
           "13": {
             "attack_speed_multiplier": 450,
             "base_multiplier": 0.61,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "14": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 0.65,
+            "cost": {
+              "type": "Mana",
+              "value": 3
+            },
+            "costs": {
+              "Mana": 3
+            }
+          },
+          "15": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 0.69,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "16": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 0.73,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "17": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 0.78,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "18": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 0.83,
+            "cost": {
+              "type": "Mana",
+              "value": 4
+            },
+            "costs": {
+              "Mana": 4
+            }
+          },
+          "19": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 0.88,
             "cost": {
               "type": "Mana",
               "value": 5
@@ -40115,9 +39453,30 @@
               "Mana": 5
             }
           },
-          "14": {
+          "20": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.65,
+            "base_multiplier": 0.94,
+            "cost": {
+              "type": "Mana",
+              "value": 5
+            },
+            "costs": {
+              "Mana": 5
+            }
+          },
+          "21": {
+            "attack_speed_multiplier": 450,
+            "cost": {
+              "type": "Mana",
+              "value": 5
+            },
+            "costs": {
+              "Mana": 5
+            }
+          },
+          "22": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 1.07,
             "cost": {
               "type": "Mana",
               "value": 6
@@ -40126,9 +39485,20 @@
               "Mana": 6
             }
           },
-          "15": {
+          "23": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.69,
+            "base_multiplier": 1.14,
+            "cost": {
+              "type": "Mana",
+              "value": 6
+            },
+            "costs": {
+              "Mana": 6
+            }
+          },
+          "24": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 1.22,
             "cost": {
               "type": "Mana",
               "value": 7
@@ -40137,9 +39507,9 @@
               "Mana": 7
             }
           },
-          "16": {
+          "25": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.73,
+            "base_multiplier": 1.3,
             "cost": {
               "type": "Mana",
               "value": 7
@@ -40148,9 +39518,20 @@
               "Mana": 7
             }
           },
-          "17": {
+          "26": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.78,
+            "base_multiplier": 1.39,
+            "cost": {
+              "type": "Mana",
+              "value": 7
+            },
+            "costs": {
+              "Mana": 7
+            }
+          },
+          "27": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 1.48,
             "cost": {
               "type": "Mana",
               "value": 8
@@ -40159,9 +39540,9 @@
               "Mana": 8
             }
           },
-          "18": {
+          "28": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.83,
+            "base_multiplier": 1.58,
             "cost": {
               "type": "Mana",
               "value": 8
@@ -40170,9 +39551,9 @@
               "Mana": 8
             }
           },
-          "19": {
+          "29": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.88,
+            "base_multiplier": 1.68,
             "cost": {
               "type": "Mana",
               "value": 9
@@ -40181,9 +39562,20 @@
               "Mana": 9
             }
           },
-          "20": {
+          "30": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 0.94,
+            "base_multiplier": 1.79,
+            "cost": {
+              "type": "Mana",
+              "value": 9
+            },
+            "costs": {
+              "Mana": 9
+            }
+          },
+          "31": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 1.91,
             "cost": {
               "type": "Mana",
               "value": 10
@@ -40192,8 +39584,20 @@
               "Mana": 10
             }
           },
-          "21": {
+          "32": {
             "attack_speed_multiplier": 450,
+            "base_multiplier": 2.04,
+            "cost": {
+              "type": "Mana",
+              "value": 10
+            },
+            "costs": {
+              "Mana": 10
+            }
+          },
+          "33": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 2.18,
             "cost": {
               "type": "Mana",
               "value": 11
@@ -40202,9 +39606,20 @@
               "Mana": 11
             }
           },
-          "22": {
+          "34": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 1.07,
+            "base_multiplier": 2.32,
+            "cost": {
+              "type": "Mana",
+              "value": 11
+            },
+            "costs": {
+              "Mana": 11
+            }
+          },
+          "35": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 2.48,
             "cost": {
               "type": "Mana",
               "value": 12
@@ -40213,9 +39628,20 @@
               "Mana": 12
             }
           },
-          "23": {
+          "36": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 1.14,
+            "base_multiplier": 2.64,
+            "cost": {
+              "type": "Mana",
+              "value": 12
+            },
+            "costs": {
+              "Mana": 12
+            }
+          },
+          "37": {
+            "attack_speed_multiplier": 450,
+            "base_multiplier": 2.82,
             "cost": {
               "type": "Mana",
               "value": 13
@@ -40224,9 +39650,9 @@
               "Mana": 13
             }
           },
-          "24": {
+          "38": {
             "attack_speed_multiplier": 450,
-            "base_multiplier": 1.22,
+            "base_multiplier": 3.01,
             "cost": {
               "type": "Mana",
               "value": 14
@@ -40235,169 +39661,15 @@
               "Mana": 14
             }
           },
-          "25": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.3,
-            "cost": {
-              "type": "Mana",
-              "value": 15
-            },
-            "costs": {
-              "Mana": 15
-            }
-          },
-          "26": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.39,
-            "cost": {
-              "type": "Mana",
-              "value": 16
-            },
-            "costs": {
-              "Mana": 16
-            }
-          },
-          "27": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.48,
-            "cost": {
-              "type": "Mana",
-              "value": 17
-            },
-            "costs": {
-              "Mana": 17
-            }
-          },
-          "28": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.58,
-            "cost": {
-              "type": "Mana",
-              "value": 18
-            },
-            "costs": {
-              "Mana": 18
-            }
-          },
-          "29": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.68,
-            "cost": {
-              "type": "Mana",
-              "value": 20
-            },
-            "costs": {
-              "Mana": 20
-            }
-          },
-          "30": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.79,
-            "cost": {
-              "type": "Mana",
-              "value": 21
-            },
-            "costs": {
-              "Mana": 21
-            }
-          },
-          "31": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 1.91,
-            "cost": {
-              "type": "Mana",
-              "value": 22
-            },
-            "costs": {
-              "Mana": 22
-            }
-          },
-          "32": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 2.04,
-            "cost": {
-              "type": "Mana",
-              "value": 24
-            },
-            "costs": {
-              "Mana": 24
-            }
-          },
-          "33": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 2.18,
-            "cost": {
-              "type": "Mana",
-              "value": 26
-            },
-            "costs": {
-              "Mana": 26
-            }
-          },
-          "34": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 2.32,
-            "cost": {
-              "type": "Mana",
-              "value": 27
-            },
-            "costs": {
-              "Mana": 27
-            }
-          },
-          "35": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 2.48,
-            "cost": {
-              "type": "Mana",
-              "value": 29
-            },
-            "costs": {
-              "Mana": 29
-            }
-          },
-          "36": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 2.64,
-            "cost": {
-              "type": "Mana",
-              "value": 31
-            },
-            "costs": {
-              "Mana": 31
-            }
-          },
-          "37": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 2.82,
-            "cost": {
-              "type": "Mana",
-              "value": 33
-            },
-            "costs": {
-              "Mana": 33
-            }
-          },
-          "38": {
-            "attack_speed_multiplier": 450,
-            "base_multiplier": 3.01,
-            "cost": {
-              "type": "Mana",
-              "value": 36
-            },
-            "costs": {
-              "Mana": 36
-            }
-          },
           "39": {
             "attack_speed_multiplier": 450,
             "base_multiplier": 3.21,
             "cost": {
               "type": "Mana",
-              "value": 38
+              "value": 14
             },
             "costs": {
-              "Mana": 38
+              "Mana": 14
             }
           },
           "40": {
@@ -40405,10 +39677,10 @@
             "base_multiplier": 3.42,
             "cost": {
               "type": "Mana",
-              "value": 40
+              "value": 15
             },
             "costs": {
-              "Mana": 40
+              "Mana": 15
             }
           }
         },
@@ -40553,7 +39825,8 @@
         "triggerable",
         "triggered",
         "inbuilttrigger",
-        "cooldown"
+        "cooldown",
+        "melee"
       ],
       "granted_by": [
         {
@@ -40574,7 +39847,8 @@
           "Triggerable",
           "Triggered",
           "InbuiltTrigger",
-          "Cooldown"
+          "Cooldown",
+          "Melee"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -40771,7 +40045,8 @@
         "fire",
         "triggerable",
         "triggered",
-        "inbuilttrigger"
+        "inbuilttrigger",
+        "melee"
       ],
       "granted_by": [
         {
@@ -40791,7 +40066,8 @@
           "Fire",
           "Triggerable",
           "Triggered",
-          "InbuiltTrigger"
+          "InbuiltTrigger",
+          "Melee"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -41560,124 +40836,124 @@
         "cast_time": 1.0,
         "levels": {
           "1": {
-            "base_multiplier": 0.9
+            "base_multiplier": 1.2
           },
           "2": {
-            "base_multiplier": 0.99
+            "base_multiplier": 1.32
           },
           "3": {
-            "base_multiplier": 1.09
+            "base_multiplier": 1.45
           },
           "4": {
-            "base_multiplier": 1.19
+            "base_multiplier": 1.58
           },
           "5": {
-            "base_multiplier": 1.28
+            "base_multiplier": 1.71
           },
           "6": {
-            "base_multiplier": 1.38
+            "base_multiplier": 1.84
           },
           "7": {
-            "base_multiplier": 1.47
+            "base_multiplier": 1.97
           },
           "8": {
-            "base_multiplier": 1.56
+            "base_multiplier": 2.08
           },
           "9": {
-            "base_multiplier": 1.64
+            "base_multiplier": 2.19
           },
           "10": {
-            "base_multiplier": 1.72
+            "base_multiplier": 2.3
           },
           "11": {
-            "base_multiplier": 1.81
+            "base_multiplier": 2.41
           },
           "12": {
-            "base_multiplier": 1.9
+            "base_multiplier": 2.53
           },
           "13": {
-            "base_multiplier": 1.99
+            "base_multiplier": 2.66
           },
           "14": {
-            "base_multiplier": 2.09
+            "base_multiplier": 2.79
           },
           "15": {
-            "base_multiplier": 2.2
+            "base_multiplier": 2.93
           },
           "16": {
-            "base_multiplier": 2.31
+            "base_multiplier": 3.08
           },
           "17": {
-            "base_multiplier": 2.42
+            "base_multiplier": 3.23
           },
           "18": {
-            "base_multiplier": 2.55
+            "base_multiplier": 3.39
           },
           "19": {
-            "base_multiplier": 2.67
+            "base_multiplier": 3.56
           },
           "20": {
-            "base_multiplier": 2.81
+            "base_multiplier": 3.74
           },
           "21": {
-            "base_multiplier": 2.95
+            "base_multiplier": 3.93
           },
           "22": {
-            "base_multiplier": 3.09
+            "base_multiplier": 4.13
           },
           "23": {
-            "base_multiplier": 3.25
+            "base_multiplier": 4.33
           },
           "24": {
-            "base_multiplier": 3.41
+            "base_multiplier": 4.55
           },
           "25": {
-            "base_multiplier": 3.58
+            "base_multiplier": 4.78
           },
           "26": {
-            "base_multiplier": 3.76
+            "base_multiplier": 5.02
           },
           "27": {
-            "base_multiplier": 3.95
+            "base_multiplier": 5.27
           },
           "28": {
-            "base_multiplier": 4.15
+            "base_multiplier": 5.53
           },
           "29": {
-            "base_multiplier": 4.35
+            "base_multiplier": 5.81
           },
           "30": {
-            "base_multiplier": 4.57
+            "base_multiplier": 6.1
           },
           "31": {
-            "base_multiplier": 4.8
+            "base_multiplier": 6.4
           },
           "32": {
-            "base_multiplier": 5.04
+            "base_multiplier": 6.72
           },
           "33": {
-            "base_multiplier": 5.29
+            "base_multiplier": 7.06
           },
           "34": {
-            "base_multiplier": 5.56
+            "base_multiplier": 7.41
           },
           "35": {
-            "base_multiplier": 5.84
+            "base_multiplier": 7.78
           },
           "36": {
-            "base_multiplier": 6.13
+            "base_multiplier": 8.17
           },
           "37": {
-            "base_multiplier": 6.43
+            "base_multiplier": 8.58
           },
           "38": {
-            "base_multiplier": 6.76
+            "base_multiplier": 9.01
           },
           "39": {
-            "base_multiplier": 7.09
+            "base_multiplier": 9.46
           },
           "40": {
-            "base_multiplier": 7.45
+            "base_multiplier": 9.93
           }
         },
         "stat_sets": [
@@ -42273,10 +41549,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 10
+              "value": 9
             },
             "costs": {
-              "Mana": 10
+              "Mana": 9
             }
           },
           "5": {
@@ -42286,10 +41562,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 11
+              "value": 10
             },
             "costs": {
-              "Mana": 11
+              "Mana": 10
             }
           },
           "6": {
@@ -42299,10 +41575,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 12
+              "value": 11
             },
             "costs": {
-              "Mana": 12
+              "Mana": 11
             }
           },
           "7": {
@@ -42312,10 +41588,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 14
+              "value": 12
             },
             "costs": {
-              "Mana": 14
+              "Mana": 12
             }
           },
           "8": {
@@ -42325,10 +41601,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 15
+              "value": 13
             },
             "costs": {
-              "Mana": 15
+              "Mana": 13
             }
           },
           "9": {
@@ -42338,10 +41614,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 17
+              "value": 15
             },
             "costs": {
-              "Mana": 17
+              "Mana": 15
             }
           },
           "10": {
@@ -42351,10 +41627,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 19
+              "value": 16
             },
             "costs": {
-              "Mana": 19
+              "Mana": 16
             }
           },
           "11": {
@@ -42364,10 +41640,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 21
+              "value": 18
             },
             "costs": {
-              "Mana": 21
+              "Mana": 18
             }
           },
           "12": {
@@ -42377,10 +41653,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 23
+              "value": 19
             },
             "costs": {
-              "Mana": 23
+              "Mana": 19
             }
           },
           "13": {
@@ -42390,10 +41666,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 25
+              "value": 21
             },
             "costs": {
-              "Mana": 25
+              "Mana": 21
             }
           },
           "14": {
@@ -42403,10 +41679,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 27
+              "value": 22
             },
             "costs": {
-              "Mana": 27
+              "Mana": 22
             }
           },
           "15": {
@@ -42416,10 +41692,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 30
+              "value": 24
             },
             "costs": {
-              "Mana": 30
+              "Mana": 24
             }
           },
           "16": {
@@ -42429,10 +41705,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 32
+              "value": 26
             },
             "costs": {
-              "Mana": 32
+              "Mana": 26
             }
           },
           "17": {
@@ -42442,10 +41718,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 35
+              "value": 28
             },
             "costs": {
-              "Mana": 35
+              "Mana": 28
             }
           },
           "18": {
@@ -42455,10 +41731,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 38
+              "value": 30
             },
             "costs": {
-              "Mana": 38
+              "Mana": 30
             }
           },
           "19": {
@@ -42468,10 +41744,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 41
+              "value": 32
             },
             "costs": {
-              "Mana": 41
+              "Mana": 32
             }
           },
           "20": {
@@ -42481,10 +41757,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 44
+              "value": 35
             },
             "costs": {
-              "Mana": 44
+              "Mana": 35
             }
           },
           "21": {
@@ -42494,10 +41770,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 48
+              "value": 37
             },
             "costs": {
-              "Mana": 48
+              "Mana": 37
             }
           },
           "22": {
@@ -42507,10 +41783,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 52
+              "value": 40
             },
             "costs": {
-              "Mana": 52
+              "Mana": 40
             }
           },
           "23": {
@@ -42520,10 +41796,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 56
+              "value": 42
             },
             "costs": {
-              "Mana": 56
+              "Mana": 42
             }
           },
           "24": {
@@ -42533,10 +41809,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 60
+              "value": 45
             },
             "costs": {
-              "Mana": 60
+              "Mana": 45
             }
           },
           "25": {
@@ -42546,10 +41822,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 64
+              "value": 48
             },
             "costs": {
-              "Mana": 64
+              "Mana": 48
             }
           },
           "26": {
@@ -42559,10 +41835,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 69
+              "value": 51
             },
             "costs": {
-              "Mana": 69
+              "Mana": 51
             }
           },
           "27": {
@@ -42572,10 +41848,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 74
+              "value": 54
             },
             "costs": {
-              "Mana": 74
+              "Mana": 54
             }
           },
           "28": {
@@ -42585,10 +41861,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 80
+              "value": 58
             },
             "costs": {
-              "Mana": 80
+              "Mana": 58
             }
           },
           "29": {
@@ -42598,10 +41874,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 85
+              "value": 61
             },
             "costs": {
-              "Mana": 85
+              "Mana": 61
             }
           },
           "30": {
@@ -42611,10 +41887,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 91
+              "value": 65
             },
             "costs": {
-              "Mana": 91
+              "Mana": 65
             }
           },
           "31": {
@@ -42624,10 +41900,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 98
+              "value": 69
             },
             "costs": {
-              "Mana": 98
+              "Mana": 69
             }
           },
           "32": {
@@ -42637,10 +41913,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 104
+              "value": 73
             },
             "costs": {
-              "Mana": 104
+              "Mana": 73
             }
           },
           "33": {
@@ -42650,10 +41926,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 112
+              "value": 77
             },
             "costs": {
-              "Mana": 112
+              "Mana": 77
             }
           },
           "34": {
@@ -42663,10 +41939,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 119
+              "value": 82
             },
             "costs": {
-              "Mana": 119
+              "Mana": 82
             }
           },
           "35": {
@@ -42676,10 +41952,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 127
+              "value": 86
             },
             "costs": {
-              "Mana": 127
+              "Mana": 86
             }
           },
           "36": {
@@ -42689,10 +41965,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 136
+              "value": 91
             },
             "costs": {
-              "Mana": 136
+              "Mana": 91
             }
           },
           "37": {
@@ -42702,10 +41978,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 145
+              "value": 96
             },
             "costs": {
-              "Mana": 145
+              "Mana": 96
             }
           },
           "38": {
@@ -42715,10 +41991,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 154
+              "value": 102
             },
             "costs": {
-              "Mana": 154
+              "Mana": 102
             }
           },
           "39": {
@@ -42728,10 +42004,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 164
+              "value": 107
             },
             "costs": {
-              "Mana": 164
+              "Mana": 107
             }
           },
           "40": {
@@ -42741,10 +42017,10 @@
             },
             "cost": {
               "type": "Mana",
-              "value": 175
+              "value": 113
             },
             "costs": {
-              "Mana": 175
+              "Mana": 113
             }
           }
         },
@@ -46483,7 +45759,8 @@
         "storm",
         "triggerable",
         "triggered",
-        "inbuilttrigger"
+        "inbuilttrigger",
+        "wolf"
       ],
       "granted_by": [
         {
@@ -46505,7 +45782,8 @@
           "Storm",
           "Triggerable",
           "Triggered",
-          "InbuiltTrigger"
+          "InbuiltTrigger",
+          "Wolf"
         ],
         "cast_time": 1.0,
         "levels": {
@@ -48248,281 +47526,281 @@
         "levels": {
           "1": {
             "base_damage": {
+              "spell_minimum_base_physical_damage": 3,
+              "spell_maximum_base_physical_damage": 5
+            },
+            "crit_chance": 10.0
+          },
+          "2": {
+            "base_damage": {
               "spell_minimum_base_physical_damage": 5,
               "spell_maximum_base_physical_damage": 7
             },
             "crit_chance": 10.0
           },
-          "2": {
+          "3": {
             "base_damage": {
               "spell_minimum_base_physical_damage": 7,
               "spell_maximum_base_physical_damage": 10
             },
             "crit_chance": 10.0
           },
-          "3": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 10,
-              "spell_maximum_base_physical_damage": 15
-            },
-            "crit_chance": 10.0
-          },
           "4": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 13,
-              "spell_maximum_base_physical_damage": 20
+              "spell_minimum_base_physical_damage": 9,
+              "spell_maximum_base_physical_damage": 13
             },
             "crit_chance": 10.0
           },
           "5": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 17,
-              "spell_maximum_base_physical_damage": 26
+              "spell_minimum_base_physical_damage": 11,
+              "spell_maximum_base_physical_damage": 17
             },
             "crit_chance": 10.0
           },
           "6": {
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 15,
+              "spell_maximum_base_physical_damage": 22
+            },
+            "crit_chance": 10.0
+          },
+          "7": {
+            "base_damage": {
+              "spell_minimum_base_physical_damage": 18,
+              "spell_maximum_base_physical_damage": 27
+            },
+            "crit_chance": 10.0
+          },
+          "8": {
             "base_damage": {
               "spell_minimum_base_physical_damage": 22,
               "spell_maximum_base_physical_damage": 33
             },
             "crit_chance": 10.0
           },
-          "7": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 27,
-              "spell_maximum_base_physical_damage": 40
-            },
-            "crit_chance": 10.0
-          },
-          "8": {
-            "base_damage": {
-              "spell_minimum_base_physical_damage": 33,
-              "spell_maximum_base_physical_damage": 49
-            },
-            "crit_chance": 10.0
-          },
           "9": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 40,
-              "spell_maximum_base_physical_damage": 59
+              "spell_minimum_base_physical_damage": 26,
+              "spell_maximum_base_physical_damage": 40
             },
             "crit_chance": 10.0
           },
           "10": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 47,
-              "spell_maximum_base_physical_damage": 71
+              "spell_minimum_base_physical_damage": 32,
+              "spell_maximum_base_physical_damage": 47
             },
             "crit_chance": 10.0
           },
           "11": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 56,
-              "spell_maximum_base_physical_damage": 84
+              "spell_minimum_base_physical_damage": 37,
+              "spell_maximum_base_physical_damage": 56
             },
             "crit_chance": 10.0
           },
           "12": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 66,
-              "spell_maximum_base_physical_damage": 100
+              "spell_minimum_base_physical_damage": 44,
+              "spell_maximum_base_physical_damage": 66
             },
             "crit_chance": 10.0
           },
           "13": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 78,
-              "spell_maximum_base_physical_damage": 117
+              "spell_minimum_base_physical_damage": 52,
+              "spell_maximum_base_physical_damage": 78
             },
             "crit_chance": 10.0
           },
           "14": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 91,
-              "spell_maximum_base_physical_damage": 137
+              "spell_minimum_base_physical_damage": 61,
+              "spell_maximum_base_physical_damage": 91
             },
             "crit_chance": 10.0
           },
           "15": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 107,
-              "spell_maximum_base_physical_damage": 160
+              "spell_minimum_base_physical_damage": 71,
+              "spell_maximum_base_physical_damage": 107
             },
             "crit_chance": 10.0
           },
           "16": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 124,
-              "spell_maximum_base_physical_damage": 186
+              "spell_minimum_base_physical_damage": 83,
+              "spell_maximum_base_physical_damage": 124
             },
             "crit_chance": 10.0
           },
           "17": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 144,
-              "spell_maximum_base_physical_damage": 216
+              "spell_minimum_base_physical_damage": 96,
+              "spell_maximum_base_physical_damage": 144
             },
             "crit_chance": 10.0
           },
           "18": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 168,
-              "spell_maximum_base_physical_damage": 251
+              "spell_minimum_base_physical_damage": 112,
+              "spell_maximum_base_physical_damage": 168
             },
             "crit_chance": 10.0
           },
           "19": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 194,
-              "spell_maximum_base_physical_damage": 292
+              "spell_minimum_base_physical_damage": 130,
+              "spell_maximum_base_physical_damage": 194
             },
             "crit_chance": 10.0
           },
           "20": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 225,
-              "spell_maximum_base_physical_damage": 338
+              "spell_minimum_base_physical_damage": 150,
+              "spell_maximum_base_physical_damage": 225
             },
             "crit_chance": 10.0
           },
           "21": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 261,
-              "spell_maximum_base_physical_damage": 392
+              "spell_minimum_base_physical_damage": 174,
+              "spell_maximum_base_physical_damage": 261
             },
             "crit_chance": 10.0
           },
           "22": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 303,
-              "spell_maximum_base_physical_damage": 454
+              "spell_minimum_base_physical_damage": 202,
+              "spell_maximum_base_physical_damage": 303
             },
             "crit_chance": 10.0
           },
           "23": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 351,
-              "spell_maximum_base_physical_damage": 526
+              "spell_minimum_base_physical_damage": 234,
+              "spell_maximum_base_physical_damage": 351
             },
             "crit_chance": 10.0
           },
           "24": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 406,
-              "spell_maximum_base_physical_damage": 609
+              "spell_minimum_base_physical_damage": 271,
+              "spell_maximum_base_physical_damage": 406
             },
             "crit_chance": 10.0
           },
           "25": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 471,
-              "spell_maximum_base_physical_damage": 706
+              "spell_minimum_base_physical_damage": 314,
+              "spell_maximum_base_physical_damage": 471
             },
             "crit_chance": 10.0
           },
           "26": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 546,
-              "spell_maximum_base_physical_damage": 819
+              "spell_minimum_base_physical_damage": 364,
+              "spell_maximum_base_physical_damage": 546
             },
             "crit_chance": 10.0
           },
           "27": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 633,
-              "spell_maximum_base_physical_damage": 950
+              "spell_minimum_base_physical_damage": 422,
+              "spell_maximum_base_physical_damage": 633
             },
             "crit_chance": 10.0
           },
           "28": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 735,
-              "spell_maximum_base_physical_damage": 1103
+              "spell_minimum_base_physical_damage": 490,
+              "spell_maximum_base_physical_damage": 735
             },
             "crit_chance": 10.0
           },
           "29": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 855,
-              "spell_maximum_base_physical_damage": 1282
+              "spell_minimum_base_physical_damage": 570,
+              "spell_maximum_base_physical_damage": 855
             },
             "crit_chance": 10.0
           },
           "30": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 994,
-              "spell_maximum_base_physical_damage": 1491
+              "spell_minimum_base_physical_damage": 663,
+              "spell_maximum_base_physical_damage": 994
             },
             "crit_chance": 10.0
           },
           "31": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 1157,
-              "spell_maximum_base_physical_damage": 1736
+              "spell_minimum_base_physical_damage": 772,
+              "spell_maximum_base_physical_damage": 1157
             },
             "crit_chance": 10.0
           },
           "32": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 1349,
-              "spell_maximum_base_physical_damage": 2023
+              "spell_minimum_base_physical_damage": 899,
+              "spell_maximum_base_physical_damage": 1349
             },
             "crit_chance": 10.0
           },
           "33": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 1574,
-              "spell_maximum_base_physical_damage": 2361
+              "spell_minimum_base_physical_damage": 1049,
+              "spell_maximum_base_physical_damage": 1574
             },
             "crit_chance": 10.0
           },
           "34": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 1838,
-              "spell_maximum_base_physical_damage": 2758
+              "spell_minimum_base_physical_damage": 1226,
+              "spell_maximum_base_physical_damage": 1838
             },
             "crit_chance": 10.0
           },
           "35": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 2150,
-              "spell_maximum_base_physical_damage": 3226
+              "spell_minimum_base_physical_damage": 1434,
+              "spell_maximum_base_physical_damage": 2150
             },
             "crit_chance": 10.0
           },
           "36": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 2519,
-              "spell_maximum_base_physical_damage": 3778
+              "spell_minimum_base_physical_damage": 1679,
+              "spell_maximum_base_physical_damage": 2519
             },
             "crit_chance": 10.0
           },
           "37": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 2954,
-              "spell_maximum_base_physical_damage": 4431
+              "spell_minimum_base_physical_damage": 1969,
+              "spell_maximum_base_physical_damage": 2954
             },
             "crit_chance": 10.0
           },
           "38": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 3469,
-              "spell_maximum_base_physical_damage": 5204
+              "spell_minimum_base_physical_damage": 2313,
+              "spell_maximum_base_physical_damage": 3469
             },
             "crit_chance": 10.0
           },
           "39": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 4080,
-              "spell_maximum_base_physical_damage": 6120
+              "spell_minimum_base_physical_damage": 2720,
+              "spell_maximum_base_physical_damage": 4080
             },
             "crit_chance": 10.0
           },
           "40": {
             "base_damage": {
-              "spell_minimum_base_physical_damage": 4806,
-              "spell_maximum_base_physical_damage": 7209
+              "spell_minimum_base_physical_damage": 3204,
+              "spell_maximum_base_physical_damage": 4806
             },
             "crit_chance": 10.0
           }
@@ -48531,14 +47809,14 @@
           {
             "index": 1,
             "id": "TriggeredAcceleratedGrowthOnDrenchPlayer",
-            "label": "Malignant Growth ([Matching|S])",
-            "base_effectiveness": 1.5,
+            "label": "Accelerated Growth",
+            "base_effectiveness": 1.0,
             "incremental_effectiveness": 0.17,
             "damage_incremental_effectiveness": 0.0106,
             "constant_stats": {
-              "active_skill_base_area_of_effect_radius": 25,
-              "support_explosive_growth_explosion_delay_X_ms": 3000,
-              "active_skill_base_secondary_area_of_effect_radius": 20
+              "active_skill_base_area_of_effect_radius": 18,
+              "support_explosive_growth_explosion_delay_X_ms": 1200,
+              "active_skill_base_secondary_area_of_effect_radius": 10
             }
           }
         ]
@@ -50000,7 +49278,7 @@
               "base_skill_effect_duration": 8000,
               "base_secondary_skill_effect_duration": 4000,
               "active_skill_base_area_of_effect_radius": 10,
-              "base_maximum_number_of_blade_pillars_allowed": 10
+              "base_maximum_number_of_blade_pillars_allowed": 12
             }
           },
           {
@@ -50602,7 +49880,7 @@
               "base_skill_effect_duration": 8000,
               "base_secondary_skill_effect_duration": 4000,
               "active_skill_base_area_of_effect_radius": 10,
-              "base_maximum_number_of_blade_pillars_allowed": 10
+              "base_maximum_number_of_blade_pillars_allowed": 12
             }
           },
           {
@@ -51200,7 +50478,7 @@
               "base_skill_effect_duration": 8000,
               "base_secondary_skill_effect_duration": 4000,
               "active_skill_base_area_of_effect_radius": 10,
-              "base_maximum_number_of_blade_pillars_allowed": 15
+              "base_maximum_number_of_blade_pillars_allowed": 17
             }
           },
           {
@@ -62671,7 +61949,7 @@
               "base_skill_detonation_time": 2500,
               "base_number_of_projectiles": 5,
               "skill_fragment_min_firing_distance": 1,
-              "skill_fragment_max_firing_distance": 35,
+              "skill_fragment_max_firing_distance": 12,
               "active_skill_projectile_speed_+%_final": 50,
               "trigger_on_hit_vs_frozen_enemy_%": 100
             }
@@ -63717,7 +62995,7 @@
             "damage_incremental_effectiveness": 0.0,
             "constant_stats": {
               "active_skill_base_area_of_effect_radius": 14,
-              "active_skill_hit_damage_stun_multiplier_+%_final": 70
+              "active_skill_hit_damage_stun_multiplier_+%_final": 100
             }
           }
         ]
@@ -64966,7 +64244,7 @@
       "name": "Gale",
       "gem_type": "Granted",
       "granted_skill_kind": "Spell",
-      "description": "Fires multiple twisters over a short time, which moves forward erratically repeatedly [Hit|Hitting] enemies to deal Spell damage. The twisters will deal Passing extra damage of [ElementalDamage|Elements] matching [ElementalGround|Elemental Ground Surfaces] they pass over, or which have already boosted the [Trigger|Triggering] storm.",
+      "description": "Fires multiple twisters over a short time, which moves forward erratically repeatedly [Hit|Hitting] enemies to deal Spell damage. The twisters will deal extra damage of [ElementalDamage|Elements] matching [ElementalGround|Elemental Ground Surfaces] they pass over, or which have already boosted the [Trigger|Triggering] storm.",
       "tags": [
         "triggerable",
         "triggered",
@@ -65315,7 +64593,7 @@
     },
     {
       "effect_id": "TriggeredManaFlareAttackPlayer",
-      "name": "Mana Flare(Attack)",
+      "name": "Mana Flare (Attack)",
       "gem_type": "Granted",
       "granted_skill_kind": "Attack",
       "description": null,
@@ -65366,7 +64644,7 @@
           {
             "index": 1,
             "id": "TriggeredManaFlareAttackPlayer",
-            "label": "Mana Flare(<<support_context_attack>>)",
+            "label": "Mana Flare (<<support_context_attack>>)",
             "base_effectiveness": 1.0,
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
@@ -65443,7 +64721,7 @@
     },
     {
       "effect_id": "TriggeredManaFlareTwoAttackPlayer",
-      "name": "Mana Flare(Attack)",
+      "name": "Mana Flare (Attack)",
       "gem_type": "Granted",
       "granted_skill_kind": "Attack",
       "description": null,
@@ -65494,7 +64772,7 @@
           {
             "index": 1,
             "id": "TriggeredManaFlareTwoAttackPlayer",
-            "label": "Mana Flare(<<support_context_attack>>)",
+            "label": "Mana Flare (<<support_context_attack>>)",
             "base_effectiveness": 1.0,
             "incremental_effectiveness": 0.055,
             "damage_incremental_effectiveness": 0.0,
@@ -69567,7 +68845,7 @@
               "base_skill_detonation_time": 1500,
               "base_number_of_projectiles": 1,
               "skill_fragment_min_firing_distance": 1,
-              "skill_fragment_max_firing_distance": 35,
+              "skill_fragment_max_firing_distance": 25,
               "skill_fragment_auto_aim_roll_fudge": 2,
               "unique_monster_additional_flesh_chunk_projectiles": 3,
               "rare_monster_additional_flesh_chunk_projectiles": 2,
@@ -74115,7 +73393,8 @@
         "inbuilttrigger",
         "area",
         "cold",
-        "cooldown"
+        "cooldown",
+        "wolf"
       ],
       "granted_by": [
         {
@@ -74135,7 +73414,8 @@
           "InbuiltTrigger",
           "Area",
           "Cold",
-          "Cooldown"
+          "Cooldown",
+          "Wolf"
         ],
         "cast_time": 1.0,
         "levels": {

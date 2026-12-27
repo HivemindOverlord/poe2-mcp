@@ -5,9 +5,9 @@
       "json_file": "active_skill_gem_stat_descriptions.json",
       "description_count": 313,
       "no_description_count": 2,
-      "source_bytes": 916560,
-      "out_bytes": 185281,
-      "sha256": "afb8201ecb27b373c986973d76f4072ee50984737eaacc0f2d54d3c8a961f92a"
+      "source_bytes": 916970,
+      "out_bytes": 185299,
+      "sha256": "f2166bbaf08d71f7a8f64d0eedffb4c4e30428d93f3b1dbf8df942beb79eeb13"
     },
     "advanced_mod_stat_descriptions.csd": {
       "json_file": "advanced_mod_stat_descriptions.json",
@@ -19,19 +19,19 @@
     },
     "atlas_stat_descriptions.csd": {
       "json_file": "atlas_stat_descriptions.json",
-      "description_count": 1459,
+      "description_count": 1462,
       "no_description_count": 0,
-      "source_bytes": 5163904,
-      "out_bytes": 961188,
-      "sha256": "a7ada68c00c962e6486cf8fbb296f433ce6b1460b87e9bd6dc70f02ac35f707e"
+      "source_bytes": 5180146,
+      "out_bytes": 963257,
+      "sha256": "ce85fa45512587c9d184faecfeae7d0333cf20608a3f68885594ba7a4c6736e4"
     },
     "atlas_variant_stat_descriptions.csd": {
       "json_file": "atlas_variant_stat_descriptions.json",
-      "description_count": 116,
+      "description_count": 119,
       "no_description_count": 4,
-      "source_bytes": 262398,
-      "out_bytes": 63288,
-      "sha256": "245f152e4fcb8279ae44cedb946cf1ebd652359ece305a181fb6d92a2975115c"
+      "source_bytes": 269718,
+      "out_bytes": 64770,
+      "sha256": "514eb512fe6c96f4e3d8e639aa1c7fe27bdba011172e585efab749680230289b"
     },
     "character_panel_gamepad_stat_descriptions.csd": {
       "json_file": "character_panel_gamepad_stat_descriptions.json",
@@ -53,17 +53,17 @@
       "json_file": "chest_stat_descriptions.json",
       "description_count": 159,
       "no_description_count": 2,
-      "source_bytes": 382702,
-      "out_bytes": 90386,
-      "sha256": "7eeb705a4d3ac960bbdf283f67240161f167d35950eaebe38edd777882cc2dd7"
+      "source_bytes": 382868,
+      "out_bytes": 90395,
+      "sha256": "6e1567f40001e0592d442ebb01ca4e71fa55b357a0ba161ecec71edca46a989f"
     },
     "endgame_map_stat_descriptions.csd": {
       "json_file": "endgame_map_stat_descriptions.json",
-      "description_count": 116,
+      "description_count": 117,
       "no_description_count": 0,
-      "source_bytes": 446944,
-      "out_bytes": 77894,
-      "sha256": "cfcfd13514e06a6b138242a6c1b26c1aff6c78dd0088bfddcd932dda7f219ca1"
+      "source_bytes": 450422,
+      "out_bytes": 78535,
+      "sha256": "2aa653e9d8f0df283db694e439e892b7d521df7f5e0fe03c2decd2b5eef7d62c"
     },
     "expedition_relic_special_stat_descriptions.csd": {
       "json_file": "expedition_relic_special_stat_descriptions.json",
@@ -77,17 +77,17 @@
       "json_file": "expedition_relic_stat_descriptions.json",
       "description_count": 187,
       "no_description_count": 0,
-      "source_bytes": 559266,
+      "source_bytes": 559256,
       "out_bytes": 112454,
-      "sha256": "ac353bfc9a7d3d39a4d115701c780404625a7148b13790158d41b1b29d314bb9"
+      "sha256": "f0896c965dd48683ae02ef03b02a87f3d2a0189c09f605e9cf84cc8bc7f4bc92"
     },
     "gem_stat_descriptions.csd": {
       "json_file": "gem_stat_descriptions.json",
-      "description_count": 1442,
+      "description_count": 1445,
       "no_description_count": 0,
-      "source_bytes": 5569064,
-      "out_bytes": 985994,
-      "sha256": "380767f735ac50d9c45584ae06455dd8efab146ab8edd79bbdcdb72cb887246e"
+      "source_bytes": 5636940,
+      "out_bytes": 989254,
+      "sha256": "eddb054a25e977454778f744778a398e4526ee699c0399e605c072d1cdc3e6d5"
     },
     "heist_equipment_stat_descriptions.csd": {
       "json_file": "heist_equipment_stat_descriptions.json",
@@ -125,17 +125,17 @@
       "json_file": "meta_gem_stat_descriptions.json",
       "description_count": 37,
       "no_description_count": 0,
-      "source_bytes": 130890,
-      "out_bytes": 24415,
-      "sha256": "9ac0ac8d9a118439896a3b6d53f455634097caaac94746d3770a0836680dd023"
+      "source_bytes": 132004,
+      "out_bytes": 24442,
+      "sha256": "70e68e1b938002534e69f19fd9efc248ae7d752e8af11b134ac5e33260392756"
     },
     "monster_stat_descriptions.csd": {
       "json_file": "monster_stat_descriptions.json",
-      "description_count": 32,
+      "description_count": 33,
       "no_description_count": 0,
-      "source_bytes": 53754,
-      "out_bytes": 15561,
-      "sha256": "ff6cae4d03b838b105f863e5c0432e2b4a96bbe84f496768a17d8bf9be76182b"
+      "source_bytes": 54458,
+      "out_bytes": 15918,
+      "sha256": "f73252e088c95c1a61e30d0e2e43b91ff87b8542f05c31e6ec599af3ea0aefda"
     },
     "passive_skill_aura_stat_descriptions.csd": {
       "json_file": "passive_skill_aura_stat_descriptions.json",
@@ -147,11 +147,11 @@
     },
     "passive_skill_stat_descriptions.csd": {
       "json_file": "passive_skill_stat_descriptions.json",
-      "description_count": 284,
+      "description_count": 281,
       "no_description_count": 1,
-      "source_bytes": 983604,
-      "out_bytes": 180802,
-      "sha256": "94859d9751c8857eaef7ad79ea6f68bcfc0c27ee5d56b5894fb7e27d37f524fe"
+      "source_bytes": 984022,
+      "out_bytes": 179017,
+      "sha256": "4f94a1e9b634c5ec613c2cab9080770c6b48a5618d7be0ea16682a20e42a9943"
     },
     "passive_skill_variant_stat_descriptions.csd": {
       "json_file": "passive_skill_variant_stat_descriptions.json",
@@ -187,27 +187,27 @@
     },
     "skill_stat_descriptions.csd": {
       "json_file": "skill_stat_descriptions.json",
-      "description_count": 1957,
+      "description_count": 1958,
       "no_description_count": 12,
-      "source_bytes": 6645016,
-      "out_bytes": 1223533,
-      "sha256": "f4375f0de1a135596f9bb95627874aaa29518d7540d425574f637d33ea1ecdb8"
+      "source_bytes": 6682512,
+      "out_bytes": 1225395,
+      "sha256": "233ce40bd61687364b5c7f15a34009a152fde0ac8852f635cae8dd8a12935d64"
     },
     "stat_descriptions.csd": {
       "json_file": "stat_descriptions.json",
-      "description_count": 11390,
+      "description_count": 11426,
       "no_description_count": 24,
-      "source_bytes": 33453086,
-      "out_bytes": 6906216,
-      "sha256": "ace23272911402cb1e4d32a0d1404f4af8995fc6561bb377be8bfb89a8315459"
+      "source_bytes": 33572632,
+      "out_bytes": 6927632,
+      "sha256": "8f3da096be8823cbe88adeffd939bfdac7242c4f62998e9bdf264c619aa10d3e"
     },
     "tablet_stat_descriptions.csd": {
       "json_file": "tablet_stat_descriptions.json",
       "description_count": 120,
       "no_description_count": 0,
-      "source_bytes": 421586,
+      "source_bytes": 421578,
       "out_bytes": 77458,
-      "sha256": "5b2f8f7cfeca99afb0d3c2cbfcee1930f08e2bffe37e560fdde1be5a957e2065"
+      "sha256": "f1f83fa9ef76e27a961770d3a3b16ca467d29e6834e63293188b2d0a40015a84"
     },
     "utility_flask_buff_stat_descriptions.csd": {
       "json_file": "utility_flask_buff_stat_descriptions.json",
@@ -220,7 +220,7 @@
   },
   "totals": {
     "files": 27,
-    "descriptions": 18472,
+    "descriptions": 18517,
     "no_descriptions": 103
   }
 }

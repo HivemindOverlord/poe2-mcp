@@ -1,15 +1,15 @@
 {
   "metadata": {
     "source": "Fresh extraction from game .datc64 files",
-    "extraction_date": "2026-12-16",
-    "total_support_gems": 706,
+    "extraction_date": "2026-12-26",
+    "total_support_gems": 708,
     "patch_version": "1.0",
     "patch_name": "1.0 Full Release",
     "patch_released": "2026-12-11"
   },
   "support_gems": {
     "SupportAddedFireDamagePlayer": {
-      "row_index": 856,
+      "row_index": 857,
       "id": "SupportAddedFireDamagePlayer",
       "name": "Fire Attunement Support",
       "gem_name": "Fire Attunement",
@@ -53,7 +53,7 @@
       "grants_skills": []
     },
     "SupportRapidAttacksPlayer": {
-      "row_index": 857,
+      "row_index": 858,
       "id": "SupportRapidAttacksPlayer",
       "name": "Rapid Attacks I Support",
       "gem_name": "Rapid Attacks I",
@@ -99,7 +99,7 @@
       "grants_skills": []
     },
     "SupportRapidAttacksPlayerTwo": {
-      "row_index": 858,
+      "row_index": 859,
       "id": "SupportRapidAttacksPlayerTwo",
       "name": "Rapid Attacks II Support",
       "gem_name": "Rapid Attacks II",
@@ -145,7 +145,7 @@
       "grants_skills": []
     },
     "SupportRapidAttacksPlayerThree": {
-      "row_index": 859,
+      "row_index": 860,
       "id": "SupportRapidAttacksPlayerThree",
       "name": "Frantic Rapid Attacks Support",
       "gem_name": "Frantic Rapid Attacks",
@@ -192,7 +192,7 @@
       "grants_skills": []
     },
     "SupportMultishotPlayer": {
-      "row_index": 860,
+      "row_index": 861,
       "id": "SupportMultishotPlayer",
       "name": "Multishot I Support",
       "gem_name": "Multishot I",
@@ -242,7 +242,7 @@
       "grants_skills": []
     },
     "SupportMultishotPlayerTwo": {
-      "row_index": 861,
+      "row_index": 862,
       "id": "SupportMultishotPlayerTwo",
       "name": "Multishot II Support",
       "gem_name": "Multishot II",
@@ -292,7 +292,7 @@
       "grants_skills": []
     },
     "SupportNovaProjectilesPlayer": {
-      "row_index": 863,
+      "row_index": 864,
       "id": "SupportNovaProjectilesPlayer",
       "name": "Nova Projectiles Support",
       "gem_name": "Nova Projectiles",
@@ -340,7 +340,7 @@
       "grants_skills": []
     },
     "SupportProjectileAccelerationPlayer": {
-      "row_index": 865,
+      "row_index": 866,
       "id": "SupportProjectileAccelerationPlayer",
       "name": "Projectile Acceleration Support",
       "gem_name": "Projectile Acceleration",
@@ -387,7 +387,7 @@
       "grants_skills": []
     },
     "SupportProjectileAccelerationPlayerTwo": {
-      "row_index": 866,
+      "row_index": 867,
       "id": "SupportProjectileAccelerationPlayerTwo",
       "name": "Phasing Support",
       "gem_name": "Phasing",
@@ -435,7 +435,7 @@
       "grants_skills": []
     },
     "SupportProjectileAccelerationPlayerThree": {
-      "row_index": 867,
+      "row_index": 868,
       "id": "SupportProjectileAccelerationPlayerThree",
       "name": "Ballistics Support",
       "gem_name": "Ballistics",
@@ -482,7 +482,7 @@
       "grants_skills": []
     },
     "SupportAddedColdDamagePlayer": {
-      "row_index": 868,
+      "row_index": 869,
       "id": "SupportAddedColdDamagePlayer",
       "name": "Cold Attunement Support",
       "gem_name": "Cold Attunement",
@@ -526,7 +526,7 @@
       "grants_skills": []
     },
     "SupportHeightenedAccuracyPlayer": {
-      "row_index": 869,
+      "row_index": 870,
       "id": "SupportHeightenedAccuracyPlayer",
       "name": "Heightened Accuracy I Support",
       "gem_name": "Heightened Accuracy I",
@@ -572,7 +572,7 @@
       "grants_skills": []
     },
     "SupportHeightenedAccuracyPlayerTwo": {
-      "row_index": 870,
+      "row_index": 871,
       "id": "SupportHeightenedAccuracyPlayerTwo",
       "name": "Heightened Accuracy II Support",
       "gem_name": "Heightened Accuracy II",
@@ -618,7 +618,7 @@
       "grants_skills": []
     },
     "SupportMagnifiedAreaPlayer": {
-      "row_index": 871,
+      "row_index": 872,
       "id": "SupportMagnifiedAreaPlayer",
       "name": "Magnified Area I Support",
       "gem_name": "Magnified Area I",
@@ -663,7 +663,7 @@
       "grants_skills": []
     },
     "SupportMagnifiedAreaPlayerTwo": {
-      "row_index": 872,
+      "row_index": 873,
       "id": "SupportMagnifiedAreaPlayerTwo",
       "name": "Magnified Area II Support",
       "gem_name": "Magnified Area II",
@@ -708,7 +708,7 @@
       "grants_skills": []
     },
     "SupportAddedLightningDamagePlayer": {
-      "row_index": 873,
+      "row_index": 874,
       "id": "SupportAddedLightningDamagePlayer",
       "name": "Lightning Attunement Support",
       "gem_name": "Lightning Attunement",
@@ -752,7 +752,7 @@
       "grants_skills": []
     },
     "SupportEfficiencyPlayer": {
-      "row_index": 874,
+      "row_index": 875,
       "id": "SupportEfficiencyPlayer",
       "name": "Efficiency I Support",
       "gem_name": "Efficiency I",
@@ -791,7 +791,7 @@
       "grants_skills": []
     },
     "SupportEfficiencyPlayerTwo": {
-      "row_index": 875,
+      "row_index": 876,
       "id": "SupportEfficiencyPlayerTwo",
       "name": "Efficiency II Support",
       "gem_name": "Efficiency II",
@@ -830,7 +830,7 @@
       "grants_skills": []
     },
     "SupportIncreasedCriticalDamagePlayer": {
-      "row_index": 876,
+      "row_index": 877,
       "id": "SupportIncreasedCriticalDamagePlayer",
       "name": "Supercritical Support",
       "gem_name": "Supercritical",
@@ -872,7 +872,7 @@
       "grants_skills": []
     },
     "SupportKnockbackPlayer": {
-      "row_index": 877,
+      "row_index": 878,
       "id": "SupportKnockbackPlayer",
       "name": "Knockback Support",
       "gem_name": "Knockback",
@@ -914,7 +914,7 @@
       "grants_skills": []
     },
     "SupportLifeLeechPlayer": {
-      "row_index": 878,
+      "row_index": 879,
       "id": "SupportLifeLeechPlayer",
       "name": "Life Leech I Support",
       "gem_name": "Life Leech I",
@@ -962,7 +962,7 @@
       "grants_skills": []
     },
     "SupportLifeLeechPlayerTwo": {
-      "row_index": 879,
+      "row_index": 880,
       "id": "SupportLifeLeechPlayerTwo",
       "name": "Life Leech II Support",
       "gem_name": "Life Leech II",
@@ -1010,7 +1010,7 @@
       "grants_skills": []
     },
     "SupportLifeLeechPlayerThree": {
-      "row_index": 880,
+      "row_index": 881,
       "id": "SupportLifeLeechPlayerThree",
       "name": "Life Leech III Support",
       "gem_name": "Life Leech III",
@@ -1058,7 +1058,7 @@
       "grants_skills": []
     },
     "SupportManaLeechPlayer": {
-      "row_index": 881,
+      "row_index": 882,
       "id": "SupportManaLeechPlayer",
       "name": "Mana Leech Support",
       "gem_name": "Mana Leech",
@@ -1106,7 +1106,7 @@
       "grants_skills": []
     },
     "SupportOisinsOathPlayer": {
-      "row_index": 882,
+      "row_index": 883,
       "id": "SupportOisinsOathPlayer",
       "name": "Oisín's Oath Support",
       "gem_name": "Oisín's Oath",
@@ -1147,7 +1147,7 @@
       "grants_skills": []
     },
     "SupportAddedChaosDamagePlayer": {
-      "row_index": 883,
+      "row_index": 884,
       "id": "SupportAddedChaosDamagePlayer",
       "name": "Chaos Attunement Support",
       "gem_name": "Chaos Attunement",
@@ -1190,7 +1190,7 @@
       "grants_skills": []
     },
     "SupportPiercePlayer": {
-      "row_index": 884,
+      "row_index": 885,
       "id": "SupportPiercePlayer",
       "name": "Pierce I Support",
       "gem_name": "Pierce I",
@@ -1236,7 +1236,7 @@
       "grants_skills": []
     },
     "SupportPiercePlayerTwo": {
-      "row_index": 885,
+      "row_index": 886,
       "id": "SupportPiercePlayerTwo",
       "name": "Pierce II Support",
       "gem_name": "Pierce II",
@@ -1281,7 +1281,7 @@
       "grants_skills": []
     },
     "SupportPiercePlayerThree": {
-      "row_index": 886,
+      "row_index": 887,
       "id": "SupportPiercePlayerThree",
       "name": "Pierce III Support",
       "gem_name": "Pierce III",
@@ -1326,7 +1326,7 @@
       "grants_skills": []
     },
     "SupportMeleePhysicalDamagePlayer": {
-      "row_index": 887,
+      "row_index": 888,
       "id": "SupportMeleePhysicalDamagePlayer",
       "name": "Heavy Swing Support",
       "gem_name": "Heavy Swing",
@@ -1374,7 +1374,7 @@
       "grants_skills": []
     },
     "SupportRapidCastingPlayer": {
-      "row_index": 888,
+      "row_index": 889,
       "id": "SupportRapidCastingPlayer",
       "name": "Rapid Casting I Support",
       "gem_name": "Rapid Casting I",
@@ -1421,7 +1421,7 @@
       "grants_skills": []
     },
     "SupportRapidCastingPlayerTwo": {
-      "row_index": 889,
+      "row_index": 890,
       "id": "SupportRapidCastingPlayerTwo",
       "name": "Rapid Casting II Support",
       "gem_name": "Rapid Casting II",
@@ -1468,7 +1468,7 @@
       "grants_skills": []
     },
     "SupportRapidCastingPlayerThree": {
-      "row_index": 890,
+      "row_index": 891,
       "id": "SupportRapidCastingPlayerThree",
       "name": "Shifting Rapid Casting Support",
       "gem_name": "Shifting Rapid Casting",
@@ -1515,7 +1515,7 @@
       "grants_skills": []
     },
     "SupportConcentratedAreaPlayer": {
-      "row_index": 891,
+      "row_index": 892,
       "id": "SupportConcentratedAreaPlayer",
       "name": "Concentrated Area Support",
       "gem_name": "Concentrated Area",
@@ -1561,7 +1561,7 @@
       "grants_skills": []
     },
     "SupportBloodlustPlayer": {
-      "row_index": 910,
+      "row_index": 911,
       "id": "SupportBloodlustPlayer",
       "name": "Bloodlust Support",
       "gem_name": "Bloodlust",
@@ -1611,7 +1611,7 @@
       "grants_skills": []
     },
     "SupportBlindPlayer": {
-      "row_index": 892,
+      "row_index": 893,
       "id": "SupportBlindPlayer",
       "name": "Surprise Attack Support",
       "gem_name": "Surprise Attack",
@@ -1650,7 +1650,7 @@
       "grants_skills": []
     },
     "SupportBlindPlayerTwo": {
-      "row_index": 893,
+      "row_index": 894,
       "id": "SupportBlindPlayerTwo",
       "name": "Blinding Potency Support",
       "gem_name": "Blinding Potency",
@@ -1691,7 +1691,7 @@
       "grants_skills": []
     },
     "SupportElementalPenetrationPlayer": {
-      "row_index": 1461,
+      "row_index": 1462,
       "id": "SupportElementalPenetrationPlayer",
       "name": "Elemental Penetration Support",
       "gem_name": "Elemental Penetration",
@@ -1738,7 +1738,7 @@
       "grants_skills": []
     },
     "SupportFirePenetrationPlayerTwo": {
-      "row_index": 895,
+      "row_index": 896,
       "id": "SupportFirePenetrationPlayerTwo",
       "name": "Fire Penetration II Support",
       "gem_name": "Fire Penetration II",
@@ -1779,7 +1779,7 @@
       "grants_skills": []
     },
     "SupportChainPlayer": {
-      "row_index": 898,
+      "row_index": 899,
       "id": "SupportChainPlayer",
       "name": "Chain I Support",
       "gem_name": "Chain I",
@@ -1830,7 +1830,7 @@
       "grants_skills": []
     },
     "SupportChainPlayerTwo": {
-      "row_index": 899,
+      "row_index": 900,
       "id": "SupportChainPlayerTwo",
       "name": "Chain II Support",
       "gem_name": "Chain II",
@@ -1881,7 +1881,7 @@
       "grants_skills": []
     },
     "SupportChainPlayerThree": {
-      "row_index": 900,
+      "row_index": 901,
       "id": "SupportChainPlayerThree",
       "name": "Chain III Support",
       "gem_name": "Chain III",
@@ -1932,7 +1932,7 @@
       "grants_skills": []
     },
     "SupportForkPlayer": {
-      "row_index": 901,
+      "row_index": 902,
       "id": "SupportForkPlayer",
       "name": "Fork Support",
       "gem_name": "Fork",
@@ -1978,7 +1978,7 @@
       "grants_skills": []
     },
     "SupportSpellEchoPlayer": {
-      "row_index": 902,
+      "row_index": 903,
       "id": "SupportSpellEchoPlayer",
       "name": "Spell Echo Support",
       "gem_name": "Spell Echo",
@@ -2029,7 +2029,7 @@
       "grants_skills": []
     },
     "SupportElementalArmyPlayer": {
-      "row_index": 903,
+      "row_index": 904,
       "id": "SupportElementalArmyPlayer",
       "name": "Elemental Army Support",
       "gem_name": "Elemental Army",
@@ -2074,7 +2074,7 @@
       "grants_skills": []
     },
     "SupportProjectileDecelerationPlayer": {
-      "row_index": 904,
+      "row_index": 905,
       "id": "SupportProjectileDecelerationPlayer",
       "name": "Heavy Projectiles I Support",
       "gem_name": "Heavy Projectiles I",
@@ -2122,7 +2122,7 @@
       "grants_skills": []
     },
     "SupportProjectileDecelerationPlayerTwo": {
-      "row_index": 905,
+      "row_index": 906,
       "id": "SupportProjectileDecelerationPlayerTwo",
       "name": "Heavy Projectiles II Support",
       "gem_name": "Heavy Projectiles II",
@@ -2170,7 +2170,7 @@
       "grants_skills": []
     },
     "SupportVilentasPropulsionPlayer": {
-      "row_index": 906,
+      "row_index": 907,
       "id": "SupportVilentasPropulsionPlayer",
       "name": "Vilenta's Propulsion Support",
       "gem_name": "Vilenta's Propulsion",
@@ -2222,7 +2222,7 @@
       "grants_skills": []
     },
     "SupportIceBitePlayer": {
-      "row_index": 911,
+      "row_index": 912,
       "id": "SupportIceBitePlayer",
       "name": "Ice Bite I Support",
       "gem_name": "Ice Bite I",
@@ -2281,7 +2281,7 @@
       "grants_skills": []
     },
     "SupportIceBitePlayerTwo": {
-      "row_index": 912,
+      "row_index": 913,
       "id": "SupportIceBitePlayerTwo",
       "name": "Ice Bite II Support",
       "gem_name": "Ice Bite II",
@@ -2340,7 +2340,7 @@
       "grants_skills": []
     },
     "SupportBhatairsVengeancePlayer": {
-      "row_index": 913,
+      "row_index": 914,
       "id": "SupportBhatairsVengeancePlayer",
       "name": "Bhatair's Vengeance Support",
       "gem_name": "Bhatair's Vengeance",
@@ -2400,7 +2400,7 @@
       "grants_skills": []
     },
     "SupportFreezePlayer": {
-      "row_index": 914,
+      "row_index": 915,
       "id": "SupportFreezePlayer",
       "name": "Freeze Support",
       "gem_name": "Freeze",
@@ -2443,7 +2443,7 @@
       "grants_skills": []
     },
     "SupportShockPlayer": {
-      "row_index": 915,
+      "row_index": 916,
       "id": "SupportShockPlayer",
       "name": "Shock Support",
       "gem_name": "Shock",
@@ -2486,7 +2486,7 @@
       "grants_skills": []
     },
     "SupportControlledDestructionPlayer": {
-      "row_index": 916,
+      "row_index": 917,
       "id": "SupportControlledDestructionPlayer",
       "name": "Controlled Destruction Support",
       "gem_name": "Controlled Destruction",
@@ -2532,7 +2532,7 @@
       "grants_skills": []
     },
     "SupportElementalFocusPlayer": {
-      "row_index": 917,
+      "row_index": 918,
       "id": "SupportElementalFocusPlayer",
       "name": "Elemental Focus Support",
       "gem_name": "Elemental Focus",
@@ -2573,7 +2573,7 @@
       "grants_skills": []
     },
     "SupportWildfirePlayer": {
-      "row_index": 918,
+      "row_index": 919,
       "id": "SupportWildfirePlayer",
       "name": "Wildfire Support",
       "gem_name": "Wildfire",
@@ -2620,7 +2620,7 @@
       "grants_skills": []
     },
     "SupportBleedPlayer": {
-      "row_index": 919,
+      "row_index": 920,
       "id": "SupportBleedPlayer",
       "name": "Bleed I Support",
       "gem_name": "Bleed I",
@@ -2663,7 +2663,7 @@
       "grants_skills": []
     },
     "SupportBleedPlayerTwo": {
-      "row_index": 920,
+      "row_index": 921,
       "id": "SupportBleedPlayerTwo",
       "name": "Bleed II Support",
       "gem_name": "Bleed II",
@@ -2706,7 +2706,7 @@
       "grants_skills": []
     },
     "SupportBleedPlayerThree": {
-      "row_index": 921,
+      "row_index": 922,
       "id": "SupportBleedPlayerThree",
       "name": "Bleed III Support",
       "gem_name": "Bleed III",
@@ -2749,7 +2749,7 @@
       "grants_skills": []
     },
     "SupportBleedPlayerFour": {
-      "row_index": 922,
+      "row_index": 923,
       "id": "SupportBleedPlayerFour",
       "name": "Bleed IV Support",
       "gem_name": "Bleed IV",
@@ -2793,7 +2793,7 @@
       "grants_skills": []
     },
     "SupportPoisonPlayer": {
-      "row_index": 923,
+      "row_index": 924,
       "id": "SupportPoisonPlayer",
       "name": "Poison I Support",
       "gem_name": "Poison I",
@@ -2836,7 +2836,7 @@
       "grants_skills": []
     },
     "SupportPoisonPlayerTwo": {
-      "row_index": 924,
+      "row_index": 925,
       "id": "SupportPoisonPlayerTwo",
       "name": "Poison II Support",
       "gem_name": "Poison II",
@@ -2879,7 +2879,7 @@
       "grants_skills": []
     },
     "SupportPoisonPlayerThree": {
-      "row_index": 925,
+      "row_index": 926,
       "id": "SupportPoisonPlayerThree",
       "name": "Poison III Support",
       "gem_name": "Poison III",
@@ -2923,7 +2923,7 @@
       "grants_skills": []
     },
     "SupportMaimPlayer": {
-      "row_index": 926,
+      "row_index": 927,
       "id": "SupportMaimPlayer",
       "name": "Maim Support",
       "gem_name": "Maim",
@@ -2971,7 +2971,7 @@
       "grants_skills": []
     },
     "SupportImmolatePlayer": {
-      "row_index": 927,
+      "row_index": 928,
       "id": "SupportImmolatePlayer",
       "name": "Immolate Support",
       "gem_name": "Immolate",
@@ -3022,7 +3022,7 @@
       "grants_skills": []
     },
     "SupportLastingShockPlayer": {
-      "row_index": 928,
+      "row_index": 929,
       "id": "SupportLastingShockPlayer",
       "name": "Lasting Shock Support",
       "gem_name": "Lasting Shock",
@@ -3066,7 +3066,7 @@
       "grants_skills": []
     },
     "SupportBrutalityPlayer": {
-      "row_index": 929,
+      "row_index": 930,
       "id": "SupportBrutalityPlayer",
       "name": "Brutality I Support",
       "gem_name": "Brutality I",
@@ -3112,7 +3112,7 @@
       "grants_skills": []
     },
     "SupportBrutalityPlayerTwo": {
-      "row_index": 930,
+      "row_index": 931,
       "id": "SupportBrutalityPlayerTwo",
       "name": "Brutality II Support",
       "gem_name": "Brutality II",
@@ -3158,7 +3158,7 @@
       "grants_skills": []
     },
     "SupportBrutalityPlayerThree": {
-      "row_index": 931,
+      "row_index": 932,
       "id": "SupportBrutalityPlayerThree",
       "name": "Pure Brutality Support",
       "gem_name": "Pure Brutality",
@@ -3203,7 +3203,7 @@
       "grants_skills": []
     },
     "SupportMomentumPlayer": {
-      "row_index": 1000,
+      "row_index": 1001,
       "id": "SupportMomentumPlayer",
       "name": "Momentum Support",
       "gem_name": "Momentum",
@@ -3249,7 +3249,7 @@
       "grants_skills": []
     },
     "SupportArcaneSurgePlayer": {
-      "row_index": 933,
+      "row_index": 934,
       "id": "SupportArcaneSurgePlayer",
       "name": "Arcane Surge Support",
       "gem_name": "Arcane Surge",
@@ -3302,7 +3302,7 @@
       "grants_skills": []
     },
     "SupportWitheringTouchPlayer": {
-      "row_index": 934,
+      "row_index": 935,
       "id": "SupportWitheringTouchPlayer",
       "name": "Withering Touch Support",
       "gem_name": "Withering Touch",
@@ -3350,7 +3350,7 @@
       "grants_skills": []
     },
     "SupportExpandPlayer": {
-      "row_index": 935,
+      "row_index": 936,
       "id": "SupportExpandPlayer",
       "name": "Expand Support",
       "gem_name": "Expand",
@@ -3416,7 +3416,7 @@
       "grants_skills": []
     },
     "SupportUnleashPlayer": {
-      "row_index": 936,
+      "row_index": 937,
       "id": "SupportUnleashPlayer",
       "name": "Unleash Support",
       "gem_name": "Unleash",
@@ -3480,7 +3480,7 @@
       "grants_skills": []
     },
     "SupportZarokhsRevoltPlayer": {
-      "row_index": 937,
+      "row_index": 938,
       "id": "SupportZarokhsRevoltPlayer",
       "name": "Zarokh's Revolt Support",
       "gem_name": "Zarokh's Revolt",
@@ -3545,7 +3545,7 @@
       "grants_skills": []
     },
     "SupportCloseCombatPlayer": {
-      "row_index": 938,
+      "row_index": 939,
       "id": "SupportCloseCombatPlayer",
       "name": "Close Combat I Support",
       "gem_name": "Close Combat I",
@@ -3591,7 +3591,7 @@
       "grants_skills": []
     },
     "SupportCloseCombatPlayerTwo": {
-      "row_index": 939,
+      "row_index": 940,
       "id": "SupportCloseCombatPlayerTwo",
       "name": "Close Combat II Support",
       "gem_name": "Close Combat II",
@@ -3637,7 +3637,7 @@
       "grants_skills": []
     },
     "SupportRagePlayer": {
-      "row_index": 940,
+      "row_index": 941,
       "id": "SupportRagePlayer",
       "name": "Rage I Support",
       "gem_name": "Rage I",
@@ -3686,7 +3686,7 @@
       "grants_skills": []
     },
     "SupportRagePlayerTwo": {
-      "row_index": 941,
+      "row_index": 942,
       "id": "SupportRagePlayerTwo",
       "name": "Rage II Support",
       "gem_name": "Rage II",
@@ -3735,7 +3735,7 @@
       "grants_skills": []
     },
     "SupportRagePlayerThree": {
-      "row_index": 942,
+      "row_index": 943,
       "id": "SupportRagePlayerThree",
       "name": "Rage III Support",
       "gem_name": "Rage III",
@@ -3782,7 +3782,7 @@
       "grants_skills": []
     },
     "SupportFeedingFrenzyPlayer": {
-      "row_index": 943,
+      "row_index": 944,
       "id": "SupportFeedingFrenzyPlayer",
       "name": "Feeding Frenzy I Support",
       "gem_name": "Feeding Frenzy I",
@@ -3828,7 +3828,7 @@
       "grants_skills": []
     },
     "SupportFeedingFrenzyPlayerTwo": {
-      "row_index": 944,
+      "row_index": 945,
       "id": "SupportFeedingFrenzyPlayerTwo",
       "name": "Feeding Frenzy II Support",
       "gem_name": "Feeding Frenzy II",
@@ -3874,7 +3874,7 @@
       "grants_skills": []
     },
     "SupportMeatShieldPlayer": {
-      "row_index": 945,
+      "row_index": 946,
       "id": "SupportMeatShieldPlayer",
       "name": "Meat Shield I Support",
       "gem_name": "Meat Shield I",
@@ -3920,7 +3920,7 @@
       "grants_skills": []
     },
     "SupportMeatShieldPlayerTwo": {
-      "row_index": 946,
+      "row_index": 947,
       "id": "SupportMeatShieldPlayerTwo",
       "name": "Meat Shield II Support",
       "gem_name": "Meat Shield II",
@@ -3966,7 +3966,7 @@
       "grants_skills": []
     },
     "SupportBrutusBrainPlayer": {
-      "row_index": 947,
+      "row_index": 948,
       "id": "SupportBrutusBrainPlayer",
       "name": "Brutus' Brain Support",
       "gem_name": "Brutus' Brain",
@@ -4017,7 +4017,7 @@
       "grants_skills": []
     },
     "SupportInfernalLegionPlayer": {
-      "row_index": 948,
+      "row_index": 949,
       "id": "SupportInfernalLegionPlayer",
       "name": "Infernal Legion I Support",
       "gem_name": "Infernal Legion I",
@@ -4070,7 +4070,7 @@
       "grants_skills": []
     },
     "SupportInfernalLegionPlayerTwo": {
-      "row_index": 949,
+      "row_index": 950,
       "id": "SupportInfernalLegionPlayerTwo",
       "name": "Infernal Legion II Support",
       "gem_name": "Infernal Legion II",
@@ -4124,7 +4124,7 @@
       "grants_skills": []
     },
     "SupportInfernalLegionPlayerThree": {
-      "row_index": 950,
+      "row_index": 951,
       "id": "SupportInfernalLegionPlayerThree",
       "name": "Infernal Legion III Support",
       "gem_name": "Infernal Legion III",
@@ -4177,7 +4177,7 @@
       "grants_skills": []
     },
     "SupportSecondWindPlayer": {
-      "row_index": 951,
+      "row_index": 952,
       "id": "SupportSecondWindPlayer",
       "name": "Second Wind I Support",
       "gem_name": "Second Wind I",
@@ -4224,7 +4224,7 @@
       "grants_skills": []
     },
     "SupportSecondWindPlayerTwo": {
-      "row_index": 952,
+      "row_index": 953,
       "id": "SupportSecondWindPlayerTwo",
       "name": "Second Wind II Support",
       "gem_name": "Second Wind II",
@@ -4271,7 +4271,7 @@
       "grants_skills": []
     },
     "SupportSecondWindPlayerThree": {
-      "row_index": 953,
+      "row_index": 954,
       "id": "SupportSecondWindPlayerThree",
       "name": "Second Wind III Support",
       "gem_name": "Second Wind III",
@@ -4319,7 +4319,7 @@
       "grants_skills": []
     },
     "ViciousHexSupportPlayer": {
-      "row_index": 957,
+      "row_index": 958,
       "id": "ViciousHexSupportPlayer",
       "name": "Impending Doom Support",
       "gem_name": "Impending Doom",
@@ -4377,7 +4377,7 @@
       ]
     },
     "SupportBloodMagicPlayer": {
-      "row_index": 958,
+      "row_index": 959,
       "id": "SupportBloodMagicPlayer",
       "name": "Lifetap Support",
       "gem_name": "Lifetap",
@@ -4418,7 +4418,7 @@
       "grants_skills": []
     },
     "SupportAtaluiBloodlettingPlayer": {
-      "row_index": 959,
+      "row_index": 960,
       "id": "SupportAtaluiBloodlettingPlayer",
       "name": "Atalui's Bloodletting Support",
       "gem_name": "Atalui's Bloodletting",
@@ -4464,7 +4464,7 @@
       "grants_skills": []
     },
     "SupportBeheadPlayer": {
-      "row_index": 960,
+      "row_index": 961,
       "id": "SupportBeheadPlayer",
       "name": "Behead I Support",
       "gem_name": "Behead I",
@@ -4511,7 +4511,7 @@
       "grants_skills": []
     },
     "SupportBeheadPlayerTwo": {
-      "row_index": 961,
+      "row_index": 962,
       "id": "SupportBeheadPlayerTwo",
       "name": "Behead II Support",
       "gem_name": "Behead II",
@@ -4558,7 +4558,7 @@
       "grants_skills": []
     },
     "SupportEinharsBeastritePlayer": {
-      "row_index": 962,
+      "row_index": 963,
       "id": "SupportEinharsBeastritePlayer",
       "name": "Einhar's Beastrite Support",
       "gem_name": "Einhar's Beastrite",
@@ -4607,7 +4607,7 @@
       "grants_skills": []
     },
     "SupportExecutePlayer": {
-      "row_index": 963,
+      "row_index": 964,
       "id": "SupportExecutePlayer",
       "name": "Execute I Support",
       "gem_name": "Execute I",
@@ -4648,7 +4648,7 @@
       "grants_skills": []
     },
     "SupportExecutePlayerTwo": {
-      "row_index": 964,
+      "row_index": 965,
       "id": "SupportExecutePlayerTwo",
       "name": "Execute II Support",
       "gem_name": "Execute II",
@@ -4689,7 +4689,7 @@
       "grants_skills": []
     },
     "SupportExecutePlayerThree": {
-      "row_index": 965,
+      "row_index": 966,
       "id": "SupportExecutePlayerThree",
       "name": "Execute III Support",
       "gem_name": "Execute III",
@@ -4731,7 +4731,7 @@
       "grants_skills": []
     },
     "SupportOverchargePlayer": {
-      "row_index": 966,
+      "row_index": 967,
       "id": "SupportOverchargePlayer",
       "name": "Overamplification Support",
       "gem_name": "Overamplification",
@@ -4774,7 +4774,7 @@
       "grants_skills": []
     },
     "SupportJaggedGroundPlayer": {
-      "row_index": 968,
+      "row_index": 969,
       "id": "SupportJaggedGroundPlayer",
       "name": "Jagged Ground Support",
       "gem_name": "Jagged Ground",
@@ -4840,7 +4840,7 @@
       "grants_skills": []
     },
     "SupportJaggedGroundPlayerTwo": {
-      "row_index": 969,
+      "row_index": 970,
       "id": "SupportJaggedGroundPlayerTwo",
       "name": "Tectonic Ground Support",
       "gem_name": "Tectonic Ground",
@@ -4897,7 +4897,7 @@
       "grants_skills": []
     },
     "SupportInevitableCriticalsPlayer": {
-      "row_index": 970,
+      "row_index": 971,
       "id": "SupportInevitableCriticalsPlayer",
       "name": "Inexorable Critical Support",
       "gem_name": "Inexorable Critical",
@@ -4943,7 +4943,7 @@
       "grants_skills": []
     },
     "SupportInevitableCriticalsPlayerTwo": {
-      "row_index": 971,
+      "row_index": 972,
       "id": "SupportInevitableCriticalsPlayerTwo",
       "name": "Avowed Inexorable Critical Support",
       "gem_name": "Avowed Inexorable Critical",
@@ -4991,7 +4991,7 @@
       "grants_skills": []
     },
     "RuthlessSupportPlayer": {
-      "row_index": 932,
+      "row_index": 933,
       "id": "RuthlessSupportPlayer",
       "name": "Ruthless Support",
       "gem_name": "Ruthless",
@@ -5036,7 +5036,7 @@
       "grants_skills": []
     },
     "CompressedDurationSupportPlayer": {
-      "row_index": 907,
+      "row_index": 908,
       "id": "CompressedDurationSupportPlayer",
       "name": "Compressed Duration I Support",
       "gem_name": "Compressed Duration I",
@@ -5080,7 +5080,7 @@
       "grants_skills": []
     },
     "CompressedDurationSupportPlayerTwo": {
-      "row_index": 908,
+      "row_index": 909,
       "id": "CompressedDurationSupportPlayerTwo",
       "name": "Compressed Duration II Support",
       "gem_name": "Compressed Duration II",
@@ -5124,7 +5124,7 @@
       "grants_skills": []
     },
     "FistOfWarSupportPlayer": {
-      "row_index": 954,
+      "row_index": 955,
       "id": "FistOfWarSupportPlayer",
       "name": "Fist of War I Support",
       "gem_name": "Fist of War I",
@@ -5176,7 +5176,7 @@
       "grants_skills": []
     },
     "FistOfWarSupportPlayerTwo": {
-      "row_index": 955,
+      "row_index": 956,
       "id": "FistOfWarSupportPlayerTwo",
       "name": "Fist of War II Support",
       "gem_name": "Fist of War II",
@@ -5228,7 +5228,7 @@
       "grants_skills": []
     },
     "FistOfWarSupportPlayerThree": {
-      "row_index": 956,
+      "row_index": 957,
       "id": "FistOfWarSupportPlayerThree",
       "name": "Fist of War III Support",
       "gem_name": "Fist of War III",
@@ -5280,7 +5280,7 @@
       "grants_skills": []
     },
     "UnbreakableSupportPlayer": {
-      "row_index": 972,
+      "row_index": 973,
       "id": "UnbreakableSupportPlayer",
       "name": "Unbreakable Support",
       "gem_name": "Unbreakable",
@@ -5321,7 +5321,7 @@
       "grants_skills": []
     },
     "ProlongedDurationSupportPlayer": {
-      "row_index": 973,
+      "row_index": 974,
       "id": "ProlongedDurationSupportPlayer",
       "name": "Prolonged Duration I Support",
       "gem_name": "Prolonged Duration I",
@@ -5364,7 +5364,7 @@
       "grants_skills": []
     },
     "ProlongedDurationSupportPlayerTwo": {
-      "row_index": 974,
+      "row_index": 975,
       "id": "ProlongedDurationSupportPlayerTwo",
       "name": "Prolonged Duration II Support",
       "gem_name": "Prolonged Duration II",
@@ -5407,7 +5407,7 @@
       "grants_skills": []
     },
     "ProlongedDurationSupportPlayerThree": {
-      "row_index": 975,
+      "row_index": 976,
       "id": "ProlongedDurationSupportPlayerThree",
       "name": "Prolonged Duration III Support",
       "gem_name": "Prolonged Duration III",
@@ -5463,7 +5463,7 @@
       "grants_skills": []
     },
     "ImpactShockwaveSupportPlayer": {
-      "row_index": 976,
+      "row_index": 977,
       "id": "ImpactShockwaveSupportPlayer",
       "name": "Impact Shockwave Support",
       "gem_name": "Impact Shockwave",
@@ -5523,7 +5523,7 @@
       "grants_skills": []
     },
     "SupportHexBloomPlayer": {
-      "row_index": 977,
+      "row_index": 978,
       "id": "SupportHexBloomPlayer",
       "name": "Hex Bloom Support",
       "gem_name": "Hex Bloom",
@@ -5570,7 +5570,7 @@
       "grants_skills": []
     },
     "SupportChillingIcePlayer": {
-      "row_index": 978,
+      "row_index": 979,
       "id": "SupportChillingIcePlayer",
       "name": "Frost Nexus Support",
       "gem_name": "Frost Nexus",
@@ -5618,7 +5618,7 @@
       "grants_skills": []
     },
     "SupportFrozenVortexPlayer": {
-      "row_index": 979,
+      "row_index": 980,
       "id": "SupportFrozenVortexPlayer",
       "name": "Frozen Vortex Support",
       "gem_name": "Frozen Vortex",
@@ -5675,7 +5675,7 @@
       ]
     },
     "SupportShockManaRegenerationPlayer": {
-      "row_index": 981,
+      "row_index": 982,
       "id": "SupportShockManaRegenerationPlayer",
       "name": "Enervation Support",
       "gem_name": "Enervation",
@@ -5714,7 +5714,7 @@
       "grants_skills": []
     },
     "SupportEnergyShieldOnShockKillPlayer": {
-      "row_index": 982,
+      "row_index": 983,
       "id": "SupportEnergyShieldOnShockKillPlayer",
       "name": "Shock Siphon Support",
       "gem_name": "Shock Siphon",
@@ -5757,7 +5757,7 @@
       "grants_skills": []
     },
     "SupportShockConductionPlayer": {
-      "row_index": 983,
+      "row_index": 984,
       "id": "SupportShockConductionPlayer",
       "name": "Shock Conduction I Support",
       "gem_name": "Shock Conduction I",
@@ -5803,7 +5803,7 @@
       "grants_skills": []
     },
     "SupportShockConductionPlayerTwo": {
-      "row_index": 984,
+      "row_index": 985,
       "id": "SupportShockConductionPlayerTwo",
       "name": "Shock Conduction II Support",
       "gem_name": "Shock Conduction II",
@@ -5849,7 +5849,7 @@
       "grants_skills": []
     },
     "SupportLastingFrostPlayer": {
-      "row_index": 985,
+      "row_index": 986,
       "id": "SupportLastingFrostPlayer",
       "name": "Deep Freeze Support",
       "gem_name": "Deep Freeze",
@@ -5892,7 +5892,7 @@
       "grants_skills": []
     },
     "SupportChanceToFreezePlayer": {
-      "row_index": 986,
+      "row_index": 987,
       "id": "SupportChanceToFreezePlayer",
       "name": "Chance to Freeze Support",
       "gem_name": "Chance to Freeze",
@@ -5927,7 +5927,7 @@
       "grants_skills": []
     },
     "SupportIgnitePlayer": {
-      "row_index": 987,
+      "row_index": 988,
       "id": "SupportIgnitePlayer",
       "name": "Ignite I Support",
       "gem_name": "Ignite I",
@@ -5971,7 +5971,7 @@
       "grants_skills": []
     },
     "SupportIgnitePlayerTwo": {
-      "row_index": 988,
+      "row_index": 989,
       "id": "SupportIgnitePlayerTwo",
       "name": "Ignite II Support",
       "gem_name": "Ignite II",
@@ -6015,7 +6015,7 @@
       "grants_skills": []
     },
     "SupportIgnitePlayerThree": {
-      "row_index": 989,
+      "row_index": 990,
       "id": "SupportIgnitePlayerThree",
       "name": "Ignite III Support",
       "gem_name": "Ignite III",
@@ -6059,7 +6059,7 @@
       "grants_skills": []
     },
     "SupportDeadlyIgnitesPlayer": {
-      "row_index": 990,
+      "row_index": 991,
       "id": "SupportDeadlyIgnitesPlayer",
       "name": "Searing Flame I Support",
       "gem_name": "Searing Flame I",
@@ -6103,7 +6103,7 @@
       "grants_skills": []
     },
     "SupportDeadlyIgnitesPlayerTwo": {
-      "row_index": 991,
+      "row_index": 992,
       "id": "SupportDeadlyIgnitesPlayerTwo",
       "name": "Searing Flame II Support",
       "gem_name": "Searing Flame II",
@@ -6147,7 +6147,7 @@
       "grants_skills": []
     },
     "SupportDeadlyIgnitesPlayerThree": {
-      "row_index": 992,
+      "row_index": 993,
       "id": "SupportDeadlyIgnitesPlayerThree",
       "name": "Searing Flame III Support",
       "gem_name": "Searing Flame III",
@@ -6191,7 +6191,7 @@
       "grants_skills": []
     },
     "SupportIgniteDurationPlayer": {
-      "row_index": 993,
+      "row_index": 994,
       "id": "SupportIgniteDurationPlayer",
       "name": "Eternal Flame I Support",
       "gem_name": "Eternal Flame I",
@@ -6234,7 +6234,7 @@
       "grants_skills": []
     },
     "SupportIgniteDurationPlayerTwo": {
-      "row_index": 994,
+      "row_index": 995,
       "id": "SupportIgniteDurationPlayerTwo",
       "name": "Eternal Flame II Support",
       "gem_name": "Eternal Flame II",
@@ -6277,7 +6277,7 @@
       "grants_skills": []
     },
     "SupportIgniteDurationPlayerThree": {
-      "row_index": 995,
+      "row_index": 996,
       "id": "SupportIgniteDurationPlayerThree",
       "name": "Inferno Support",
       "gem_name": "Inferno",
@@ -6320,7 +6320,7 @@
       "grants_skills": []
     },
     "SupportEssenceHarvestPlayer": {
-      "row_index": 996,
+      "row_index": 997,
       "id": "SupportEssenceHarvestPlayer",
       "name": "Essence Harvest Support",
       "gem_name": "Essence Harvest",
@@ -6372,7 +6372,7 @@
       "grants_skills": []
     },
     "SupportInvocationPlayer": {
-      "row_index": 997,
+      "row_index": 998,
       "id": "SupportInvocationPlayer",
       "name": "Invocation Support",
       "gem_name": "Invocation",
@@ -6511,7 +6511,7 @@
       "grants_skills": []
     },
     "DoLiterallyNothingPlayer": {
-      "row_index": 8142,
+      "row_index": 8166,
       "id": "DoLiterallyNothingPlayer",
       "name": "Coming Soon Support",
       "gem_name": "Coming Soon",
@@ -6542,7 +6542,7 @@
       "grants_skills": []
     },
     "SupportEnragedWarcryPlayer": {
-      "row_index": 998,
+      "row_index": 999,
       "id": "SupportEnragedWarcryPlayer",
       "name": "Enraged Warcry I Support",
       "gem_name": "Enraged Warcry I",
@@ -6587,7 +6587,7 @@
       "grants_skills": []
     },
     "SupportEnragedWarcryPlayerTwo": {
-      "row_index": 999,
+      "row_index": 1000,
       "id": "SupportEnragedWarcryPlayerTwo",
       "name": "Enraged Warcry II Support",
       "gem_name": "Enraged Warcry II",
@@ -6630,7 +6630,7 @@
       "grants_skills": []
     },
     "SupportSpreadingFrostPlayer": {
-      "row_index": 1001,
+      "row_index": 1002,
       "id": "SupportSpreadingFrostPlayer",
       "name": "Spreading Frost Support",
       "gem_name": "Spreading Frost",
@@ -6671,7 +6671,7 @@
       "grants_skills": []
     },
     "SupportNeuralOverloadPlayer": {
-      "row_index": 1002,
+      "row_index": 1003,
       "id": "SupportNeuralOverloadPlayer",
       "name": "Neural Overload Support",
       "gem_name": "Neural Overload",
@@ -6712,7 +6712,7 @@
       "grants_skills": []
     },
     "SupportPinpointCriticalPlayer": {
-      "row_index": 1003,
+      "row_index": 1004,
       "id": "SupportPinpointCriticalPlayer",
       "name": "Pinpoint Critical Support",
       "gem_name": "Pinpoint Critical",
@@ -6754,7 +6754,7 @@
       "grants_skills": []
     },
     "SupportPerpetualChargePlayer": {
-      "row_index": 1004,
+      "row_index": 1005,
       "id": "SupportPerpetualChargePlayer",
       "name": "Perpetual Charge Support",
       "gem_name": "Perpetual Charge",
@@ -6795,7 +6795,7 @@
       "grants_skills": []
     },
     "SupportCorrosionPlayer": {
-      "row_index": 1005,
+      "row_index": 1006,
       "id": "SupportCorrosionPlayer",
       "name": "Corrosion Support",
       "gem_name": "Corrosion",
@@ -6842,7 +6842,7 @@
       "grants_skills": []
     },
     "SupportBurstingPlaguePlayer": {
-      "row_index": 1006,
+      "row_index": 1007,
       "id": "SupportBurstingPlaguePlayer",
       "name": "Bursting Plague Support",
       "gem_name": "Bursting Plague",
@@ -6900,7 +6900,7 @@
       ]
     },
     "SupportWallFortressPlayer": {
-      "row_index": 1008,
+      "row_index": 1009,
       "id": "SupportWallFortressPlayer",
       "name": "Fortress I Support",
       "gem_name": "Fortress I",
@@ -6942,7 +6942,7 @@
       "grants_skills": []
     },
     "SupportWallFortressPlayerTwo": {
-      "row_index": 1009,
+      "row_index": 1010,
       "id": "SupportWallFortressPlayerTwo",
       "name": "Fortress II Support",
       "gem_name": "Fortress II",
@@ -6984,7 +6984,7 @@
       "grants_skills": []
     },
     "SupportAhnsCitadelPlayer": {
-      "row_index": 1010,
+      "row_index": 1011,
       "id": "SupportAhnsCitadelPlayer",
       "name": "Ahn's Citadel Support",
       "gem_name": "Ahn's Citadel",
@@ -7029,7 +7029,7 @@
       "grants_skills": []
     },
     "SupportFrostfirePlayer": {
-      "row_index": 8917,
+      "row_index": 8941,
       "id": "SupportFrostfirePlayer",
       "name": "Frostfire Support",
       "gem_name": "Frostfire",
@@ -7086,7 +7086,7 @@
       "grants_skills": []
     },
     "SupportStormfirePlayer": {
-      "row_index": 8918,
+      "row_index": 8942,
       "id": "SupportStormfirePlayer",
       "name": "Stormfire Support",
       "gem_name": "Stormfire",
@@ -7131,7 +7131,7 @@
       "grants_skills": []
     },
     "SupportIncreaseLimitPlayer": {
-      "row_index": 8919,
+      "row_index": 8943,
       "id": "SupportIncreaseLimitPlayer",
       "name": "Overabundance I Support",
       "gem_name": "Overabundance I",
@@ -7173,7 +7173,7 @@
       "grants_skills": []
     },
     "SupportIncreaseLimitPlayerTwo": {
-      "row_index": 8920,
+      "row_index": 8944,
       "id": "SupportIncreaseLimitPlayerTwo",
       "name": "Overabundance II Support",
       "gem_name": "Overabundance II",
@@ -7215,7 +7215,7 @@
       "grants_skills": []
     },
     "SupportIncreaseLimitPlayerThree": {
-      "row_index": 8921,
+      "row_index": 8945,
       "id": "SupportIncreaseLimitPlayerThree",
       "name": "Overabundance III Support",
       "gem_name": "Overabundance III",
@@ -7256,7 +7256,7 @@
       "grants_skills": []
     },
     "SupportElectrocutePlayer": {
-      "row_index": 8922,
+      "row_index": 8946,
       "id": "SupportElectrocutePlayer",
       "name": "Electrocute Support",
       "gem_name": "Electrocute",
@@ -7297,7 +7297,7 @@
       "grants_skills": []
     },
     "SupportEonyrsThunderPlayer": {
-      "row_index": 8923,
+      "row_index": 8947,
       "id": "SupportEonyrsThunderPlayer",
       "name": "Eonyr's Thunder Support",
       "gem_name": "Eonyr's Thunder",
@@ -7352,7 +7352,7 @@
       ]
     },
     "SupportEnergyBarrierPlayer": {
-      "row_index": 8947,
+      "row_index": 8971,
       "id": "SupportEnergyBarrierPlayer",
       "name": "Energy Barrier Support",
       "gem_name": "Energy Barrier",
@@ -7392,7 +7392,7 @@
       "grants_skills": []
     },
     "SupportKnockbackWavePlayer": {
-      "row_index": 8948,
+      "row_index": 8972,
       "id": "SupportKnockbackWavePlayer",
       "name": "Wind Wave Support",
       "gem_name": "Wind Wave",
@@ -7440,7 +7440,7 @@
       ]
     },
     "SupportBitingFrostPlayer": {
-      "row_index": 8949,
+      "row_index": 8973,
       "id": "SupportBitingFrostPlayer",
       "name": "Biting Frost I Support",
       "gem_name": "Biting Frost I",
@@ -7493,7 +7493,7 @@
       "grants_skills": []
     },
     "SupportBitingFrostPlayerTwo": {
-      "row_index": 8950,
+      "row_index": 8974,
       "id": "SupportBitingFrostPlayerTwo",
       "name": "Biting Frost II Support",
       "gem_name": "Biting Frost II",
@@ -7546,7 +7546,7 @@
       "grants_skills": []
     },
     "SupportElementalDischargePlayer": {
-      "row_index": 1011,
+      "row_index": 1012,
       "id": "SupportElementalDischargePlayer",
       "name": "Elemental Discharge Support",
       "gem_name": "Elemental Discharge",
@@ -7622,7 +7622,7 @@
       ]
     },
     "SupportHourglassPlayer": {
-      "row_index": 1013,
+      "row_index": 1014,
       "id": "SupportHourglassPlayer",
       "name": "Hourglass Support",
       "gem_name": "Hourglass",
@@ -7678,7 +7678,7 @@
       "grants_skills": []
     },
     "SupportFieryDeathPlayer": {
-      "row_index": 1014,
+      "row_index": 1015,
       "id": "SupportFieryDeathPlayer",
       "name": "Fiery Death Support",
       "gem_name": "Fiery Death",
@@ -7735,7 +7735,7 @@
       ]
     },
     "SupportCombustionPlayer": {
-      "row_index": 1016,
+      "row_index": 1017,
       "id": "SupportCombustionPlayer",
       "name": "Combustion Support",
       "gem_name": "Combustion",
@@ -7782,7 +7782,7 @@
       "grants_skills": []
     },
     "SupportDeadlyHeraldsPlayer": {
-      "row_index": 1017,
+      "row_index": 1018,
       "id": "SupportDeadlyHeraldsPlayer",
       "name": "Deadly Herald Support",
       "gem_name": "Deadly Herald",
@@ -7825,7 +7825,7 @@
       "grants_skills": []
     },
     "SupportBuffedHeraldPlayer": {
-      "row_index": 1018,
+      "row_index": 1019,
       "id": "SupportBuffedHeraldPlayer",
       "name": "Infusion Support",
       "gem_name": "Infusion",
@@ -7866,7 +7866,7 @@
       "grants_skills": []
     },
     "SupportManaFlarePlayer": {
-      "row_index": 1019,
+      "row_index": 1020,
       "id": "SupportManaFlarePlayer",
       "name": "Mana Flare Support",
       "gem_name": "Mana Flare",
@@ -7925,12 +7925,12 @@
         },
         {
           "effect_id": "TriggeredManaFlareAttackPlayer",
-          "name": "Mana Flare(<<support_context_attack>>)"
+          "name": "Mana Flare (<<support_context_attack>>)"
         }
       ]
     },
     "SupportManaFlareTwoPlayer": {
-      "row_index": 1022,
+      "row_index": 1023,
       "id": "SupportManaFlareTwoPlayer",
       "name": "Mana Burst Support",
       "gem_name": "Mana Burst",
@@ -7986,12 +7986,12 @@
         },
         {
           "effect_id": "TriggeredManaFlareTwoAttackPlayer",
-          "name": "Mana Flare(<<support_context_attack>>)"
+          "name": "Mana Flare (<<support_context_attack>>)"
         }
       ]
     },
     "SupportLockdownPlayer": {
-      "row_index": 1025,
+      "row_index": 1026,
       "id": "SupportLockdownPlayer",
       "name": "Lockdown Support",
       "gem_name": "Lockdown",
@@ -8032,7 +8032,7 @@
       "grants_skills": []
     },
     "SupportStunPlayer": {
-      "row_index": 8959,
+      "row_index": 8983,
       "id": "SupportStunPlayer",
       "name": "Stun I Support",
       "gem_name": "Stun I",
@@ -8073,7 +8073,7 @@
       "grants_skills": []
     },
     "SupportStunPlayerTwo": {
-      "row_index": 8960,
+      "row_index": 8984,
       "id": "SupportStunPlayerTwo",
       "name": "Stun II Support",
       "gem_name": "Stun II",
@@ -8114,7 +8114,7 @@
       "grants_skills": []
     },
     "SupportStunPlayerThree": {
-      "row_index": 8961,
+      "row_index": 8985,
       "id": "SupportStunPlayerThree",
       "name": "Relentless Stun Support",
       "gem_name": "Relentless Stun",
@@ -8156,7 +8156,7 @@
       "grants_skills": []
     },
     "SupportMobilityPlayer": {
-      "row_index": 8962,
+      "row_index": 8986,
       "id": "SupportMobilityPlayer",
       "name": "Mobility Support",
       "gem_name": "Mobility",
@@ -8198,7 +8198,7 @@
       "grants_skills": []
     },
     "SupportPinPlayer": {
-      "row_index": 1026,
+      "row_index": 1027,
       "id": "SupportPinPlayer",
       "name": "Pin Support",
       "gem_name": "Pin",
@@ -8241,7 +8241,7 @@
       "grants_skills": []
     },
     "SupportPinPlayerTwo": {
-      "row_index": 1027,
+      "row_index": 1028,
       "id": "SupportPinPlayerTwo",
       "name": "Pin II Support",
       "gem_name": "Pin II",
@@ -8285,7 +8285,7 @@
       "grants_skills": []
     },
     "SupportPinPlayerThree": {
-      "row_index": 1028,
+      "row_index": 1029,
       "id": "SupportPinPlayerThree",
       "name": "Pin III Support",
       "gem_name": "Pin III",
@@ -8330,7 +8330,7 @@
       "grants_skills": []
     },
     "SupportAmbushPlayer": {
-      "row_index": 1029,
+      "row_index": 1030,
       "id": "SupportAmbushPlayer",
       "name": "Find Weakness Support",
       "gem_name": "Find Weakness",
@@ -8371,7 +8371,7 @@
       "grants_skills": []
     },
     "SupportBountyPlayer": {
-      "row_index": 8964,
+      "row_index": 8988,
       "id": "SupportBountyPlayer",
       "name": "Bounty Support",
       "gem_name": "Bounty",
@@ -8413,7 +8413,7 @@
       "grants_skills": []
     },
     "SupportBountyPlayerTwo": {
-      "row_index": 8965,
+      "row_index": 8989,
       "id": "SupportBountyPlayerTwo",
       "name": "Bounty II Support",
       "gem_name": "Bounty II",
@@ -8456,7 +8456,7 @@
       "grants_skills": []
     },
     "SupportManaFlaskPlayer": {
-      "row_index": 8966,
+      "row_index": 8990,
       "id": "SupportManaFlaskPlayer",
       "name": "Mana Bounty Support",
       "gem_name": "Mana Bounty",
@@ -8497,7 +8497,7 @@
       "grants_skills": []
     },
     "SupportLifeFlaskPlayer": {
-      "row_index": 8967,
+      "row_index": 8991,
       "id": "SupportLifeFlaskPlayer",
       "name": "Life Bounty Support",
       "gem_name": "Life Bounty",
@@ -8585,7 +8585,7 @@
       "grants_skills": []
     },
     "SupportEnduranceChargeOnArmourBreak": {
-      "row_index": 8975,
+      "row_index": 8999,
       "id": "SupportEnduranceChargeOnArmourBreak",
       "name": "Break Endurance Support",
       "gem_name": "Break Endurance",
@@ -8628,7 +8628,7 @@
       "grants_skills": []
     },
     "SupportCurseEffectPlayer": {
-      "row_index": 8977,
+      "row_index": 9001,
       "id": "SupportCurseEffectPlayer",
       "name": "Heightened Curse Support",
       "gem_name": "Heightened Curse",
@@ -8673,7 +8673,7 @@
       "grants_skills": []
     },
     "SupportCorpseConservationPlayer": {
-      "row_index": 8978,
+      "row_index": 9002,
       "id": "SupportCorpseConservationPlayer",
       "name": "Corpse Conservation Support",
       "gem_name": "Corpse Conservation",
@@ -8716,7 +8716,7 @@
       "grants_skills": []
     },
     "SupportDecayingHexPlayer": {
-      "row_index": 8982,
+      "row_index": 9006,
       "id": "SupportDecayingHexPlayer",
       "name": "Decaying Hex Support",
       "gem_name": "Decaying Hex",
@@ -8774,7 +8774,7 @@
       ]
     },
     "SupportWastingHexPlayer": {
-      "row_index": 8984,
+      "row_index": 9008,
       "id": "SupportWastingHexPlayer",
       "name": "Wasting Hex Support",
       "gem_name": "Wasting Hex",
@@ -8921,7 +8921,7 @@
       "grants_skills": []
     },
     "SupportMinionPactPlayer": {
-      "row_index": 1030,
+      "row_index": 1031,
       "id": "SupportMinionPactPlayer",
       "name": "Minion Pact I Support",
       "gem_name": "Minion Pact I",
@@ -8971,7 +8971,7 @@
       "grants_skills": []
     },
     "SupportMinionPactPlayerTwo": {
-      "row_index": 1031,
+      "row_index": 1032,
       "id": "SupportMinionPactPlayerTwo",
       "name": "Minion Pact II Support",
       "gem_name": "Minion Pact II",
@@ -9021,7 +9021,7 @@
       "grants_skills": []
     },
     "SupportLastGaspPlayer": {
-      "row_index": 1032,
+      "row_index": 1033,
       "id": "SupportLastGaspPlayer",
       "name": "Last Gasp Support",
       "gem_name": "Last Gasp",
@@ -9075,7 +9075,7 @@
       "grants_skills": []
     },
     "SupportTecrodsRevengePlayer": {
-      "row_index": 1033,
+      "row_index": 1034,
       "id": "SupportTecrodsRevengePlayer",
       "name": "Tecrod's Revenge Support",
       "gem_name": "Tecrod's Revenge",
@@ -9132,7 +9132,7 @@
       "grants_skills": []
     },
     "SupportLifeOnCullPlayer": {
-      "row_index": 1034,
+      "row_index": 1035,
       "id": "SupportLifeOnCullPlayer",
       "name": "Life Drain Support",
       "gem_name": "Life Drain",
@@ -9173,7 +9173,7 @@
       "grants_skills": []
     },
     "SupportManaOnCullPlayer": {
-      "row_index": 1035,
+      "row_index": 1036,
       "id": "SupportManaOnCullPlayer",
       "name": "Soul Drain Support",
       "gem_name": "Soul Drain",
@@ -9214,7 +9214,7 @@
       "grants_skills": []
     },
     "SupportInnervatePlayer": {
-      "row_index": 1036,
+      "row_index": 1037,
       "id": "SupportInnervatePlayer",
       "name": "Innervate Support",
       "gem_name": "Innervate",
@@ -9266,7 +9266,7 @@
       "grants_skills": []
     },
     "SupportEscalatingPoisonPlayer": {
-      "row_index": 1037,
+      "row_index": 1038,
       "id": "SupportEscalatingPoisonPlayer",
       "name": "Escalating Poison Support",
       "gem_name": "Escalating Poison",
@@ -9310,7 +9310,7 @@
       "grants_skills": []
     },
     "SupportChargeProfusionPlayer": {
-      "row_index": 1038,
+      "row_index": 1039,
       "id": "SupportChargeProfusionPlayer",
       "name": "Charge Profusion I Support",
       "gem_name": "Charge Profusion I",
@@ -9351,7 +9351,7 @@
       "grants_skills": []
     },
     "SupportChargeProfusionPlayerTwo": {
-      "row_index": 1039,
+      "row_index": 1040,
       "id": "SupportChargeProfusionPlayerTwo",
       "name": "Charge Profusion II Support",
       "gem_name": "Charge Profusion II",
@@ -9393,7 +9393,7 @@
       "grants_skills": []
     },
     "SupportEmpoweredDamagePlayer": {
-      "row_index": 1040,
+      "row_index": 1041,
       "id": "SupportEmpoweredDamagePlayer",
       "name": "Premeditation Support",
       "gem_name": "Premeditation",
@@ -9434,7 +9434,7 @@
       "grants_skills": []
     },
     "SupportEmpoweredCullPlayer": {
-      "row_index": 1041,
+      "row_index": 1042,
       "id": "SupportEmpoweredCullPlayer",
       "name": "Murderous Intent Support",
       "gem_name": "Murderous Intent",
@@ -9473,7 +9473,7 @@
       "grants_skills": []
     },
     "SupportRagingCryPlayer": {
-      "row_index": 1043,
+      "row_index": 1044,
       "id": "SupportRagingCryPlayer",
       "name": "Raging Cry Support",
       "gem_name": "Raging Cry",
@@ -9516,7 +9516,7 @@
       "grants_skills": []
     },
     "SupportArmourDemolisherPlayer": {
-      "row_index": 1044,
+      "row_index": 1045,
       "id": "SupportArmourDemolisherPlayer",
       "name": "Armour Demolisher I Support",
       "gem_name": "Armour Demolisher I",
@@ -9557,7 +9557,7 @@
       "grants_skills": []
     },
     "SupportArmourDemolisherPlayerTwo": {
-      "row_index": 1045,
+      "row_index": 1046,
       "id": "SupportArmourDemolisherPlayerTwo",
       "name": "Armour Demolisher II Support",
       "gem_name": "Armour Demolisher II",
@@ -9598,7 +9598,7 @@
       "grants_skills": []
     },
     "SupportUruksSmeltingPlayer": {
-      "row_index": 1046,
+      "row_index": 1047,
       "id": "SupportUruksSmeltingPlayer",
       "name": "Uruk's Smelting Support",
       "gem_name": "Uruk's Smelting",
@@ -9640,7 +9640,7 @@
       "grants_skills": []
     },
     "SupportRageforgedPlayer": {
-      "row_index": 1047,
+      "row_index": 1048,
       "id": "SupportRageforgedPlayer",
       "name": "Rageforged I Support",
       "gem_name": "Rageforged I",
@@ -9689,7 +9689,7 @@
       "grants_skills": []
     },
     "SupportRageforgedPlayerTwo": {
-      "row_index": 1048,
+      "row_index": 1049,
       "id": "SupportRageforgedPlayerTwo",
       "name": "Rageforged II Support",
       "gem_name": "Rageforged II",
@@ -9739,7 +9739,7 @@
       "grants_skills": []
     },
     "SupportArmourExplosionPlayer": {
-      "row_index": 1049,
+      "row_index": 1050,
       "id": "SupportArmourExplosionPlayer",
       "name": "Armour Explosion Support",
       "gem_name": "Armour Explosion",
@@ -9802,7 +9802,7 @@
       ]
     },
     "SupportArmourImplosionPlayer": {
-      "row_index": 1050,
+      "row_index": 1051,
       "id": "SupportArmourImplosionPlayer",
       "name": "Armour Implosion Support",
       "gem_name": "Armour Implosion",
@@ -9871,7 +9871,7 @@
       ]
     },
     "SupportStompingGroundPlayer": {
-      "row_index": 1051,
+      "row_index": 1052,
       "id": "SupportStompingGroundPlayer",
       "name": "Stomping Ground Support",
       "gem_name": "Stomping Ground",
@@ -9922,7 +9922,7 @@
       ]
     },
     "SupportCrescendoPlayer": {
-      "row_index": 9021,
+      "row_index": 9045,
       "id": "SupportCrescendoPlayer",
       "name": "Crescendo I Support",
       "gem_name": "Crescendo I",
@@ -9967,7 +9967,7 @@
       "grants_skills": []
     },
     "SupportCrescendoPlayerTwo": {
-      "row_index": 9022,
+      "row_index": 9046,
       "id": "SupportCrescendoPlayerTwo",
       "name": "Crescendo II Support",
       "gem_name": "Crescendo II",
@@ -10014,7 +10014,7 @@
       "grants_skills": []
     },
     "SupportCrescendoPlayerThree": {
-      "row_index": 9023,
+      "row_index": 9047,
       "id": "SupportCrescendoPlayerThree",
       "name": "Ancestral Crescendo Support",
       "gem_name": "Ancestral Crescendo",
@@ -10059,7 +10059,7 @@
       "grants_skills": []
     },
     "SupportFireExposurePlayer": {
-      "row_index": 9024,
+      "row_index": 9048,
       "id": "SupportFireExposurePlayer",
       "name": "Fire Exposure Support",
       "gem_name": "Fire Exposure",
@@ -10106,7 +10106,7 @@
       "grants_skills": []
     },
     "SupportLightningExposurePlayer": {
-      "row_index": 9025,
+      "row_index": 9049,
       "id": "SupportLightningExposurePlayer",
       "name": "Lightning Exposure Support",
       "gem_name": "Lightning Exposure",
@@ -10153,7 +10153,7 @@
       "grants_skills": []
     },
     "SupportColdExposurePlayer": {
-      "row_index": 9026,
+      "row_index": 9050,
       "id": "SupportColdExposurePlayer",
       "name": "Cold Exposure Support",
       "gem_name": "Cold Exposure",
@@ -10200,7 +10200,7 @@
       "grants_skills": []
     },
     "SupportDeadlyPoisonPlayer": {
-      "row_index": 9028,
+      "row_index": 9052,
       "id": "SupportDeadlyPoisonPlayer",
       "name": "Deadly Poison I Support",
       "gem_name": "Deadly Poison I",
@@ -10244,7 +10244,7 @@
       "grants_skills": []
     },
     "SupportDeadlyPoisonPlayerTwo": {
-      "row_index": 9029,
+      "row_index": 9053,
       "id": "SupportDeadlyPoisonPlayerTwo",
       "name": "Deadly Poison II Support",
       "gem_name": "Deadly Poison II",
@@ -10288,7 +10288,7 @@
       "grants_skills": []
     },
     "SupportDeepCutsPlayer": {
-      "row_index": 9030,
+      "row_index": 9054,
       "id": "SupportDeepCutsPlayer",
       "name": "Deep Cuts I Support",
       "gem_name": "Deep Cuts I",
@@ -10332,7 +10332,7 @@
       "grants_skills": []
     },
     "SupportDeepCutsPlayerTwo": {
-      "row_index": 9031,
+      "row_index": 9055,
       "id": "SupportDeepCutsPlayerTwo",
       "name": "Deep Cuts II Support",
       "gem_name": "Deep Cuts II",
@@ -10376,7 +10376,7 @@
       "grants_skills": []
     },
     "SupportCorruptingCryPlayer": {
-      "row_index": 9032,
+      "row_index": 9056,
       "id": "SupportCorruptingCryPlayer",
       "name": "Corrupting Cry I Support",
       "gem_name": "Corrupting Cry I",
@@ -10432,7 +10432,7 @@
       ]
     },
     "SupportCorruptingCryPlayerTwo": {
-      "row_index": 9033,
+      "row_index": 9057,
       "id": "SupportCorruptingCryPlayerTwo",
       "name": "Corrupting Cry II Support",
       "gem_name": "Corrupting Cry II",
@@ -10486,7 +10486,7 @@
       ]
     },
     "SupportCorruptingCryPlayerThree": {
-      "row_index": 9034,
+      "row_index": 9058,
       "id": "SupportCorruptingCryPlayerThree",
       "name": "Paquate's Pact Support",
       "gem_name": "Paquate's Pact",
@@ -10544,7 +10544,7 @@
       ]
     },
     "SupportWindowOfOpportunityPlayer": {
-      "row_index": 9035,
+      "row_index": 9059,
       "id": "SupportWindowOfOpportunityPlayer",
       "name": "Window of Opportunity I Support",
       "gem_name": "Window of Opportunity I",
@@ -10588,7 +10588,7 @@
       "grants_skills": []
     },
     "SupportWindowOfOpportunityPlayerTwo": {
-      "row_index": 9036,
+      "row_index": 9060,
       "id": "SupportWindowOfOpportunityPlayerTwo",
       "name": "Window of Opportunity II Support",
       "gem_name": "Window of Opportunity II",
@@ -10632,7 +10632,7 @@
       "grants_skills": []
     },
     "SupportFireMasteryPlayer": {
-      "row_index": 9037,
+      "row_index": 9061,
       "id": "SupportFireMasteryPlayer",
       "name": "Fire Mastery Support",
       "gem_name": "Fire Mastery",
@@ -10677,7 +10677,7 @@
       "grants_skills": []
     },
     "SupportColdMasteryPlayer": {
-      "row_index": 9038,
+      "row_index": 9062,
       "id": "SupportColdMasteryPlayer",
       "name": "Cold Mastery Support",
       "gem_name": "Cold Mastery",
@@ -10722,7 +10722,7 @@
       "grants_skills": []
     },
     "SupportLightningMasteryPlayer": {
-      "row_index": 9039,
+      "row_index": 9063,
       "id": "SupportLightningMasteryPlayer",
       "name": "Lightning Mastery Support",
       "gem_name": "Lightning Mastery",
@@ -10767,7 +10767,7 @@
       "grants_skills": []
     },
     "SupportChaosMasteryPlayer": {
-      "row_index": 9040,
+      "row_index": 9064,
       "id": "SupportChaosMasteryPlayer",
       "name": "Chaos Mastery Support",
       "gem_name": "Chaos Mastery",
@@ -10812,7 +10812,7 @@
       "grants_skills": []
     },
     "SupportPhysicalMasteryPlayer": {
-      "row_index": 9041,
+      "row_index": 9065,
       "id": "SupportPhysicalMasteryPlayer",
       "name": "Physical Mastery Support",
       "gem_name": "Physical Mastery",
@@ -10857,7 +10857,7 @@
       "grants_skills": []
     },
     "SupportMinionMasteryPlayer": {
-      "row_index": 9042,
+      "row_index": 9066,
       "id": "SupportMinionMasteryPlayer",
       "name": "Minion Mastery Support",
       "gem_name": "Minion Mastery",
@@ -10902,7 +10902,7 @@
       "grants_skills": []
     },
     "SupportSwiftAfflictionPlayer": {
-      "row_index": 1052,
+      "row_index": 1053,
       "id": "SupportSwiftAfflictionPlayer",
       "name": "Swift Affliction I Support",
       "gem_name": "Swift Affliction I",
@@ -10949,7 +10949,7 @@
       "grants_skills": []
     },
     "SupportSwiftAfflictionPlayerTwo": {
-      "row_index": 1053,
+      "row_index": 1054,
       "id": "SupportSwiftAfflictionPlayerTwo",
       "name": "Swift Affliction II Support",
       "gem_name": "Swift Affliction II",
@@ -10996,7 +10996,7 @@
       "grants_skills": []
     },
     "SupportSwiftAfflictionPlayerThree": {
-      "row_index": 1054,
+      "row_index": 1055,
       "id": "SupportSwiftAfflictionPlayerThree",
       "name": "Acute Affliction Support",
       "gem_name": "Acute Affliction",
@@ -11042,7 +11042,7 @@
       "grants_skills": []
     },
     "SupportIntenseAgonyPlayer": {
-      "row_index": 1055,
+      "row_index": 1056,
       "id": "SupportIntenseAgonyPlayer",
       "name": "Intense Agony Support",
       "gem_name": "Intense Agony",
@@ -11091,7 +11091,7 @@
       "grants_skills": []
     },
     "SupportDrainedAilmentPlayer": {
-      "row_index": 1056,
+      "row_index": 1057,
       "id": "SupportDrainedAilmentPlayer",
       "name": "Drain Ailments Support",
       "gem_name": "Drain Ailments",
@@ -11157,7 +11157,7 @@
       "grants_skills": []
     },
     "SupportChaoticFreezePlayer": {
-      "row_index": 1057,
+      "row_index": 1058,
       "id": "SupportChaoticFreezePlayer",
       "name": "Chaotic Freeze Support",
       "gem_name": "Chaotic Freeze",
@@ -11206,7 +11206,7 @@
       "grants_skills": []
     },
     "SupportHinderPlayer": {
-      "row_index": 1058,
+      "row_index": 1059,
       "id": "SupportHinderPlayer",
       "name": "Hinder Support",
       "gem_name": "Hinder",
@@ -11255,7 +11255,7 @@
       "grants_skills": []
     },
     "SupportFusilladePlayer": {
-      "row_index": 1059,
+      "row_index": 1060,
       "id": "SupportFusilladePlayer",
       "name": "Fusillade Support",
       "gem_name": "Fusillade",
@@ -11322,7 +11322,7 @@
       "grants_skills": []
     },
     "SupportComboFinisherPlayer": {
-      "row_index": 1060,
+      "row_index": 1061,
       "id": "SupportComboFinisherPlayer",
       "name": "Combo Finisher I Support",
       "gem_name": "Combo Finisher I",
@@ -11386,7 +11386,7 @@
       "grants_skills": []
     },
     "SupportComboFinisherPlayerTwo": {
-      "row_index": 1061,
+      "row_index": 1062,
       "id": "SupportComboFinisherPlayerTwo",
       "name": "Combo Finisher II Support",
       "gem_name": "Combo Finisher II",
@@ -11450,7 +11450,7 @@
       "grants_skills": []
     },
     "SupportAilithLineagePlayer": {
-      "row_index": 1062,
+      "row_index": 1063,
       "id": "SupportAilithLineagePlayer",
       "name": "Ailith's Chimes Support",
       "gem_name": "Ailith's Chimes",
@@ -11495,7 +11495,7 @@
       "grants_skills": []
     },
     "SupportSlowPotencyPlayer": {
-      "row_index": 1063,
+      "row_index": 1064,
       "id": "SupportSlowPotencyPlayer",
       "name": "Slow Potency Support",
       "gem_name": "Slow Potency",
@@ -11544,7 +11544,7 @@
       "grants_skills": []
     },
     "SupportPrecisionPlayer": {
-      "row_index": 1064,
+      "row_index": 1065,
       "id": "SupportPrecisionPlayer",
       "name": "Precision I Support",
       "gem_name": "Precision I",
@@ -11592,7 +11592,7 @@
       "grants_skills": []
     },
     "SupportPrecisionPlayerTwo": {
-      "row_index": 1065,
+      "row_index": 1066,
       "id": "SupportPrecisionPlayerTwo",
       "name": "Precision II Support",
       "gem_name": "Precision II",
@@ -11640,7 +11640,7 @@
       "grants_skills": []
     },
     "SupportClarityPlayer": {
-      "row_index": 1066,
+      "row_index": 1067,
       "id": "SupportClarityPlayer",
       "name": "Clarity I Support",
       "gem_name": "Clarity I",
@@ -11688,7 +11688,7 @@
       "grants_skills": []
     },
     "SupportClarityPlayerTwo": {
-      "row_index": 1067,
+      "row_index": 1068,
       "id": "SupportClarityPlayerTwo",
       "name": "Clarity II Support",
       "gem_name": "Clarity II",
@@ -11736,7 +11736,7 @@
       "grants_skills": []
     },
     "SupportVitalityPlayer": {
-      "row_index": 1068,
+      "row_index": 1069,
       "id": "SupportVitalityPlayer",
       "name": "Vitality I Support",
       "gem_name": "Vitality I",
@@ -11784,7 +11784,7 @@
       "grants_skills": []
     },
     "SupportVitalityPlayerTwo": {
-      "row_index": 1069,
+      "row_index": 1070,
       "id": "SupportVitalityPlayerTwo",
       "name": "Vitality II Support",
       "gem_name": "Vitality II",
@@ -11832,7 +11832,7 @@
       "grants_skills": []
     },
     "SupportHerbalismPlayer": {
-      "row_index": 1070,
+      "row_index": 1071,
       "id": "SupportHerbalismPlayer",
       "name": "Herbalism I Support",
       "gem_name": "Herbalism I",
@@ -11880,7 +11880,7 @@
       "grants_skills": []
     },
     "SupportHerbalismPlayerTwo": {
-      "row_index": 1071,
+      "row_index": 1072,
       "id": "SupportHerbalismPlayerTwo",
       "name": "Herbalism II Support",
       "gem_name": "Herbalism II",
@@ -11928,7 +11928,7 @@
       "grants_skills": []
     },
     "SupportCannibalismPlayer": {
-      "row_index": 1072,
+      "row_index": 1073,
       "id": "SupportCannibalismPlayer",
       "name": "Cannibalism I Support",
       "gem_name": "Cannibalism I",
@@ -11976,7 +11976,7 @@
       "grants_skills": []
     },
     "SupportCannibalismPlayerTwo": {
-      "row_index": 1073,
+      "row_index": 1074,
       "id": "SupportCannibalismPlayerTwo",
       "name": "Cannibalism II Support",
       "gem_name": "Cannibalism II",
@@ -12024,7 +12024,7 @@
       "grants_skills": []
     },
     "SupportSoulbreakerPlayer": {
-      "row_index": 1074,
+      "row_index": 1075,
       "id": "SupportSoulbreakerPlayer",
       "name": "Soulbreaker Support",
       "gem_name": "Soulbreaker",
@@ -12073,7 +12073,7 @@
       ]
     },
     "SupportRupturePlayer": {
-      "row_index": 1075,
+      "row_index": 1076,
       "id": "SupportRupturePlayer",
       "name": "Compound Fracture Support",
       "gem_name": "Compound Fracture",
@@ -12114,7 +12114,7 @@
       "grants_skills": []
     },
     "SupportCullingStrikePlayer": {
-      "row_index": 1076,
+      "row_index": 1077,
       "id": "SupportCullingStrikePlayer",
       "name": "Culling Strike I Support",
       "gem_name": "Culling Strike I",
@@ -12158,7 +12158,7 @@
       "grants_skills": []
     },
     "SupportCullingStrikePlayerTwo": {
-      "row_index": 1077,
+      "row_index": 1078,
       "id": "SupportCullingStrikePlayerTwo",
       "name": "Culling Strike II Support",
       "gem_name": "Culling Strike II",
@@ -12204,7 +12204,7 @@
       "grants_skills": []
     },
     "SupportSpellCascadePlayer": {
-      "row_index": 1078,
+      "row_index": 1079,
       "id": "SupportSpellCascadePlayer",
       "name": "Spell Cascade Support",
       "gem_name": "Spell Cascade",
@@ -12250,7 +12250,7 @@
       "grants_skills": []
     },
     "SupportArmourBreakPlayer": {
-      "row_index": 1079,
+      "row_index": 1080,
       "id": "SupportArmourBreakPlayer",
       "name": "Armour Break Support",
       "gem_name": "Armour Break",
@@ -12295,7 +12295,7 @@
       "grants_skills": []
     },
     "SupportArmourBreakPlayerTwo": {
-      "row_index": 1080,
+      "row_index": 1081,
       "id": "SupportArmourBreakPlayerTwo",
       "name": "Armour Break II Support",
       "gem_name": "Armour Break II",
@@ -12340,7 +12340,7 @@
       "grants_skills": []
     },
     "SupportArmourBreakPlayerThree": {
-      "row_index": 1081,
+      "row_index": 1082,
       "id": "SupportArmourBreakPlayerThree",
       "name": "Armour Break III Support",
       "gem_name": "Armour Break III",
@@ -12385,7 +12385,7 @@
       "grants_skills": []
     },
     "SupportFarCombatPlayer": {
-      "row_index": 1082,
+      "row_index": 1083,
       "id": "SupportFarCombatPlayer",
       "name": "Longshot I Support",
       "gem_name": "Longshot I",
@@ -12431,7 +12431,7 @@
       "grants_skills": []
     },
     "SupportFarCombatPlayerTwo": {
-      "row_index": 1083,
+      "row_index": 1084,
       "id": "SupportFarCombatPlayerTwo",
       "name": "Longshot II Support",
       "gem_name": "Longshot II",
@@ -12477,7 +12477,7 @@
       "grants_skills": []
     },
     "SupportDazePlayer": {
-      "row_index": 1084,
+      "row_index": 1085,
       "id": "SupportDazePlayer",
       "name": "Daze Support",
       "gem_name": "Daze",
@@ -12523,7 +12523,7 @@
       "grants_skills": []
     },
     "SupportDazedBreakPlayer": {
-      "row_index": 1085,
+      "row_index": 1086,
       "id": "SupportDazedBreakPlayer",
       "name": "Break Posture Support",
       "gem_name": "Break Posture",
@@ -12569,7 +12569,7 @@
       "grants_skills": []
     },
     "SupportDazingCryPlayer": {
-      "row_index": 1086,
+      "row_index": 1087,
       "id": "SupportDazingCryPlayer",
       "name": "Dazing Cry Support",
       "gem_name": "Dazing Cry",
@@ -12612,7 +12612,7 @@
       "grants_skills": []
     },
     "SupportCursedGroundPlayer": {
-      "row_index": 1087,
+      "row_index": 1088,
       "id": "SupportCursedGroundPlayer",
       "name": "Cursed Ground Support",
       "gem_name": "Cursed Ground",
@@ -12657,7 +12657,7 @@
       "grants_skills": []
     },
     "SupportDoedresUndoingPlayer": {
-      "row_index": 1088,
+      "row_index": 1089,
       "id": "SupportDoedresUndoingPlayer",
       "name": "Doedre's Undoing Support",
       "gem_name": "Doedre's Undoing",
@@ -12720,7 +12720,7 @@
       ]
     },
     "SupportHayoxisBindingPlayer": {
-      "row_index": 9416,
+      "row_index": 9440,
       "id": "SupportHayoxisBindingPlayer",
       "name": "Hayoxi's Fulmination Support",
       "gem_name": "Hayoxi's Fulmination",
@@ -12803,7 +12803,7 @@
       ]
     },
     "SupportZerphisLegacyPlayer": {
-      "row_index": 9418,
+      "row_index": 9442,
       "id": "SupportZerphisLegacyPlayer",
       "name": "Zerphi's Infamy Support",
       "gem_name": "Zerphi's Infamy",
@@ -12859,7 +12859,7 @@
       "grants_skills": []
     },
     "SupportMeginordsPridePlayer": {
-      "row_index": 9419,
+      "row_index": 9443,
       "id": "SupportMeginordsPridePlayer",
       "name": "Meginord's Pride Support",
       "gem_name": "Meginord's Pride",
@@ -12922,7 +12922,7 @@
       "grants_skills": []
     },
     "SupportHelbrymsHidePlayer": {
-      "row_index": 9420,
+      "row_index": 9444,
       "id": "SupportHelbrymsHidePlayer",
       "name": "Helbrym's Hide Support",
       "gem_name": "Helbrym's Hide",
@@ -12972,7 +12972,7 @@
       "grants_skills": []
     },
     "SupportElementalArmamentPlayer": {
-      "row_index": 1089,
+      "row_index": 1090,
       "id": "SupportElementalArmamentPlayer",
       "name": "Elemental Armament I Support",
       "gem_name": "Elemental Armament I",
@@ -13018,7 +13018,7 @@
       "grants_skills": []
     },
     "SupportElementalArmamentPlayerTwo": {
-      "row_index": 1090,
+      "row_index": 1091,
       "id": "SupportElementalArmamentPlayerTwo",
       "name": "Elemental Armament II Support",
       "gem_name": "Elemental Armament II",
@@ -13064,7 +13064,7 @@
       "grants_skills": []
     },
     "SupportElementalArmamentPlayerThree": {
-      "row_index": 1091,
+      "row_index": 1092,
       "id": "SupportElementalArmamentPlayerThree",
       "name": "Elemental Confluence Support",
       "gem_name": "Elemental Confluence",
@@ -13111,7 +13111,7 @@
       "grants_skills": []
     },
     "SupportCooldownRecoveryPlayer": {
-      "row_index": 1092,
+      "row_index": 1093,
       "id": "SupportCooldownRecoveryPlayer",
       "name": "Cooldown Recovery I Support",
       "gem_name": "Cooldown Recovery I",
@@ -13154,7 +13154,7 @@
       "grants_skills": []
     },
     "SupportCooldownRecoveryPlayerTwo": {
-      "row_index": 1093,
+      "row_index": 1094,
       "id": "SupportCooldownRecoveryPlayerTwo",
       "name": "Cooldown Recovery II Support",
       "gem_name": "Cooldown Recovery II",
@@ -13197,7 +13197,7 @@
       "grants_skills": []
     },
     "SupportBloodFountainPlayer": {
-      "row_index": 1094,
+      "row_index": 1095,
       "id": "SupportBloodFountainPlayer",
       "name": "Font of Blood Support",
       "gem_name": "Font of Blood",
@@ -13245,7 +13245,7 @@
       "grants_skills": []
     },
     "SupportManaFountainPlayer": {
-      "row_index": 1095,
+      "row_index": 1096,
       "id": "SupportManaFountainPlayer",
       "name": "Font of Mana Support",
       "gem_name": "Font of Mana",
@@ -13293,7 +13293,7 @@
       "grants_skills": []
     },
     "SupportRageFountainPlayer": {
-      "row_index": 1096,
+      "row_index": 1097,
       "id": "SupportRageFountainPlayer",
       "name": "Font of Rage Support",
       "gem_name": "Font of Rage",
@@ -13340,7 +13340,7 @@
       "grants_skills": []
     },
     "SupportAftershockChancePlayer": {
-      "row_index": 1120,
+      "row_index": 1121,
       "id": "SupportAftershockChancePlayer",
       "name": "Aftershock I Support",
       "gem_name": "Aftershock I",
@@ -13391,7 +13391,7 @@
       "grants_skills": []
     },
     "SupportAftershockChancePlayerTwo": {
-      "row_index": 1121,
+      "row_index": 1122,
       "id": "SupportAftershockChancePlayerTwo",
       "name": "Aftershock II Support",
       "gem_name": "Aftershock II",
@@ -13442,7 +13442,7 @@
       "grants_skills": []
     },
     "SupportAftershockChancePlayerThree": {
-      "row_index": 1122,
+      "row_index": 1123,
       "id": "SupportAftershockChancePlayerThree",
       "name": "Aftershock III Support",
       "gem_name": "Aftershock III",
@@ -13494,7 +13494,7 @@
       "grants_skills": []
     },
     "SupportSlamAftershocksPlayer": {
-      "row_index": 1123,
+      "row_index": 1124,
       "id": "SupportSlamAftershocksPlayer",
       "name": "Tectonic Slams Support",
       "gem_name": "Tectonic Slams",
@@ -13549,7 +13549,7 @@
       "grants_skills": []
     },
     "SupportHolyDescentPlayer": {
-      "row_index": 1097,
+      "row_index": 1098,
       "id": "SupportHolyDescentPlayer",
       "name": "Holy Descent Support",
       "gem_name": "Holy Descent",
@@ -13603,7 +13603,7 @@
       "grants_skills": []
     },
     "SupportBurningRunesPlayer": {
-      "row_index": 1098,
+      "row_index": 1099,
       "id": "SupportBurningRunesPlayer",
       "name": "Burning Inscription Support",
       "gem_name": "Burning Inscription",
@@ -13658,7 +13658,7 @@
       ]
     },
     "SupportDoubleBarrelPlayer": {
-      "row_index": 1099,
+      "row_index": 1100,
       "id": "SupportDoubleBarrelPlayer",
       "name": "Double Barrel I Support",
       "gem_name": "Double Barrel I",
@@ -13706,7 +13706,7 @@
       "grants_skills": []
     },
     "SupportDoubleBarrelPlayerTwo": {
-      "row_index": 1100,
+      "row_index": 1101,
       "id": "SupportDoubleBarrelPlayerTwo",
       "name": "Double Barrel II Support",
       "gem_name": "Double Barrel II",
@@ -13754,7 +13754,7 @@
       "grants_skills": []
     },
     "SupportDoubleBarrelPlayerThree": {
-      "row_index": 1101,
+      "row_index": 1102,
       "id": "SupportDoubleBarrelPlayerThree",
       "name": "Double Barrel III Support",
       "gem_name": "Double Barrel III",
@@ -13801,7 +13801,7 @@
       "grants_skills": []
     },
     "SupportCombatReloadPlayer": {
-      "row_index": 1102,
+      "row_index": 1103,
       "id": "SupportCombatReloadPlayer",
       "name": "Ratha's Assault Support",
       "gem_name": "Ratha's Assault",
@@ -13851,7 +13851,7 @@
       "grants_skills": []
     },
     "SupportAutoReloadPlayer": {
-      "row_index": 1103,
+      "row_index": 1104,
       "id": "SupportAutoReloadPlayer",
       "name": "Auto Reload Support",
       "gem_name": "Auto Reload",
@@ -13896,7 +13896,7 @@
       "grants_skills": []
     },
     "SupportAmmoConservationPlayer": {
-      "row_index": 1104,
+      "row_index": 1105,
       "id": "SupportAmmoConservationPlayer",
       "name": "Ammo Conservation I Support",
       "gem_name": "Ammo Conservation I",
@@ -13943,7 +13943,7 @@
       "grants_skills": []
     },
     "SupportAmmoConservationPlayerTwo": {
-      "row_index": 1105,
+      "row_index": 1106,
       "id": "SupportAmmoConservationPlayerTwo",
       "name": "Ammo Conservation II Support",
       "gem_name": "Ammo Conservation II",
@@ -13990,7 +13990,7 @@
       "grants_skills": []
     },
     "SupportAmmoConservationPlayerThree": {
-      "row_index": 1106,
+      "row_index": 1107,
       "id": "SupportAmmoConservationPlayerThree",
       "name": "Measured Ammo Conservation Support",
       "gem_name": "Measured Ammo Conservation",
@@ -14038,7 +14038,7 @@
       "grants_skills": []
     },
     "SupportAmmoConservationPlayerFour": {
-      "row_index": 1107,
+      "row_index": 1108,
       "id": "SupportAmmoConservationPlayerFour",
       "name": "Arjun's Medal Support",
       "gem_name": "Arjun's Medal",
@@ -14087,7 +14087,7 @@
       "grants_skills": []
     },
     "SupportNimbleReloadPlayer": {
-      "row_index": 1108,
+      "row_index": 1109,
       "id": "SupportNimbleReloadPlayer",
       "name": "Nimble Reload Support",
       "gem_name": "Nimble Reload",
@@ -14134,7 +14134,7 @@
       "grants_skills": []
     },
     "SupportFreshClipPlayer": {
-      "row_index": 1109,
+      "row_index": 1110,
       "id": "SupportFreshClipPlayer",
       "name": "Fresh Clip Support",
       "gem_name": "Fresh Clip",
@@ -14177,7 +14177,7 @@
       "grants_skills": []
     },
     "SupportFreshClipPlayerTwo": {
-      "row_index": 1110,
+      "row_index": 1111,
       "id": "SupportFreshClipPlayerTwo",
       "name": "Rapid Clip Support",
       "gem_name": "Rapid Clip",
@@ -14220,7 +14220,7 @@
       "grants_skills": []
     },
     "SupportSacrificialLambPlayer": {
-      "row_index": 1111,
+      "row_index": 1112,
       "id": "SupportSacrificialLambPlayer",
       "name": "Sacrificial Lamb I Support",
       "gem_name": "Sacrificial Lamb I",
@@ -14263,7 +14263,7 @@
       "grants_skills": []
     },
     "SupportSacrificialLambPlayerTwo": {
-      "row_index": 1112,
+      "row_index": 1113,
       "id": "SupportSacrificialLambPlayerTwo",
       "name": "Sacrificial Lamb II Support",
       "gem_name": "Sacrificial Lamb II",
@@ -14306,7 +14306,7 @@
       "grants_skills": []
     },
     "SupportBranchingFissuresPlayer": {
-      "row_index": 1115,
+      "row_index": 1116,
       "id": "SupportBranchingFissuresPlayer",
       "name": "Branching Fissures I Support",
       "gem_name": "Branching Fissures I",
@@ -14349,7 +14349,7 @@
       "grants_skills": []
     },
     "SupportBranchingFissuresPlayerTwo": {
-      "row_index": 1116,
+      "row_index": 1117,
       "id": "SupportBranchingFissuresPlayerTwo",
       "name": "Branching Fissures II Support",
       "gem_name": "Branching Fissures II",
@@ -14392,7 +14392,7 @@
       "grants_skills": []
     },
     "SupportUpheavalPlayer": {
-      "row_index": 1117,
+      "row_index": 1118,
       "id": "SupportUpheavalPlayer",
       "name": "Upheaval Support",
       "gem_name": "Upheaval",
@@ -14435,7 +14435,7 @@
       "grants_skills": []
     },
     "SupportUpheavalPlayerTwo": {
-      "row_index": 1118,
+      "row_index": 1119,
       "id": "SupportUpheavalPlayerTwo",
       "name": "Seismic Upheaval Support",
       "gem_name": "Seismic Upheaval",
@@ -14478,7 +14478,7 @@
       "grants_skills": []
     },
     "SupportKaomsMadnessPlayer": {
-      "row_index": 1119,
+      "row_index": 1120,
       "id": "SupportKaomsMadnessPlayer",
       "name": "Kaom's Madness Support",
       "gem_name": "Kaom's Madness",
@@ -14528,7 +14528,7 @@
       "grants_skills": []
     },
     "SupportLastingGroundPlayer": {
-      "row_index": 1124,
+      "row_index": 1125,
       "id": "SupportLastingGroundPlayer",
       "name": "Lasting Ground Support",
       "gem_name": "Lasting Ground",
@@ -14569,7 +14569,7 @@
       "grants_skills": []
     },
     "SupportRicochetPlayer": {
-      "row_index": 1125,
+      "row_index": 1126,
       "id": "SupportRicochetPlayer",
       "name": "Ricochet I Support",
       "gem_name": "Ricochet I",
@@ -14615,7 +14615,7 @@
       "grants_skills": []
     },
     "SupportRicochetPlayerTwo": {
-      "row_index": 1126,
+      "row_index": 1127,
       "id": "SupportRicochetPlayerTwo",
       "name": "Ricochet II Support",
       "gem_name": "Ricochet II",
@@ -14661,7 +14661,7 @@
       "grants_skills": []
     },
     "SupportRicochetPlayerThree": {
-      "row_index": 1127,
+      "row_index": 1128,
       "id": "SupportRicochetPlayerThree",
       "name": "Ricochet III Support",
       "gem_name": "Ricochet III",
@@ -14705,7 +14705,7 @@
       "grants_skills": []
     },
     "SupportUrgentTotemsPlayer": {
-      "row_index": 1128,
+      "row_index": 1129,
       "id": "SupportUrgentTotemsPlayer",
       "name": "Urgent Totems I Support",
       "gem_name": "Urgent Totems I",
@@ -14750,7 +14750,7 @@
       "grants_skills": []
     },
     "SupportUrgentTotemsPlayerTwo": {
-      "row_index": 1129,
+      "row_index": 1130,
       "id": "SupportUrgentTotemsPlayerTwo",
       "name": "Urgent Totems II Support",
       "gem_name": "Urgent Totems II",
@@ -14795,7 +14795,7 @@
       "grants_skills": []
     },
     "SupportUrgentTotemsPlayerThree": {
-      "row_index": 1130,
+      "row_index": 1131,
       "id": "SupportUrgentTotemsPlayerThree",
       "name": "Urgent Totems III Support",
       "gem_name": "Urgent Totems III",
@@ -14842,7 +14842,7 @@
       "grants_skills": []
     },
     "SupportLongFusePlayer": {
-      "row_index": 1131,
+      "row_index": 1132,
       "id": "SupportLongFusePlayer",
       "name": "Long Fuse I Support",
       "gem_name": "Long Fuse I",
@@ -14884,7 +14884,7 @@
       "grants_skills": []
     },
     "SupportLongFusePlayerTwo": {
-      "row_index": 1132,
+      "row_index": 1133,
       "id": "SupportLongFusePlayerTwo",
       "name": "Long Fuse II Support",
       "gem_name": "Long Fuse II",
@@ -14926,7 +14926,7 @@
       "grants_skills": []
     },
     "SupportPayloadPlayer": {
-      "row_index": 1133,
+      "row_index": 1134,
       "id": "SupportPayloadPlayer",
       "name": "Payload Support",
       "gem_name": "Payload",
@@ -14970,7 +14970,7 @@
       "grants_skills": []
     },
     "SupportPotentExposurePlayer": {
-      "row_index": 1134,
+      "row_index": 1135,
       "id": "SupportPotentExposurePlayer",
       "name": "Potent Exposure Support",
       "gem_name": "Potent Exposure",
@@ -15019,7 +15019,7 @@
       "grants_skills": []
     },
     "SupportReinforcedTotemsPlayer": {
-      "row_index": 1135,
+      "row_index": 1136,
       "id": "SupportReinforcedTotemsPlayer",
       "name": "Reinforced Totems I Support",
       "gem_name": "Reinforced Totems I",
@@ -15063,7 +15063,7 @@
       "grants_skills": []
     },
     "SupportReinforcedTotemsPlayerTwo": {
-      "row_index": 1136,
+      "row_index": 1137,
       "id": "SupportReinforcedTotemsPlayerTwo",
       "name": "Reinforced Totems II Support",
       "gem_name": "Reinforced Totems II",
@@ -15107,7 +15107,7 @@
       "grants_skills": []
     },
     "SupportConsideredCastingPlayer": {
-      "row_index": 1137,
+      "row_index": 1138,
       "id": "SupportConsideredCastingPlayer",
       "name": "Considered Casting Support",
       "gem_name": "Considered Casting",
@@ -15157,7 +15157,7 @@
       "grants_skills": []
     },
     "SupportWildshardsPlayer": {
-      "row_index": 1138,
+      "row_index": 1139,
       "id": "SupportWildshardsPlayer",
       "name": "Wildshards I Support",
       "gem_name": "Wildshards I",
@@ -15207,7 +15207,7 @@
       "grants_skills": []
     },
     "SupportWildshardsPlayerTwo": {
-      "row_index": 1139,
+      "row_index": 1140,
       "id": "SupportWildshardsPlayerTwo",
       "name": "Wildshards II Support",
       "gem_name": "Wildshards II",
@@ -15257,7 +15257,7 @@
       "grants_skills": []
     },
     "SupportWildshardsPlayerThree": {
-      "row_index": 1140,
+      "row_index": 1141,
       "id": "SupportWildshardsPlayerThree",
       "name": "Sione's Temper Support",
       "gem_name": "Sione's Temper",
@@ -15310,7 +15310,7 @@
       "grants_skills": []
     },
     "SupportIciclePlayer": {
-      "row_index": 1141,
+      "row_index": 1142,
       "id": "SupportIciclePlayer",
       "name": "Icicle Support",
       "gem_name": "Icicle",
@@ -15351,7 +15351,7 @@
       "grants_skills": []
     },
     "SupportGlacierPlayer": {
-      "row_index": 1142,
+      "row_index": 1143,
       "id": "SupportGlacierPlayer",
       "name": "Glacier Support",
       "gem_name": "Glacier",
@@ -15392,7 +15392,7 @@
       "grants_skills": []
     },
     "SupportHeftPlayer": {
-      "row_index": 1143,
+      "row_index": 1144,
       "id": "SupportHeftPlayer",
       "name": "Heft Support",
       "gem_name": "Heft",
@@ -15435,7 +15435,7 @@
       "grants_skills": []
     },
     "SupportTempestuousTempoPlayer": {
-      "row_index": 1144,
+      "row_index": 1145,
       "id": "SupportTempestuousTempoPlayer",
       "name": "Rising Tempest Support",
       "gem_name": "Rising Tempest",
@@ -15476,7 +15476,7 @@
       "grants_skills": []
     },
     "SupportExtractionPlayer": {
-      "row_index": 1145,
+      "row_index": 1146,
       "id": "SupportExtractionPlayer",
       "name": "Extraction Support",
       "gem_name": "Extraction",
@@ -15529,7 +15529,7 @@
       "grants_skills": []
     },
     "SupportAstralProjectionPlayer": {
-      "row_index": 1146,
+      "row_index": 1147,
       "id": "SupportAstralProjectionPlayer",
       "name": "Astral Projection Support",
       "gem_name": "Astral Projection",
@@ -15568,7 +15568,7 @@
       "grants_skills": []
     },
     "SupportPracticedComboPlayer": {
-      "row_index": 1147,
+      "row_index": 1148,
       "id": "SupportPracticedComboPlayer",
       "name": "Practiced Combo Support",
       "gem_name": "Practiced Combo",
@@ -15620,7 +15620,7 @@
       "grants_skills": []
     },
     "SupportLeveragePlayer": {
-      "row_index": 1148,
+      "row_index": 1149,
       "id": "SupportLeveragePlayer",
       "name": "Leverage Support",
       "gem_name": "Leverage",
@@ -15661,7 +15661,7 @@
       "grants_skills": []
     },
     "SupportCulminationPlayer": {
-      "row_index": 1149,
+      "row_index": 1150,
       "id": "SupportCulminationPlayer",
       "name": "Culmination I Support",
       "gem_name": "Culmination I",
@@ -15723,7 +15723,7 @@
       "grants_skills": []
     },
     "SupportCulminationPlayerTwo": {
-      "row_index": 1150,
+      "row_index": 1151,
       "id": "SupportCulminationPlayerTwo",
       "name": "Culmination II Support",
       "gem_name": "Culmination II",
@@ -15785,7 +15785,7 @@
       "grants_skills": []
     },
     "SupportPotentialPlayer": {
-      "row_index": 1151,
+      "row_index": 1152,
       "id": "SupportPotentialPlayer",
       "name": "Potential Support",
       "gem_name": "Potential",
@@ -15838,7 +15838,7 @@
       "grants_skills": []
     },
     "SupportExpansePlayer": {
-      "row_index": 1152,
+      "row_index": 1153,
       "id": "SupportExpansePlayer",
       "name": "Expanse Support",
       "gem_name": "Expanse",
@@ -15897,7 +15897,7 @@
       "grants_skills": []
     },
     "SupportExcisePlayer": {
-      "row_index": 1153,
+      "row_index": 1154,
       "id": "SupportExcisePlayer",
       "name": "Excise Support",
       "gem_name": "Excise",
@@ -15951,7 +15951,7 @@
       "grants_skills": []
     },
     "SupportExecratePlayer": {
-      "row_index": 1154,
+      "row_index": 1155,
       "id": "SupportExecratePlayer",
       "name": "Execrate Support",
       "gem_name": "Execrate",
@@ -16005,7 +16005,7 @@
       "grants_skills": []
     },
     "SupportEnergyRetentionPlayer": {
-      "row_index": 1155,
+      "row_index": 1156,
       "id": "SupportEnergyRetentionPlayer",
       "name": "Energy Retention Support",
       "gem_name": "Energy Retention",
@@ -16048,7 +16048,7 @@
       "grants_skills": []
     },
     "SupportFerocityPlayer": {
-      "row_index": 1156,
+      "row_index": 1157,
       "id": "SupportFerocityPlayer",
       "name": "Ferocity Support",
       "gem_name": "Ferocity",
@@ -16101,7 +16101,7 @@
       "grants_skills": []
     },
     "SupportSacrificalOfferingPlayer": {
-      "row_index": 1157,
+      "row_index": 1158,
       "id": "SupportSacrificalOfferingPlayer",
       "name": "Sacrificial Offering Support",
       "gem_name": "Sacrificial Offering",
@@ -16144,7 +16144,7 @@
       "grants_skills": []
     },
     "SupportGuatelitzisAblationPlayer": {
-      "row_index": 1158,
+      "row_index": 1159,
       "id": "SupportGuatelitzisAblationPlayer",
       "name": "Guatelitzi's Ablation Support",
       "gem_name": "Guatelitzi's Ablation",
@@ -16191,7 +16191,7 @@
       "grants_skills": []
     },
     "SupportDanseMacabrePlayer": {
-      "row_index": 1159,
+      "row_index": 1160,
       "id": "SupportDanseMacabrePlayer",
       "name": "Danse Macabre Support",
       "gem_name": "Danse Macabre",
@@ -16233,7 +16233,7 @@
       "grants_skills": []
     },
     "SupportEnergyCapacitorPlayer": {
-      "row_index": 1160,
+      "row_index": 1161,
       "id": "SupportEnergyCapacitorPlayer",
       "name": "Energy Capacitor Support",
       "gem_name": "Energy Capacitor",
@@ -16274,7 +16274,7 @@
       "grants_skills": []
     },
     "SupportBoundlessEnergyPlayer": {
-      "row_index": 1161,
+      "row_index": 1162,
       "id": "SupportBoundlessEnergyPlayer",
       "name": "Boundless Energy I Support",
       "gem_name": "Boundless Energy I",
@@ -16315,7 +16315,7 @@
       "grants_skills": []
     },
     "SupportBoundlessEnergyPlayerTwo": {
-      "row_index": 1162,
+      "row_index": 1163,
       "id": "SupportBoundlessEnergyPlayerTwo",
       "name": "Boundless Energy II Support",
       "gem_name": "Boundless Energy II",
@@ -16356,7 +16356,7 @@
       "grants_skills": []
     },
     "SupportFleetingRemnantsPlayer": {
-      "row_index": 1163,
+      "row_index": 1164,
       "id": "SupportFleetingRemnantsPlayer",
       "name": "Harmonic Remnants I Support",
       "gem_name": "Harmonic Remnants I",
@@ -16399,7 +16399,7 @@
       "grants_skills": []
     },
     "SupportFleetingRemnantsPlayerTwo": {
-      "row_index": 1164,
+      "row_index": 1165,
       "id": "SupportFleetingRemnantsPlayerTwo",
       "name": "Harmonic Remnants II Support",
       "gem_name": "Harmonic Remnants II",
@@ -16442,7 +16442,7 @@
       "grants_skills": []
     },
     "SupportFlukePlayer": {
-      "row_index": 1165,
+      "row_index": 1166,
       "id": "SupportFlukePlayer",
       "name": "Fluke Support",
       "gem_name": "Fluke",
@@ -16488,7 +16488,7 @@
       "grants_skills": []
     },
     "SupportFlukePlayerTwo": {
-      "row_index": 1166,
+      "row_index": 1167,
       "id": "SupportFlukePlayerTwo",
       "name": "Ixchel's Torment Support",
       "gem_name": "Ixchel's Torment",
@@ -16540,7 +16540,7 @@
       "grants_skills": []
     },
     "SupportZenithPlayer": {
-      "row_index": 1167,
+      "row_index": 1168,
       "id": "SupportZenithPlayer",
       "name": "Zenith I Support",
       "gem_name": "Zenith I",
@@ -16588,7 +16588,7 @@
       "grants_skills": []
     },
     "SupportZenithPlayerTwo": {
-      "row_index": 1168,
+      "row_index": 1169,
       "id": "SupportZenithPlayerTwo",
       "name": "Zenith II Support",
       "gem_name": "Zenith II",
@@ -16637,7 +16637,7 @@
       "grants_skills": []
     },
     "SupportBiddingPlayer": {
-      "row_index": 1169,
+      "row_index": 1170,
       "id": "SupportBiddingPlayer",
       "name": "Bidding I Support",
       "gem_name": "Bidding I",
@@ -16685,7 +16685,7 @@
       "grants_skills": []
     },
     "SupportBiddingPlayerTwo": {
-      "row_index": 1170,
+      "row_index": 1171,
       "id": "SupportBiddingPlayerTwo",
       "name": "Bidding II Support",
       "gem_name": "Bidding II",
@@ -16733,7 +16733,7 @@
       "grants_skills": []
     },
     "SupportBiddingPlayerThree": {
-      "row_index": 1171,
+      "row_index": 1172,
       "id": "SupportBiddingPlayerThree",
       "name": "Master's Will Support",
       "gem_name": "Master's Will",
@@ -16780,7 +16780,7 @@
       "grants_skills": []
     },
     "SupportCommandment": {
-      "row_index": 1172,
+      "row_index": 1173,
       "id": "SupportCommandment",
       "name": "Commandment Support",
       "gem_name": "Commandment",
@@ -16826,7 +16826,7 @@
       "grants_skills": []
     },
     "SupportFlowPlayer": {
-      "row_index": 1173,
+      "row_index": 1174,
       "id": "SupportFlowPlayer",
       "name": "Flow Support",
       "gem_name": "Flow",
@@ -16867,7 +16867,7 @@
       "grants_skills": []
     },
     "SupportAdhesiveGrenadesPlayer": {
-      "row_index": 1174,
+      "row_index": 1175,
       "id": "SupportAdhesiveGrenadesPlayer",
       "name": "Adhesive Grenades I Support",
       "gem_name": "Adhesive Grenades I",
@@ -16908,7 +16908,7 @@
       "grants_skills": []
     },
     "SupportAdhesiveGrenadesPlayerTwo": {
-      "row_index": 1175,
+      "row_index": 1176,
       "id": "SupportAdhesiveGrenadesPlayerTwo",
       "name": "Adhesive Grenades II Support",
       "gem_name": "Adhesive Grenades II",
@@ -16952,7 +16952,7 @@
       "grants_skills": []
     },
     "SupportAdhesiveGrenadesPlayerThree": {
-      "row_index": 1176,
+      "row_index": 1177,
       "id": "SupportAdhesiveGrenadesPlayerThree",
       "name": "Adhesive Grenades III Support",
       "gem_name": "Adhesive Grenades III",
@@ -16996,7 +16996,7 @@
       "grants_skills": []
     },
     "SupportRetaliatePlayer": {
-      "row_index": 1177,
+      "row_index": 1178,
       "id": "SupportRetaliatePlayer",
       "name": "Retaliate I Support",
       "gem_name": "Retaliate I",
@@ -17048,7 +17048,7 @@
       "grants_skills": []
     },
     "SupportRetaliatePlayerTwo": {
-      "row_index": 1178,
+      "row_index": 1179,
       "id": "SupportRetaliatePlayerTwo",
       "name": "Retaliate II Support",
       "gem_name": "Retaliate II",
@@ -17101,7 +17101,7 @@
       "grants_skills": []
     },
     "SupportTremorsPlayer": {
-      "row_index": 1179,
+      "row_index": 1180,
       "id": "SupportTremorsPlayer",
       "name": "Tremors Support",
       "gem_name": "Tremors",
@@ -17155,7 +17155,7 @@
       "grants_skills": []
     },
     "SupportSalvoPlayer": {
-      "row_index": 1180,
+      "row_index": 1181,
       "id": "SupportSalvoPlayer",
       "name": "Salvo Support",
       "gem_name": "Salvo",
@@ -17219,7 +17219,7 @@
       "grants_skills": []
     },
     "SupportCadencePlayer": {
-      "row_index": 1181,
+      "row_index": 1182,
       "id": "SupportCadencePlayer",
       "name": "Cadence Support",
       "gem_name": "Cadence",
@@ -17269,7 +17269,7 @@
       "grants_skills": []
     },
     "SupportVoltPlayer": {
-      "row_index": 1182,
+      "row_index": 1183,
       "id": "SupportVoltPlayer",
       "name": "Volt Support",
       "gem_name": "Volt",
@@ -17329,7 +17329,7 @@
       "grants_skills": []
     },
     "SupportBoneShrapnelPlayer": {
-      "row_index": 1183,
+      "row_index": 1184,
       "id": "SupportBoneShrapnelPlayer",
       "name": "Bone Shrapnel Support",
       "gem_name": "Bone Shrapnel",
@@ -17384,7 +17384,7 @@
       ]
     },
     "SupportAlignmentPlayer": {
-      "row_index": 1184,
+      "row_index": 1185,
       "id": "SupportAlignmentPlayer",
       "name": "Alignment I Support",
       "gem_name": "Alignment I",
@@ -17439,7 +17439,7 @@
       "grants_skills": []
     },
     "SupportAlignmentPlayerTwo": {
-      "row_index": 1185,
+      "row_index": 1186,
       "id": "SupportAlignmentPlayerTwo",
       "name": "Alignment II Support",
       "gem_name": "Alignment II",
@@ -17494,7 +17494,7 @@
       "grants_skills": []
     },
     "SupportAlignmentPlayerThree": {
-      "row_index": 1186,
+      "row_index": 1187,
       "id": "SupportAlignmentPlayerThree",
       "name": "Alignment III Support",
       "gem_name": "Alignment III",
@@ -17547,7 +17547,7 @@
       "grants_skills": []
     },
     "SupportDerangePlayer": {
-      "row_index": 1187,
+      "row_index": 1188,
       "id": "SupportDerangePlayer",
       "name": "Derange Support",
       "gem_name": "Derange",
@@ -17601,7 +17601,7 @@
       "grants_skills": []
     },
     "SupportChargedShotsPlayer": {
-      "row_index": 1188,
+      "row_index": 1189,
       "id": "SupportChargedShotsPlayer",
       "name": "Charged Shots I Support",
       "gem_name": "Charged Shots I",
@@ -17654,7 +17654,7 @@
       "grants_skills": []
     },
     "SupportChargedShotsPlayerTwo": {
-      "row_index": 1189,
+      "row_index": 1190,
       "id": "SupportChargedShotsPlayerTwo",
       "name": "Charged Shots II Support",
       "gem_name": "Charged Shots II",
@@ -17706,7 +17706,7 @@
       "grants_skills": []
     },
     "SupportProfanityPlayer": {
-      "row_index": 1190,
+      "row_index": 1191,
       "id": "SupportProfanityPlayer",
       "name": "Profanity Support",
       "gem_name": "Profanity",
@@ -17752,7 +17752,7 @@
       "grants_skills": []
     },
     "SupportProfanityPlayerTwo": {
-      "row_index": 1191,
+      "row_index": 1192,
       "id": "SupportProfanityPlayerTwo",
       "name": "Pervasive Profanity Support",
       "gem_name": "Pervasive Profanity",
@@ -17798,7 +17798,7 @@
       "grants_skills": []
     },
     "SupportBurgeonPlayer": {
-      "row_index": 1192,
+      "row_index": 1193,
       "id": "SupportBurgeonPlayer",
       "name": "Burgeon I Support",
       "gem_name": "Burgeon I",
@@ -17846,7 +17846,7 @@
       "grants_skills": []
     },
     "SupportBurgeonPlayerTwo": {
-      "row_index": 1193,
+      "row_index": 1194,
       "id": "SupportBurgeonPlayerTwo",
       "name": "Burgeon II Support",
       "gem_name": "Burgeon II",
@@ -17894,7 +17894,7 @@
       "grants_skills": []
     },
     "SupportSteadfastPlayer": {
-      "row_index": 1194,
+      "row_index": 1195,
       "id": "SupportSteadfastPlayer",
       "name": "Steadfast I Support",
       "gem_name": "Steadfast I",
@@ -17941,7 +17941,7 @@
       "grants_skills": []
     },
     "SupportSteadfastPlayerTwo": {
-      "row_index": 1195,
+      "row_index": 1196,
       "id": "SupportSteadfastPlayerTwo",
       "name": "Steadfast II Support",
       "gem_name": "Steadfast II",
@@ -17989,7 +17989,7 @@
       "grants_skills": []
     },
     "SupportFlamepiercePlayer": {
-      "row_index": 1196,
+      "row_index": 1197,
       "id": "SupportFlamepiercePlayer",
       "name": "Innocence's Ambition Support",
       "gem_name": "Innocence's Ambition",
@@ -18041,7 +18041,7 @@
       "grants_skills": []
     },
     "SupportFreezeforkPlayer": {
-      "row_index": 1197,
+      "row_index": 1198,
       "id": "SupportFreezeforkPlayer",
       "name": "Sin's Lament Support",
       "gem_name": "Sin's Lament",
@@ -18093,7 +18093,7 @@
       "grants_skills": []
     },
     "SupportStormchainPlayer": {
-      "row_index": 1198,
+      "row_index": 1199,
       "id": "SupportStormchainPlayer",
       "name": "Stormchain Support",
       "gem_name": "Stormchain",
@@ -18145,7 +18145,7 @@
       "grants_skills": []
     },
     "SupportVerglasPlayer": {
-      "row_index": 1199,
+      "row_index": 1200,
       "id": "SupportVerglasPlayer",
       "name": "Verglas Support",
       "gem_name": "Verglas",
@@ -18193,7 +18193,7 @@
       "grants_skills": []
     },
     "SupportEmbitterPlayer": {
-      "row_index": 1200,
+      "row_index": 1201,
       "id": "SupportEmbitterPlayer",
       "name": "Embitter Support",
       "gem_name": "Embitter",
@@ -18236,7 +18236,7 @@
       "grants_skills": []
     },
     "SupportBattershoutPlayer": {
-      "row_index": 1201,
+      "row_index": 1202,
       "id": "SupportBattershoutPlayer",
       "name": "Battershout Support",
       "gem_name": "Battershout",
@@ -18299,7 +18299,7 @@
       ]
     },
     "SupportNadirPlayer": {
-      "row_index": 1203,
+      "row_index": 1204,
       "id": "SupportNadirPlayer",
       "name": "Nadir Support",
       "gem_name": "Nadir",
@@ -18345,7 +18345,7 @@
       "grants_skills": []
     },
     "SupportAbidingHexPlayer": {
-      "row_index": 1204,
+      "row_index": 1205,
       "id": "SupportAbidingHexPlayer",
       "name": "Abiding Hex Support",
       "gem_name": "Abiding Hex",
@@ -18401,7 +18401,7 @@
       "grants_skills": []
     },
     "SupportRustedSpikesPlayer": {
-      "row_index": 1205,
+      "row_index": 1206,
       "id": "SupportRustedSpikesPlayer",
       "name": "Rusted Spikes Support",
       "gem_name": "Rusted Spikes",
@@ -18444,7 +18444,7 @@
       "grants_skills": []
     },
     "SupportCrazedMinionsPlayer": {
-      "row_index": 1206,
+      "row_index": 1207,
       "id": "SupportCrazedMinionsPlayer",
       "name": "Crazed Minions Support",
       "gem_name": "Crazed Minions",
@@ -18494,7 +18494,7 @@
       "grants_skills": []
     },
     "SupportCrazedMinionsTwoPlayer": {
-      "row_index": 1207,
+      "row_index": 1208,
       "id": "SupportCrazedMinionsTwoPlayer",
       "name": "From the Icy Brink Support",
       "gem_name": "From the Icy Brink",
@@ -18546,7 +18546,7 @@
       "grants_skills": []
     },
     "SupportSpectralVolleyPlayer": {
-      "row_index": 1208,
+      "row_index": 1209,
       "id": "SupportSpectralVolleyPlayer",
       "name": "Spectral Volley Support",
       "gem_name": "Spectral Volley",
@@ -18614,7 +18614,7 @@
       "grants_skills": []
     },
     "SupportRallyPlayer": {
-      "row_index": 1209,
+      "row_index": 1210,
       "id": "SupportRallyPlayer",
       "name": "Rally Support",
       "gem_name": "Rally",
@@ -18671,7 +18671,7 @@
       "grants_skills": []
     },
     "SupportHoarfrostPlayer": {
-      "row_index": 1210,
+      "row_index": 1211,
       "id": "SupportHoarfrostPlayer",
       "name": "Hoarfrost Support",
       "gem_name": "Hoarfrost",
@@ -18733,7 +18733,7 @@
       ]
     },
     "SupportDeathmarchPlayer": {
-      "row_index": 1211,
+      "row_index": 1212,
       "id": "SupportDeathmarchPlayer",
       "name": "Deathmarch Support",
       "gem_name": "Deathmarch",
@@ -18784,7 +18784,7 @@
       "grants_skills": []
     },
     "SupportAcrimonyPlayer": {
-      "row_index": 1212,
+      "row_index": 1213,
       "id": "SupportAcrimonyPlayer",
       "name": "Acrimony Support",
       "gem_name": "Acrimony",
@@ -18828,7 +18828,7 @@
       "grants_skills": []
     },
     "SupportConcoctPlayer": {
-      "row_index": 1213,
+      "row_index": 1214,
       "id": "SupportConcoctPlayer",
       "name": "Concoct I Support",
       "gem_name": "Concoct I",
@@ -18874,7 +18874,7 @@
       "grants_skills": []
     },
     "SupportConcoctPlayerTwo": {
-      "row_index": 1214,
+      "row_index": 1215,
       "id": "SupportConcoctPlayerTwo",
       "name": "Concoct II Support",
       "gem_name": "Concoct II",
@@ -18920,7 +18920,7 @@
       "grants_skills": []
     },
     "SupportAmbrosiaPlayer": {
-      "row_index": 1215,
+      "row_index": 1216,
       "id": "SupportAmbrosiaPlayer",
       "name": "Ambrosia I Support",
       "gem_name": "Ambrosia I",
@@ -18966,7 +18966,7 @@
       "grants_skills": []
     },
     "SupportAmbrosiaPlayerTwo": {
-      "row_index": 1216,
+      "row_index": 1217,
       "id": "SupportAmbrosiaPlayerTwo",
       "name": "Ambrosia II Support",
       "gem_name": "Ambrosia II",
@@ -19012,7 +19012,7 @@
       "grants_skills": []
     },
     "SupportPersistentGroundPlayer": {
-      "row_index": 1217,
+      "row_index": 1218,
       "id": "SupportPersistentGroundPlayer",
       "name": "Persistent Ground I Support",
       "gem_name": "Persistent Ground I",
@@ -19053,7 +19053,7 @@
       "grants_skills": []
     },
     "SupportPersistentGroundPlayerTwo": {
-      "row_index": 1218,
+      "row_index": 1219,
       "id": "SupportPersistentGroundPlayerTwo",
       "name": "Persistent Ground II Support",
       "gem_name": "Persistent Ground II",
@@ -19094,7 +19094,7 @@
       "grants_skills": []
     },
     "SupportPersistentGroundPlayerThree": {
-      "row_index": 1219,
+      "row_index": 1220,
       "id": "SupportPersistentGroundPlayerThree",
       "name": "Persistent Ground III Support",
       "gem_name": "Persistent Ground III",
@@ -19136,7 +19136,7 @@
       "grants_skills": []
     },
     "SupportSelflessRemnantsPlayer": {
-      "row_index": 1220,
+      "row_index": 1221,
       "id": "SupportSelflessRemnantsPlayer",
       "name": "Selfless Remnants Support",
       "gem_name": "Selfless Remnants",
@@ -19179,7 +19179,7 @@
       "grants_skills": []
     },
     "SupportInterludePlayer": {
-      "row_index": 1221,
+      "row_index": 1222,
       "id": "SupportInterludePlayer",
       "name": "Remnant Potency Support",
       "gem_name": "Remnant Potency",
@@ -19222,7 +19222,7 @@
       "grants_skills": []
     },
     "SupportInterludePlayerTwo": {
-      "row_index": 1222,
+      "row_index": 1223,
       "id": "SupportInterludePlayerTwo",
       "name": "Remnant Resonance Support",
       "gem_name": "Remnant Resonance",
@@ -19266,7 +19266,7 @@
       "grants_skills": []
     },
     "SupportInterludePlayerThree": {
-      "row_index": 1223,
+      "row_index": 1224,
       "id": "SupportInterludePlayerThree",
       "name": "Remnant Potency III Support",
       "gem_name": "Remnant Potency III",
@@ -19310,7 +19310,7 @@
       "grants_skills": []
     },
     "SupportReveberatePlayer": {
-      "row_index": 1224,
+      "row_index": 1225,
       "id": "SupportReveberatePlayer",
       "name": "Reverberate Support",
       "gem_name": "Reverberate",
@@ -19357,7 +19357,7 @@
       "grants_skills": []
     },
     "SupportClashPlayer": {
-      "row_index": 1225,
+      "row_index": 1226,
       "id": "SupportClashPlayer",
       "name": "Clash Support",
       "gem_name": "Clash",
@@ -19410,7 +19410,7 @@
       "grants_skills": []
     },
     "SupportMaladyPlayer": {
-      "row_index": 1226,
+      "row_index": 1227,
       "id": "SupportMaladyPlayer",
       "name": "Malady Support",
       "gem_name": "Malady",
@@ -19449,7 +19449,7 @@
       "grants_skills": []
     },
     "SupportDazzlePlayer": {
-      "row_index": 1227,
+      "row_index": 1228,
       "id": "SupportDazzlePlayer",
       "name": "Dazzle Support",
       "gem_name": "Dazzle",
@@ -19501,7 +19501,7 @@
       "grants_skills": []
     },
     "SupportSyzygyPlayer": {
-      "row_index": 1228,
+      "row_index": 1229,
       "id": "SupportSyzygyPlayer",
       "name": "Syzygy Support",
       "gem_name": "Syzygy",
@@ -19552,7 +19552,7 @@
       "grants_skills": []
     },
     "SupportUnyieldingPlayer": {
-      "row_index": 1229,
+      "row_index": 1230,
       "id": "SupportUnyieldingPlayer",
       "name": "Unyielding Support",
       "gem_name": "Unyielding",
@@ -19601,7 +19601,7 @@
       "grants_skills": []
     },
     "SupportDesperationPlayer": {
-      "row_index": 1230,
+      "row_index": 1231,
       "id": "SupportDesperationPlayer",
       "name": "Desperation Support",
       "gem_name": "Desperation",
@@ -19648,7 +19648,7 @@
       "grants_skills": []
     },
     "SupportOverextendPlayer": {
-      "row_index": 1231,
+      "row_index": 1232,
       "id": "SupportOverextendPlayer",
       "name": "Overextend Support",
       "gem_name": "Overextend",
@@ -19699,7 +19699,7 @@
       "grants_skills": []
     },
     "SupportExcoriatePlayer": {
-      "row_index": 1232,
+      "row_index": 1233,
       "id": "SupportExcoriatePlayer",
       "name": "Excoriate Support",
       "gem_name": "Excoriate",
@@ -19747,7 +19747,7 @@
       "grants_skills": []
     },
     "SupportUnbendingPlayer": {
-      "row_index": 1233,
+      "row_index": 1234,
       "id": "SupportUnbendingPlayer",
       "name": "Unbending Support",
       "gem_name": "Unbending",
@@ -19794,7 +19794,7 @@
       "grants_skills": []
     },
     "SupportRetreatPlayer": {
-      "row_index": 1234,
+      "row_index": 1235,
       "id": "SupportRetreatPlayer",
       "name": "Retreat I Support",
       "gem_name": "Retreat I",
@@ -19838,7 +19838,7 @@
       "grants_skills": []
     },
     "SupportRetreatPlayerTwo": {
-      "row_index": 1235,
+      "row_index": 1236,
       "id": "SupportRetreatPlayerTwo",
       "name": "Retreat II Support",
       "gem_name": "Retreat II",
@@ -19882,7 +19882,7 @@
       "grants_skills": []
     },
     "SupportRetreatPlayerThree": {
-      "row_index": 1236,
+      "row_index": 1237,
       "id": "SupportRetreatPlayerThree",
       "name": "Retreat III Support",
       "gem_name": "Retreat III",
@@ -19926,7 +19926,7 @@
       "grants_skills": []
     },
     "SupportPursuitPlayer": {
-      "row_index": 1237,
+      "row_index": 1238,
       "id": "SupportPursuitPlayer",
       "name": "Pursuit I Support",
       "gem_name": "Pursuit I",
@@ -19975,7 +19975,7 @@
       "grants_skills": []
     },
     "SupportPursuitPlayerTwo": {
-      "row_index": 1238,
+      "row_index": 1239,
       "id": "SupportPursuitPlayerTwo",
       "name": "Pursuit II Support",
       "gem_name": "Pursuit II",
@@ -20024,7 +20024,7 @@
       "grants_skills": []
     },
     "SupportPursuitPlayerThree": {
-      "row_index": 1239,
+      "row_index": 1240,
       "id": "SupportPursuitPlayerThree",
       "name": "Pursuit III Support",
       "gem_name": "Pursuit III",
@@ -20073,7 +20073,7 @@
       "grants_skills": []
     },
     "SupportOverreachPlayer": {
-      "row_index": 1240,
+      "row_index": 1241,
       "id": "SupportOverreachPlayer",
       "name": "Overreach Support",
       "gem_name": "Overreach",
@@ -20122,7 +20122,7 @@
       "grants_skills": []
     },
     "SupportCommiseratePlayer": {
-      "row_index": 1241,
+      "row_index": 1242,
       "id": "SupportCommiseratePlayer",
       "name": "Commiserate Support",
       "gem_name": "Commiserate",
@@ -20166,7 +20166,7 @@
       "grants_skills": []
     },
     "SupportBlindsidePlayer": {
-      "row_index": 1242,
+      "row_index": 1243,
       "id": "SupportBlindsidePlayer",
       "name": "Blindside Support",
       "gem_name": "Blindside",
@@ -20210,7 +20210,7 @@
       "grants_skills": []
     },
     "SupportHitAndRunPlayer": {
-      "row_index": 1243,
+      "row_index": 1244,
       "id": "SupportHitAndRunPlayer",
       "name": "Hit and Run Support",
       "gem_name": "Hit and Run",
@@ -20270,7 +20270,7 @@
       "grants_skills": []
     },
     "SupportCracklingBarrierPlayer": {
-      "row_index": 1244,
+      "row_index": 1245,
       "id": "SupportCracklingBarrierPlayer",
       "name": "Crackling Barrier Support",
       "gem_name": "Crackling Barrier",
@@ -20318,7 +20318,7 @@
       "grants_skills": []
     },
     "SupportDefyPlayer": {
-      "row_index": 1245,
+      "row_index": 1246,
       "id": "SupportDefyPlayer",
       "name": "Defy I Support",
       "gem_name": "Defy I",
@@ -20366,7 +20366,7 @@
       "grants_skills": []
     },
     "SupportDefyPlayerTwo": {
-      "row_index": 1246,
+      "row_index": 1247,
       "id": "SupportDefyPlayerTwo",
       "name": "Defy II Support",
       "gem_name": "Defy II",
@@ -20411,7 +20411,7 @@
       "grants_skills": []
     },
     "SupportVolatilityPlayer": {
-      "row_index": 1247,
+      "row_index": 1248,
       "id": "SupportVolatilityPlayer",
       "name": "Volatility Support",
       "gem_name": "Volatility",
@@ -20460,7 +20460,7 @@
       "grants_skills": []
     },
     "SupportMusterPlayer": {
-      "row_index": 1248,
+      "row_index": 1249,
       "id": "SupportMusterPlayer",
       "name": "Muster Support",
       "gem_name": "Muster",
@@ -20501,7 +20501,7 @@
       "grants_skills": []
     },
     "SupportHulkingMinionsPlayer": {
-      "row_index": 1249,
+      "row_index": 1250,
       "id": "SupportHulkingMinionsPlayer",
       "name": "Hulking Minions Support",
       "gem_name": "Hulking Minions",
@@ -20547,7 +20547,7 @@
       "grants_skills": []
     },
     "SupportCaltropsPlayer": {
-      "row_index": 1250,
+      "row_index": 1251,
       "id": "SupportCaltropsPlayer",
       "name": "Caltrops Support",
       "gem_name": "Caltrops",
@@ -20612,7 +20612,7 @@
       ]
     },
     "SupportHaemocrystalsPlayer": {
-      "row_index": 1251,
+      "row_index": 1252,
       "id": "SupportHaemocrystalsPlayer",
       "name": "Haemocrystals Support",
       "gem_name": "Haemocrystals",
@@ -20678,7 +20678,7 @@
       ]
     },
     "SupportSparPlayer": {
-      "row_index": 1252,
+      "row_index": 1253,
       "id": "SupportSparPlayer",
       "name": "Spar Support",
       "gem_name": "Spar",
@@ -20726,7 +20726,7 @@
       "grants_skills": []
     },
     "SupportDauntlessPlayer": {
-      "row_index": 1253,
+      "row_index": 1254,
       "id": "SupportDauntlessPlayer",
       "name": "Dauntless Support",
       "gem_name": "Dauntless",
@@ -20783,7 +20783,7 @@
       "grants_skills": []
     },
     "SupportMagneticRemnantsPlayer": {
-      "row_index": 1254,
+      "row_index": 1255,
       "id": "SupportMagneticRemnantsPlayer",
       "name": "Magnetic Remnants Support",
       "gem_name": "Magnetic Remnants",
@@ -20824,7 +20824,7 @@
       "grants_skills": []
     },
     "SupportAncestralCallPlayer": {
-      "row_index": 1255,
+      "row_index": 1256,
       "id": "SupportAncestralCallPlayer",
       "name": "Ancestral Call I Support",
       "gem_name": "Ancestral Call I",
@@ -20882,7 +20882,7 @@
       "grants_skills": []
     },
     "SupportAncestralCallPlayerTwo": {
-      "row_index": 1256,
+      "row_index": 1257,
       "id": "SupportAncestralCallPlayerTwo",
       "name": "Ancestral Call II Support",
       "gem_name": "Ancestral Call II",
@@ -20940,7 +20940,7 @@
       "grants_skills": []
     },
     "SupportAncestralCallPlayerThree": {
-      "row_index": 1257,
+      "row_index": 1258,
       "id": "SupportAncestralCallPlayerThree",
       "name": "Ahuana's Aid Support",
       "gem_name": "Ahuana's Aid",
@@ -20998,7 +20998,7 @@
       "grants_skills": []
     },
     "SupportQuillburstPlayer": {
-      "row_index": 1258,
+      "row_index": 1259,
       "id": "SupportQuillburstPlayer",
       "name": "Quill Burst Support",
       "gem_name": "Quill Burst",
@@ -21060,7 +21060,7 @@
       ]
     },
     "SupportUnsteadyTempoPlayer": {
-      "row_index": 1259,
+      "row_index": 1260,
       "id": "SupportUnsteadyTempoPlayer",
       "name": "Unsteady Tempo Support",
       "gem_name": "Unsteady Tempo",
@@ -21108,7 +21108,7 @@
       "grants_skills": []
     },
     "SupportAncestralAidPlayer": {
-      "row_index": 1260,
+      "row_index": 1261,
       "id": "SupportAncestralAidPlayer",
       "name": "Ancestral Aid Support",
       "gem_name": "Ancestral Aid",
@@ -21170,7 +21170,7 @@
       "grants_skills": []
     },
     "SupportShockingLeapPlayer": {
-      "row_index": 1262,
+      "row_index": 1263,
       "id": "SupportShockingLeapPlayer",
       "name": "Shocking Leap Support",
       "gem_name": "Shocking Leap",
@@ -21224,7 +21224,7 @@
       "grants_skills": []
     },
     "SupportBarbsPlayer": {
-      "row_index": 1263,
+      "row_index": 1264,
       "id": "SupportBarbsPlayer",
       "name": "Barbs I Support",
       "gem_name": "Barbs I",
@@ -21271,7 +21271,7 @@
       "grants_skills": []
     },
     "SupportBarbsPlayerTwo": {
-      "row_index": 1264,
+      "row_index": 1265,
       "id": "SupportBarbsPlayerTwo",
       "name": "Barbs II Support",
       "gem_name": "Barbs II",
@@ -21318,7 +21318,7 @@
       "grants_skills": []
     },
     "SupportBarbsPlayerThree": {
-      "row_index": 1265,
+      "row_index": 1266,
       "id": "SupportBarbsPlayerThree",
       "name": "Barbs III Support",
       "gem_name": "Barbs III",
@@ -21365,7 +21365,7 @@
       "grants_skills": []
     },
     "SupportRimePlayer": {
-      "row_index": 1266,
+      "row_index": 1267,
       "id": "SupportRimePlayer",
       "name": "Rime Support",
       "gem_name": "Rime",
@@ -21409,7 +21409,7 @@
       "grants_skills": []
     },
     "SupportArmsLengthPlayer": {
-      "row_index": 1267,
+      "row_index": 1268,
       "id": "SupportArmsLengthPlayer",
       "name": "Arms Length Support",
       "gem_name": "Arms Length",
@@ -21452,7 +21452,7 @@
       "grants_skills": []
     },
     "SupportCharmBountyPlayer": {
-      "row_index": 1268,
+      "row_index": 1269,
       "id": "SupportCharmBountyPlayer",
       "name": "Charm Bounty Support",
       "gem_name": "Charm Bounty",
@@ -21493,7 +21493,7 @@
       "grants_skills": []
     },
     "SupportThornskinPlayer": {
-      "row_index": 1269,
+      "row_index": 1270,
       "id": "SupportThornskinPlayer",
       "name": "Thornskin I Support",
       "gem_name": "Thornskin I",
@@ -21541,7 +21541,7 @@
       "grants_skills": []
     },
     "SupportThornskinPlayerTwo": {
-      "row_index": 1270,
+      "row_index": 1271,
       "id": "SupportThornskinPlayerTwo",
       "name": "Thornskin II Support",
       "gem_name": "Thornskin II",
@@ -21589,7 +21589,7 @@
       "grants_skills": []
     },
     "SupportMysticismPlayer": {
-      "row_index": 1271,
+      "row_index": 1272,
       "id": "SupportMysticismPlayer",
       "name": "Mysticism I Support",
       "gem_name": "Mysticism I",
@@ -21637,7 +21637,7 @@
       "grants_skills": []
     },
     "SupportMysticismPlayerTwo": {
-      "row_index": 1272,
+      "row_index": 1273,
       "id": "SupportMysticismPlayerTwo",
       "name": "Mysticism II Support",
       "gem_name": "Mysticism II",
@@ -21686,7 +21686,7 @@
       "grants_skills": []
     },
     "SupportDirestrikePlayer": {
-      "row_index": 1273,
+      "row_index": 1274,
       "id": "SupportDirestrikePlayer",
       "name": "Direstrike I Support",
       "gem_name": "Direstrike I",
@@ -21734,7 +21734,7 @@
       "grants_skills": []
     },
     "SupportDirestrikePlayerTwo": {
-      "row_index": 1274,
+      "row_index": 1275,
       "id": "SupportDirestrikePlayerTwo",
       "name": "Direstrike II Support",
       "gem_name": "Direstrike II",
@@ -21782,7 +21782,7 @@
       "grants_skills": []
     },
     "SupportUpwellingPlayer": {
-      "row_index": 1275,
+      "row_index": 1276,
       "id": "SupportUpwellingPlayer",
       "name": "Upwelling I Support",
       "gem_name": "Upwelling I",
@@ -21830,7 +21830,7 @@
       "grants_skills": []
     },
     "SupportUpwellingPlayerTwo": {
-      "row_index": 1276,
+      "row_index": 1277,
       "id": "SupportUpwellingPlayerTwo",
       "name": "Upwelling II Support",
       "gem_name": "Upwelling II",
@@ -21878,7 +21878,7 @@
       "grants_skills": []
     },
     "SupportWarmbloodedPlayer": {
-      "row_index": 1277,
+      "row_index": 1278,
       "id": "SupportWarmbloodedPlayer",
       "name": "Warm Blooded Support",
       "gem_name": "Warm Blooded",
@@ -21926,7 +21926,7 @@
       "grants_skills": []
     },
     "SupportCoolheadedPlayer": {
-      "row_index": 1278,
+      "row_index": 1279,
       "id": "SupportCoolheadedPlayer",
       "name": "Cool Headed Support",
       "gem_name": "Cool Headed",
@@ -21974,7 +21974,7 @@
       "grants_skills": []
     },
     "SupportStrongHeartedPlayer": {
-      "row_index": 1279,
+      "row_index": 1280,
       "id": "SupportStrongHeartedPlayer",
       "name": "Strong Hearted Support",
       "gem_name": "Strong Hearted",
@@ -22022,7 +22022,7 @@
       "grants_skills": []
     },
     "SupportUntouchablePlayer": {
-      "row_index": 1280,
+      "row_index": 1281,
       "id": "SupportUntouchablePlayer",
       "name": "Untouchable Support",
       "gem_name": "Untouchable",
@@ -22070,7 +22070,7 @@
       "grants_skills": []
     },
     "SupportRefractionPlayer": {
-      "row_index": 1281,
+      "row_index": 1282,
       "id": "SupportRefractionPlayer",
       "name": "Refraction I Support",
       "gem_name": "Refraction I",
@@ -22122,7 +22122,7 @@
       "grants_skills": []
     },
     "SupportRefractionPlayerTwo": {
-      "row_index": 1282,
+      "row_index": 1283,
       "id": "SupportRefractionPlayerTwo",
       "name": "Refraction II Support",
       "gem_name": "Refraction II",
@@ -22174,7 +22174,7 @@
       "grants_skills": []
     },
     "SupportRefractionPlayerThree": {
-      "row_index": 1283,
+      "row_index": 1284,
       "id": "SupportRefractionPlayerThree",
       "name": "Subjugation Support",
       "gem_name": "Subjugation",
@@ -22225,7 +22225,7 @@
       "grants_skills": []
     },
     "SupportCirelsCultivationPlayer": {
-      "row_index": 1284,
+      "row_index": 1285,
       "id": "SupportCirelsCultivationPlayer",
       "name": "Cirel's Cultivation Support",
       "gem_name": "Cirel's Cultivation",
@@ -22278,7 +22278,7 @@
       "grants_skills": []
     },
     "SupportGreatwoodPlayerTwo": {
-      "row_index": 1285,
+      "row_index": 1286,
       "id": "SupportGreatwoodPlayerTwo",
       "name": "Greatwood II Support",
       "gem_name": "Greatwood II",
@@ -22330,7 +22330,7 @@
       "grants_skills": []
     },
     "SupportSplinteringTotemPlayer": {
-      "row_index": 1286,
+      "row_index": 1287,
       "id": "SupportSplinteringTotemPlayer",
       "name": "Splinter Totem I Support",
       "gem_name": "Splinter Totem I",
@@ -22380,7 +22380,7 @@
       "grants_skills": []
     },
     "SupportSplinteringTotemPlayerTwo": {
-      "row_index": 1287,
+      "row_index": 1288,
       "id": "SupportSplinteringTotemPlayerTwo",
       "name": "Splinter Totem II Support",
       "gem_name": "Splinter Totem II",
@@ -22430,7 +22430,7 @@
       "grants_skills": []
     },
     "SupportUnabatingPlayer": {
-      "row_index": 1288,
+      "row_index": 1289,
       "id": "SupportUnabatingPlayer",
       "name": "Unabating Support",
       "gem_name": "Unabating",
@@ -22478,7 +22478,7 @@
       "grants_skills": []
     },
     "SupportPunchThroughPlayer": {
-      "row_index": 1290,
+      "row_index": 1291,
       "id": "SupportPunchThroughPlayer",
       "name": "Punch Through Support",
       "gem_name": "Punch Through",
@@ -22526,7 +22526,7 @@
       "grants_skills": []
     },
     "SupportRipPlayer": {
-      "row_index": 1291,
+      "row_index": 1292,
       "id": "SupportRipPlayer",
       "name": "Rip Support",
       "gem_name": "Rip",
@@ -22590,7 +22590,7 @@
       "grants_skills": []
     },
     "SupportTearPlayer": {
-      "row_index": 1292,
+      "row_index": 1293,
       "id": "SupportTearPlayer",
       "name": "Tear Support",
       "gem_name": "Tear",
@@ -22643,7 +22643,7 @@
       "grants_skills": []
     },
     "SupportBrinkPlayer": {
-      "row_index": 1293,
+      "row_index": 1294,
       "id": "SupportBrinkPlayer",
       "name": "Brink I Support",
       "gem_name": "Brink I",
@@ -22691,7 +22691,7 @@
       "grants_skills": []
     },
     "SupportBrinkPlayerTwo": {
-      "row_index": 1294,
+      "row_index": 1295,
       "id": "SupportBrinkPlayerTwo",
       "name": "Brink II Support",
       "gem_name": "Brink II",
@@ -22739,7 +22739,7 @@
       "grants_skills": []
     },
     "SupportTirelessPlayer": {
-      "row_index": 1295,
+      "row_index": 1296,
       "id": "SupportTirelessPlayer",
       "name": "Tireless Support",
       "gem_name": "Tireless",
@@ -22782,7 +22782,7 @@
       "grants_skills": []
     },
     "SupportVolcanicEruptionPlayer": {
-      "row_index": 1296,
+      "row_index": 1297,
       "id": "SupportVolcanicEruptionPlayer",
       "name": "Volcanic Eruption Support",
       "gem_name": "Volcanic Eruption",
@@ -22847,7 +22847,7 @@
       ]
     },
     "SupportFirstBloodPlayer": {
-      "row_index": 1297,
+      "row_index": 1298,
       "id": "SupportFirstBloodPlayer",
       "name": "First Blood Support",
       "gem_name": "First Blood",
@@ -22895,7 +22895,7 @@
       "grants_skills": []
     },
     "SupportFrenziedRipostePlayer": {
-      "row_index": 1298,
+      "row_index": 1299,
       "id": "SupportFrenziedRipostePlayer",
       "name": "Frenzied Riposte Support",
       "gem_name": "Frenzied Riposte",
@@ -22952,7 +22952,7 @@
       "grants_skills": []
     },
     "SupportHobblePlayer": {
-      "row_index": 1299,
+      "row_index": 1300,
       "id": "SupportHobblePlayer",
       "name": "Hobble Support",
       "gem_name": "Hobble",
@@ -22993,7 +22993,7 @@
       "grants_skills": []
     },
     "SupportHeightenedChargesPlayer": {
-      "row_index": 1300,
+      "row_index": 1301,
       "id": "SupportHeightenedChargesPlayer",
       "name": "Heightened Charges Support",
       "gem_name": "Heightened Charges",
@@ -23034,7 +23034,7 @@
       "grants_skills": []
     },
     "SupportIncisionPlayer": {
-      "row_index": 1301,
+      "row_index": 1302,
       "id": "SupportIncisionPlayer",
       "name": "Incision Support",
       "gem_name": "Incision",
@@ -23083,7 +23083,7 @@
       "grants_skills": []
     },
     "SupportCatharsisPlayer": {
-      "row_index": 1302,
+      "row_index": 1303,
       "id": "SupportCatharsisPlayer",
       "name": "Catharsis Support",
       "gem_name": "Catharsis",
@@ -23132,7 +23132,7 @@
       "grants_skills": []
     },
     "SupportDelayedGratificationPlayer": {
-      "row_index": 1303,
+      "row_index": 1304,
       "id": "SupportDelayedGratificationPlayer",
       "name": "Delayed Gratification Support",
       "gem_name": "Delayed Gratification",
@@ -23175,7 +23175,7 @@
       "grants_skills": []
     },
     "SupportLoyaltyPlayer": {
-      "row_index": 1304,
+      "row_index": 1305,
       "id": "SupportLoyaltyPlayer",
       "name": "Loyalty Support",
       "gem_name": "Loyalty",
@@ -23221,7 +23221,7 @@
       "grants_skills": []
     },
     "SupportRomirasRequitalPlayer": {
-      "row_index": 1305,
+      "row_index": 1306,
       "id": "SupportRomirasRequitalPlayer",
       "name": "Romira's Requital Support",
       "gem_name": "Romira's Requital",
@@ -23270,7 +23270,7 @@
       "grants_skills": []
     },
     "SupportRearmPlayer": {
-      "row_index": 1306,
+      "row_index": 1307,
       "id": "SupportRearmPlayer",
       "name": "Rearm I Support",
       "gem_name": "Rearm I",
@@ -23313,7 +23313,7 @@
       "grants_skills": []
     },
     "SupportRearmPlayerTwo": {
-      "row_index": 1307,
+      "row_index": 1308,
       "id": "SupportRearmPlayerTwo",
       "name": "Rearm II Support",
       "gem_name": "Rearm II",
@@ -23356,7 +23356,7 @@
       "grants_skills": []
     },
     "SupportDelayedReactionPlayer": {
-      "row_index": 1308,
+      "row_index": 1309,
       "id": "SupportDelayedReactionPlayer",
       "name": "Delayed Reaction Support",
       "gem_name": "Delayed Reaction",
@@ -23404,7 +23404,7 @@
       "grants_skills": []
     },
     "SupportVolatilePowerPlayer": {
-      "row_index": 1310,
+      "row_index": 1311,
       "id": "SupportVolatilePowerPlayer",
       "name": "Volatile Power Support",
       "gem_name": "Volatile Power",
@@ -23449,7 +23449,7 @@
       "grants_skills": []
     },
     "SupportGambleshotPlayer": {
-      "row_index": 1311,
+      "row_index": 1312,
       "id": "SupportGambleshotPlayer",
       "name": "Gambleshot Support",
       "gem_name": "Gambleshot",
@@ -23492,7 +23492,7 @@
       "grants_skills": []
     },
     "SupportUnerringPowerPlayer": {
-      "row_index": 1312,
+      "row_index": 1313,
       "id": "SupportUnerringPowerPlayer",
       "name": "Unerring Power Support",
       "gem_name": "Unerring Power",
@@ -23540,7 +23540,7 @@
       "grants_skills": []
     },
     "SupportImpalePlayer": {
-      "row_index": 1313,
+      "row_index": 1314,
       "id": "SupportImpalePlayer",
       "name": "Impale Support",
       "gem_name": "Impale",
@@ -23588,7 +23588,7 @@
       "grants_skills": []
     },
     "SupportPerfectionPlayer": {
-      "row_index": 1314,
+      "row_index": 1315,
       "id": "SupportPerfectionPlayer",
       "name": "Perfection Support",
       "gem_name": "Perfection",
@@ -23629,7 +23629,7 @@
       "grants_skills": []
     },
     "SupportDeliberationPlayer": {
-      "row_index": 1315,
+      "row_index": 1316,
       "id": "SupportDeliberationPlayer",
       "name": "Deliberation Support",
       "gem_name": "Deliberation",
@@ -23671,7 +23671,7 @@
       "grants_skills": []
     },
     "SupportSeeRedPlayer": {
-      "row_index": 1316,
+      "row_index": 1317,
       "id": "SupportSeeRedPlayer",
       "name": "See Red Support",
       "gem_name": "See Red",
@@ -23721,7 +23721,7 @@
       "grants_skills": []
     },
     "SupportShortFusePlayer": {
-      "row_index": 1317,
+      "row_index": 1318,
       "id": "SupportShortFusePlayer",
       "name": "Short Fuse I Support",
       "gem_name": "Short Fuse I",
@@ -23762,7 +23762,7 @@
       "grants_skills": []
     },
     "SupportShortFusePlayerTwo": {
-      "row_index": 1318,
+      "row_index": 1319,
       "id": "SupportShortFusePlayerTwo",
       "name": "Short Fuse II Support",
       "gem_name": "Short Fuse II",
@@ -23804,7 +23804,7 @@
       "grants_skills": []
     },
     "SupportUnderminePlayer": {
-      "row_index": 1319,
+      "row_index": 1320,
       "id": "SupportUnderminePlayer",
       "name": "Undermine Support",
       "gem_name": "Undermine",
@@ -23850,7 +23850,7 @@
       "grants_skills": []
     },
     "SupportOutmaneuverPlayer": {
-      "row_index": 1320,
+      "row_index": 1321,
       "id": "SupportOutmaneuverPlayer",
       "name": "Outmaneuver Support",
       "gem_name": "Outmaneuver",
@@ -23897,7 +23897,7 @@
       "grants_skills": []
     },
     "SupportMarkForDeathPlayer": {
-      "row_index": 1321,
+      "row_index": 1322,
       "id": "SupportMarkForDeathPlayer",
       "name": "Mark for Death I Support",
       "gem_name": "Mark for Death I",
@@ -23942,7 +23942,7 @@
       "grants_skills": []
     },
     "SupportMarkForDeathPlayerTwo": {
-      "row_index": 1322,
+      "row_index": 1323,
       "id": "SupportMarkForDeathPlayerTwo",
       "name": "Mark for Death II Support",
       "gem_name": "Mark for Death II",
@@ -23987,7 +23987,7 @@
       "grants_skills": []
     },
     "SupportTumultPlayer": {
-      "row_index": 1325,
+      "row_index": 1326,
       "id": "SupportTumultPlayer",
       "name": "Tumult Support",
       "gem_name": "Tumult",
@@ -24042,7 +24042,7 @@
       "grants_skills": []
     },
     "SupportAdmixturePlayer": {
-      "row_index": 1326,
+      "row_index": 1327,
       "id": "SupportAdmixturePlayer",
       "name": "Admixture Support",
       "gem_name": "Admixture",
@@ -24090,7 +24090,7 @@
       "grants_skills": []
     },
     "SupportStoicismPlayer": {
-      "row_index": 1327,
+      "row_index": 1328,
       "id": "SupportStoicismPlayer",
       "name": "Stoicism I Support",
       "gem_name": "Stoicism I",
@@ -24139,7 +24139,7 @@
       "grants_skills": []
     },
     "SupportStoicismPlayerTwo": {
-      "row_index": 1328,
+      "row_index": 1329,
       "id": "SupportStoicismPlayerTwo",
       "name": "Stoicism II Support",
       "gem_name": "Stoicism II",
@@ -24188,7 +24188,7 @@
       "grants_skills": []
     },
     "SupportRelentlessRagePlayer": {
-      "row_index": 1329,
+      "row_index": 1330,
       "id": "SupportRelentlessRagePlayer",
       "name": "Relentless Rage Support",
       "gem_name": "Relentless Rage",
@@ -24234,7 +24234,7 @@
       "grants_skills": []
     },
     "SupportBrambleslamPlayer": {
-      "row_index": 1330,
+      "row_index": 1331,
       "id": "SupportBrambleslamPlayer",
       "name": "Brambleslam Support",
       "gem_name": "Brambleslam",
@@ -24299,7 +24299,7 @@
       ]
     },
     "SupportChargeInhibitionPlayer": {
-      "row_index": 1332,
+      "row_index": 1333,
       "id": "SupportChargeInhibitionPlayer",
       "name": "Charge Inhibitor Support",
       "gem_name": "Charge Inhibitor",
@@ -24354,7 +24354,7 @@
       "grants_skills": []
     },
     "SupportInfusionInhibitionPlayer": {
-      "row_index": 1333,
+      "row_index": 1334,
       "id": "SupportInfusionInhibitionPlayer",
       "name": "Infusion Inhibitor Support",
       "gem_name": "Infusion Inhibitor",
@@ -24398,7 +24398,7 @@
       "grants_skills": []
     },
     "SupportFireInhibitionPlayer": {
-      "row_index": 1334,
+      "row_index": 1335,
       "id": "SupportFireInhibitionPlayer",
       "name": "Fire Inhibitor Support",
       "gem_name": "Fire Inhibitor",
@@ -24444,7 +24444,7 @@
       "grants_skills": []
     },
     "SupportColdInhibitionPlayer": {
-      "row_index": 1335,
+      "row_index": 1336,
       "id": "SupportColdInhibitionPlayer",
       "name": "Cold Inhibitor Support",
       "gem_name": "Cold Inhibitor",
@@ -24490,7 +24490,7 @@
       "grants_skills": []
     },
     "SupportLightningInhibitionPlayer": {
-      "row_index": 1336,
+      "row_index": 1337,
       "id": "SupportLightningInhibitionPlayer",
       "name": "Lightning Inhibitor Support",
       "gem_name": "Lightning Inhibitor",
@@ -24536,7 +24536,7 @@
       "grants_skills": []
     },
     "SupportStaticShocksPlayer": {
-      "row_index": 1337,
+      "row_index": 1338,
       "id": "SupportStaticShocksPlayer",
       "name": "Static Shocks Support",
       "gem_name": "Static Shocks",
@@ -24606,7 +24606,7 @@
       ]
     },
     "SupportGroundingRodPlayer": {
-      "row_index": 9775,
+      "row_index": 9799,
       "id": "SupportGroundingRodPlayer",
       "name": "Grounding Rod Support",
       "gem_name": "Grounding Rod",
@@ -24662,7 +24662,7 @@
       ]
     },
     "SupportHardyTotemsPlayer": {
-      "row_index": 1347,
+      "row_index": 1348,
       "id": "SupportHardyTotemsPlayer",
       "name": "Hardy Totems I Support",
       "gem_name": "Hardy Totems I",
@@ -24705,7 +24705,7 @@
       "grants_skills": []
     },
     "SupportHardyTotemsPlayerTwo": {
-      "row_index": 1348,
+      "row_index": 1349,
       "id": "SupportHardyTotemsPlayerTwo",
       "name": "Hardy Totems II Support",
       "gem_name": "Hardy Totems II",
@@ -24748,7 +24748,7 @@
       "grants_skills": []
     },
     "SupportHardyTotemsPlayerThree": {
-      "row_index": 1349,
+      "row_index": 1350,
       "id": "SupportHardyTotemsPlayerThree",
       "name": "Tawhoa's Tending Support",
       "gem_name": "Tawhoa's Tending",
@@ -24806,7 +24806,7 @@
       ]
     },
     "SupportEncroachingGroundPlayer": {
-      "row_index": 1351,
+      "row_index": 1352,
       "id": "SupportEncroachingGroundPlayer",
       "name": "Encroaching Ground Support",
       "gem_name": "Encroaching Ground",
@@ -24850,7 +24850,7 @@
       "grants_skills": []
     },
     "SupportLivingLightningPlayer": {
-      "row_index": 1352,
+      "row_index": 1353,
       "id": "SupportLivingLightningPlayer",
       "name": "Living Lightning I Support",
       "gem_name": "Living Lightning I",
@@ -24921,7 +24921,7 @@
       ]
     },
     "SupportLivingLightningPlayerTwo": {
-      "row_index": 1353,
+      "row_index": 1354,
       "id": "SupportLivingLightningPlayerTwo",
       "name": "Living Lightning II Support",
       "gem_name": "Living Lightning II",
@@ -24992,7 +24992,7 @@
       ]
     },
     "SupportFrozenSpitePlayer": {
-      "row_index": 1359,
+      "row_index": 1360,
       "id": "SupportFrozenSpitePlayer",
       "name": "Frozen Spite Support",
       "gem_name": "Frozen Spite",
@@ -25050,7 +25050,7 @@
       ]
     },
     "SupportShockingRiftPlayer": {
-      "row_index": 1361,
+      "row_index": 1362,
       "id": "SupportShockingRiftPlayer",
       "name": "Electromagnetism Support",
       "gem_name": "Electromagnetism",
@@ -25116,7 +25116,7 @@
       ]
     },
     "SupportPietysMercyPlayer": {
-      "row_index": 1364,
+      "row_index": 1365,
       "id": "SupportPietysMercyPlayer",
       "name": "Dominus' Grasp Support",
       "gem_name": "Dominus' Grasp",
@@ -25168,7 +25168,7 @@
       "grants_skills": []
     },
     "SupportFlamePillarPlayer": {
-      "row_index": 1365,
+      "row_index": 1366,
       "id": "SupportFlamePillarPlayer",
       "name": "Flame Pillar Support",
       "gem_name": "Flame Pillar",
@@ -25234,7 +25234,7 @@
       ]
     },
     "SupportStreamlinedRoundsPlayer": {
-      "row_index": 1367,
+      "row_index": 1368,
       "id": "SupportStreamlinedRoundsPlayer",
       "name": "Streamlined Rounds Support",
       "gem_name": "Streamlined Rounds",
@@ -25259,7 +25259,7 @@
       },
       "spirit_cost": 0,
       "spirit_gem": false,
-      "cost_multiplier": 120,
+      "cost_multiplier": null,
       "reservation_multiplier": null,
       "max_level": 1,
       "gem_family": [
@@ -25285,7 +25285,7 @@
       "grants_skills": []
     },
     "SupportPerfectEndurancePlayer": {
-      "row_index": 1368,
+      "row_index": 1369,
       "id": "SupportPerfectEndurancePlayer",
       "name": "Perfected Endurance Support",
       "gem_name": "Perfected Endurance",
@@ -25330,7 +25330,7 @@
       "grants_skills": []
     },
     "SupportHeavyStunEndurancePlayerOne": {
-      "row_index": 1369,
+      "row_index": 1370,
       "id": "SupportHeavyStunEndurancePlayerOne",
       "name": "Enduring Impact I Support",
       "gem_name": "Enduring Impact I",
@@ -25373,7 +25373,7 @@
       "grants_skills": []
     },
     "SupportHeavyStunEndurancePlayerTwo": {
-      "row_index": 1370,
+      "row_index": 1371,
       "id": "SupportHeavyStunEndurancePlayerTwo",
       "name": "Enduring Impact II Support",
       "gem_name": "Enduring Impact II",
@@ -25416,7 +25416,7 @@
       "grants_skills": []
     },
     "SupportCraterPlayer": {
-      "row_index": 1371,
+      "row_index": 1372,
       "id": "SupportCraterPlayer",
       "name": "Crater Support",
       "gem_name": "Crater",
@@ -25480,7 +25480,7 @@
       ]
     },
     "SupportVanguardPlayer": {
-      "row_index": 1373,
+      "row_index": 1374,
       "id": "SupportVanguardPlayer",
       "name": "Vanguard I Support",
       "gem_name": "Vanguard I",
@@ -25526,7 +25526,7 @@
       "grants_skills": []
     },
     "SupportVanguardPlayerTwo": {
-      "row_index": 1374,
+      "row_index": 1375,
       "id": "SupportVanguardPlayerTwo",
       "name": "Vanguard II Support",
       "gem_name": "Vanguard II",
@@ -25572,7 +25572,7 @@
       "grants_skills": []
     },
     "SupportCrystallineShardsPlayer": {
-      "row_index": 1375,
+      "row_index": 1376,
       "id": "SupportCrystallineShardsPlayer",
       "name": "Crystalline Shards Support",
       "gem_name": "Crystalline Shards",
@@ -25613,7 +25613,7 @@
       "grants_skills": []
     },
     "SupportSkitteringStonePlayer": {
-      "row_index": 1376,
+      "row_index": 1377,
       "id": "SupportSkitteringStonePlayer",
       "name": "Skittering Stone I Support",
       "gem_name": "Skittering Stone I",
@@ -25666,7 +25666,7 @@
       ]
     },
     "SupportSkitteringStonePlayerTwo": {
-      "row_index": 1378,
+      "row_index": 1379,
       "id": "SupportSkitteringStonePlayerTwo",
       "name": "Skittering Stone II Support",
       "gem_name": "Skittering Stone II",
@@ -25719,7 +25719,7 @@
       ]
     },
     "SupportDiallasDesirePlayer": {
-      "row_index": 1380,
+      "row_index": 1381,
       "id": "SupportDiallasDesirePlayer",
       "name": "Dialla's Desire Support",
       "gem_name": "Dialla's Desire",
@@ -25759,7 +25759,7 @@
       "grants_skills": []
     },
     "SupportKalisasCrescendoPlayer": {
-      "row_index": 1381,
+      "row_index": 1382,
       "id": "SupportKalisasCrescendoPlayer",
       "name": "Kalisa's Crescendo Support",
       "gem_name": "Kalisa's Crescendo",
@@ -25803,7 +25803,7 @@
       "grants_skills": []
     },
     "SupportDurabilityPlayer": {
-      "row_index": 1382,
+      "row_index": 1383,
       "id": "SupportDurabilityPlayer",
       "name": "Durability I Support",
       "gem_name": "Durability I",
@@ -25844,7 +25844,7 @@
       "grants_skills": []
     },
     "SupportXophsPyrePlayer": {
-      "row_index": 1383,
+      "row_index": 1384,
       "id": "SupportXophsPyrePlayer",
       "name": "Xoph's Pyre Support",
       "gem_name": "Xoph's Pyre",
@@ -25891,7 +25891,7 @@
       "grants_skills": []
     },
     "SupportEshsRadiancePlayer": {
-      "row_index": 1384,
+      "row_index": 1385,
       "id": "SupportEshsRadiancePlayer",
       "name": "Esh's Radiance Support",
       "gem_name": "Esh's Radiance",
@@ -25938,7 +25938,7 @@
       "grants_skills": []
     },
     "SupportTulsStillnessPlayer": {
-      "row_index": 1385,
+      "row_index": 1386,
       "id": "SupportTulsStillnessPlayer",
       "name": "Tul's Stillness Support",
       "gem_name": "Tul's Stillness",
@@ -25985,7 +25985,7 @@
       "grants_skills": []
     },
     "SupportUulNetolsEmbracePlayer": {
-      "row_index": 1386,
+      "row_index": 1387,
       "id": "SupportUulNetolsEmbracePlayer",
       "name": "Uul-Netol's Embrace Support",
       "gem_name": "Uul-Netol's Embrace",
@@ -26033,7 +26033,7 @@
       "grants_skills": []
     },
     "SupportRakiatasFlowPlayer": {
-      "row_index": 1387,
+      "row_index": 1388,
       "id": "SupportRakiatasFlowPlayer",
       "name": "Rakiata's Flow Support",
       "gem_name": "Rakiata's Flow",
@@ -26076,7 +26076,7 @@
       "grants_skills": []
     },
     "SupportRigwaldsFerocityPlayer": {
-      "row_index": 1388,
+      "row_index": 1389,
       "id": "SupportRigwaldsFerocityPlayer",
       "name": "Rigwald's Ferocity Support",
       "gem_name": "Rigwald's Ferocity",
@@ -26127,7 +26127,7 @@
       "grants_skills": []
     },
     "SupportUhtredExodusPlayer": {
-      "row_index": 1389,
+      "row_index": 1390,
       "id": "SupportUhtredExodusPlayer",
       "name": "Uhtred's Exodus Support",
       "gem_name": "Uhtred's Exodus",
@@ -26168,7 +26168,7 @@
       "grants_skills": []
     },
     "SupportUhtredOmenPlayer": {
-      "row_index": 1390,
+      "row_index": 1391,
       "id": "SupportUhtredOmenPlayer",
       "name": "Uhtred's Omen Support",
       "gem_name": "Uhtred's Omen",
@@ -26209,7 +26209,7 @@
       "grants_skills": []
     },
     "SupportUhtredAuguryPlayer": {
-      "row_index": 1391,
+      "row_index": 1392,
       "id": "SupportUhtredAuguryPlayer",
       "name": "Uhtred's Augury Support",
       "gem_name": "Uhtred's Augury",
@@ -26250,7 +26250,7 @@
       "grants_skills": []
     },
     "SupportDaressosPassionPlayer": {
-      "row_index": 1392,
+      "row_index": 1393,
       "id": "SupportDaressosPassionPlayer",
       "name": "Daresso's Passion Support",
       "gem_name": "Daresso's Passion",
@@ -26295,7 +26295,7 @@
       "grants_skills": []
     },
     "SupportAtzirisAllurePlayer": {
-      "row_index": 1393,
+      "row_index": 1394,
       "id": "SupportAtzirisAllurePlayer",
       "name": "Atziri's Allure Support",
       "gem_name": "Atziri's Allure",
@@ -26342,7 +26342,7 @@
       "grants_skills": []
     },
     "SupportAtzirisCallPlayer": {
-      "row_index": 1394,
+      "row_index": 1395,
       "id": "SupportAtzirisCallPlayer",
       "name": "Atziri's Call Support",
       "gem_name": "Atziri's Call",
@@ -26399,7 +26399,7 @@
       ]
     },
     "SupportAtzirisCommunionPlayer": {
-      "row_index": 1395,
+      "row_index": 1396,
       "id": "SupportAtzirisCommunionPlayer",
       "name": "Atziri's Communion Support",
       "gem_name": "Atziri's Communion",
@@ -26446,7 +26446,7 @@
       "grants_skills": []
     },
     "SupportAtzirisImpatiencePlayer": {
-      "row_index": 1396,
+      "row_index": 1397,
       "id": "SupportAtzirisImpatiencePlayer",
       "name": "Atziri's Impatience Support",
       "gem_name": "Atziri's Impatience",
@@ -26497,7 +26497,7 @@
       "grants_skills": []
     },
     "SupportTacatisIrePlayer": {
-      "row_index": 1398,
+      "row_index": 1399,
       "id": "SupportTacatisIrePlayer",
       "name": "Tacati's Ire Support",
       "gem_name": "Tacati's Ire",
@@ -26542,7 +26542,7 @@
       "grants_skills": []
     },
     "SupportZarokhsRefrainPlayer": {
-      "row_index": 1399,
+      "row_index": 1400,
       "id": "SupportZarokhsRefrainPlayer",
       "name": "Zarokh's Refrain Support",
       "gem_name": "Zarokh's Refrain",
@@ -26604,7 +26604,7 @@
       "grants_skills": []
     },
     "SupportGarukhansResolvePlayer": {
-      "row_index": 1400,
+      "row_index": 1401,
       "id": "SupportGarukhansResolvePlayer",
       "name": "Garukhan's Resolve Support",
       "gem_name": "Garukhan's Resolve",
@@ -26669,7 +26669,7 @@
       "grants_skills": []
     },
     "SupportKurgalsLeashPlayer": {
-      "row_index": 1401,
+      "row_index": 1402,
       "id": "SupportKurgalsLeashPlayer",
       "name": "Kurgal's Leash Support",
       "gem_name": "Kurgal's Leash",
@@ -26719,7 +26719,7 @@
       "grants_skills": []
     },
     "SupportKulemaksDominionPlayer": {
-      "row_index": 1402,
+      "row_index": 1403,
       "id": "SupportKulemaksDominionPlayer",
       "name": "Kulemak's Dominion Support",
       "gem_name": "Kulemak's Dominion",
@@ -26762,7 +26762,7 @@
       "grants_skills": []
     },
     "SupportAmanamusTithePlayer": {
-      "row_index": 1403,
+      "row_index": 1404,
       "id": "SupportAmanamusTithePlayer",
       "name": "Amanamu's Tithe Support",
       "gem_name": "Amanamu's Tithe",
@@ -26805,7 +26805,7 @@
       "grants_skills": []
     },
     "SupportVarashtasBlessingPlayer": {
-      "row_index": 1404,
+      "row_index": 1405,
       "id": "SupportVarashtasBlessingPlayer",
       "name": "Varashta's Blessing Support",
       "gem_name": "Varashta's Blessing",
@@ -26850,7 +26850,7 @@
       "grants_skills": []
     },
     "SupportArbitersIgnitionPlayer": {
-      "row_index": 1405,
+      "row_index": 1406,
       "id": "SupportArbitersIgnitionPlayer",
       "name": "Arbiter's Ignition Support",
       "gem_name": "Arbiter's Ignition",
@@ -26900,7 +26900,7 @@
       "grants_skills": []
     },
     "SupportArakaalisLustPlayer": {
-      "row_index": 1406,
+      "row_index": 1407,
       "id": "SupportArakaalisLustPlayer",
       "name": "Arakaali's Lust Support",
       "gem_name": "Arakaali's Lust",
@@ -26944,7 +26944,7 @@
       "grants_skills": []
     },
     "SupportDreamersKnellPlayer": {
-      "row_index": 1407,
+      "row_index": 1408,
       "id": "SupportDreamersKnellPlayer",
       "name": "Dreamer's Knell Support",
       "gem_name": "Dreamer's Knell",
@@ -27003,7 +27003,7 @@
       ]
     },
     "SupportTasaliosRhythmPlayer": {
-      "row_index": 1409,
+      "row_index": 1410,
       "id": "SupportTasaliosRhythmPlayer",
       "name": "Tasalio's Rhythm Support",
       "gem_name": "Tasalio's Rhythm",
@@ -27047,7 +27047,7 @@
       "grants_skills": []
     },
     "SupportXibaquasRendingPlayer": {
-      "row_index": 1410,
+      "row_index": 1411,
       "id": "SupportXibaquasRendingPlayer",
       "name": "Xibaqua's Rending Support",
       "gem_name": "Xibaqua's Rending",
@@ -27109,7 +27109,7 @@
       ]
     },
     "SupportKhatalsRejuvenationPlayer": {
-      "row_index": 1412,
+      "row_index": 1413,
       "id": "SupportKhatalsRejuvenationPlayer",
       "name": "Khatal's Rejuvenation Support",
       "gem_name": "Khatal's Rejuvenation",
@@ -27152,7 +27152,7 @@
       "grants_skills": []
     },
     "SupportMorganasTempestPlayer": {
-      "row_index": 1414,
+      "row_index": 1415,
       "id": "SupportMorganasTempestPlayer",
       "name": "Morgana's Tempest Support",
       "gem_name": "Morgana's Tempest",
@@ -27201,7 +27201,7 @@
       "grants_skills": []
     },
     "SupportCreepingChillPlayer": {
-      "row_index": 855,
+      "row_index": 856,
       "id": "SupportCreepingChillPlayer",
       "name": "Creeping Chill Support",
       "gem_name": "Creeping Chill",
@@ -27266,7 +27266,7 @@
       ]
     },
     "SupportMarkOfSiphoningPlayer": {
-      "row_index": 1417,
+      "row_index": 1418,
       "id": "SupportMarkOfSiphoningPlayer",
       "name": "Mark of Siphoning I Support",
       "gem_name": "Mark of Siphoning I",
@@ -27309,7 +27309,7 @@
       "grants_skills": []
     },
     "SupportMarkOfSiphoningPlayerTwo": {
-      "row_index": 1418,
+      "row_index": 1419,
       "id": "SupportMarkOfSiphoningPlayerTwo",
       "name": "Mark of Siphoning II Support",
       "gem_name": "Mark of Siphoning II",
@@ -27353,7 +27353,7 @@
       "grants_skills": []
     },
     "SupportThrillOfTheKillPlayer": {
-      "row_index": 1419,
+      "row_index": 1420,
       "id": "SupportThrillOfTheKillPlayer",
       "name": "Thrill of the Kill I Support",
       "gem_name": "Thrill of the Kill I",
@@ -27405,7 +27405,7 @@
       "grants_skills": []
     },
     "SupportThrillOfTheKillPlayerTwo": {
-      "row_index": 1420,
+      "row_index": 1421,
       "id": "SupportThrillOfTheKillPlayerTwo",
       "name": "Thrill of the Kill II Support",
       "gem_name": "Thrill of the Kill II",
@@ -27458,7 +27458,7 @@
       "grants_skills": []
     },
     "SupportExposingCryPlayer": {
-      "row_index": 1421,
+      "row_index": 1422,
       "id": "SupportExposingCryPlayer",
       "name": "Exposing Cry Support",
       "gem_name": "Exposing Cry",
@@ -27505,7 +27505,7 @@
       "grants_skills": []
     },
     "SupportOpeningMovePlayer": {
-      "row_index": 1422,
+      "row_index": 1423,
       "id": "SupportOpeningMovePlayer",
       "name": "Opening Move Support",
       "gem_name": "Opening Move",
@@ -27550,7 +27550,7 @@
       "grants_skills": []
     },
     "SupportExplosiveGrowthPlayer": {
-      "row_index": 1423,
+      "row_index": 1424,
       "id": "SupportExplosiveGrowthPlayer",
       "name": "Accelerated Growth Support",
       "gem_name": "Accelerated Growth",
@@ -27611,7 +27611,7 @@
       ]
     },
     "SupportExplosiveGrowthPlayerTwo": {
-      "row_index": 1424,
+      "row_index": 1425,
       "id": "SupportExplosiveGrowthPlayerTwo",
       "name": "Malignant Growth Support",
       "gem_name": "Malignant Growth",
@@ -27672,7 +27672,7 @@
       ]
     },
     "SupportFanTheFlamesPlayer": {
-      "row_index": 1425,
+      "row_index": 1426,
       "id": "SupportFanTheFlamesPlayer",
       "name": "Fan The Flames I Support",
       "gem_name": "Fan The Flames I",
@@ -27737,7 +27737,7 @@
       ]
     },
     "SupportFanTheFlamesPlayerTwo": {
-      "row_index": 1426,
+      "row_index": 1427,
       "id": "SupportFanTheFlamesPlayerTwo",
       "name": "Fan The Flames II Support",
       "gem_name": "Fan The Flames II",
@@ -27802,7 +27802,7 @@
       ]
     },
     "SupportDeadlyCurrentPlayer": {
-      "row_index": 1427,
+      "row_index": 1428,
       "id": "SupportDeadlyCurrentPlayer",
       "name": "Coursing Current Support",
       "gem_name": "Coursing Current",
@@ -27865,7 +27865,7 @@
       ]
     },
     "SupportPoisonSporesPlayer": {
-      "row_index": 1428,
+      "row_index": 1429,
       "id": "SupportPoisonSporesPlayer",
       "name": "Poison Spores Support",
       "gem_name": "Poison Spores",
@@ -27932,7 +27932,7 @@
       ]
     },
     "SupportDeadlyResolvePlayer": {
-      "row_index": 1430,
+      "row_index": 1431,
       "id": "SupportDeadlyResolvePlayer",
       "name": "Deadly Resolve Support",
       "gem_name": "Deadly Resolve",
@@ -27998,7 +27998,7 @@
       ]
     },
     "SupportAdvancingStormPlayer": {
-      "row_index": 1431,
+      "row_index": 1432,
       "id": "SupportAdvancingStormPlayer",
       "name": "Advancing Storm Support",
       "gem_name": "Advancing Storm",
@@ -28041,7 +28041,7 @@
       "grants_skills": []
     },
     "SupportEchoingCryPlayer": {
-      "row_index": 1432,
+      "row_index": 1433,
       "id": "SupportEchoingCryPlayer",
       "name": "Echoing Cry Support",
       "gem_name": "Echoing Cry",
@@ -28103,7 +28103,7 @@
       "grants_skills": []
     },
     "SupportGorgePlayer": {
-      "row_index": 1433,
+      "row_index": 1434,
       "id": "SupportGorgePlayer",
       "name": "Gorge Support",
       "gem_name": "Gorge",
@@ -28147,7 +28147,7 @@
       "grants_skills": []
     },
     "SupportEmpoweredSparksPlayer": {
-      "row_index": 1434,
+      "row_index": 1435,
       "id": "SupportEmpoweredSparksPlayer",
       "name": "Charged Sparks Support",
       "gem_name": "Charged Sparks",
@@ -28202,7 +28202,7 @@
       ]
     },
     "SupportEmpoweredSparksPlayerTwo": {
-      "row_index": 1435,
+      "row_index": 1436,
       "id": "SupportEmpoweredSparksPlayerTwo",
       "name": "Polar Sparks Support",
       "gem_name": "Polar Sparks",
@@ -28257,7 +28257,7 @@
       ]
     },
     "SupportLunarBombardmentPlayer": {
-      "row_index": 1511,
+      "row_index": 1512,
       "id": "SupportLunarBombardmentPlayer",
       "name": "Lunar Bombardment Support",
       "gem_name": "Lunar Bombardment",
@@ -28312,7 +28312,7 @@
       ]
     },
     "SupportControlledHazardPlayer": {
-      "row_index": 9421,
+      "row_index": 9445,
       "id": "SupportControlledHazardPlayer",
       "name": "Controlled Hazard Support",
       "gem_name": "Controlled Hazard",
@@ -28355,7 +28355,7 @@
       "grants_skills": []
     },
     "SupportBrittleArmourPlayer": {
-      "row_index": 1436,
+      "row_index": 1437,
       "id": "SupportBrittleArmourPlayer",
       "name": "Brittle Armour Support",
       "gem_name": "Brittle Armour",
@@ -28400,7 +28400,7 @@
       "grants_skills": []
     },
     "SupportRendingApexPlayer": {
-      "row_index": 1437,
+      "row_index": 1438,
       "id": "SupportRendingApexPlayer",
       "name": "Rending Apex Support",
       "gem_name": "Rending Apex",
@@ -28450,7 +28450,7 @@
       "grants_skills": []
     },
     "SupportPracticalMagicPlayer": {
-      "row_index": 1438,
+      "row_index": 1439,
       "id": "SupportPracticalMagicPlayer",
       "name": "Practical Magic Support",
       "gem_name": "Practical Magic",
@@ -28498,7 +28498,7 @@
       "grants_skills": []
     },
     "SupportPracticalMagicPlayerTwo": {
-      "row_index": 1439,
+      "row_index": 1440,
       "id": "SupportPracticalMagicPlayerTwo",
       "name": "Practical Magic II Support",
       "gem_name": "Practical Magic II",
@@ -28546,7 +28546,7 @@
       "grants_skills": []
     },
     "SupportBlazingCriticalPlayer": {
-      "row_index": 1440,
+      "row_index": 1441,
       "id": "SupportBlazingCriticalPlayer",
       "name": "Blazing Critical Support",
       "gem_name": "Blazing Critical",
@@ -28600,7 +28600,7 @@
       "grants_skills": []
     },
     "SupportConcussiveSpellsPlayer": {
-      "row_index": 1441,
+      "row_index": 1442,
       "id": "SupportConcussiveSpellsPlayer",
       "name": "Concussive Spells Support",
       "gem_name": "Concussive Spells",
@@ -28646,7 +28646,7 @@
       "grants_skills": []
     },
     "SupportEternalMarkPlayer": {
-      "row_index": 1442,
+      "row_index": 1443,
       "id": "SupportEternalMarkPlayer",
       "name": "Eternal Mark Support",
       "gem_name": "Eternal Mark",
@@ -28687,7 +28687,7 @@
       "grants_skills": []
     },
     "SupportCatalysingElementsPlayer": {
-      "row_index": 1443,
+      "row_index": 1444,
       "id": "SupportCatalysingElementsPlayer",
       "name": "Catalysing Elements Support",
       "gem_name": "Catalysing Elements",
@@ -28750,7 +28750,7 @@
       ]
     },
     "SupportNovaProjectilesTwoPlayer": {
-      "row_index": 9422,
+      "row_index": 9446,
       "id": "SupportNovaProjectilesTwoPlayer",
       "name": "Burst Nova Support",
       "gem_name": "Burst Nova",
@@ -28811,7 +28811,7 @@
       "grants_skills": []
     },
     "SupportChargedMarkPlayer": {
-      "row_index": 1446,
+      "row_index": 1447,
       "id": "SupportChargedMarkPlayer",
       "name": "Charged Mark Support",
       "gem_name": "Charged Mark",
@@ -28866,7 +28866,7 @@
       ]
     },
     "SupportMinionMeleeSplashPlayer": {
-      "row_index": 1448,
+      "row_index": 1449,
       "id": "SupportMinionMeleeSplashPlayer",
       "name": "Minion Splash I Support",
       "gem_name": "Minion Splash I",
@@ -28916,7 +28916,7 @@
       "grants_skills": []
     },
     "SupportMinionMeleeSplashPlayerTwo": {
-      "row_index": 1449,
+      "row_index": 1450,
       "id": "SupportMinionMeleeSplashPlayerTwo",
       "name": "Minion Splash II Support",
       "gem_name": "Minion Splash II",
@@ -28968,7 +28968,7 @@
       "grants_skills": []
     },
     "SupportHerDeclarationPlayer": {
-      "row_index": 9512,
+      "row_index": 9536,
       "id": "SupportHerDeclarationPlayer",
       "name": "Her Declaration Support",
       "gem_name": "Her Declaration",
@@ -29018,7 +29018,7 @@
       "grants_skills": []
     },
     "SupportPrototypeSeventeenPlayer": {
-      "row_index": 9513,
+      "row_index": 9537,
       "id": "SupportPrototypeSeventeenPlayer",
       "name": "Prototype Seventeen Support",
       "gem_name": "Prototype Seventeen",
@@ -29067,7 +29067,7 @@
       "grants_skills": []
     },
     "SupportSeraphsHeartPlayer": {
-      "row_index": 9514,
+      "row_index": 9538,
       "id": "SupportSeraphsHeartPlayer",
       "name": "Seraph's Heart Support",
       "gem_name": "Seraph's Heart",
@@ -29117,7 +29117,7 @@
       "grants_skills": []
     },
     "SupportUhtredsRitePlayer": {
-      "row_index": 9516,
+      "row_index": 9540,
       "id": "SupportUhtredsRitePlayer",
       "name": "Uhtred's Rite Support",
       "gem_name": "Uhtred's Rite",
@@ -29167,7 +29167,7 @@
       "grants_skills": []
     },
     "SupportTrickstersShardPlayer": {
-      "row_index": 9518,
+      "row_index": 9542,
       "id": "SupportTrickstersShardPlayer",
       "name": "Trickster's Shard Support",
       "gem_name": "Trickster's Shard",
@@ -29229,7 +29229,7 @@
       ]
     },
     "ArbitersReachWardPlayer": {
-      "row_index": 9519,
+      "row_index": 9543,
       "id": "ArbitersReachWardPlayer",
       "name": "Arbiter's Reach Support",
       "gem_name": "Arbiter's Reach",
@@ -29283,7 +29283,7 @@
       "grants_skills": []
     },
     "SupportTangMazusThuriblePlayer": {
-      "row_index": 9520,
+      "row_index": 9544,
       "id": "SupportTangMazusThuriblePlayer",
       "name": "Tangmazu's Thurible Support",
       "gem_name": "Tangmazu's Thurible",
@@ -29331,7 +29331,7 @@
       "grants_skills": []
     },
     "SupportEshsProwess": {
-      "row_index": 9597,
+      "row_index": 9621,
       "id": "SupportEshsProwess",
       "name": "Esh's Prowess Support",
       "gem_name": "Esh's Prowess",
@@ -29381,7 +29381,7 @@
       "grants_skills": []
     },
     "SupportBreachlordsRift": {
-      "row_index": 9598,
+      "row_index": 9622,
       "id": "SupportBreachlordsRift",
       "name": "Breachlord's Rift Support",
       "gem_name": "Breachlord's Rift",
@@ -29424,7 +29424,7 @@
       "grants_skills": []
     },
     "SupportBreachlordsAmalgam": {
-      "row_index": 9599,
+      "row_index": 9623,
       "id": "SupportBreachlordsAmalgam",
       "name": "Breachlord's Amalgam Support",
       "gem_name": "Breachlord's Amalgam",
@@ -29489,7 +29489,7 @@
       "grants_skills": []
     },
     "SupportVruunsAftermath": {
-      "row_index": 9600,
+      "row_index": 9624,
       "id": "SupportVruunsAftermath",
       "name": "Vruun's Aftermath Support",
       "gem_name": "Vruun's Aftermath",
@@ -29534,7 +29534,7 @@
       "grants_skills": []
     },
     "SupportVruunsInevitability": {
-      "row_index": 9601,
+      "row_index": 9625,
       "id": "SupportVruunsInevitability",
       "name": "Vruun's Inevitability Support",
       "gem_name": "Vruun's Inevitability",
@@ -29594,7 +29594,7 @@
       "grants_skills": []
     },
     "SupportUhtredsConstellation": {
-      "row_index": 9602,
+      "row_index": 9626,
       "id": "SupportUhtredsConstellation",
       "name": "Uhtred's Constellation Support",
       "gem_name": "Uhtred's Constellation",
@@ -29645,7 +29645,7 @@
       "grants_skills": []
     },
     "SupportMedvedsFelling": {
-      "row_index": 9603,
+      "row_index": 9627,
       "id": "SupportMedvedsFelling",
       "name": "Medved's Felling Support",
       "gem_name": "Medved's Felling",
@@ -29698,7 +29698,7 @@
       "grants_skills": []
     },
     "SupportVoranasSiege": {
-      "row_index": 9604,
+      "row_index": 9628,
       "id": "SupportVoranasSiege",
       "name": "Vorana's Siege Support",
       "gem_name": "Vorana's Siege",
@@ -29754,7 +29754,7 @@
       "grants_skills": []
     },
     "SupportStyrnsMountain": {
-      "row_index": 9606,
+      "row_index": 9630,
       "id": "SupportStyrnsMountain",
       "name": "Styrn's Mountain Support",
       "gem_name": "Styrn's Mountain",
@@ -29798,7 +29798,7 @@
       "grants_skills": []
     },
     "SupportStyrnsFerocity": {
-      "row_index": 9607,
+      "row_index": 9631,
       "id": "SupportStyrnsFerocity",
       "name": "Styrn's Ferocity Support",
       "gem_name": "Styrn's Ferocity",
@@ -29850,7 +29850,7 @@
       "grants_skills": []
     },
     "SupportKnightsAnthem": {
-      "row_index": 9608,
+      "row_index": 9632,
       "id": "SupportKnightsAnthem",
       "name": "Styrn's Anthem Support",
       "gem_name": "Styrn's Anthem",
@@ -29887,7 +29887,7 @@
       "grants_skills": []
     },
     "SupportCathasBrilliance": {
-      "row_index": 9609,
+      "row_index": 9633,
       "id": "SupportCathasBrilliance",
       "name": "Catha's Brilliance Support",
       "gem_name": "Catha's Brilliance",
@@ -29938,7 +29938,7 @@
       "grants_skills": []
     },
     "SupportMorrigansInsight": {
-      "row_index": 9610,
+      "row_index": 9634,
       "id": "SupportMorrigansInsight",
       "name": "Mórrigan's Insight Support",
       "gem_name": "Mórrigan's Insight",
@@ -30003,7 +30003,7 @@
       ]
     },
     "SupportTulsAvalanche": {
-      "row_index": 9613,
+      "row_index": 9637,
       "id": "SupportTulsAvalanche",
       "name": "Tul's Avalanche Support",
       "gem_name": "Tul's Avalanche",
@@ -30122,7 +30122,7 @@
       ]
     },
     "SupportRunicInfusionPlayer": {
-      "row_index": 1450,
+      "row_index": 1451,
       "id": "SupportRunicInfusionPlayer",
       "name": "Runic Infusion Support",
       "gem_name": "Runic Infusion",
@@ -30174,7 +30174,7 @@
       "grants_skills": []
     },
     "SupportRuneforgedBladesPlayer": {
-      "row_index": 1451,
+      "row_index": 1452,
       "id": "SupportRuneforgedBladesPlayer",
       "name": "Runeforged Blades Support",
       "gem_name": "Runeforged Blades",
@@ -30241,7 +30241,7 @@
       ]
     },
     "SupportRunicExtractionPlayer": {
-      "row_index": 1453,
+      "row_index": 1454,
       "id": "SupportRunicExtractionPlayer",
       "name": "Runic Extraction Support",
       "gem_name": "Runic Extraction",
@@ -30288,7 +30288,7 @@
       "grants_skills": []
     },
     "SupportScouringFlamePlayer": {
-      "row_index": 1456,
+      "row_index": 1457,
       "id": "SupportScouringFlamePlayer",
       "name": "Scouring Flame Support",
       "gem_name": "Scouring Flame",
@@ -30332,7 +30332,7 @@
       "grants_skills": []
     },
     "SupportFistOfKalguurPlayer": {
-      "row_index": 1454,
+      "row_index": 1455,
       "id": "SupportFistOfKalguurPlayer",
       "name": "Fist Of Kalguur Support",
       "gem_name": "Fist Of Kalguur",
@@ -30400,7 +30400,7 @@
       ]
     },
     "SupportHealingRunesPlayer": {
-      "row_index": 1457,
+      "row_index": 1458,
       "id": "SupportHealingRunesPlayer",
       "name": "Healing Runes Support",
       "gem_name": "Healing Runes",
@@ -30450,7 +30450,7 @@
       "grants_skills": []
     },
     "SupportOlrothsConvictionPlayer": {
-      "row_index": 1458,
+      "row_index": 1459,
       "id": "SupportOlrothsConvictionPlayer",
       "name": "Olroth's Conviction Support",
       "gem_name": "Olroth's Conviction",
@@ -30496,7 +30496,7 @@
       "grants_skills": []
     },
     "SupportOlrothsHubrisPlayer": {
-      "row_index": 1459,
+      "row_index": 1460,
       "id": "SupportOlrothsHubrisPlayer",
       "name": "Olroth's Hubris Support",
       "gem_name": "Olroth's Hubris",
@@ -30552,7 +30552,7 @@
       "grants_skills": []
     },
     "SupportOverpoweringFuryPlayer": {
-      "row_index": 9696,
+      "row_index": 9720,
       "id": "SupportOverpoweringFuryPlayer",
       "name": "Overpowering Fury Support",
       "gem_name": "Overpowering Fury",
@@ -30609,7 +30609,7 @@
       "grants_skills": []
     },
     "SupportSharpenedBladesPlayer": {
-      "row_index": 1462,
+      "row_index": 1463,
       "id": "SupportSharpenedBladesPlayer",
       "name": "Sharpened Blades Support",
       "gem_name": "Sharpened Blades",
@@ -30661,7 +30661,7 @@
       "grants_skills": []
     },
     "SupportBloodCoatingPlayer": {
-      "row_index": 1463,
+      "row_index": 1464,
       "id": "SupportBloodCoatingPlayer",
       "name": "Blood Reave Support",
       "gem_name": "Blood Reave",
@@ -30709,7 +30709,7 @@
       "grants_skills": []
     },
     "SupportParryArmourBreakPlayer": {
-      "row_index": 1464,
+      "row_index": 1465,
       "id": "SupportParryArmourBreakPlayer",
       "name": "Shattering Parry Support",
       "gem_name": "Shattering Parry",
@@ -30752,7 +30752,7 @@
       "grants_skills": []
     },
     "SupportOpenWoundPlayer": {
-      "row_index": 1465,
+      "row_index": 1466,
       "id": "SupportOpenWoundPlayer",
       "name": "Open Wound Support",
       "gem_name": "Open Wound",
@@ -30798,7 +30798,7 @@
       "grants_skills": []
     },
     "SupportOpenWoundPlayerTwo": {
-      "row_index": 1508,
+      "row_index": 1509,
       "id": "SupportOpenWoundPlayerTwo",
       "name": "Open Wound II Support",
       "gem_name": "Open Wound II",
@@ -30845,7 +30845,7 @@
       "grants_skills": []
     },
     "SupportErodingSandsPlayer": {
-      "row_index": 1466,
+      "row_index": 1467,
       "id": "SupportErodingSandsPlayer",
       "name": "Eroding Sands Support",
       "gem_name": "Eroding Sands",
@@ -30888,7 +30888,7 @@
       "grants_skills": []
     },
     "SupportVampirismPlayer": {
-      "row_index": 1467,
+      "row_index": 1468,
       "id": "SupportVampirismPlayer",
       "name": "Vampirism Support",
       "gem_name": "Vampirism",
@@ -30939,7 +30939,7 @@
       "grants_skills": []
     },
     "SupportSandstormPlayer": {
-      "row_index": 1468,
+      "row_index": 1469,
       "id": "SupportSandstormPlayer",
       "name": "Sandstorm Support",
       "gem_name": "Sandstorm",
@@ -30982,7 +30982,7 @@
       "grants_skills": []
     },
     "SupportWindBladesPlayer": {
-      "row_index": 1469,
+      "row_index": 1470,
       "id": "SupportWindBladesPlayer",
       "name": "Wind Blades Support",
       "gem_name": "Wind Blades",
@@ -31032,7 +31032,7 @@
       "grants_skills": []
     },
     "SupportBladeEruptionPlayer": {
-      "row_index": 1470,
+      "row_index": 1471,
       "id": "SupportBladeEruptionPlayer",
       "name": "Blade Eruption Support",
       "gem_name": "Blade Eruption",
@@ -31101,7 +31101,7 @@
       ]
     },
     "SupportOverchannelPlayer": {
-      "row_index": 1471,
+      "row_index": 1472,
       "id": "SupportOverchannelPlayer",
       "name": "Overchannel Support",
       "gem_name": "Overchannel",
@@ -31156,7 +31156,7 @@
       ]
     },
     "SupportAncestralAdvantagePlayer": {
-      "row_index": 1472,
+      "row_index": 1473,
       "id": "SupportAncestralAdvantagePlayer",
       "name": "Ancestral Advantage Support",
       "gem_name": "Ancestral Advantage",
@@ -31203,7 +31203,7 @@
       "grants_skills": []
     },
     "SupportDefensiveStancePlayer": {
-      "row_index": 1473,
+      "row_index": 1474,
       "id": "SupportDefensiveStancePlayer",
       "name": "Defensive Stance Support",
       "gem_name": "Defensive Stance",
@@ -31248,7 +31248,7 @@
       "grants_skills": []
     },
     "SupportAdditionalRemnantPlayer": {
-      "row_index": 1474,
+      "row_index": 1475,
       "id": "SupportAdditionalRemnantPlayer",
       "name": "Abundant Remnants I Support",
       "gem_name": "Abundant Remnants I",
@@ -31291,7 +31291,7 @@
       "grants_skills": []
     },
     "SupportAdditionalRemnantTwoPlayer": {
-      "row_index": 1475,
+      "row_index": 1476,
       "id": "SupportAdditionalRemnantTwoPlayer",
       "name": "Abundant Remnants II Support",
       "gem_name": "Abundant Remnants II",
@@ -31334,7 +31334,7 @@
       "grants_skills": []
     },
     "SupportImpendingDoomTwoPlayer": {
-      "row_index": 1476,
+      "row_index": 1477,
       "id": "SupportImpendingDoomTwoPlayer",
       "name": "Imminent Doom Support",
       "gem_name": "Imminent Doom",
@@ -31395,7 +31395,7 @@
       ]
     },
     "SupportImpalingBladePlayer": {
-      "row_index": 1477,
+      "row_index": 1478,
       "id": "SupportImpalingBladePlayer",
       "name": "Impaling Blade I Support",
       "gem_name": "Impaling Blade I",
@@ -31456,7 +31456,7 @@
       ]
     },
     "SupportAtmosphericManaPlayer": {
-      "row_index": 1478,
+      "row_index": 1479,
       "id": "SupportAtmosphericManaPlayer",
       "name": "Atmospheric Mana Support",
       "gem_name": "Atmospheric Mana",
@@ -31504,7 +31504,7 @@
       "grants_skills": []
     },
     "SupportSpectralTwinshotPlayer": {
-      "row_index": 1479,
+      "row_index": 1480,
       "id": "SupportSpectralTwinshotPlayer",
       "name": "Spectral Twinshot Support",
       "gem_name": "Spectral Twinshot",
@@ -31572,7 +31572,7 @@
       "grants_skills": []
     },
     "SupportSpectralStaggershotPlayer": {
-      "row_index": 1480,
+      "row_index": 1481,
       "id": "SupportSpectralStaggershotPlayer",
       "name": "Spectral Staggershot Support",
       "gem_name": "Spectral Staggershot",
@@ -31640,7 +31640,7 @@
       "grants_skills": []
     },
     "SupportDurabilityTwoPlayer": {
-      "row_index": 1481,
+      "row_index": 1482,
       "id": "SupportDurabilityTwoPlayer",
       "name": "Durability II Support",
       "gem_name": "Durability II",
@@ -31681,7 +31681,7 @@
       "grants_skills": []
     },
     "SupportDecayPlayer": {
-      "row_index": 1482,
+      "row_index": 1483,
       "id": "SupportDecayPlayer",
       "name": "Decay Support",
       "gem_name": "Decay",
@@ -31721,7 +31721,7 @@
       "grants_skills": []
     },
     "SupportHyrrisDrawPlayer": {
-      "row_index": 1483,
+      "row_index": 1484,
       "id": "SupportHyrrisDrawPlayer",
       "name": "Hyrri's Draw Support",
       "gem_name": "Hyrri's Draw",
@@ -31777,7 +31777,7 @@
       "grants_skills": []
     },
     "SupportOverchargeTwoPlayer": {
-      "row_index": 1523,
+      "row_index": 1524,
       "id": "SupportOverchargeTwoPlayer",
       "name": "Amplification Support",
       "gem_name": "Amplification",
@@ -31820,7 +31820,7 @@
       "grants_skills": []
     },
     "SupportPinnedPlayer": {
-      "row_index": 1484,
+      "row_index": 1485,
       "id": "SupportPinnedPlayer",
       "name": "Pinned Support",
       "gem_name": "Pinned",
@@ -31863,7 +31863,7 @@
       "grants_skills": []
     },
     "SupportGloryOnKillPlayer": {
-      "row_index": 1485,
+      "row_index": 1486,
       "id": "SupportGloryOnKillPlayer",
       "name": "Glorious Carnage Support",
       "gem_name": "Glorious Carnage",
@@ -31904,7 +31904,7 @@
       "grants_skills": []
     },
     "SupportBloodRagePlayer": {
-      "row_index": 1486,
+      "row_index": 1487,
       "id": "SupportBloodRagePlayer",
       "name": "Bloodthirst Support",
       "gem_name": "Bloodthirst",
@@ -31952,7 +31952,7 @@
       "grants_skills": []
     },
     "SupportWideStancePlayer": {
-      "row_index": 1487,
+      "row_index": 1488,
       "id": "SupportWideStancePlayer",
       "name": "Cleaving Stance Support",
       "gem_name": "Cleaving Stance",
@@ -31995,7 +31995,7 @@
       "grants_skills": []
     },
     "SupportReprievePlayer": {
-      "row_index": 1489,
+      "row_index": 1490,
       "id": "SupportReprievePlayer",
       "name": "Reprieve Support",
       "gem_name": "Reprieve",
@@ -32048,7 +32048,7 @@
       ]
     },
     "SupportGougePlayer": {
-      "row_index": 1492,
+      "row_index": 1493,
       "id": "SupportGougePlayer",
       "name": "Gouge Support",
       "gem_name": "Gouge",
@@ -32114,7 +32114,7 @@
       ]
     },
     "SupportDismemberPlayer": {
-      "row_index": 1493,
+      "row_index": 1494,
       "id": "SupportDismemberPlayer",
       "name": "Dismember I Support",
       "gem_name": "Dismember I",
@@ -32180,7 +32180,7 @@
       ]
     },
     "SupportDismemberPlayerTwo": {
-      "row_index": 1494,
+      "row_index": 1495,
       "id": "SupportDismemberPlayerTwo",
       "name": "Dismember II Support",
       "gem_name": "Dismember II",
@@ -32247,7 +32247,7 @@
       ]
     },
     "SupportGrowingStormsPlayer": {
-      "row_index": 1495,
+      "row_index": 1496,
       "id": "SupportGrowingStormsPlayer",
       "name": "Growing Storm Support",
       "gem_name": "Growing Storm",
@@ -32296,7 +32296,7 @@
       "grants_skills": []
     },
     "SupportPuppetMasterPlayer": {
-      "row_index": 1496,
+      "row_index": 1497,
       "id": "SupportPuppetMasterPlayer",
       "name": "Puppet Master I Support",
       "gem_name": "Puppet Master I",
@@ -32344,7 +32344,7 @@
       "grants_skills": []
     },
     "SupportPuppetMasterTwoPlayer": {
-      "row_index": 1497,
+      "row_index": 1498,
       "id": "SupportPuppetMasterTwoPlayer",
       "name": "Puppet Master II Support",
       "gem_name": "Puppet Master II",
@@ -32392,7 +32392,7 @@
       "grants_skills": []
     },
     "SupportJaggedGroundThreePlayer": {
-      "row_index": 1498,
+      "row_index": 1499,
       "id": "SupportJaggedGroundThreePlayer",
       "name": "Unstable Ground Support",
       "gem_name": "Unstable Ground",
@@ -32441,7 +32441,7 @@
       "grants_skills": []
     },
     "SupportEscalatingTotemsPlayer": {
-      "row_index": 1499,
+      "row_index": 1500,
       "id": "SupportEscalatingTotemsPlayer",
       "name": "Escalating Totems Support",
       "gem_name": "Escalating Totems",
@@ -32484,7 +32484,7 @@
       "grants_skills": []
     },
     "SupportNgamahusFirePlayer": {
-      "row_index": 1524,
+      "row_index": 1525,
       "id": "SupportNgamahusFirePlayer",
       "name": "Ngamahu's Fire Support",
       "gem_name": "Ngamahu's Fire",
@@ -32541,7 +32541,7 @@
       "grants_skills": []
     },
     "SupportAncestralInfernoPlayer": {
-      "row_index": 1525,
+      "row_index": 1526,
       "id": "SupportAncestralInfernoPlayer",
       "name": "Ancestral Inferno Support",
       "gem_name": "Ancestral Inferno",
@@ -32596,7 +32596,7 @@
       "grants_skills": []
     },
     "SupportBloodNovaPlayer": {
-      "row_index": 1526,
+      "row_index": 1527,
       "id": "SupportBloodNovaPlayer",
       "name": "Sevira's Devotion Support",
       "gem_name": "Sevira's Devotion",
@@ -32658,7 +32658,7 @@
       ]
     },
     "SupportBreakingPinPlayer": {
-      "row_index": 1527,
+      "row_index": 1528,
       "id": "SupportBreakingPinPlayer",
       "name": "Breaking Pin Support",
       "gem_name": "Breaking Pin",
@@ -32701,7 +32701,7 @@
       "grants_skills": []
     },
     "SupportSittingDuckPlayer": {
-      "row_index": 1528,
+      "row_index": 1529,
       "id": "SupportSittingDuckPlayer",
       "name": "Sitting Duck Support",
       "gem_name": "Sitting Duck",
@@ -32744,7 +32744,7 @@
       "grants_skills": []
     },
     "SupportFontofAngerPlayer": {
-      "row_index": 1500,
+      "row_index": 1501,
       "id": "SupportFontofAngerPlayer",
       "name": "Font of Anger Support",
       "gem_name": "Font of Anger",
@@ -32792,7 +32792,7 @@
       "grants_skills": []
     },
     "SupportViridisLeadPlayer": {
-      "row_index": 1529,
+      "row_index": 1530,
       "id": "SupportViridisLeadPlayer",
       "name": "Viridi's Lead Support",
       "gem_name": "Viridi's Lead",
@@ -32838,7 +32838,7 @@
       "grants_skills": []
     },
     "SupportInfernalEmpowermentPlayer": {
-      "row_index": 1501,
+      "row_index": 1502,
       "id": "SupportInfernalEmpowermentPlayer",
       "name": "Infernal Empowerment Support",
       "gem_name": "Infernal Empowerment",
@@ -32891,7 +32891,7 @@
       ]
     },
     "SupportQuenchPlayer": {
-      "row_index": 1502,
+      "row_index": 1503,
       "id": "SupportQuenchPlayer",
       "name": "Quench Support",
       "gem_name": "Quench",
@@ -32949,7 +32949,7 @@
       "grants_skills": []
     },
     "SupportGalvanisingBladesPlayer": {
-      "row_index": 1503,
+      "row_index": 1504,
       "id": "SupportGalvanisingBladesPlayer",
       "name": "Galvanising Blades I Support",
       "gem_name": "Galvanising Blades I",
@@ -32993,7 +32993,7 @@
       "grants_skills": []
     },
     "SupportGalvanisingBladesPlayerTwo": {
-      "row_index": 1504,
+      "row_index": 1505,
       "id": "SupportGalvanisingBladesPlayerTwo",
       "name": "Galvanising Blades II Support",
       "gem_name": "Galvanising Blades II",
@@ -33037,7 +33037,7 @@
       "grants_skills": []
     },
     "SupportLundarasGalePlayer": {
-      "row_index": 9762,
+      "row_index": 9786,
       "id": "SupportLundarasGalePlayer",
       "name": "Lundara's Gale Support",
       "gem_name": "Lundara's Gale",
@@ -33100,7 +33100,7 @@
       ]
     },
     "SupportImpalingBladePlayerTwo": {
-      "row_index": 1506,
+      "row_index": 1507,
       "id": "SupportImpalingBladePlayerTwo",
       "name": "Impaling Blade II Support",
       "gem_name": "Impaling Blade II",
@@ -33161,7 +33161,7 @@
       ]
     },
     "SupportImpalingBladePlayerThree": {
-      "row_index": 1507,
+      "row_index": 1508,
       "id": "SupportImpalingBladePlayerThree",
       "name": "Impaling Blade III Support",
       "gem_name": "Impaling Blade III",
@@ -33222,7 +33222,7 @@
       ]
     },
     "SupportSplinteringIcePlayer": {
-      "row_index": 1509,
+      "row_index": 1510,
       "id": "SupportSplinteringIcePlayer",
       "name": "Splintering Ice Support",
       "gem_name": "Splintering Ice",
@@ -33287,7 +33287,7 @@
       ]
     },
     "SupportProlongedElectrocutionPlayer": {
-      "row_index": 1510,
+      "row_index": 1511,
       "id": "SupportProlongedElectrocutionPlayer",
       "name": "Prolonged Electrocution Support",
       "gem_name": "Prolonged Electrocution",
@@ -33331,7 +33331,7 @@
       "grants_skills": []
     },
     "SupportPlannedFusePlayer": {
-      "row_index": 1514,
+      "row_index": 1515,
       "id": "SupportPlannedFusePlayer",
       "name": "Planned Fuse Support",
       "gem_name": "Planned Fuse",
@@ -33380,7 +33380,7 @@
       "grants_skills": []
     },
     "SupportBeguilingShadesPlayer": {
-      "row_index": 1516,
+      "row_index": 1517,
       "id": "SupportBeguilingShadesPlayer",
       "name": "Beguiling Shades Support",
       "gem_name": "Beguiling Shades",
@@ -33421,7 +33421,7 @@
       "grants_skills": []
     },
     "SupportVolatileShadesPlayer": {
-      "row_index": 1515,
+      "row_index": 1516,
       "id": "SupportVolatileShadesPlayer",
       "name": "Volatile Shades Support",
       "gem_name": "Volatile Shades",
@@ -33474,7 +33474,7 @@
       ]
     },
     "SupportResilientShadesPlayer": {
-      "row_index": 1517,
+      "row_index": 1518,
       "id": "SupportResilientShadesPlayer",
       "name": "Resilient Shades I Support",
       "gem_name": "Resilient Shades I",
@@ -33515,7 +33515,7 @@
       "grants_skills": []
     },
     "SupportResilientShadesPlayerTwo": {
-      "row_index": 1518,
+      "row_index": 1519,
       "id": "SupportResilientShadesPlayerTwo",
       "name": "Resilient Shades II Support",
       "gem_name": "Resilient Shades II",
@@ -33557,7 +33557,7 @@
       "grants_skills": []
     },
     "SupportExcisionPlayer": {
-      "row_index": 1520,
+      "row_index": 1521,
       "id": "SupportExcisionPlayer",
       "name": "Excision Support",
       "gem_name": "Excision",
@@ -33605,7 +33605,7 @@
       "grants_skills": []
     },
     "SupportConcealPlayer": {
-      "row_index": 1521,
+      "row_index": 1522,
       "id": "SupportConcealPlayer",
       "name": "Conceal Support",
       "gem_name": "Conceal",
@@ -33646,7 +33646,7 @@
       "grants_skills": []
     },
     "SupportSevirasMalicePlayer": {
-      "row_index": 1522,
+      "row_index": 1523,
       "id": "SupportSevirasMalicePlayer",
       "name": "Sevira's Malice Support",
       "gem_name": "Sevira's Malice",
@@ -33699,7 +33699,7 @@
       "grants_skills": []
     },
     "SupportBoneSpirePlayer": {
-      "row_index": 1530,
+      "row_index": 1531,
       "id": "SupportBoneSpirePlayer",
       "name": "Darktongue's Reproach Support",
       "gem_name": "Darktongue's Reproach",
@@ -33756,7 +33756,7 @@
       ]
     },
     "SupportExplosiveRetreatPlayer": {
-      "row_index": 1531,
+      "row_index": 1532,
       "id": "SupportExplosiveRetreatPlayer",
       "name": "Explosive Retreat Support",
       "gem_name": "Explosive Retreat",
@@ -33815,7 +33815,7 @@
       ]
     },
     "SupportSevirasWrathPlayer": {
-      "row_index": 1532,
+      "row_index": 1533,
       "id": "SupportSevirasWrathPlayer",
       "name": "Greatwolf's Bane Support",
       "gem_name": "Greatwolf's Bane",
@@ -33872,7 +33872,7 @@
       ]
     },
     "SupportSoleraisSpitePlayer": {
-      "row_index": 1534,
+      "row_index": 1535,
       "id": "SupportSoleraisSpitePlayer",
       "name": "Solerai's Spite Support",
       "gem_name": "Solerai's Spite",
@@ -33943,7 +33943,7 @@
       ]
     },
     "SupportStunforgedPlayer": {
-      "row_index": 1536,
+      "row_index": 1537,
       "id": "SupportStunforgedPlayer",
       "name": "Stunforged Support",
       "gem_name": "Stunforged",
@@ -33995,7 +33995,7 @@
       "grants_skills": []
     },
     "SupportMultiTrapPlayer": {
-      "row_index": 1538,
+      "row_index": 1539,
       "id": "SupportMultiTrapPlayer",
       "name": "Multitrap Support",
       "gem_name": "Multitrap",
@@ -34025,21 +34025,24 @@
         "Multitrap"
       ],
       "require_skill_types": [
-        "ThrowsTrap"
+        "ThrowsTrap",
+        "TriggeredByTrap"
       ],
       "add_skill_types": [],
       "exclude_skill_types": [],
       "compatible_with": [
-        "ThrowsTrap"
+        "ThrowsTrap",
+        "TriggeredByTrap"
       ],
       "effects": {
-        "base_number_of_additional_traps_to_attempt_to_throw": 1,
-        "support_clustertrap_damage_+%_final": -30
+        "base_number_of_additional_traps_to_attempt_to_throw": 2,
+        "base_added_cooldown_count": -1,
+        "support_multithrow_damage_+%_final": -20
       },
       "grants_skills": []
     },
     "SupportCalculatedTrapsPlayer": {
-      "row_index": 1537,
+      "row_index": 1538,
       "id": "SupportCalculatedTrapsPlayer",
       "name": "Calculated Traps Support",
       "gem_name": "Calculated Traps",
@@ -34084,7 +34087,7 @@
       "grants_skills": []
     },
     "SupportSevirasHungerPlayer": {
-      "row_index": 1539,
+      "row_index": 1540,
       "id": "SupportSevirasHungerPlayer",
       "name": "Silas' Hunger Support",
       "gem_name": "Silas' Hunger",
@@ -34137,7 +34140,7 @@
       "grants_skills": []
     },
     "SupportFrenzyOnDismemberPlayer": {
-      "row_index": 1540,
+      "row_index": 1541,
       "id": "SupportFrenzyOnDismemberPlayer",
       "name": "Frenzied Slicing Support",
       "gem_name": "Frenzied Slicing",
@@ -34189,7 +34192,7 @@
       "grants_skills": []
     },
     "SupportDeathsFuryPlayer": {
-      "row_index": 1533,
+      "row_index": 1534,
       "id": "SupportDeathsFuryPlayer",
       "name": "Inner Rage Support",
       "gem_name": "Inner Rage",
@@ -34230,7 +34233,7 @@
       "grants_skills": []
     },
     "SupportDarkTorturePlayer": {
-      "row_index": 1535,
+      "row_index": 1536,
       "id": "SupportDarkTorturePlayer",
       "name": "Dark Torture Support",
       "gem_name": "Dark Torture",
@@ -34279,7 +34282,7 @@
       "grants_skills": []
     },
     "SupportChainReactionPlayer": {
-      "row_index": 1541,
+      "row_index": 1542,
       "id": "SupportChainReactionPlayer",
       "name": "Chain Reaction Support",
       "gem_name": "Chain Reaction",
@@ -34325,7 +34328,7 @@
       "grants_skills": []
     },
     "SupportCloudOfVipersPlayer": {
-      "row_index": 1542,
+      "row_index": 1543,
       "id": "SupportCloudOfVipersPlayer",
       "name": "Cloud Of Vipers Support",
       "gem_name": "Cloud Of Vipers",
@@ -34390,7 +34393,7 @@
       ]
     },
     "SupportSkitterbotsPlayer": {
-      "row_index": 1544,
+      "row_index": 1545,
       "id": "SupportSkitterbotsPlayer",
       "name": "Skitterbots Support",
       "gem_name": "Skitterbots",
@@ -34436,7 +34439,7 @@
       "grants_skills": []
     },
     "SupportSandCoatedPlayer": {
-      "row_index": 1545,
+      "row_index": 1546,
       "id": "SupportSandCoatedPlayer",
       "name": "Sand and Death Support",
       "gem_name": "Sand and Death",
@@ -34484,7 +34487,7 @@
       "grants_skills": []
     },
     "SupportDeatheaterPlayer": {
-      "row_index": 1519,
+      "row_index": 1520,
       "id": "SupportDeatheaterPlayer",
       "name": "Deatheater Support",
       "gem_name": "Deatheater",
@@ -34524,6 +34527,97 @@
         "support_deatheater_corpse_search_radius": 50,
         "support_deatheater_recover_%_maximum_life_per_corpse": 1,
         "support_deatheater_recover_%_maximum_mana_per_corpse": 1
+      },
+      "grants_skills": []
+    },
+    "SupportToxicResiduePlayer": {
+      "row_index": 1547,
+      "id": "SupportToxicResiduePlayer",
+      "name": "Toxic Residue Support",
+      "gem_name": "Toxic Residue",
+      "base_item_id": "Metadata/Items/Gem/SupportGemToxicResidue",
+      "is_support": true,
+      "tier": 3,
+      "tags": [
+        "support",
+        "projectile",
+        "chaos"
+      ],
+      "gem_tags": [
+        "support",
+        "projectile",
+        "chaos"
+      ],
+      "requirements": {
+        "level": 0,
+        "str": 0,
+        "dex": 100,
+        "int": 0
+      },
+      "spirit_cost": 0,
+      "spirit_gem": false,
+      "cost_multiplier": 120,
+      "reservation_multiplier": null,
+      "max_level": 1,
+      "gem_family": [
+        "ToxicResidue"
+      ],
+      "require_skill_types": [
+        "CreatesGasCloud"
+      ],
+      "add_skill_types": [],
+      "exclude_skill_types": [],
+      "compatible_with": [
+        "CreatesGasCloud"
+      ],
+      "effects": {
+        "support_toxic_residue_poison_effect_+%_final": 15
+      },
+      "grants_skills": []
+    },
+    "SupportScatteredFragmentsPlayer": {
+      "row_index": 1548,
+      "id": "SupportScatteredFragmentsPlayer",
+      "name": "Scattered Fragments Support",
+      "gem_name": "Scattered Fragments",
+      "base_item_id": "Metadata/Items/Gems/SupportGemScatteredFragments",
+      "is_support": true,
+      "tier": 5,
+      "tags": [
+        "support",
+        "projectile"
+      ],
+      "gem_tags": [
+        "support",
+        "projectile"
+      ],
+      "requirements": {
+        "level": 0,
+        "str": 0,
+        "dex": 100,
+        "int": 0
+      },
+      "spirit_cost": 0,
+      "spirit_gem": false,
+      "cost_multiplier": null,
+      "reservation_multiplier": null,
+      "max_level": 1,
+      "gem_family": [
+        "ScatteredFragments"
+      ],
+      "require_skill_types": [
+        "Fragment"
+      ],
+      "add_skill_types": [],
+      "exclude_skill_types": [],
+      "compatible_with": [
+        "Fragment"
+      ],
+      "effects": {
+        "skill_fragment_min_firing_distance_override": 1,
+        "skill_fragment_max_firing_distance_override": 90,
+        "support_scattered_fragments_projectile_speed_+%_variation_final": 90,
+        "support_scattered_fragments_projectile_speed_+%_final": 30
       },
       "grants_skills": []
     }

@@ -6,9 +6,9 @@
     "cut_content_count": 2,
     "extractor": "scripts/extract_passive_tree_v2.py",
     "patch_version": "1.0",
-    "generated_at": "2026-12-16T07:44:43Z",
+    "generated_at": "2026-12-26T20:36:45Z",
     "ascendancy_count": 27,
-    "node_count": 519,
+    "node_count": 520,
     "off_graph_node_count": 110
   },
   "ascendancy_variants": {
@@ -1959,7 +1959,7 @@
           "You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging:",
           "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
           "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation"
+          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true,
@@ -1970,7 +1970,7 @@
             "stats": [
               "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
               "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
               "Grants Skill: Leylines"
             ],
             "granted_skill": "Leylines"
@@ -1981,7 +1981,7 @@
             "stats": [
               "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
               "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
               "Grants Skill: Remnants of Kalguur"
             ],
             "granted_skill": "Remnants of Kalguur"
@@ -1992,7 +1992,7 @@
             "stats": [
               "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
               "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
               "Grants Skill: Conductive Runes"
             ],
             "granted_skill": "Conductive Runes"
@@ -2003,7 +2003,7 @@
             "stats": [
               "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
               "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+              "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
               "Grants Skill: Fragments Of The Past"
             ],
             "granted_skill": "Fragments Of The Past"
@@ -2148,7 +2148,7 @@
         "name": "Expert Planning",
         "kind": "notable",
         "stats": [
-          "Non-Instant Skills with Cooldowns have +1 Cooldown Use",
+          "Non-Instant Skills with Cooldowns have +1 Cooldown use",
           "30% increased Cooldown Recovery Rate"
         ],
         "stats_source": "datc64+csd",
@@ -3612,7 +3612,7 @@
         "name": "Entwined Realities",
         "kind": "notable",
         "stats": [
-          "Non-Keystone Passive Skills in Medium Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree"
+          "Non-Keystone Passive Skills in Very Large Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": true
@@ -3735,6 +3735,17 @@
         "stats_source": "datc64+csd",
         "in_tree_graph": true
       },
+      "12795": {
+        "name": "Path of the Sorceress",
+        "kind": "small",
+        "stats": [
+          "Can Allocate Passive Skills from the Sorceress's starting point",
+          "Grants 4 Passive Skill Points"
+        ],
+        "stats_source": "datc64+csd",
+        "in_tree_graph": true,
+        "choice_of": 16433
+      },
       "14508": {
         "name": "Poison Effect",
         "kind": "small",
@@ -3752,19 +3763,19 @@
         "in_tree_graph": true,
         "options": [
           {
-            "node_id": 12795,
-            "name": "Path of the Sorceress",
+            "node_id": 57253,
+            "name": "Path of the Warrior",
             "stats": [
-              "Can Allocate Passive Skills from the Sorceress's starting point",
+              "Can Allocate Passive Skills from the Warrior's starting point",
               "Grants 4 Passive Skill Points"
             ],
             "granted_skill": null
           },
           {
-            "node_id": 57253,
-            "name": "Path of the Warrior",
+            "node_id": 12795,
+            "name": "Path of the Sorceress",
             "stats": [
-              "Can Allocate Passive Skills from the Warrior's starting point",
+              "Can Allocate Passive Skills from the Sorceress's starting point",
               "Grants 4 Passive Skill Points"
             ],
             "granted_skill": null
@@ -3895,6 +3906,17 @@
             "granted_skill": "Bleeding Concoction"
           }
         ]
+      },
+      "57253": {
+        "name": "Path of the Warrior",
+        "kind": "small",
+        "stats": [
+          "Can Allocate Passive Skills from the Warrior's starting point",
+          "Grants 4 Passive Skill Points"
+        ],
+        "stats_source": "datc64+csd",
+        "in_tree_graph": true,
+        "choice_of": 16433
       },
       "61991": {
         "name": "Running Assault",
@@ -4708,15 +4730,6 @@
         "stats_source": "datc64+csd",
         "in_tree_graph": true
       },
-      "18849": {
-        "name": "Shaper of Winter",
-        "kind": "notable",
-        "stats": [
-          "All Damage from Hits Contributes to Chill Magnitude"
-        ],
-        "stats_source": "datc64+csd",
-        "in_tree_graph": true
-      },
       "25618": {
         "name": "Spell Critical Damage",
         "kind": "small",
@@ -4758,6 +4771,7 @@
         "name": "Shaper of Storms",
         "kind": "notable",
         "stats": [
+          "All Damage from Hits Contributes to Chill Magnitude",
           "All Damage from Hits Contributes to Shock Chance"
         ],
         "stats_source": "datc64+csd",
@@ -5757,7 +5771,7 @@
         "stats": [
           "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
           "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
           "Grants Skill: Conductive Runes"
         ],
         "stats_source": "datc64+csd",
@@ -5788,7 +5802,7 @@
         "stats": [
           "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
           "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
           "Grants Skill: Remnants of Kalguur"
         ],
         "stats_source": "datc64+csd",
@@ -5801,7 +5815,7 @@
         "stats": [
           "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
           "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
           "Grants Skill: Leylines"
         ],
         "stats_source": "datc64+csd",
@@ -5814,7 +5828,7 @@
         "stats": [
           "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
           "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
-          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+          "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation",
           "Grants Skill: Fragments Of The Past"
         ],
         "stats_source": "datc64+csd",
@@ -6468,17 +6482,6 @@
         "in_tree_graph": false,
         "choice_of": 57141
       },
-      "12795": {
-        "name": "Path of the Sorceress",
-        "kind": "notable",
-        "stats": [
-          "Can Allocate Passive Skills from the Sorceress's starting point",
-          "Grants 4 Passive Skill Points"
-        ],
-        "stats_source": "datc64+csd",
-        "in_tree_graph": false,
-        "choice_of": 16433
-      },
       "13675": {
         "name": "Contagious Contamination",
         "kind": "notable",
@@ -6516,17 +6519,6 @@
         "in_tree_graph": false,
         "choice_of": 57141
       },
-      "57253": {
-        "name": "Path of the Warrior",
-        "kind": "notable",
-        "stats": [
-          "Can Allocate Passive Skills from the Warrior's starting point",
-          "Grants 4 Passive Skill Points"
-        ],
-        "stats_source": "datc64+csd",
-        "in_tree_graph": false,
-        "choice_of": 16433
-      },
       "58379": {
         "name": "Acidic Concoction",
         "kind": "notable",
@@ -6542,6 +6534,27 @@
         "kind": "small",
         "stats": [
           "12% increased Magnitude of Poison you inflict"
+        ],
+        "stats_source": "datc64+csd",
+        "in_tree_graph": false
+      }
+    },
+    "Stormweaver": {
+      "18849": {
+        "name": "Shaper of Winter",
+        "kind": "notable",
+        "stats": [
+          "All Damage from Hits Contributes to Chill Magnitude"
+        ],
+        "stats_source": "datc64+csd",
+        "in_tree_graph": false
+      },
+      "33132": {
+        "name": "Shock and Chill Magnitude",
+        "kind": "small",
+        "stats": [
+          "15% increased Magnitude of Chill you inflict",
+          "15% increased Magnitude of Shock you inflict"
         ],
         "stats_source": "datc64+csd",
         "in_tree_graph": false

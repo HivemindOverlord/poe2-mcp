@@ -539,6 +539,7 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
         "explicit_ids": [],
         "literal_lines": [],
         "alt_labels": {},
+        "alt_groups": {},  # variant label -> PoB {group:N}; one is rolled per group
         "base_implicits": True,
         "variant_picks": 1,
     }
@@ -583,6 +584,9 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
         mod_id = m.group(1)
         if alt:
             rec["alt_labels"][mod_id] = alt
+            group = next((idx for kind, idx in _TAG.findall(ln) if kind == "group"), None)
+            if group:
+                rec["alt_groups"][alt] = group
         (rec["implicit_ids"] if is_implicit else rec["explicit_ids"]).append(mod_id)
     return rec
 
@@ -841,6 +845,16 @@ def _variant_group(label: str, export: Dict) -> str:
     """'Max Res: 1 Fire, 2 Cold, 3 Lightning' -> 'Max Res' for two-pick uniques."""
     if export.get("alternate_bases"):
         return "Base"
+    groups = export.get("alt_groups") or {}
+    if len(set(groups.values())) > 1 and label in groups:
+        # Named after what its labels share ("Max Res: ..."), else numbered.
+        members = [lab for lab, g in groups.items() if g == groups[label]]
+        heads = {lab.split(":", 1)[0].strip() if ":" in lab else "" for lab in members}
+        return (
+            heads.pop()
+            if len(heads) == 1 and "" not in heads
+            else "Group " + groups[label].replace(",", " or ")
+        )
     if export.get("variant_picks", 1) > 1 and ":" in label:
         return label.split(":", 1)[0].strip()
     return ""
@@ -861,8 +875,9 @@ def _variant_groups(variant_lines: Dict[str, List[str]], export: Dict) -> List[D
 def _variant_rule(groups: List[Dict], export: Dict) -> str:
     if export.get("alternate_bases"):
         return "drops on one of the bases " + ", ".join(export["alternate_bases"])
-    named = sorted({g["group"] for g in groups if g.get("group")})
-    if export.get("variant_picks", 1) > 1 and named:
+    # "Group 3 or 4" fits either of two groups and is not a further pick.
+    named = sorted({g["group"] for g in groups if g.get("group") and " or " not in g["group"]})
+    if (export.get("variant_picks", 1) > 1 or len(named) > 1) and named:
         return "rolls one variant from each group: " + ", ".join(named)
     return "rolls one of these variants"
 

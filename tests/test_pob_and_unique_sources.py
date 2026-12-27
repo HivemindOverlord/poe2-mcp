@@ -65,7 +65,7 @@ async def test_boss_and_unobtainable():
     assert "Drops from Arbiter of Ash in The Burning Monolith" in await ask(
         "inspect_unique", unique_name="Ab Aeterno"
     )
-    assert "Thunderstep" in await ask("list_all_uniques", drop_tier="unobtainable")
+    assert "Blessed Bonds" in await ask("list_all_uniques", drop_tier="unobtainable")
 
 
 @pytest.mark.asyncio
