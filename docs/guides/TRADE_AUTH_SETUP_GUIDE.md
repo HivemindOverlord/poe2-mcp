@@ -1,5 +1,7 @@
 # Trade Site Authentication Setup Guide
 
+> **Optional.** `search_trade_items` works without a login. With one, the site allows more filters in a search.
+
 **Problem:** GGG requires authentication to use the trade API (to prevent bot abuse)
 
 **Solution:** Automated browser-based authentication that extracts your session cookie automatically!

@@ -279,8 +279,8 @@ These work on the build open in a running Path of Building. Ask your assistant t
 | Tool | Description |
 |------|-------------|
 | `search_items` | Search 1.0 base items + uniques (canonical game data) |
-| `search_trade_items` | Search official trade site (requires auth) |
-| `setup_trade_auth` | Set up trade site authentication |
+| `search_trade_items` | Find items for sale on the official trade site, or what a unique costs (no login needed) |
+| `setup_trade_auth` | Optional: save a trade site login, for searches with more filters |
 
 ### Utility
 | Tool | Description |
@@ -322,7 +322,7 @@ The AI will use the appropriate tools automatically.
 
 ## Trade API Authentication (Optional)
 
-For `search_trade_items` to work, you need to authenticate with pathofexile.com:
+`search_trade_items` works without a login. With one, the site allows more filters in a search:
 
 ```bash
 pip install playwright
