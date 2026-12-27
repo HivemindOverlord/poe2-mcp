@@ -90,6 +90,12 @@ try:
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
+    from .pob.untrusted_text import (
+        AUTHOR_TEXT_NOTICE,
+        one_line,
+        shorten,
+        strip_invisible,
+    )
     from .utils.list_filters import damage_elements, has_any_tag, words_match
     from .utils.option_names import add_note, rename_options, unused_options
     from .utils.tool_arguments import (
@@ -166,6 +172,12 @@ except ImportError:
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
+    from src.pob.untrusted_text import (
+        AUTHOR_TEXT_NOTICE,
+        one_line,
+        shorten,
+        strip_invisible,
+    )
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
     from src.utils.option_names import add_note, rename_options, unused_options
     from src.utils.tool_arguments import (
@@ -2730,7 +2742,7 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"{header}\n\n{format_build_json(build_data)}",
+                    text=f"{header}\n\n{AUTHOR_TEXT_NOTICE}\n\n{format_build_json(shorten(build_data))}",
                 )
             ]
 
@@ -2988,7 +3000,10 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"PoB build XML for '{result.get('name', 'build')}':\n\n{result.get('xml', '')}",
+                    text=(
+                        f"PoB build XML for '{one_line(result.get('name', 'build'))}':\n\n"
+                        f"{AUTHOR_TEXT_NOTICE}\n\n{strip_invisible(result.get('xml', ''))[0]}"
+                    ),
                 )
             ]
         except Exception as e:

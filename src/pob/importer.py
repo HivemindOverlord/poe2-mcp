@@ -15,12 +15,14 @@ from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional
 
 try:
+    from . import untrusted_text
     from .skill_settings import (
         gem_attributes,
         group_attributes,
         read_elements,
     )
 except ImportError:
+    from src.pob import untrusted_text
     from src.pob.skill_settings import (
         gem_attributes,
         group_attributes,
@@ -254,7 +256,7 @@ class PoBImporter:
             raise ValueError(f"Base64 decode failed for PoB code ({len(code)} chars): {e}")
 
         try:
-            decompressed = zlib.decompress(decoded)
+            decompressed = untrusted_text.inflate(decoded)
         except zlib.error as e:
             raise ValueError(
                 f"PoB code base64-decoded cleanly ({len(decoded)} bytes) but zlib "
@@ -330,16 +332,24 @@ class PoBImporter:
         Returns:
             Build data dictionary
         """
+        untrusted_text.check_size(len(xml_str))
         try:
             root = ET.fromstring(xml_str.lstrip("﻿").strip())
         except ET.ParseError as e:
             raise ValueError(f"Invalid PoB XML: {e}")
+        invisible = untrusted_text.clean_tree(root)
 
         try:
             build_data = self._build_data_from_root(root)
         except Exception as e:
             logger.error(f"PoB XML parse failed: {e}", exc_info=True)
             raise ValueError(f"Failed to parse PoB build XML: {str(e)}")
+
+        if invisible:
+            build_data["warnings"].append(
+                f"Removed {invisible} invisible character(s) from this build's text. PoB does not "
+                "write them; they can hide text that a person cannot see."
+            )
 
         logger.info(f"Successfully imported build: {build_data['name']}")
         return build_data
@@ -374,6 +384,7 @@ class PoBImporter:
         """
         path = Path(file_path).expanduser()
         try:
+            untrusted_text.check_size(path.stat().st_size)
             # utf-8-sig strips a BOM if present (Notepad saves leave one)
             content = path.read_text(encoding="utf-8-sig")
         except OSError as e:
