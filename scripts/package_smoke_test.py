@@ -27,6 +27,8 @@ from mcp.client.stdio import stdio_client
 
 TIMEOUT_SECONDS = 120
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# The part of PoB's Launch.lua that pob_install_addon looks for
+LAUNCH_LUA = "\tif errMsg then\n\t\tself:ShowErrMsg(\"In 'Init': %s\", errMsg)\n\tend\n"
 
 # (tool, arguments, text the answer must contain). The text is data only a
 # loaded dataset can supply, so an empty result fails as well as an error.
@@ -69,6 +71,20 @@ def check_not_repo_checkout() -> None:
         raise SystemExit("FAIL: 'src' resolves to the repo checkout, not the installed package")
 
 
+async def check_pob_addon(session: ClientSession, workdir: str) -> List[str]:
+    """Install the Path of Building add-on into a stand-in PoB folder."""
+    pob = Path(workdir) / "pob"
+    pob.mkdir()
+    (pob / "Launch.lua").write_text(LAUNCH_LUA, encoding="utf-8")
+    result = await session.call_tool("pob_install_addon", {"pob_path": str(pob)})
+    text = "\n".join(getattr(part, "text", "") for part in result.content)
+    wanted = ("init.lua", "MCPBridge/bridge.lua", "MCPBridge/commands.lua", "MCPBridge/config.lua")
+    missing = [name for name in wanted if not (pob / "Addons" / name).is_file()]
+    if "Addons/init.lua" not in (pob / "Launch.lua").read_text(encoding="utf-8"):
+        missing.append("loader line in Launch.lua")
+    return [f"pob_install_addon: missing {missing}, got {text[:200]!r}"] if missing else []
+
+
 async def run_checks(workdir: str) -> List[str]:
     """Call every tool in CHECKS; return one line per failure."""
     command = Path(sys.executable).parent / ("poe2-mcp.exe" if os.name == "nt" else "poe2-mcp")
@@ -90,6 +106,7 @@ async def run_checks(workdir: str) -> List[str]:
                 if not result.isError and expected in text:
                     continue
                 failures.append(f"{tool} {arguments}: expected {expected!r}, got {text[:200]!r}")
+            failures += await check_pob_addon(session, workdir)
     return failures
 
 
@@ -99,7 +116,8 @@ def main() -> int:
         failures = asyncio.run(asyncio.wait_for(run_checks(workdir), TIMEOUT_SECONDS))
     for failure in failures:
         print(f"FAIL: {failure}", file=sys.stderr)
-    print(f"{len(CHECKS) - len(failures)}/{len(CHECKS)} tools OK", file=sys.stderr)
+    total = len(CHECKS) + 1  # and pob_install_addon
+    print(f"{total - len(failures)}/{total} tools OK", file=sys.stderr)
     return 1 if failures else 0
 
 

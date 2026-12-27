@@ -82,7 +82,8 @@ include = ["src*"]
 # stat descriptions, ascendancies, keywords). The data release zip only adds
 # the files listed in CANONICAL_FILES, so without this a pip install has none
 # of it (#210).
-src = ["../data/*.json", "../data/game/**/*.json", "../config.yaml"]
+# pob_addon/** is the Path of Building add-on that pob_install_addon copies.
+src = ["../data/*.json", "../data/game/**/*.json", "../config.yaml", "../pob_addon/**/*"]
 
 [tool.black]
 line-length = 100

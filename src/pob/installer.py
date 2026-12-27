@@ -369,7 +369,8 @@ def install_addon(
     if source_dir is None or not (Path(source_dir) / "init.lua").is_file():
         return {
             "success": False,
-            "message": "Addon source files not found (expected pob_addon/src/Addons).",
+            "message": "The add-on files are missing from this server's installation. Update or "
+            "reinstall the server, then try again.",
         }
     source_dir = Path(source_dir)
 
