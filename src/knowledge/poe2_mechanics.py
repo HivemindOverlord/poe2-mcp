@@ -935,7 +935,7 @@ MAJOR CHANGES from PoE1:
         self.mechanics["energy_shield"] = MechanicExplanation(
             name="Energy Shield",
             category=MechanicCategory.DEFENSE,
-            short_description="Extra HP pool that recharges - absorbs all damage except bleed/poison",
+            short_description="Extra HP pool that recharges - absorbs all damage except bleed/poison; Chaos damage removes twice as much",
             detailed_explanation="""
 Energy Shield (ES) is an additional hit point pool that sits on top of your life.
 Damage goes to ES first before reaching life. ES naturally recharges after
@@ -952,15 +952,16 @@ This makes CI much more viable for ES builds than in PoE1.
 2. Damage is taken from ES before life
 3. EXCEPTION: Poison and Bleed bypass ES, damage life directly
 4. ES starts recharging {gc.BaseShieldRegenCooldownTimeMs/1000} seconds after last damage taken
-5. Recharge rate is 33.3% of maximum ES per second (base)
+5. Recharge rate is 12.5% of maximum ES per second (base)
 6. Any damage interrupts the recharge
 """,
             calculation_formula="""
 Effective HP = Life + Energy Shield (against non-bypass damage)
+Against Chaos damage = Life + Energy Shield / 2 (Chaos removes twice as much Energy Shield)
 
 Recharge:
 - Delay: {gc.BaseShieldRegenCooldownTimeMs/1000} seconds after last damage
-- Rate: 33.3% of max ES per second (base)
+- Rate: 12.5% of max ES per second (base)
 - Interrupted by any damage taken
 
 Bypass:
@@ -983,7 +984,7 @@ PoE2 CHAOS INOCULATION:
             common_questions={
                 "Does bleed hurt through ES?": "Yes! Bleed bypasses ES. Use Chaos Inoculation for immunity in PoE2.",
                 "Does poison hurt through ES?": "Yes! Poison bypasses ES. Use Chaos Inoculation for immunity in PoE2.",
-                "How fast does ES recharge?": "33.3% per second base, after {gc.BaseShieldRegenCooldownTimeMs/1000} second delay.",
+                "How fast does ES recharge?": "12.5% per second base, after {gc.BaseShieldRegenCooldownTimeMs/1000} second delay.",
                 "Is ES better than life?": "Different tradeoffs. ES recharges but is bypassed by bleed/poison without CI.",
                 "What does CI do in PoE2?": "Maximum Life is 1, and you are immune to Chaos Damage and Bleeding. Poison deals Chaos Damage, so it does not hurt you either.",
             },
@@ -991,7 +992,7 @@ PoE2 CHAOS INOCULATION:
             important_notes=[
                 "Poison and Bleed BYPASS ES (unless you have CI)",
                 "Recharges after {gc.BaseShieldRegenCooldownTimeMs/1000} seconds of no damage",
-                "Base recharge rate: 33.3% per second",
+                "Base recharge rate: 12.5% per second",
                 "Damage is taken from ES before life",
                 "CI: immune to Chaos Damage (so poison too) and Bleeding, maximum Life is 1",
             ],
@@ -999,7 +1000,7 @@ PoE2 CHAOS INOCULATION:
 CHANGES from PoE1:
 - Chaos Inoculation now grants BLEED immunity (NEW!)
 - This makes CI much more viable for ES builds in PoE2
-- ES recharge mechanics similar to PoE1
+- Recharge is slower: 12.5% per second after 4 seconds
 """,
         )
 
