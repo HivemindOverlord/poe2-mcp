@@ -27,7 +27,12 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Pattern, Tuple
+
+try:
+    from .client_log_languages import CLASS_NAMES, MESSAGES
+except ImportError:  # direct execution
+    from src.api.client_log_languages import CLASS_NAMES, MESSAGES
 
 # Candidate install locations. Steam is the common case on this machine; the
 # standalone client and a couple of alternate Steam library roots are included
@@ -78,6 +83,77 @@ _EVENT_PATTERNS = [
     # ": 7 Items identified"
     ("items_identified", re.compile(r"^: (?P<count>\d+) Items? identified")),
 ]
+
+# Longest line that can hold one of the game's own sentences.
+_MAX_SENTENCE = 400
+
+
+def _sentence_patterns() -> List[Tuple[str, Dict[str, str], Pattern[str]]]:
+    """(kind, fixed fields, pattern) for the sentences of every other game language.
+
+    The sentences are the game's own text. Unlike a chat line they have no "Name: " in
+    front, so the name part must not contain a colon or a space.
+    """
+    name, klass, number = r"(?P<character>[^\s:(（]+)", r"(?P<klass>[^)）]+)", r"(?P<{}>\d+)"
+    kinds: List[Tuple[str, str, Dict[str, str], List[str]]] = [
+        ("level_up", "level_up", {}, [name, klass, number.format("level")]),
+        ("death", "death", {}, [name]),
+        ("joined", "party", {"change": "joined"}, [name]),
+        ("left", "party", {"change": "left"}, [name]),
+        ("afk_on", "afk", {"afk_state": "ON"}, [".*"]),
+        ("afk_off", "afk", {"afk_state": "OFF"}, []),
+        ("identified", "items_identified", {}, [number.format("count")]),
+        ("identified_one", "items_identified", {}, [number.format("count")]),
+    ]
+    found = []
+    for language, texts in MESSAGES.items():
+        if language == "english":  # _EVENT_PATTERNS
+            continue
+        for key, kind, fixed, values in kinds:
+            regex = re.escape(texts[key])
+            for i, value in enumerate(values):
+                regex = regex.replace(re.escape(f"{{{i}}}"), value)
+            found.append((kind, fixed, re.compile(rf"^(?:: )?{regex}\s*$")))
+        for key, direction in (("whisper_from", "From"), ("whisper_to", "To")):
+            regex = rf"^@{re.escape(texts[key])} (?P<who>[^:]+): (?P<text>.*)$"
+            found.append(("whisper", {"direction": direction}, re.compile(regex)))
+    return found
+
+
+_SENTENCE_PATTERNS = _sentence_patterns()
+# The longest fixed part of each sentence: a quick test before all the patterns.
+_FIXED_PARTS = tuple(
+    {
+        max(re.split(r"\{\d\}", text), key=len)
+        for language, texts in MESSAGES.items()
+        if language != "english"
+        for key, text in texts.items()
+        if not key.startswith("whisper")
+    }
+)
+
+
+def _match_event(body: str) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """(kind, fields) of a log message in any game language."""
+    for kind, pattern in _EVENT_PATTERNS:
+        m = pattern.search(body)
+        if m:
+            return kind, m.groupdict()
+    if body.startswith("["):  # "[RENDER] ...": engine lines, never translated
+        return None
+    if not body.startswith("@") and (
+        len(body) > _MAX_SENTENCE or not any(part in body for part in _FIXED_PARTS)
+    ):
+        return None
+    for kind, fixed, pattern in _SENTENCE_PATTERNS:
+        m = pattern.match(body)
+        if m:
+            fields = {**fixed, **m.groupdict()}
+            if "klass" in fields:
+                fields["klass"] = CLASS_NAMES.get(fields["klass"], fields["klass"])
+            return kind, fields
+    return None
+
 
 # Bookkeeping lines: parsed, but not worth listing as events.
 _INTERNAL_KINDS = {"scene", "party"}
@@ -177,7 +253,9 @@ class ClientLogReader:
             return []
 
         text = chunk.decode("utf-8", errors="replace")
-        lines = text.splitlines()
+        # Not splitlines(): it also breaks at characters such as U+2028, so that a chat
+        # message could pretend to be a log line of its own.
+        lines = [line.rstrip("\r") for line in text.split("\n")]
         # Drop the first fragment if we started mid-file (it's a partial line).
         if start > 0 and lines:
             lines = lines[1:]
@@ -191,25 +269,24 @@ class ClientLogReader:
         if not pm:
             return None
         body = pm.group("body")
-        for kind, pattern in _EVENT_PATTERNS:
-            m = pattern.search(body)
-            if not m:
-                continue
-            event: Dict[str, Any] = {
-                "kind": kind,
-                "timestamp": pm.group("ts"),
-                "log_level": pm.group("level"),
-            }
-            event.update(m.groupdict())
-            # Normalize numeric fields where present.
-            for num_key in ("level", "area_level", "seed", "count"):
-                if num_key in event and event[num_key] is not None:
-                    try:
-                        event[num_key] = int(event[num_key])
-                    except (TypeError, ValueError):
-                        pass
-            return event
-        return None
+        found = _match_event(body)
+        if found is None:
+            return None
+        kind, fields = found
+        event: Dict[str, Any] = {
+            "kind": kind,
+            "timestamp": pm.group("ts"),
+            "log_level": pm.group("level"),
+            **fields,
+        }
+        # Normalize numeric fields where present.
+        for num_key in ("level", "area_level", "seed", "count"):
+            if num_key in event and event[num_key] is not None:
+                try:
+                    event[num_key] = int(event[num_key])
+                except (TypeError, ValueError):
+                    pass
+        return event
 
     def _scan(self, max_bytes: Optional[int] = None) -> "_Scan":
         """Scan the end of the log, looking further back until it is conclusive."""
