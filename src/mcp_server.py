@@ -106,10 +106,10 @@ try:
         KnownBuilds,
         id_note,
     )
+    from .pob.reply_view import VIEW_NOTE, compact
     from .pob.untrusted_text import (
         AUTHOR_TEXT_NOTICE,
         one_line,
-        shorten,
         strip_invisible,
     )
     from .stat_text_match import StatQuery
@@ -215,10 +215,10 @@ except ImportError:
         KnownBuilds,
         id_note,
     )
+    from src.pob.reply_view import VIEW_NOTE, compact
     from src.pob.untrusted_text import (
         AUTHOR_TEXT_NOTICE,
         one_line,
-        shorten,
         strip_invisible,
     )
     from src.stat_text_match import StatQuery
@@ -1214,7 +1214,7 @@ class PoE2BuildOptimizerMCP:
                             "format": {
                                 "type": "string",
                                 "enum": ["code", "xml"],
-                                "description": "'code' for a PoB share code, 'xml' for raw build XML",
+                                "description": "'code' for a PoB share code, 'xml' for raw build XML (about 4 times as long)",
                                 "default": "code",
                             }
                         },
@@ -2895,7 +2895,10 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"{header}\n\n{AUTHOR_TEXT_NOTICE}\n\n{format_build_json(shorten(build_data))}",
+                    text=(
+                        f"{header}\n\n{VIEW_NOTE}\n\n{AUTHOR_TEXT_NOTICE}\n\n"
+                        f"{format_build_json(compact(build_data))}"
+                    ),
                 )
             ]
 
