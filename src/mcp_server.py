@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -47,7 +48,7 @@ try:
         poe_ninja_removed_markdown,
     )
     from .api.rate_limiter import RateLimiter
-    from .api.trade_api import TradeAPI
+    from .api.trade_api import CURRENCIES, TradeAPI, TradeError
     from .calculator.build_scorer import BuildScorer
     from .calculator.damage_calculator import DamageCalculator
     from .calculator.ehp_calculator import EHPCalculator
@@ -68,7 +69,12 @@ try:
         parse_base_damage,
     )
     from .database.manager import DatabaseManager
+
+    # Passive tree resolver for poe.ninja node ID resolution
+    from .gem_view import ATTRIBUTES, add_use_details, cost_text, requirement_text, uses_weapon_time
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from .knowledge.question_topics import find_topics
+    from .library_versions import REQUIREMENTS, outdated
     from .name_matching import NameMatcher, name_key
     from .optimizer.gear_optimizer import GearOptimizer
     from .optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
@@ -84,14 +90,29 @@ try:
         support_damage_multiplier,
         template_gem_name,
         validate_support_rules,
+        with_first_tier,
     )
-
-    # Passive tree resolver for poe.ninja node ID resolution
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
+    from .pob.known_builds import (
+        BUILD_ID_OPTION,
+        BUILD_ID_TOOLS,
+        KnownBuilds,
+        id_note,
+    )
+    from .pob.untrusted_text import (
+        AUTHOR_TEXT_NOTICE,
+        one_line,
+        shorten,
+        strip_invisible,
+    )
+    from .stat_text_match import StatQuery
+    from .stat_text_match import pick as pick_by_text
+    from .stat_text_match import same_stat, spell_out
     from .utils.list_filters import damage_elements, has_any_tag, words_match
     from .utils.option_names import add_note, rename_options, unused_options
+    from .utils.pob_turns import PoBTurns, needs_turn
     from .utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -123,7 +144,7 @@ except ImportError:
         poe_ninja_removed_markdown,
     )
     from src.api.rate_limiter import RateLimiter
-    from src.api.trade_api import TradeAPI
+    from src.api.trade_api import CURRENCIES, TradeAPI, TradeError
     from src.calculator.build_scorer import BuildScorer
     from src.calculator.damage_calculator import DamageCalculator
     from src.calculator.ehp_calculator import EHPCalculator
@@ -144,7 +165,18 @@ except ImportError:
         parse_base_damage,
     )
     from src.database.manager import DatabaseManager
+
+    # Passive tree resolver for poe.ninja node ID resolution
+    from src.gem_view import (
+        ATTRIBUTES,
+        add_use_details,
+        cost_text,
+        requirement_text,
+        uses_weapon_time,
+    )
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
+    from src.knowledge.question_topics import find_topics
+    from src.library_versions import REQUIREMENTS, outdated
     from src.name_matching import NameMatcher, name_key
     from src.optimizer.gear_optimizer import GearOptimizer
     from src.optimizer.gear_upgrade import GEAR_SLOTS as GEAR_UPGRADE_SLOTS
@@ -160,14 +192,29 @@ except ImportError:
         support_damage_multiplier,
         template_gem_name,
         validate_support_rules,
+        with_first_tier,
     )
-
-    # Passive tree resolver for poe.ninja node ID resolution
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
+    from src.pob.known_builds import (
+        BUILD_ID_OPTION,
+        BUILD_ID_TOOLS,
+        KnownBuilds,
+        id_note,
+    )
+    from src.pob.untrusted_text import (
+        AUTHOR_TEXT_NOTICE,
+        one_line,
+        shorten,
+        strip_invisible,
+    )
+    from src.stat_text_match import StatQuery
+    from src.stat_text_match import pick as pick_by_text
+    from src.stat_text_match import same_stat, spell_out
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
     from src.utils.option_names import add_note, rename_options, unused_options
+    from src.utils.pob_turns import PoBTurns, needs_turn
     from src.utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -178,14 +225,20 @@ except ImportError:
 # Setup logging to both file and stderr (for Claude Desktop logs)
 import sys
 
+try:
+    from .utils.log_text import log_level, short_arguments
+except ImportError:
+    from src.utils.log_text import log_level, short_arguments
+
 # Configure logging to stderr for Claude Desktop
 logging.basicConfig(
-    level=logging.DEBUG,  # Use DEBUG for detailed logs
+    level=log_level(settings.LOG_LEVEL),
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(sys.stderr),  # Log to stderr for Claude Desktop
     ],
 )
+logging.getLogger("aiosqlite").setLevel(logging.INFO)  # DEBUG: two lines per cache lookup
 logger = logging.getLogger(__name__)
 
 
@@ -198,11 +251,13 @@ def debug_log(message):
 # Shared text-search helpers (P2 / #115). Lives in a separate module so test
 # files can import the helper without triggering full mcp_server init.
 try:
-    from .base_item_view import describe_base_items, find_base_items
-    from .text_search import did_you_mean, rank_name_matches
+    from .base_item_view import base_level, base_summary, describe_base_items, find_base_items
+    from .gem_wording import skill_lines, support_effect_lines, switches
+    from .text_search import abbreviated, did_you_mean, rank_name_matches
 except ImportError:
-    from src.base_item_view import describe_base_items, find_base_items
-    from src.text_search import did_you_mean, rank_name_matches
+    from src.base_item_view import base_level, base_summary, describe_base_items, find_base_items
+    from src.gem_wording import skill_lines, support_effect_lines, switches
+    from src.text_search import abbreviated, did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
 # at module top.
@@ -228,7 +283,10 @@ try:
     from .affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from .affix_limits import check_affix_counts as _check_affix_counts
     from .affix_limits import get_affix_limits as _get_affix_limits
+    from .gem_renames import older_names, skill_pairs, support_pairs
+    from .item_mod_rules import DOMAIN_NAMES
     from .item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from .item_mod_rules import GENESIS_TREE_ONLY
     from .item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
     from .item_mod_rules import get_item_mod_rules as _get_item_mod_rules
     from .item_mod_rules import load_mods as _load_mods
@@ -244,7 +302,10 @@ except ImportError:
     from src.affix_limits import AFFIX_LIMITS_SOURCE as _AFFIX_LIMITS_SOURCE
     from src.affix_limits import check_affix_counts as _check_affix_counts
     from src.affix_limits import get_affix_limits as _get_affix_limits
+    from src.gem_renames import older_names, skill_pairs, support_pairs
+    from src.item_mod_rules import DOMAIN_NAMES
     from src.item_mod_rules import DOMAIN_NAMES as _DOMAIN_NAMES
+    from src.item_mod_rules import GENESIS_TREE_ONLY
     from src.item_mod_rules import MOD_RULES_SOURCE as _MOD_RULES_SOURCE
     from src.item_mod_rules import get_item_mod_rules as _get_item_mod_rules
     from src.item_mod_rules import load_mods as _load_mods
@@ -297,6 +358,9 @@ def _parse_resistances(raw: Any) -> Dict[str, float]:
     return out
 
 
+NEAREST_WITH_STAT = 12  # notables analyze_passive_tree lists for one filter_stat
+
+
 class PoE2BuildOptimizerMCP:
     """
     Main MCP server for Path of Exile 2 build optimization
@@ -345,6 +409,10 @@ class PoE2BuildOptimizerMCP:
         self.pob_exporter: Optional[PoBExporter] = None
         # Live PoB bridge client (lazy — only built when a pob_* tool is called)
         self.pob_client = None
+        self.pob_port_used: Optional[int] = None  # the PoB that last answered a tool
+        self.pob_notes: List[str] = []  # said once, above the reply that used that PoB
+        self.pob_turns = PoBTurns()
+        self.known_builds = KnownBuilds(PoBImporter().import_xml_sync)
 
         # Passive Tree Resolver (for poe.ninja node ID resolution)
         self.passive_tree_resolver: Optional[PassiveTreeResolver] = None
@@ -404,9 +472,7 @@ class PoE2BuildOptimizerMCP:
 
             # Initialize trade API
             if settings.ENABLE_TRADE_INTEGRATION:
-                self.trade_api = TradeAPI(
-                    cache_manager=self.cache_manager, rate_limiter=self.rate_limiter
-                )
+                self.trade_api = TradeAPI()
                 logger.info("Trade API initialized")
 
             # Initialize calculators and optimizers
@@ -545,7 +611,17 @@ class PoE2BuildOptimizerMCP:
         if options is not None:
             typed = rename_options(name, typed, options)
         arguments = self._name_matcher.correct(name, typed)
-        result = await self._dispatch_tool(name, arguments)
+        try:
+            filled = self.known_builds.fill(name, arguments)
+        except ValueError as e:
+            return [types.TextContent(type="text", text=f"Error: {e}")]
+        result = await self._dispatch_in_turn(name, filled)
+        if self.pob_notes and result:
+            notes, self.pob_notes = "\n".join(self.pob_notes), []
+            result = [types.TextContent(type="text", text=f"{notes}\n\n{result[0].text}")]
+        incomplete = self.known_builds.missing_parts(name, arguments)
+        if incomplete and result:
+            result = [types.TextContent(type="text", text=f"{incomplete}\n\n{result[0].text}")]
         # Shorten the page rather than the text: the tool then states the right
         # total and the offset of the next page itself.
         limit = arguments.get("limit") or PAGED_TOOLS.get(name, 0)
@@ -567,6 +643,25 @@ class PoE2BuildOptimizerMCP:
                 self._error_recorder.observe(name, arguments, result)
             except Exception:  # pragma: no cover - defensive
                 pass
+        return result
+
+    async def _dispatch_in_turn(self, name: str, arguments: dict) -> List[types.TextContent]:
+        """Dispatch; tools that use the open PoB build run one after the other."""
+        if not needs_turn(name):
+            return await self._dispatch_tool(name, arguments)
+        start = started = time.monotonic()
+        waited_for = ""
+
+        async def call() -> List[types.TextContent]:
+            nonlocal started, waited_for
+            started, waited_for = time.monotonic(), self.pob_turns.waited_for
+            return await self._dispatch_tool(name, arguments)
+
+        result = await self.pob_turns.run(name, call)
+        waited = started - start
+        if waited_for and waited >= 1:
+            note = f"> Waited {waited:.0f} s: Path of Building was busy with {waited_for}."
+            result = [types.TextContent(type="text", text=f"{note}\n\n{result[0].text}")]
         return result
 
     async def _options_of(self, tool: str) -> Optional[Dict[str, Any]]:
@@ -610,7 +705,17 @@ class PoE2BuildOptimizerMCP:
                 "base": bases,
                 "item": lambda: bases() + uniques(),
                 "mechanic": lambda: get_keyword_definitions().terms,
-            }
+            },
+            renamed_gems=self._older_gem_names,
+        )
+
+    @staticmethod
+    def _older_gem_names() -> Dict[str, List[str]]:
+        gems = DATA_DIR / "game" / "skill_gems" / "skill_gems.json"
+        supports = DATA_DIR / "game" / "support_gems" / "support_gems.json"
+        return older_names(
+            support_pairs(json.loads(supports.read_text(encoding="utf-8"))["support_gems"])
+            + skill_pairs(json.loads(gems.read_text(encoding="utf-8"))["skill_gems"])
         )
 
     async def _dispatch_tool(self, name: str, arguments: dict) -> List[types.TextContent]:
@@ -625,7 +730,7 @@ class PoE2BuildOptimizerMCP:
             List of TextContent responses
         """
         debug_log(f"Tool called: {name}")
-        debug_log(f"Arguments: {arguments}")
+        debug_log(f"Arguments: {short_arguments(arguments)}")
 
         try:
             # DATA ACCESS TOOLS (14 tools)
@@ -851,25 +956,51 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="search_trade_items",
-                    description="Search the official PoE2 trade site for items. Requires POESESSID (use setup_trade_auth first).",
+                    description=(
+                        "Find items for sale on the official PoE2 trade site, cheapest first, with "
+                        "price, mods and a link to buy. No login needed. Give slots and mods to "
+                        "find gear, or item_name to see what a unique costs."
+                    ),
                     inputSchema={
                         "type": "object",
                         "properties": {
+                            "slots": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "maxItems": 4,
+                                "description": "Slots or item classes to search, e.g. ['helmet', 'ring', 'crossbow', 'charm']. One search each.",
+                            },
+                            "mods": {
+                                "type": "object",
+                                "additionalProperties": {"type": "number"},
+                                "description": "Mods the item must have, with their lowest value, e.g. {'maximum life': 80, 'fire resistance': 30, 'level of all spell skills': 2}. An item must have all of them, so 2 to 4 work best.",
+                            },
+                            "item_name": {
+                                "type": "string",
+                                "description": "Exact name of a unique, e.g. 'Headhunter'",
+                            },
+                            "max_price": {
+                                "type": "number",
+                                "description": "Highest price, in `currency`",
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": list(CURRENCIES),
+                                "default": CURRENCIES[0],
+                                "description": "Currency of max_price. 'exalted_equivalent' counts every currency by its worth; the others find only items priced in that currency.",
+                            },
                             "league": {
                                 "type": "string",
-                                "description": "League name",
-                                "default": "Standard",
+                                "description": "League name. Default: the current league.",
                             },
-                            "character_needs": {
-                                "type": "object",
-                                "description": "What the character needs (resistances, life, ES, item_slots)",
-                            },
-                            "max_price_chaos": {
+                            "limit": {
                                 "type": "integer",
-                                "description": "Maximum price in chaos orbs",
+                                "default": 5,
+                                "minimum": 1,
+                                "maximum": 10,
+                                "description": "Items to show per slot",
                             },
                         },
-                        "required": ["league", "character_needs"],
                     },
                 ),
                 # Gem Inspection
@@ -969,7 +1100,7 @@ class PoE2BuildOptimizerMCP:
                 # Path of Building Integration
                 types.Tool(
                     name="import_pob",
-                    description="Import a Path of Building build. Accepts a local file path (most reliable — a saved .xml build or a .txt containing the share code, auto-detected), raw uncompressed PoB XML, or an inline base64 share code. Provide exactly one of the three inputs. Returns parsed build data: class/ascendancy, tree (with jewel sockets and weapon-set nodes), items with their slots (swap weapons and jewel sockets included), skill groups with PoB's main skill marked, keystones (tree and item-granted), config, and PoB's own saved stats (stats.player: CombinedDPS, TotalEHP, max hits, resistances, Spirit...) as last calculated by PoB at export. Warns when the config leaves quest rewards off. The output can be passed to export_pob, validate_build_constraints and reconcile_defensive_stats.",
+                    description="Import a Path of Building build. Accepts a local file path (most reliable — a saved .xml build or a .txt containing the share code, auto-detected), raw uncompressed PoB XML, or an inline base64 share code. Provide exactly one of the three inputs. Returns parsed build data: class/ascendancy, tree (with jewel sockets and weapon-set nodes), items with their slots (swap weapons and jewel sockets included), skill groups with PoB's main skill marked, keystones (tree and item-granted), config, and PoB's own saved stats (stats.player: CombinedDPS, TotalEHP, max hits, resistances, Spirit...) as last calculated by PoB at export. Warns when the config leaves quest rewards off. The reply has a build_id: pass that to export_pob, validate_build_constraints, reconcile_defensive_stats, analyze_passive_tree, pob_load_build and pob_attribute_damage instead of repeating the build.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -997,10 +1128,10 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "character_data": {
                                 "type": "object",
-                                "description": "import_pob output, or character data with class/ascendancy/level/passives/equipment/skills",
+                                "description": 'With build_id: only the top-level parts to change, e.g. {"level": 95}; each replaces that whole part. Without it: the whole import_pob output, or character data with class/ascendancy/level/passives/equipment/skills',
                             }
                         },
-                        "required": ["character_data"],
+                        "required": [],
                     },
                 ),
                 types.Tool(
@@ -1027,8 +1158,7 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "port": {
                                 "type": "integer",
-                                "description": "Bridge port (default 49085)",
-                                "default": 49085,
+                                "description": "Only when several PoBs are open: make all pob_* tools use the one on this port",
                             }
                         },
                         "required": [],
@@ -1082,6 +1212,10 @@ class PoE2BuildOptimizerMCP:
                             "xml": {
                                 "type": "string",
                                 "description": "Raw PoB build XML (alternative to code)",
+                            },
+                            "pob_file_path": {
+                                "type": "string",
+                                "description": "Path of a build .xml file, such as a copy that a PoB tool saved",
                             },
                             "name": {
                                 "type": "string",
@@ -1150,7 +1284,7 @@ class PoE2BuildOptimizerMCP:
                         "Find the best item upgrade for ONE gear slot (or the tree jewels) of the "
                         "build open in a running Path of Building: swaps candidate items in, "
                         "reloads, and ranks them by PoB's own DPS for the main skill. Modes: "
-                        "'unique' (every unique PoB knows for the slot's item class, rolls at max, "
+                        "'unique' (every unique PoB knows for the slot's item class, each variant, max rolls, "
                         "the slot's runes kept), 'rare_ceiling' (best-case rare on the slot's base: "
                         "greedy 3 prefixes + 3 suffixes, then single swaps, best tier <= ilvl 86, max rolls), "
                         "'reroll_keep_specials' (re-roll only the plain affixes of the slot's rare, "
@@ -1168,8 +1302,8 @@ class PoE2BuildOptimizerMCP:
                         "measured together and the best valid one reloaded to confirm. "
                         "A candidate is valid only if, "
                         "against the build as it was before the search, EHP stays >= 90%, no new "
-                        "attribute shortfall appears, and skill costs stay sustained. Slow: about "
-                        "1 s per PoB load; 'unique'/'corruption' 10-80 loads, 'runes' 20-150, the "
+                        "attribute or Spirit shortfall appears, and skill costs stay sustained. Slow: about "
+                        "1 s per PoB load; 'unique'/'corruption' 10-130 loads, 'runes' 20-150, the "
                         "rare modes 100-300, 'jewel_ceiling' about 100 per jewel, slot 'all' the "
                         "per-slot cost times the slots plus up to 63 combination loads. Reloads the "
                         "original build at the end."
@@ -1216,7 +1350,7 @@ class PoE2BuildOptimizerMCP:
                         "by another skill and supports without a tier are never added; the report "
                         "names them. Supports that "
                         "grant a skill stay in place. A set is valid only if, against the build "
-                        "before the search, EHP stays >= 90%, no new attribute shortfall appears, "
+                        "before the search, EHP stays >= 90%, no new attribute or Spirit shortfall appears, "
                         "and skill costs stay sustained. Supports are swapped in place (no reload "
                         "per try): about 300-1500 measurements, 1-5 minutes. Reloads the original "
                         "build at the end."
@@ -1334,7 +1468,7 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="setup_trade_auth",
-                    description="Set up trade API authentication by extracting POESESSID via browser login.",
+                    description="Optional: save a trade site login (POESESSID) by logging in through a browser. search_trade_items works without it; with it the site allows more filters per search.",
                     inputSchema={
                         "type": "object",
                         "properties": {"headless": {"type": "boolean", "default": False}},
@@ -1398,20 +1532,18 @@ class PoE2BuildOptimizerMCP:
                 types.Tool(
                     name="find_stat_sources",
                     description=(
-                        "Reverse lookup: which skills, passive/ascendancy nodes, and "
-                        "item mods grant or reference a stat. Accepts a stat_id, a "
-                        "stat_id substring, or stat text (e.g. 'withered', "
-                        "'spell_minimum_base_fire_damage', 'chance to Shock'). Sources: "
-                        "skill_gems_v2 statSets (~1,842 records), psg_passive_nodes "
-                        "(keystones/notables/smalls), ascendancy notables (when local "
-                        "data present), and the canonical mods table."
+                        "Where a player can get a stat: item mods with the item types they "
+                        "roll on, base item implicits, uniques, passive and ascendancy nodes, "
+                        "support gems and skills. Accepts words in any form ('cold "
+                        "penetration', 'maximum life', 'crit chance with bows') or a stat_id "
+                        "('base_maximum_life'). Best matches first. Runes are not covered."
                     ),
                     inputSchema={
                         "type": "object",
                         "properties": {
                             "query": {
                                 "type": "string",
-                                "description": "stat_id, stat_id substring, or stat text fragment",
+                                "description": "The stat in words, or a stat_id or part of one",
                             },
                             "limit": {
                                 "type": "integer",
@@ -1740,7 +1872,7 @@ class PoE2BuildOptimizerMCP:
                                 ),
                             },
                         },
-                        "required": ["character_data"],
+                        "required": [],
                     },
                 ),
                 types.Tool(
@@ -1796,10 +1928,25 @@ class PoE2BuildOptimizerMCP:
                 ),
                 types.Tool(
                     name="analyze_passive_tree",
-                    description="Analyze passive tree allocation, find the shortest path to a notable or keystone this build can actually allocate, and list the nearest unallocated notables. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
+                    description="Analyze a build's passive tree, or with `start_class` look from a class's starting point: find the shortest path to a notable or keystone this build can actually allocate, and list the nearest unallocated notables. Resolves poe.ninja node IDs to full passive data including names, stats, and connections.",
                     inputSchema={
                         "type": "object",
                         "properties": {
+                            "filter_stat": {
+                                "type": "string",
+                                "description": (
+                                    "Only list the nearest notables that give this, e.g. 'poison' "
+                                    "or 'maximum energy shield', with the points each costs. One "
+                                    "call instead of a target_notable call per candidate."
+                                ),
+                            },
+                            "start_class": {
+                                "type": "string",
+                                "description": (
+                                    "Without a build: the class to start from (e.g. 'Witch'), "
+                                    "for 'what is near the Witch start' or 'how many points to X'."
+                                ),
+                            },
                             "node_ids": {
                                 "type": "array",
                                 "items": {"type": "integer"},
@@ -1829,7 +1976,7 @@ class PoE2BuildOptimizerMCP:
                                 ),
                             },
                         },
-                        "required": ["node_ids"],
+                        "required": [],
                     },
                 ),
                 # URL Import Tool
@@ -2006,7 +2153,7 @@ class PoE2BuildOptimizerMCP:
                 # ============================================
                 types.Tool(
                     name="list_all_base_items",
-                    description="List base item types (weapons, armour, accessories, flasks, jewels). With a filter it searches every kind of item, including currency, gems and maps.",
+                    description="List base item types (weapons, armour, accessories, flasks, jewels) with the level they need and their main numbers (DPS, defences). With a filter it searches every kind of item, including currency, gems and maps.",
                     inputSchema={
                         "type": "object",
                         "properties": {
@@ -2017,6 +2164,10 @@ class PoE2BuildOptimizerMCP:
                             "filter_name": {
                                 "type": "string",
                                 "description": "Filter by name substring",
+                            },
+                            "max_level": {
+                                "type": "integer",
+                                "description": "Only bases a character of this level can equip, highest level first",
                             },
                             "limit": {"type": "integer", "default": 100},
                             "offset": {"type": "integer", "default": 0},
@@ -2187,7 +2338,7 @@ class PoE2BuildOptimizerMCP:
                                     "Optional: the item. A base ('Vile Robe') is most "
                                     "exact; a class ('Ring', 'Boots', 'Two Hand Sword', "
                                     "'Jewel', 'Charm') lists what any base in it can roll. "
-                                    "Omit for all item types."
+                                    "Omit for all gear, jewels, flasks and charms."
                                 ),
                             },
                             "max_level": {
@@ -2285,6 +2436,9 @@ class PoE2BuildOptimizerMCP:
                     },
                 ),
             ]
+            for tool in tools:
+                if tool.name in BUILD_ID_TOOLS:
+                    tool.inputSchema["properties"]["build_id"] = dict(BUILD_ID_OPTION)
             add_minimums(tools)
             self._tool_options = {t.name: t.inputSchema.get("properties", {}) for t in tools}
             return tools
@@ -2719,23 +2873,45 @@ class PoE2BuildOptimizerMCP:
                 build_data = await self.pob_importer.import_build(pob_code)
                 source = "share code"
 
-            header = f"Successfully imported build from {source}"
+            build_id = await asyncio.to_thread(self._remember_import, args, build_data)
+            build_data = {"build_id": build_id, **build_data}
+            header = f"Successfully imported build from {source}\n\n{id_note(build_id)}"
             warnings = build_data.get("warnings") or []
             if warnings:
                 header += "\n\nWarnings:\n" + "\n".join(f"- {w}" for w in warnings)
             return [
                 types.TextContent(
                     type="text",
-                    text=f"{header}\n\n{format_build_json(build_data)}",
+                    text=f"{header}\n\n{AUTHOR_TEXT_NOTICE}\n\n{format_build_json(shorten(build_data))}",
                 )
             ]
 
         except Exception as e:
             return [types.TextContent(type="text", text=f"PoB import failed: {str(e)}")]
 
+    def _remember_import(self, args: dict, build_data: Dict[str, Any]) -> str:
+        """Keep an imported build under an id, as the text it came from."""
+        text = args.get("pob_xml") or args.get("pob_code")
+        if args.get("pob_file_path"):
+            text = Path(args["pob_file_path"]).expanduser().read_text(encoding="utf-8-sig")
+        return self._remember_text(text, build_data)
+
+    def _remember_text(self, text: str, build_data: Optional[Dict[str, Any]] = None) -> str:
+        """Keep a share code or build XML under an id."""
+        if not text.lstrip("\ufeff \r\n\t").startswith("<"):
+            text = PoBImporter()._decode_pob_code(text)
+        return self.known_builds.remember(text, build_data)
+
     async def _handle_export_pob(self, args: dict) -> List[types.TextContent]:
         """Handle PoB export"""
-        character_data = args["character_data"]
+        character_data = args.get("character_data")
+        if not character_data:
+            return [
+                types.TextContent(
+                    type="text",
+                    text="Error: pass `build_id` (from import_pob) or `character_data`.",
+                )
+            ]
 
         if not self.pob_exporter:
             return [types.TextContent(type="text", text="Path of Building export is not enabled.")]
@@ -2745,7 +2921,10 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"Path of Building Code:\n{pob_code}\n\nCopy this code and import it in Path of Building.",
+                    text=(
+                        f"Path of Building Code:\n{pob_code}\n\nCopy this code and import it in "
+                        f"Path of Building.\n\n{id_note(self._remember_text(pob_code))}"
+                    ),
                 )
             ]
 
@@ -2809,30 +2988,88 @@ class PoE2BuildOptimizerMCP:
         Lazily build/cache the live PoB bridge client, discovering the bound
         port. The addon falls back from 49085 to 49086-49088 when 49085 is busy,
         so a hardwired port can miss a running bridge.
+
+        This is the only place that picks a PoB, so every tool and pob_status mean
+        the same one. The caller is told when it is not the one used before, or when
+        more than one is open.
         """
         try:
             from .pob.client import PoBClient
         except ImportError:
             from src.pob.client import PoBClient
-        # Reuse the cached client only while it's still reachable.
-        if self.pob_client is not None and self.pob_client.is_connected():
+        current = self.pob_client
+        if current is not None:
+            if current.is_connected():
+                self.pob_port_used = current.port
+                return current
+            # Busy or frozen, not closed: another window holds another build.
+            if "is running but" in (current.get_last_error() or ""):
+                return current
+        # Fall back to a default-port object so callers still get a clean
+        # "not reachable" error when PoB isn't running.
+        found = PoBClient.find_bridges()
+        if not found:
+            self.pob_client = PoBClient(port=port)
             return self.pob_client
-        # Scan the fallback range; fall back to a default-port object so callers
-        # still get a clean "not reachable" error when PoB isn't running.
-        self.pob_client = PoBClient.find_bridge() or PoBClient(port=port)
+        self.pob_client, *others = found
+        chosen = self.pob_client.port
+        if self.pob_port_used not in (None, chosen):
+            self.pob_notes.append(
+                f"Note: the Path of Building used before (port {self.pob_port_used}) is closed. "
+                f"This call used another one: {self._name_pob(self.pob_client)}. Its build may "
+                "be a different one."
+            )
+        if others:
+            listed = ", ".join(self._name_pob(client) for client in others)
+            self.pob_notes.append(
+                f"Note: more than one Path of Building is open. This call used "
+                f"{self._name_pob(self.pob_client)}. Also open: {listed}. To use another one, "
+                "call pob_status with its `port`."
+            )
+        self.pob_port_used = chosen
         return self.pob_client
+
+    @staticmethod
+    def _name_pob(client: Any) -> str:
+        """`port 49086 ('Build name')`: enough for a player to tell two windows apart."""
+        try:
+            name = client.ping().get("build_name")
+        except Exception:  # it closed in between; the port still names it
+            name = None
+        return f"port {client.port}" + (f" ('{one_line(name)}')" if name else "")
+
+    def _choose_pob(self, port: int) -> str:
+        """Make the tools use the PoB on ``port``; says so, or why not."""
+        try:
+            from .pob.client import PoBClient
+        except ImportError:
+            from src.pob.client import PoBClient
+        client = PoBClient(port=port, timeout=1.5)
+        if not client.is_connected():
+            return f"  No Path of Building answers on port {port}, so nothing was switched."
+        self.pob_client, self.pob_port_used = client, port
+        return f"  All pob_* tools now use the Path of Building on port {port}."
 
     async def _handle_pob_status(self, args: dict) -> List[types.TextContent]:
         """Report PoB install / addon / live-bridge reachability."""
         try:
-            port = int(args.get("port", 49085))
+            asked = args.get("port")
             try:
                 from .pob import installer
+                from .pob.client import PoBClient
             except ImportError:
                 from src.pob import installer
-            status = await asyncio.to_thread(installer.get_bridge_status, "127.0.0.1", port)
+                from src.pob.client import PoBClient
+            chosen = await asyncio.to_thread(self._choose_pob, int(asked)) if asked else ""
+            port = (await asyncio.to_thread(self._get_pob_client)).port
+            self.pob_notes.clear()  # the lines below say it
+            status = await asyncio.to_thread(
+                installer.get_bridge_status, "127.0.0.1", port, only_port=True
+            )
 
             lines = ["Path of Building bridge status:"]
+            if chosen:
+                lines.append(chosen)
             lines.append(
                 f"  PoB installed: {status['pob_installed']}"
                 + (f" ({status['pob_path']})" if status.get("pob_path") else "")
@@ -2841,6 +3078,11 @@ class PoE2BuildOptimizerMCP:
             lines.append(f"  Launch.lua loads the addon: {status['launch_patched']}")
             _bport = status.get("bridge_port") or port
             lines.append(f"  Bridge reachable (port {_bport}): {status['bridge_reachable']}")
+            if not status["bridge_reachable"]:
+                bridge = PoBClient(port=_bport, timeout=1.0)
+                if not await asyncio.to_thread(bridge.is_connected):
+                    if "is running but" in (bridge.get_last_error() or ""):
+                        lines.append(f"  -> {bridge.get_last_error()}.")
             if status.get("ping"):
                 ping = status["ping"]
                 lines.append(
@@ -2848,7 +3090,22 @@ class PoE2BuildOptimizerMCP:
                     f"build loaded: {ping.get('build_loaded')}"
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
+            others = [
+                client
+                for client in await asyncio.to_thread(PoBClient.find_bridges)
+                if client.port != _bport
+            ]
+            if others:
+                listed = ", ".join([self._name_pob(client) for client in others])
+                lines.append(
+                    f"  Also open: {listed}. The pob_* tools use port {_bport}; to use another "
+                    "one, call pob_status with its `port`."
+                )
             lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
+            if busy := self.pob_turns.describe():
+                lines.append(f"  {busy}")
+            else:  # while a search runs, its copy is there for a good reason
+                lines += self._left_over_build_lines()
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
@@ -2861,12 +3118,38 @@ class PoE2BuildOptimizerMCP:
             if status["pob_installed"]:
                 lines.append(
                     "  Headless option: `python -m src.pob.headless --port 49100` runs PoB "
-                    "with no window (see pob_addon/README.md)."
+                    "with no window; the pob_* tools find it there (see pob_addon/README.md)."
                 )
             return [types.TextContent(type="text", text="\n".join(lines))]
         except Exception as e:
             logger.error(f"pob_status error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    @staticmethod
+    def _not_reachable(client: Any) -> str:
+        """Why no search can start: PoB is closed, or it runs but does not answer."""
+        reason = getattr(client, "get_last_error", lambda: None)() or ""
+        if "is running but" in reason:
+            return f"{reason}. Then try again."
+        return (
+            "Path of Building is not reachable. Start PoB with the MCP Bridge "
+            "addon (see pob_status) and try again."
+        )
+
+    @staticmethod
+    def _left_over_build_lines() -> List[str]:
+        """Name the newest build that a search changed in PoB and did not put back."""
+        try:
+            from .pob.open_build import left_over_copies
+        except ImportError:
+            from src.pob.open_build import left_over_copies
+        copies = left_over_copies()
+        if not copies:
+            return []
+        return [
+            f"  A search was cut off before it put this build back: {copies[0]}. "
+            "Load that file with pob_load_build."
+        ]
 
     @staticmethod
     def _pob_addon_advice(installer: Any, status: Dict[str, Any]) -> List[str]:
@@ -2958,17 +3241,25 @@ class PoE2BuildOptimizerMCP:
             fmt = args.get("format", "code")
             client = await asyncio.to_thread(self._get_pob_client)
             result = await asyncio.to_thread(client.get_build, fmt)
+            whole = result.get("code") or result.get("xml")
+            note = f"\n\n{id_note(self._remember_text(whole))}" if whole else ""
             if fmt == "code":
                 return [
                     types.TextContent(
                         type="text",
-                        text=f"PoB share code for '{result.get('name', 'build')}':\n\n{result.get('code', '')}",
+                        text=(
+                            f"PoB share code for '{result.get('name', 'build')}':\n\n"
+                            f"{result.get('code', '')}{note}"
+                        ),
                     )
                 ]
             return [
                 types.TextContent(
                     type="text",
-                    text=f"PoB build XML for '{result.get('name', 'build')}':\n\n{result.get('xml', '')}",
+                    text=(
+                        f"PoB build XML for '{one_line(result.get('name', 'build'))}':{note}\n\n"
+                        f"{AUTHOR_TEXT_NOTICE}\n\n{strip_invisible(result.get('xml', ''))[0]}"
+                    ),
                 )
             ]
         except Exception as e:
@@ -2986,10 +3277,12 @@ class PoE2BuildOptimizerMCP:
             code = args.get("code")
             xml = args.get("xml")
             name = args.get("name", "MCP Build")
-            if not code and not xml:
+            file = args.get("pob_file_path")
+            if not code and not xml and not file:
                 return [
                     types.TextContent(
-                        type="text", text="Provide a PoB 'code' (share code) or 'xml' to load."
+                        type="text",
+                        text="Provide a PoB 'code' (share code), 'xml' or 'pob_file_path' to load.",
                     )
                 ]
             try:
@@ -2997,7 +3290,7 @@ class PoE2BuildOptimizerMCP:
             except ImportError:
                 from src.pob import live_build
             try:
-                build_xml = live_build.checked_xml(xml or code)
+                build_xml = live_build.checked_xml(xml or code or live_build.read_file(file))
             except ValueError as e:
                 return [types.TextContent(type="text", text=f"Not loaded, PoB is unchanged. {e}")]
             client = await asyncio.to_thread(self._get_pob_client)
@@ -3028,9 +3321,9 @@ class PoE2BuildOptimizerMCP:
                 from src.pob.attribution import describe_dps
             meaning = describe_dps(calcs, calcs.get("ShowAverage"))
             try:
-                from .pob import live_build
+                from .pob import assumed_ailments, live_build
             except ImportError:
-                from src.pob import live_build
+                from src.pob import assumed_ailments, live_build
             extra = await asyncio.to_thread(client.get_output, list(live_build.EXTRA_STATS))
             calcs = live_build.tidy_stats(calcs, extra or {})
             header = "PoB calculation output"
@@ -3040,6 +3333,16 @@ class PoE2BuildOptimizerMCP:
                     f"PoB socket group {calcs.get('MainSocketGroup')})"
                 )
             header += f":\nCombinedDPS meaning: {meaning['meaning']}"
+            try:
+                from .calculator.v2_spell_db import trigger_note
+            except ImportError:
+                from src.calculator.v2_spell_db import trigger_note
+            build = await asyncio.to_thread(client.get_build, "xml")
+            for note in (
+                trigger_note(calcs.get("MainSkill")),
+                assumed_ailments.note((build or {}).get("xml") or ""),
+            ):
+                header += f"\nNote: {note}" if note else ""
             return [
                 types.TextContent(type="text", text=header + "\n" + json.dumps(calcs, indent=2))
             ]
@@ -3070,10 +3373,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .pob import attribution
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.pob import attribution
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             xml_text = args.get("xml")
             if not xml_text and args.get("pob_file_path"):
@@ -3088,15 +3391,9 @@ class PoE2BuildOptimizerMCP:
 
             found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
             # Loads and big get_build replies need a longer timeout than discovery.
-            client = PoBClient(host=found.host, port=found.port, timeout=30.0)
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             max_variants = max(1, min(int(args.get("max_variants", 80)), 200))
             report = await asyncio.to_thread(
                 attribution.run_attribution,
@@ -3129,10 +3426,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .optimizer import gear_upgrade
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.optimizer import gear_upgrade
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             slot = args.get("slot") or ""
             mode = args.get("mode") or "unique"
@@ -3142,15 +3439,9 @@ class PoE2BuildOptimizerMCP:
             else:
                 found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
             # Loads and big get_build replies need a longer timeout than discovery.
-            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             report = await asyncio.to_thread(
                 gear_upgrade.find_gear_upgrade, client, slot, mode, top_n
             )
@@ -3177,10 +3468,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .optimizer import support_search
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.optimizer import support_search
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             pool_size = max(5, min(int(args.get("pool_size", 20)), 40))
             max_supports = max(1, min(int(args.get("max_supports", 5)), 5))
@@ -3189,14 +3480,8 @@ class PoE2BuildOptimizerMCP:
             else:
                 found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
-            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             report = await asyncio.to_thread(
                 lambda: support_search.find_best_supports(
                     client, pool_size=pool_size, max_supports=max_supports
@@ -3414,76 +3699,61 @@ class PoE2BuildOptimizerMCP:
             return [types.TextContent(type="text", text=f"Comparison failed: {str(e)}")]
 
     async def _handle_search_trade_items(self, args: dict) -> List[types.TextContent]:
-        """Handle trade item search"""
-        league = args.get("league", "Standard")
-        character_needs = args.get("character_needs", {})
-        max_price_chaos = args.get("max_price_chaos")
+        """Items for sale per slot, or the listings of one unique."""
 
-        if not self.trade_api:
-            return [
-                types.TextContent(
-                    type="text",
-                    text="Trade integration is not enabled. Please set ENABLE_TRADE_INTEGRATION=true in your config.",
-                )
-            ]
+        def reply(text: str) -> List[types.TextContent]:
+            return [types.TextContent(type="text", text=text)]
 
-        if not settings.POESESSID:
-            return [
-                types.TextContent(
-                    type="text",
-                    text="Trade search requires POESESSID cookie. Please set it up:\n\n"
-                    "**AUTOMATED SETUP (Recommended - 2 minutes):**\n\n"
-                    "Use the `setup_trade_auth` tool to automatically configure authentication.\n"
-                    "Just run it and log in when the browser opens - the tool will handle the rest!\n\n"
-                    'Example: "Set up trade authentication" or "Use the setup_trade_auth tool"\n\n'
-                    "**Requirements:**\n"
-                    "- Playwright must be installed: `pip install playwright`\n"
-                    "- Chromium must be downloaded: `playwright install chromium`\n\n"
-                    "**Manual Setup (Fallback):**\n"
-                    "1. Visit https://www.pathofexile.com/trade in your browser\n"
-                    "2. Log in to your account\n"
-                    "3. Open DevTools (F12) → Application → Cookies\n"
-                    "4. Find 'POESESSID' cookie and copy its value\n"
-                    "5. Add to .env: POESESSID=your_cookie_value\n"
-                    "6. Restart MCP server",
-                )
-            ]
+        if not settings.ENABLE_TRADE_INTEGRATION:
+            return reply(
+                "Error: trade search is turned off. Set ENABLE_TRADE_INTEGRATION=true to use it."
+            )
+        if self.trade_api is None:
+            self.trade_api = TradeAPI()
+
+        slots = args.get("slots") or []
+        slots = [slots] if isinstance(slots, str) else list(slots)
+        mods = args.get("mods") or {}
+        item_name = (args.get("item_name") or "").strip() or None
+        currency = args.get("currency") or CURRENCIES[0]
+        if not (slots or mods or item_name):
+            return reply("Error: give slots, mods or item_name to search for.")
+        if not isinstance(mods, dict) or not all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) for v in mods.values()
+        ):
+            return reply("Error: mods needs a lowest value for each mod: {'maximum life': 80}.")
+        if currency not in CURRENCIES:
+            return reply(f"Error: unknown currency. Use one of: {', '.join(CURRENCIES)}.")
+        if len(slots) > 4 or not all(isinstance(slot, str) and slot.strip() for slot in slots):
+            return reply("Error: slots needs 1 to 4 names, e.g. ['helmet', 'ring'].")
+        max_price = args.get("max_price")
+        if max_price is not None and max_price <= 0:
+            return reply("Error: max_price must be above 0.")
+        limit = max(1, min(int(args.get("limit") or 5), 10))
 
         try:
-            logger.info(f"Searching trade market for upgrades in {league}...")
+            league = await self.trade_api.find_league(args.get("league"))
+        except TradeError as error:
+            return reply(f"Error: {error}")
 
-            # Perform search
-            results = await self.trade_api.search_for_upgrades(
-                league=league, character_needs=character_needs, max_price_chaos=max_price_chaos
-            )
-
-            if not results:
-                return [
-                    types.TextContent(
-                        type="text",
-                        text=f"No items found matching your criteria in {league}. Try:\n"
-                        "- Increasing your budget\n"
-                        "- Broadening search criteria\n"
-                        "- Checking if the league name is correct",
-                    )
-                ]
-
-            # Format response
-            response = self._format_trade_search_results(results, character_needs, max_price_chaos)
-
-            return [types.TextContent(type="text", text=response)]
-
-        except Exception as e:
-            logger.error(f"Trade search failed: {e}", exc_info=True)
-            return [
-                types.TextContent(
-                    type="text",
-                    text=f"Trade search failed: {str(e)}\n\n"
-                    "If you see authentication errors, your POESESSID cookie may have expired.\n\n"
-                    "**To refresh:** Use the `setup_trade_auth` tool to get a new cookie.\n"
-                    "Or manually update POESESSID in your .env file and restart the server.",
+        lines = [f"# For sale in {league}", "_Instant buyout, cheapest first._"]
+        for slot in slots or [None]:
+            lines.append(f"\n## {(slot or item_name or 'Any item').strip().title()}")
+            try:
+                found = await self.trade_api.search(
+                    league,
+                    slot=slot,
+                    mods=mods,
+                    item_name=item_name,
+                    max_price=max_price,
+                    currency=currency,
+                    limit=limit,
                 )
-            ]
+            except TradeError as error:
+                lines.append(f"Error: {error}")
+                continue
+            lines.append(self._format_trade_listings(found))
+        return reply("\n".join(lines))
 
     async def _handle_detect_weaknesses(self, args: dict) -> List[types.TextContent]:
         """Handle character weakness detection"""
@@ -4057,6 +4327,13 @@ Consider:
                     response += f"✗ {name}: NOT initialized\n"
                     issues.append(f"{name} not initialized")
 
+            for library in outdated():
+                response += (
+                    f"⚠ Library too old: {library}. Update it with: "
+                    f'"{sys.executable}" -m pip install -r "{REQUIREMENTS}"\n'
+                )
+                warnings.append(f"Library too old: {library}")
+
             # Check 2: the game data every lookup tool reads
             response += "\n## Game Data\n\n"
             try:
@@ -4549,11 +4826,11 @@ Consider:
     async def _handle_find_best_supports(self, args: dict) -> List[types.TextContent]:
         """Best five supports for one skill, from the 1.0 support gem data."""
         try:
-            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
-            from .optimizer.build_ranker import ASSUMPTIONS, optimize_skill
+            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
+            from .optimizer.build_ranker import assumptions, optimize_skill
         except ImportError:
-            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
-            from src.optimizer.build_ranker import ASSUMPTIONS, optimize_skill
+            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
+            from src.optimizer.build_ranker import assumptions, optimize_skill
 
         name = args.get("skill_name") or args.get("spell_name")
         if not name:
@@ -4565,7 +4842,8 @@ Consider:
             return [
                 types.TextContent(
                     type="text",
-                    text=(
+                    text=why_no_hit(name)
+                    or (
                         f"Could not resolve '{name}' as a 1.0 hit skill (spell or attack "
                         "with a modelled weapon). Check the name with list_all_spells."
                     ),
@@ -4577,7 +4855,7 @@ Consider:
                 types.TextContent(type="text", text=f"No modelled weapon or hit found for {name}.")
             ]
         payload = result.to_dict()
-        payload["assumptions"] = ASSUMPTIONS[:5]
+        payload["assumptions"] = assumptions(gem_level)[:5]
         return [types.TextContent(type="text", text=json.dumps(payload, indent=2))]
 
     async def _handle_rank_damage_builds(self, args: dict) -> List[types.TextContent]:
@@ -4710,10 +4988,6 @@ Consider:
             #      Shown first; the hand-authored entry, if any, follows it. ----
             keyword_block = ""
             try:
-                try:
-                    from .data.keyword_definitions import get_keyword_definitions
-                except ImportError:
-                    from src.data.keyword_definitions import get_keyword_definitions
                 keywords = get_keyword_definitions()
                 keyword = keywords.find(raw_query)
                 if keyword:
@@ -4810,6 +5084,15 @@ Consider:
             if answer:
                 return [types.TextContent(type="text", text=answer)]
 
+            # ---- "life regen" is "life regeneration" to the game. ----
+            spelled = spell_out(raw_query)
+            if spelled.lower() != mechanic_name and self._is_game_term(spelled):
+                return await self._handle_explain_mechanic({**args, "mechanic_name": spelled})
+
+            # ---- "cold penetration" has no entry, "penetration" has: explain the
+            #      terms it is made of above the list of stats. ----
+            terms = self._explain_terms_in(spelled)
+
             # ---- Tier 1b: substring search across the canonical dataset ----
             # Augmented to also search the per-skill bundle (#129) — that's
             # +1,240 descriptions vs the root-level 16,533. Both sources tagged
@@ -4820,7 +5103,7 @@ Consider:
             if combined_hits:
                 # Trim to top 12 across both sources to keep the response tight
                 combined_hits = combined_hits[:12]
-                response = f"# Suggestions for `{raw_query}`\n\n"
+                response = f"{terms}# Suggestions for `{raw_query}`\n\n"
                 response += (
                     f"No exact match in either tier. Found "
                     f"{len(combined_hits)} stat_id"
@@ -4857,7 +5140,7 @@ Consider:
                 from src.data.lexical_search import search_stat_descriptions_ranked
             ranked = search_stat_descriptions_ranked(raw_query, k=10)
             if ranked:
-                response = f"# Lexical matches for `{raw_query}`\n\n"
+                response = f"{terms}# Lexical matches for `{raw_query}`\n\n"
                 response += (
                     f"No exact or substring match, but BM25 ranking over the "
                     f"canonical stat descriptions (stemmed — handles "
@@ -4885,7 +5168,7 @@ Consider:
                 types.TextContent(
                     type="text",
                     text=(
-                        f"No match for `{raw_query}` in any tier:\n"
+                        f"{terms}No match for `{raw_query}` in any tier:\n"
                         f"- Tier 1a (root canonical stat_descriptions, 16,533 entries): "
                         f"no exact stat_id match\n"
                         f"- Tier 1a-bis (per-skill canonical descriptions, 1,240 entries "
@@ -4906,39 +5189,44 @@ Consider:
             logger.error(f"Error explaining mechanic: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error explaining mechanic: {str(e)}")]
 
+    def _is_game_term(self, term: str) -> bool:
+        """Whether explain_mechanic has an entry with this name."""
+        if get_keyword_definitions().find(term):
+            return True
+        return bool(self.mechanics_kb is not None and self.mechanics_kb.get_mechanic(term))
+
+    def _summarize_term(self, term: str) -> str:
+        """The in-game definition of a known term, or else the one-line summary."""
+        keywords = get_keyword_definitions()
+        keyword = keywords.find(term)
+        if keyword:
+            text = keywords.format(keyword)
+        else:
+            entry = self.mechanics_kb.get_mechanic(term)
+            text = f"## {entry.name}\n\n{entry.short_description}\n"
+        return f"{text}\nFull entry: call `explain_mechanic` with `{term}`.\n"
+
+    def _explain_terms_in(self, search: str) -> str:
+        """Definitions of the game terms inside a search such as "cold penetration"."""
+        if "_" in search:  # a stat_id
+            return ""
+        terms = find_topics(search, self._is_game_term, limit=2, any_text=True)
+        return "".join(f"{self._summarize_term(term)}\n" for term in terms)
+
     async def _answer_mechanic_question(self, question: str) -> str:
         """Answer the game terms named in a full question; "" if there are none.
 
         The first term gets its full entry. Further terms ("the difference
         between freeze and chill") get their in-game definition or summary.
         """
-        try:
-            from .data.keyword_definitions import get_keyword_definitions
-            from .knowledge.question_topics import find_topics
-        except ImportError:
-            from src.data.keyword_definitions import get_keyword_definitions
-            from src.knowledge.question_topics import find_topics
-
-        keywords = get_keyword_definitions()
-        kb = self.mechanics_kb
-
-        def is_known(term: str) -> bool:
-            return bool(keywords.find(term) or (kb is not None and kb.get_mechanic(term)))
-
-        topics = find_topics(question, is_known)
+        topics = find_topics(question, self._is_game_term)
         if not topics:
             return ""
         response = f"*Game terms found in your question: {', '.join(topics)}.*\n\n"
         main = await self._handle_explain_mechanic({"mechanic_name": topics[0]})
         response += main[0].text
         for topic in topics[1:]:
-            keyword = keywords.find(topic)
-            if keyword:
-                response += "\n\n" + keywords.format(keyword)
-            else:
-                entry = kb.get_mechanic(topic)
-                response += f"\n\n## {entry.name}\n\n{entry.short_description}\n"
-            response += f"\nFull entry: call `explain_mechanic` with `{topic}`.\n"
+            response += "\n\n" + self._summarize_term(topic)
         return response
 
     @staticmethod
@@ -5055,7 +5343,7 @@ Consider:
             f"**Data source**: `data/game/stat_descriptions/{source_file}` "
             f"line {source_line} (extracted from `data/extracted/Data/statdescriptions/{source_csd}`)\n"
             f"**Provenance**: Canonical game-shipped text (UTF-16 .csd, "
-            f"PoE2 0.5). Not hand-authored interpretation.\n"
+            f"game files). Not hand-authored interpretation.\n"
         )
         return response
 
@@ -5077,6 +5365,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from .calculator.v2_skill_db import resolve_skill, why_no_hit
                 from .calculator.v2_spell_db import resolve_spell_from_v2
                 from .data.game_data import get_version
             except ImportError:
@@ -5086,6 +5375,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from src.calculator.v2_skill_db import resolve_skill, why_no_hit
                 from src.calculator.v2_spell_db import resolve_spell_from_v2
                 from src.data.game_data import get_version
 
@@ -5127,6 +5417,16 @@ Consider:
                     dot_only = self._dot_only_damage(spell_name, gem_level) if v2 is None else None
                     if dot_only:
                         return [types.TextContent(type="text", text=dot_only)]
+                    known = resolve_skill(spell_name) if v2 is None else None
+                    if known and known.kind == "attack":
+                        reason = (
+                            f"'{spell_name}' is an attack: its damage comes from the weapon, and "
+                            "this tool only calculates spells. Use find_best_supports or "
+                            "rank_damage_builds, which craft a weapon for it."
+                        )
+                        return [types.TextContent(type="text", text=reason)]
+                    if v2 is None and why_no_hit(spell_name):
+                        return [types.TextContent(type="text", text=why_no_hit(spell_name))]
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [
@@ -5363,7 +5663,7 @@ Consider:
                     lines.append("**Multipliers applied:**")
                     lines.append(f"- Increased: ×{mults.get('increased', 1.0)}")
                     lines.append(f"- More (multiplicative): ×{mults.get('more', 1.0)}")
-                    lines.append(f"- Crit: ×{mults.get('crit', 1.0)}")
+                    lines.append(f"- Damage of a critical hit: ×{mults.get('crit', 1.0)}")
                 lines.append("")
 
             notes = []
@@ -5409,9 +5709,7 @@ Consider:
             lines.append(
                 f"**Source**: {spell_source} → "
                 f"`src/calculator/spell_dps_calculator.py::SpellDPSCalculator.calculate_dps`. "
-                f"Math is canonical (PoE2 formula); spell base stats from the built-in "
-                f"database are CURRENT-AS-OF-AUTHORING — verify against patch notes if "
-                f"results look off."
+                f"PoE2 damage formula on that data."
             )
             if v:
                 lines.append(
@@ -5552,16 +5850,11 @@ Consider:
             return [types.TextContent(type="text", text=f"Error in cluster dump: {str(e)}")]
 
     async def _handle_find_stat_sources(self, args: dict) -> List[types.TextContent]:
-        """Reverse lookup: which skills/passives/ascendancies/mods grant stat X.
-
-        The field-feedback gap this closes: the reporter could find every
-        infusion scaling stat_id but never WHAT spawns the effect — the
-        granting source was unqueryable.
-        """
+        """Reverse lookup: which items, uniques, passives and gems grant stat X."""
         try:
-            from .data.stat_source_index import get_stat_source_index
+            from .stat_sources import format_sources, get_stat_sources
         except ImportError:
-            from src.data.stat_source_index import get_stat_source_index
+            from src.stat_sources import format_sources, get_stat_sources
 
         try:
             query = (args.get("query") or "").strip()
@@ -5569,21 +5862,17 @@ Consider:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: provide `query` — a stat_id, stat_id substring, or stat text fragment.",
+                        text="Error: provide `query`, e.g. `cold penetration` or a stat_id.",
                     )
                 ]
             limit = int(args.get("limit") or 15)
 
-            # Run the (synchronous, CPU-bound) index lookup in a worker thread
-            # under a hard timeout. A single pathological query must never hang
-            # the whole MCP session — it returns a graceful error instead
-            # (field bug #4, 2026-06-16).
-            index = get_stat_source_index()
+            # In a worker thread under a hard timeout: one query must never hang the
+            # whole MCP session (field bug #4, 2026-06-16).
             loop = asyncio.get_event_loop()
             try:
-                sources = await asyncio.wait_for(
-                    loop.run_in_executor(None, index.find_sources, query, limit),
-                    timeout=15.0,
+                found = await asyncio.wait_for(
+                    loop.run_in_executor(None, get_stat_sources().find, query), timeout=15.0
                 )
             except asyncio.TimeoutError:
                 logger.error(f"find_stat_sources timed out for query={query!r}")
@@ -5592,89 +5881,11 @@ Consider:
                         type="text",
                         text=(
                             f"Error: stat-source lookup for `{query}` exceeded 15s "
-                            "and was aborted. Try a more specific substring."
+                            "and was aborted. Try a more specific query."
                         ),
                     )
                 ]
-
-            totals, stat_totals = sources["totals"], sources["stat_totals"]
-            total = sum(totals.values())
-            lines = [f"# Stat sources for `{query}`", ""]
-
-            def count(category: str, noun: str = "") -> str:
-                shown, found = len(sources[category]), totals[category]
-                return f"({f'{shown} of ' if shown < found else ''}{found}{noun})"
-
-            if total == 0:
-                lines.append(
-                    "No skills, passive nodes, ascendancy notables, or item mods "
-                    "match that query. Try a broader substring (`wither` instead "
-                    "of `withered_on_hit_for_2_seconds_%_chance`), or "
-                    "`explain_mechanic` with `cluster: true` for the wide net."
-                )
-            else:
-                if sources["skills"]:
-                    lines.append(f"## Skills {count('skills', ' matching stat_ids')}")
-                    for stat_id, skills in sources["skills"].items():
-                        shown = ", ".join(skills[:10])
-                        rest = stat_totals["skills"][stat_id] - len(skills[:10])
-                        more = f" (+{rest} more)" if rest else ""
-                        lines.append(f"- `{stat_id}`")
-                        lines.append(f"  {shown}{more}")
-                    lines.append("")
-                if sources["passive_nodes"]:
-                    lines.append(f"## Passive tree nodes {count('passive_nodes')}")
-                    for n in sources["passive_nodes"]:
-                        lines.append(
-                            f"- **{n['name']}** ({n['kind']}): {'; '.join(n['stats'][:3])}"
-                        )
-                    lines.append("")
-                if sources["ascendancy_nodes"]:
-                    lines.append(f"## Ascendancy notables {count('ascendancy_nodes')}")
-                    for n in sources["ascendancy_nodes"]:
-                        lines.append(
-                            f"- **{n['name']}** ({n['ascendancy']}/{n['base_class']}): "
-                            f"{'; '.join(n['stats'][:3])}"
-                        )
-                    lines.append("")
-                if sources["mods"]:
-                    lines.append(f"## Item mods {count('mods', ' matching stat_ids')}")
-                    for stat_id, mods in sources["mods"].items():
-                        # display_name is empty for IMPLICITs on uniques /
-                        # monsters / maps — fall back to the descriptive mod_id
-                        # so the player still gets an actionable source label
-                        # instead of a blank entry (field bug, 2026-06-16).
-                        names = ", ".join(
-                            f"{m.get('display_name') or m.get('mod_id') or '?'} "
-                            f"({m.get('generation_type') or '?'})"
-                            for m in mods[:6]
-                        )
-                        rest = stat_totals["mods"][stat_id] - len(mods[:6])
-                        extra = f" (+{rest} more)" if rest else ""
-                        lines.append(f"- `{stat_id}`: {names}{extra}")
-                    lines.append("")
-                if any(len(sources[c]) < found for c, found in totals.items()):
-                    lines.append(
-                        "*Not everything is shown. Use a more specific query, or a higher "
-                        "`limit` (at most 500).*"
-                    )
-                    lines.append("")
-
-            if not sources["ascendancy_data_available"]:
-                lines.append(
-                    "*Note: ascendancy node data unavailable in this checkout — "
-                    "data/game/ascendancies/nodes.json is missing.*"
-                )
-                lines.append("")
-
-            lines.append("---")
-            lines.append(
-                "**Sources**: skill_gems_v2 statSets (skills), psg_passive_nodes "
-                "(passives, stat-text match), game/ascendancies/nodes.json "
-                "(ascendancy nodes, stat-text match), canonical mods table "
-                "(stat_id match)."
-            )
-            return [types.TextContent(type="text", text="\n".join(lines))]
+            return [types.TextContent(type="text", text=format_sources(query, found, limit))]
 
         except Exception as e:
             logger.error(f"find_stat_sources error: {e}", exc_info=True)
@@ -6055,6 +6266,7 @@ Consider:
                     )
                 ]
 
+            support_gems, first_tiers = with_first_tier(support_gems)
             result = validate_support_rules(list(support_gems), active_skills or None)
 
             if result["valid"]:
@@ -6073,6 +6285,9 @@ Consider:
                 response += "Problems:\n"
                 for err in result.get("errors") or [result["reason"]]:
                     response += f"  - {err}\n"
+
+            for asked, used in first_tiers.items():
+                response += f"\n'{asked}' has several tiers; checked as {used}.\n"
 
             for skill in result.get("active_skills") or []:
                 response += (
@@ -6242,7 +6457,10 @@ Consider:
                                     pool.append(n)
                     except Exception:
                         pass
-                suggestions = did_you_mean(support_name, pool, k=5)
+                short = abbreviated(
+                    support_name, {**{n: [n] for n in pool}, **self._older_gem_names()}
+                )
+                suggestions = short[:5] or did_you_mean(support_name, pool, k=5)
                 if suggestions:
                     response = (
                         f"# Support Gem Not Found\n\n"
@@ -6292,7 +6510,8 @@ Consider:
                 if sum(attrs.values()) == 100:
                     weights = [f"{v}% {k.capitalize()}" for k, v in attrs.items() if v]
                     if weights:
-                        req_parts.append(f"Attribute weighting {' / '.join(weights)}")
+                        response += f"**Attribute**: {' / '.join(weights)} "
+                        response += "(a support has no attribute requirement of its own)\n"
                 else:
                     req_parts.extend(f"{v} {k.capitalize()}" for k, v in attrs.items() if v)
                 if req_parts:
@@ -6306,11 +6525,17 @@ Consider:
             cost_multi = support_data.get("cost_multiplier")
             if cost_multi:
                 response += f"**Cost Multiplier**: {cost_multi}%\n\n"
+            reservation_multi = support_data.get("reservation_multiplier")
+            if reservation_multi:
+                response += f"**Reservation Multiplier**: {reservation_multi}%\n\n"
 
             # Effects (the meat of the support)
-            effects = support_data.get("effects", {})
-            if effects:
+            in_words, effects = support_effect_lines(support_data)
+            if in_words or effects:
                 response += "**Effects**:\n"
+                response += "".join(f"- {line}\n" for line in in_words)
+                if in_words and effects:
+                    response += "\n**Also in the game files, without tooltip text**:\n"
                 for effect_name, effect_value in effects.items():
                     # Format effect names nicely
                     formatted_name = effect_name.replace("_", " ").title()
@@ -6666,6 +6891,7 @@ Consider:
                 v2_skill = None
 
             if v2_skill:
+                add_use_details(spell_data.get("levels") or {}, v2_skill.get("levels"))
                 # qualityStats: the v1 join view leaves these empty; v2 carries
                 # them as a list of [stat_id, per_quality_value] pairs.
                 if v2_skill.get("qualityStats"):
@@ -6731,11 +6957,10 @@ Consider:
                 if extras.get("natural_max_level") is not None:
                     response += f"  - Natural Max Level: {extras['natural_max_level']}\n"
                 if extras.get("requirements"):
-                    r = extras["requirements"]
-                    response += (
-                        f"  - Requirements: Str {r.get('str', 0)}, "
-                        f"Dex {r.get('dex', 0)}, Int {r.get('int', 0)}\n"
-                    )
+                    weights = extras["requirements"]
+                    named = [a.capitalize() for a in ATTRIBUTES if weights.get(a)]
+                    if named:
+                        response += f"  - Attributes: {', '.join(named)}\n"
                 if extras.get("weapon_requirements"):
                     response += f"  - Weapon Requirements: {extras['weapon_requirements']}\n"
                 if extras.get("tag_string"):
@@ -6758,7 +6983,10 @@ Consider:
 
             # Cast time
             if spell_data.get("castTime"):
-                response += f"**Cast Time**: {spell_data['castTime']}s\n\n"
+                if uses_weapon_time(spell_data.get("skillTypes") or [], spell_data["castTime"]):
+                    response += "**Attack Time**: that of your weapon\n\n"
+                else:
+                    response += f"**Cast Time**: {spell_data['castTime']}s\n\n"
 
             # Per-level stats (requested level, else L1, L10, L20)
             levels = spell_data.get("levels", {})
@@ -6783,7 +7011,10 @@ Consider:
 
                         # Level requirement
                         if "levelRequirement" in level_data:
-                            response += f"  - Level Requirement: {level_data['levelRequirement']}\n"
+                            needed = requirement_text(
+                                level_data["levelRequirement"], (extras or {}).get("requirements")
+                            )
+                            response += f"  - Requires: {needed}\n"
 
                         # Attack damage effectiveness (game file; PoB baseMultiplier)
                         if "baseMultiplier" in level_data:
@@ -6803,12 +7034,16 @@ Consider:
                             response += (
                                 f"  - Attack Time: {level_data['attackTimeMs'] / 1000:.2f}s\n"
                             )
+                        if level_data.get("additionalAttackTime"):
+                            response += (
+                                f"  - Added Attack Time: +{level_data['additionalAttackTime']:g}s\n"
+                            )
                         response += self._format_level_damage(level_data, spell_data)
 
                         # Mana/resource cost
                         if "cost" in level_data:
                             costs = level_data["cost"]
-                            cost_parts = [f"{k}: {v}" for k, v in costs.items()]
+                            cost_parts = [cost_text(k, v) for k, v in costs.items()]
                             response += f"  - Cost: {', '.join(cost_parts)}\n"
 
                         # Spirit reservation (persistent skills / meta gems —
@@ -6826,7 +7061,9 @@ Consider:
 
                         # Cooldown
                         if "cooldown" in level_data:
-                            response += f"  - Cooldown: {level_data['cooldown']}s\n"
+                            uses = level_data.get("storedUses") or 1
+                            stored = f" ({uses} uses)" if uses > 1 else ""
+                            response += f"  - Cooldown: {level_data['cooldown']}s{stored}\n"
 
                 response += "\n"
 
@@ -6868,8 +7105,15 @@ Consider:
                     # Constant stats (built-in modifiers) — from v2 enrichment
                     # or legacy pob_complete_skills.json.
                     const_stats = stat_set.get("constantStats", [])
-                    if const_stats:
+                    pairs = [s for s in const_stats if isinstance(s, list) and len(s) >= 2]
+                    in_words, unworded = skill_lines(
+                        {**switches(stat_set), **{s[0]: s[1] for s in pairs}}
+                    )
+                    in_words = [line for line in in_words if "DNT" not in line]
+                    if const_stats or in_words:
                         response += f"  - Built-in Modifiers:\n"
+                        response += "".join(f"    - {line}\n" for line in in_words)
+                        const_stats = [s for s in pairs if s[0] in unworded]
                         for stat in const_stats[:10]:  # Limit to first 10
                             if isinstance(stat, list) and len(stat) >= 2:
                                 stat_id, value = stat[0], stat[1]
@@ -6992,8 +7236,9 @@ Consider:
 
                 # Get key effects for display
                 effects = support_data.get("effects", {})
-                effect_summary = ""
-                if effects:
+                in_words = support_effect_lines(support_data)[0]
+                effect_summary = "; ".join(in_words[:3])
+                if effects and not in_words:
                     key_effects = []
                     for k, v in list(effects.items())[:2]:
                         if isinstance(v, bool):
@@ -7452,8 +7697,10 @@ Consider:
                 else "N/A"
             )
         cast_str = f"{spell['cast_time']:g}s" if spell.get("cast_time", 0) > 0 else "N/A"
+        if uses_weapon_time(spell.get("tags") or [], spell.get("cast_time")):
+            cast_str = "weapon's attack time"
         cost = spell.get("cost", spell.get("mana_cost"))  # Bitter Dead costs Ward, not Mana
-        cost_str = f"{spell.get('cost_type') or 'Mana'}: {'N/A' if cost is None else cost}"
+        cost_str = cost_text(spell.get("cost_type") or "Mana", "N/A" if cost is None else cost)
 
         result = f"**{spell.get('name', 'Unknown')}** ({spell.get('element', 'Physical')})\n"
         if spell.get("gem_type") == "Granted":
@@ -7713,7 +7960,12 @@ Consider:
             character_data = args.get("character_data", {})
 
             if not character_data:
-                return [types.TextContent(type="text", text="Error: character_data is required")]
+                return [
+                    types.TextContent(
+                        type="text",
+                        text="Error: pass `build_id` (from import_pob) or `character_data`",
+                    )
+                ]
 
             quests_completed = args.get("quests_completed")
             if quests_completed is None:
@@ -8091,7 +8343,7 @@ Consider:
                     types.TextContent(
                         type="text",
                         text=(
-                            "Error: pob_build (import_pob output) is required — or a "
+                            "Error: pass `build_id` (from import_pob), `pob_build` (its whole output), or a "
                             "legacy poe.ninja char_model dict."
                         ),
                     )
@@ -8162,8 +8414,10 @@ Consider:
         else:
             text = f"**Distance:** {best.distance} nodes from your current build\n\n**Path:**\n"
             for i, node in enumerate(best.nodes):
-                in_build = "*" if i == 0 else " "
-                text += f"{in_build} {i+1}. {node.name} ({node.node_type})\n"
+                step = f"{i}." if i else "- from"
+                is_start = node.node_id in resolver.CLASS_STARTS  # named SIX, WITCH, MARAUDER...
+                label = "the class starting point" if is_start else node.name
+                text += f"{step} {label} ({node.node_type}{'' if i else ', already yours'})\n"
         text += f"\n**{target.name} Stats:**\n"
         return text + "".join(f"- {stat}\n" for stat in target.stats)
 
@@ -8177,7 +8431,52 @@ Consider:
                 f"it belongs to the {target.ascendancy} ascendancy. If that is this "
                 "character's ascendancy, pass it as `ascendancy`."
             )
+        if not self.passive_tree_resolver.on_main_tree(node_ids):
+            return (
+                "none of these node ids is on the main tree. Pass `start_class` to count from a "
+                "class's starting point."
+            )
         return "no line of allocatable nodes leads to it."
+
+    @staticmethod
+    def _allocated_text(analysis: Any) -> str:
+        """Every allocated node of a build, by kind."""
+        response = f"""## Keystones ({len(analysis.keystones)})
+"""
+        if analysis.keystones:
+            for node in analysis.keystones:
+                response += f"### {node.name}\n"
+                for stat in node.stats:
+                    response += f"- {stat}\n"
+                response += "\n"
+        else:
+            response += "*None allocated*\n"
+
+        response += f"\n## Notables ({len(analysis.notables)})\n"
+        if analysis.notables:
+            for node in analysis.notables:
+                response += f"### {node.name}\n"
+                for stat in node.stats[:3]:  # Limit to first 3 stats
+                    response += f"- {stat}\n"
+                response += "\n"
+        else:
+            response += "*None allocated*\n"
+
+        response += f"\n## Small Nodes ({len(analysis.small_nodes)})\n"
+        # Group small nodes by name
+        small_by_name = {}
+        for node in analysis.small_nodes:
+            small_by_name.setdefault(node.name, []).append(node)
+
+        for name, nodes in sorted(small_by_name.items(), key=lambda x: -len(x[1])):
+            stat_preview = nodes[0].stats[0] if nodes[0].stats else "No stats"
+            response += f"- {len(nodes)}x {name}: {stat_preview}\n"
+
+        if analysis.jewel_sockets:
+            response += f"\n## Jewel Sockets ({len(analysis.jewel_sockets)})\n"
+            for node in analysis.jewel_sockets:
+                response += f"- Socket at ({node.x:.0f}, {node.y:.0f})\n"
+        return response
 
     async def _handle_analyze_passive_tree(self, args: dict) -> List[types.TextContent]:
         """Analyze passive tree allocation with pathfinding and recommendations"""
@@ -8193,16 +8492,31 @@ Consider:
             node_ids = args.get("node_ids", [])
             target_notable = args.get("target_notable")
             find_recommendations = args.get("find_recommendations", True)
+            ascendancy = (args.get("ascendancy") or "").strip() or None
 
+            start_class = (args.get("start_class") or "").strip()
+            start_node = self.passive_tree_resolver.start_node(start_class or ascendancy or "")
+            if start_class and start_node is None:
+                known = ", ".join(self.passive_tree_resolver.class_names())
+                return [
+                    types.TextContent(
+                        type="text",
+                        text=f"Error: '{start_class}' is not a class. Classes: {known}",
+                    )
+                ]
+            from_start = not node_ids and start_node is not None
+            if from_start:
+                node_ids = [start_node]
             if not node_ids:
                 return [
                     types.TextContent(
                         type="text",
-                        text="Error: node_ids is required (list of allocated passive node IDs)",
+                        text="Error: pass `build_id` (from import_pob), `node_ids` (allocated "
+                        "passive node IDs), or `start_class` to look from a class's start",
                     )
                 ]
-
-            ascendancy = (args.get("ascendancy") or "").strip() or None
+            if start_node is not None and not self.passive_tree_resolver.on_main_tree(node_ids):
+                node_ids = [start_node, *node_ids]  # only ascendancy nodes were given
 
             # Analyze the build
             analysis = self.passive_tree_resolver.analyze_build(
@@ -8210,6 +8524,20 @@ Consider:
                 find_recommendations=find_recommendations,
                 ascendancy=ascendancy,
             )
+
+            filter_stat = (args.get("filter_stat") or "").strip()
+            nearest, nearest_title = analysis.nearest_notables[:5], "Nearest Unallocated Notables"
+            filter_note = ""
+            if filter_stat:
+                everything = self.passive_tree_resolver.find_nearest_notables(
+                    node_ids, limit=10_000, ascendancy=ascendancy
+                )
+                nearest, filter_note = pick_by_text(
+                    filter_stat, everything, lambda pair: pair[0].search_stats, words_match
+                )
+                found = len(nearest)
+                nearest = sorted(nearest, key=lambda pair: pair[1])[:NEAREST_WITH_STAT]
+                nearest_title = f"Nearest notables with '{filter_stat}' ({len(nearest)} of {found})"
 
             allocated_nodes = [
                 *analysis.keystones,
@@ -8225,6 +8553,27 @@ Consider:
                 )
 
             # Build response
+            if from_start:
+                name = (start_class or ascendancy).title()
+                response = (
+                    f"# Passive tree from the {name} start\n\n"
+                    f"No build given: distances count from the {name} starting point "
+                    f"(node {start_node}), with nothing allocated.\n"
+                )
+                if target_notable:
+                    response += f"\n## Path to '{target_notable}'\n"
+                    path = self._passive_path_text(node_ids, target_notable, ascendancy)
+                    response += path.replace("nodes from your current build", "points")
+                if filter_stat or (find_recommendations and nearest):
+                    response += f"\n## {nearest_title.replace('Unallocated ', '')}\n"
+                    response += "" if nearest else "*None can be reached.*\n"
+                    for node, dist in nearest:
+                        kind = f", {node.ascendancy} ascendancy" if node.ascendancy else ""
+                        response += f"\n### {node.name} ({dist} points{kind})\n"
+                        response += "".join(f"- {stat}\n" for stat in node.stats)
+                response += filter_note
+                return [types.TextContent(type="text", text=response)]
+
             response = f"""# Passive Tree Analysis
 
 ## Summary
@@ -8232,41 +8581,15 @@ Consider:
 - **Starting Class:** {analysis.class_start or 'Unknown'}
 - **Build Connected:** {'Yes' if analysis.is_connected else 'No'}
 {f'- {analysis.connectivity_note}' if analysis.connectivity_note else ''}{ascendancy_note}
-## Keystones ({len(analysis.keystones)})
 """
-            if analysis.keystones:
-                for node in analysis.keystones:
-                    response += f"### {node.name}\n"
-                    for stat in node.stats:
-                        response += f"- {stat}\n"
-                    response += "\n"
+            if target_notable or filter_stat:  # a question about where to go, not what is there
+                response += (
+                    f"- **Allocated:** {len(analysis.keystones)} keystones, "
+                    f"{len(analysis.notables)} notables, {len(analysis.small_nodes)} small nodes "
+                    "(listed when you leave out `target_notable` and `filter_stat`)\n"
+                )
             else:
-                response += "*None allocated*\n"
-
-            response += f"\n## Notables ({len(analysis.notables)})\n"
-            if analysis.notables:
-                for node in analysis.notables:
-                    response += f"### {node.name}\n"
-                    for stat in node.stats[:3]:  # Limit to first 3 stats
-                        response += f"- {stat}\n"
-                    response += "\n"
-            else:
-                response += "*None allocated*\n"
-
-            response += f"\n## Small Nodes ({len(analysis.small_nodes)})\n"
-            # Group small nodes by name
-            small_by_name = {}
-            for node in analysis.small_nodes:
-                small_by_name.setdefault(node.name, []).append(node)
-
-            for name, nodes in sorted(small_by_name.items(), key=lambda x: -len(x[1])):
-                stat_preview = nodes[0].stats[0] if nodes[0].stats else "No stats"
-                response += f"- {len(nodes)}x {name}: {stat_preview}\n"
-
-            if analysis.jewel_sockets:
-                response += f"\n## Jewel Sockets ({len(analysis.jewel_sockets)})\n"
-                for node in analysis.jewel_sockets:
-                    response += f"- Socket at ({node.x:.0f}, {node.y:.0f})\n"
+                response += self._allocated_text(analysis)
 
             # Pathfinding to target notable
             if target_notable:
@@ -8274,13 +8597,15 @@ Consider:
                 response += self._passive_path_text(node_ids, target_notable, ascendancy)
 
             # Recommendations
-            if find_recommendations and analysis.nearest_notables:
-                response += "\n## Nearest Unallocated Notables\n"
-                for node, dist in analysis.nearest_notables[:5]:
+            if filter_stat or (find_recommendations and nearest):
+                response += f"\n## {nearest_title}\n"
+                response += "" if nearest else "*None can be reached.*\n"
+                for node, dist in nearest:
                     kind = f", {node.ascendancy} ascendancy" if node.ascendancy else ""
                     response += f"\n### {node.name} ({dist} nodes away{kind})\n"
-                    for stat in node.stats[:2]:
+                    for stat in node.stats if filter_stat else node.stats[:2]:
                         response += f"- {stat}\n"
+                response += filter_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -8363,16 +8688,16 @@ Could not extract account and character from URL.
             detail = args.get("detail", "standard")
             output_format = args.get("format", "markdown")
 
+            match_note = ""
+
             # Get keystones from PassiveTreeResolver
             keystones = self.passive_tree_resolver.get_all_keystones()
 
             # Filter by stat text if provided
             if filter_stat:
-                keystones = [
-                    k
-                    for k in keystones
-                    if k and any(words_match(filter_stat, stat) for stat in k.stats)
-                ]
+                keystones, match_note = pick_by_text(
+                    filter_stat, filter(None, keystones), lambda k: k.stats, words_match
+                )
 
             # Sort
             if sort_by == "stat_count":
@@ -8414,6 +8739,7 @@ Could not extract account and character from URL.
                     "Keystones",
                     item_formatter=lambda k: self._format_keystone_item(k, detail),
                 )
+                response += match_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -8808,13 +9134,12 @@ Could not extract account and character from URL.
             ]
 
             # Filter by stat text if provided
+            match_note = ""
             if filter_stat:
                 # Choice nodes (Implanted Gems...) match on their options' text too.
-                notables = [
-                    n
-                    for n in notables
-                    if n and any(words_match(filter_stat, stat) for stat in n.search_stats)
-                ]
+                notables, match_note = pick_by_text(
+                    filter_stat, notables, lambda n: n.search_stats, words_match
+                )
 
             # Sort
             if sort_by == "stat_count":
@@ -8850,6 +9175,7 @@ Could not extract account and character from URL.
 
             if not notables:
                 response += "*No notables found matching filter.*\n"
+            response += match_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -8990,6 +9316,18 @@ Could not extract account and character from URL.
             found = None
             same_name: List[Any] = []
 
+            start_node = self.passive_tree_resolver.start_node(node_name)
+            if node_id is None and start_node is not None:
+                return [
+                    types.TextContent(
+                        type="text",
+                        text=f"# {node_name.title()} starting point\n\n**Node ID:** {start_node}\n\n"
+                        "The start itself has no stats. `analyze_passive_tree` with "
+                        f'`start_class: "{node_name.title()}"` lists the nearest notables, and '
+                        "the points to any one with `target_notable`.",
+                    )
+                ]
+
             # Search by ID first if provided
             if node_id is not None:
                 found = self.passive_tree_resolver.resolve(node_id)
@@ -9020,6 +9358,12 @@ Could not extract account and character from URL.
 
             # Format detailed response
             response = f"# {found.name}\n\n"
+            asked_name = self._split_ascendancy(node_name)[0]
+            if node_name and node_id is None and asked_name.lower() != found.name.strip().lower():
+                response += (
+                    f"> **Near match**: no keystone or notable is named exactly '{node_name}'. "
+                    f"Showing the closest, **{found.name}**.\n\n"
+                )
             if found.ascendancy:
                 try:
                     from .parsers.ascendancy_resolver import AscendancyResolver
@@ -9123,10 +9467,21 @@ Could not extract account and character from URL.
                     if not (filter_type or filter_name) and iclass not in EQUIPMENT_CLASSES:
                         continue
 
-                    items_list.append({"id": item_id, "name": name, "type": itype})
+                    items_list.append(
+                        {
+                            "id": item_id,
+                            "name": name,
+                            "type": itype,
+                            "level": base_level(item_id, item_data),
+                            "summary": base_summary(item_id, item_data),
+                        }
+                    )
 
-            # Sort by name
-            items_list.sort(key=lambda x: x["name"])
+            max_level = args.get("max_level")
+            if max_level is not None:
+                items_list = [i for i in items_list if i["level"] <= max_level]
+            # By name, or with a level limit the most advanced bases first
+            items_list.sort(key=lambda x: (-x["level"] if max_level is not None else 0, x["name"]))
 
             # Limit
             total_count = len(items_list)
@@ -9145,7 +9500,8 @@ Could not extract account and character from URL.
 
             for item in items_list:
                 type_suffix = f" — *{item['type']}*" if item.get("type") else ""
-                response += f"- **{item['name']}**{type_suffix} (`{item['id']}`)\n"
+                summary = f": {item['summary']}" if item["summary"] else ""
+                response += f"- **{item['name']}**{type_suffix}{summary} (`{item['id']}`)\n"
 
             if not items_list:
                 response += "*No base items found matching filters.*\n"
@@ -9342,14 +9698,19 @@ Could not extract account and character from URL.
             for mod in mods_data.get("mods", []):
                 if generation_type and mod.get("generation_type_name") != generation_type:
                     continue
-                if filter_stat:
-                    lines = [mod.get("mod_id", ""), describe(mod.get("mod_id", "")) or ""]
-                    lines += [
-                        r["stat_id"] for r in _iter_resolved_stats(mod, stat_lookup=stat_lookup)
-                    ]
-                    if not any(words_match(filter_stat, line) for line in lines):
-                        continue
                 filtered_mods.append(mod)
+
+            def lines_of(mod: dict) -> List[str]:
+                stats = _iter_resolved_stats(mod, stat_lookup=stat_lookup)
+                text = describe(mod.get("mod_id", "")) or ""
+                ids = (r["stat_id"] for r in stats)
+                return [mod.get("mod_id", ""), text, *text.split(" / "), *ids]
+
+            match_note = ""
+            if filter_stat:
+                filtered_mods, match_note = pick_by_text(
+                    filter_stat, filtered_mods, lines_of, words_match
+                )
 
             # Sort by level requirement
             filtered_mods.sort(key=lambda m: m.get("level_requirement", 0))
@@ -9372,6 +9733,7 @@ Could not extract account and character from URL.
                     "Mods",
                     item_formatter=lambda m: self._format_mod_item(m, detail),
                 )
+                response += match_note
 
             return [types.TextContent(type="text", text=response)]
 
@@ -9455,7 +9817,7 @@ Could not extract account and character from URL.
 
             # Tokenize the query — split on whitespace/underscore so 'life regeneration'
             # matches snake_case stat IDs like 'base_life_regeneration_rate_per_second'.
-            tokens = [t for t in stat_keyword.replace("_", " ").split() if t]
+            tokens = [t for t in spell_out(stat_keyword).lower().replace("_", " ").split() if t]
 
             # Canonical data path first, legacy fallback
             game_mods_file = DATA_DIR / "game" / "mods" / "mods.json"
@@ -9495,6 +9857,7 @@ Could not extract account and character from URL.
                 return all(t in lc for t in tokens)
 
             matching_mods = []
+            candidates = []  # the mods the filters leave, for a second look by looser words
             text_ranks: Dict[str, int] = {}
             for mod in mods_data.get("mods", []):
                 # Apply generation type filter first (cheap)
@@ -9506,6 +9869,7 @@ Could not extract account and character from URL.
 
                 if item is not None and not rules.can_roll(mod, item):
                     continue
+                candidates.append(mod)
 
                 # Surface 0: the text an item shows
                 rank = rules.text_rank(mod_id, query)
@@ -9530,12 +9894,35 @@ Could not extract account and character from URL.
                         matching_mods.append(mod)
                         continue
 
+            match_note = ""
+            if not matching_mods:
+                matching_mods, match_note = pick_by_text(
+                    stat_keyword, candidates, lambda m: rules.text.get(m["mod_id"], [])
+                )
+            else:
+                also, match_note = same_stat(
+                    stat_keyword,
+                    candidates,
+                    lambda m: rules.text.get(m["mod_id"], []),
+                    matching_mods,
+                )
+                matching_mods += also
+                text_ranks.update({mod["mod_id"]: 1 for mod in also})
+
+            asked = StatQuery(stat_keyword)
+
+            def closeness(mod: dict) -> int:
+                """'+(10-19) to maximum Life' before 'Recover 1% of maximum Life on Kill'."""
+                found = [asked.rank(line) for line in rules.text.get(mod["mod_id"], [])]
+                return min((rank[0] for rank in found if rank), default=9)
+
             # Best text match first, mods a player can roll before the rest, then level
             matching_mods.sort(
                 key=lambda m: (
                     text_ranks.get(m["mod_id"], 3),
                     not rules.is_random_roll(m["mod_id"]),
                     m.get("domain") not in _DOMAIN_NAMES,
+                    closeness(m),
                     m.get("level_requirement", 0),
                 )
             )
@@ -9556,6 +9943,7 @@ Could not extract account and character from URL.
                 response += f" + stat cross-reference ({len(stat_lookup):,} stat IDs)"
             response += "\n"
 
+            response += match_note
             if generation_type:
                 response += f"**Filter:** {generation_type}\n"
             if item is not None:
@@ -9877,6 +10265,11 @@ Could not extract account and character from URL.
                     continue
                 if item is not None and not rules.can_roll(mod, item):
                     continue
+                if item is None and rules.available:  # leave out monster, map, essence-only mods
+                    if mod.get("domain") not in DOMAIN_NAMES:
+                        continue
+                    if not rules.is_random_roll(mod.get("mod_id", "")):
+                        continue
                 available_mods.append(mod)
 
             # Sort by level requirement
@@ -9932,6 +10325,11 @@ Could not extract account and character from URL.
                 text = rules.describe(highest_tier["mod_id"])
                 if text:
                     response += f"- Text: {text}\n"
+                if item is not None:
+                    grown = [m["mod_id"] for m in mods if rules.needs_genesis_tree(m, item)]
+                    if grown:
+                        some = "" if len(grown) == len(mods) else f" ({', '.join(grown)})"
+                        response += f"- Note: {GENESIS_TREE_ONLY}{some}\n"
                 response += f"- Excludes: other {', '.join(rules.mod_families(highest_tier['mod_id']))} mods\n\n"
 
             next_offset = offset + len(limited_families)
@@ -10785,101 +11183,23 @@ Could not extract account and character from URL.
 
         return response
 
-    def _format_trade_search_results(
-        self, results: Dict[str, List[Dict]], character_needs: Dict, max_price: Optional[int]
-    ) -> str:
-        """Format trade search results"""
-        response = "# Trade Market Search Results\n\n"
-
-        # Add search criteria
-        response += "## Search Criteria\n"
-        missing_res = character_needs.get("missing_resistances", {})
-        if missing_res:
-            res_str = ", ".join([f"{k.title()}: +{v}%" for k, v in missing_res.items()])
-            response += f"- **Missing Resistances**: {res_str}\n"
-
-        if character_needs.get("needs_life"):
-            response += "- **Needs**: More Life\n"
-        if character_needs.get("needs_es"):
-            response += "- **Needs**: More Energy Shield\n"
-
-        if max_price:
-            response += f"- **Max Budget**: {max_price} chaos orbs\n"
-
-        response += "\n"
-
-        # Format each item type
-        total_items = sum(len(items) for items in results.values())
-        response += f"**Found {total_items} items across {len(results)} categories**\n\n"
-
-        # Charms
-        if "charms" in results and results["charms"]:
-            response += "## Resistance Charms\n\n"
-            for i, item in enumerate(results["charms"][:8], 1):
-                response += self._format_trade_item(i, item)
-
-        # Amulets
-        if "amulets" in results and results["amulets"]:
-            response += "\n## Amulets (with Spell Levels)\n\n"
-            for i, item in enumerate(results["amulets"][:5], 1):
-                response += self._format_trade_item(i, item)
-
-        # Helmets
-        if "helmets" in results and results["helmets"]:
-            response += "\n## Helmets (Life/ES + Resistances)\n\n"
-            for i, item in enumerate(results["helmets"][:5], 1):
-                response += self._format_trade_item(i, item)
-
-        response += "\n---\n"
-        response += "\n**How to Purchase:**\n"
-        response += "1. Whisper the seller in-game (copy their account name)\n"
-        response += "2. Verify the item stats match what you need\n"
-        response += "3. Complete the trade\n"
-        response += "4. Re-check your resistances are capped after equipping\n"
-
-        return response
-
-    def _format_trade_item(self, index: int, item: Dict) -> str:
-        """Format a single trade item"""
-        name = item.get("name") or item.get("type", "Unknown")
-        item_type = item.get("type", "")
-        ilvl = item.get("item_level", 0)
-        corrupted = " [CORRUPTED]" if item.get("corrupted") else ""
-
-        # Price
-        price = item.get("price", {})
-        price_amount = price.get("amount", "?")
-        price_currency = price.get("currency", "chaos")
-
-        # Seller
-        seller = item.get("seller", {})
-        seller_name = seller.get("account", "Unknown")
-        online = "ONLINE" if seller.get("online") else "Offline"
-        online_emoji = "🟢" if seller.get("online") else "🔴"
-
-        result = f"**[{index}] {name}**{corrupted}\n"
-        result += f"- Type: {item_type} (iLvl {ilvl})\n"
-        result += f"- Price: **{price_amount} {price_currency}**\n"
-        result += f"- Seller: {seller_name} [{online_emoji} {online}]\n"
-
-        # Mods
-        explicit_mods = item.get("explicit_mods", [])
-        implicit_mods = item.get("implicit_mods", [])
-
-        if implicit_mods:
-            result += "- Implicit:\n"
-            for mod in implicit_mods[:2]:
-                result += f"  - {mod}\n"
-
-        if explicit_mods:
-            result += "- Explicit:\n"
-            for mod in explicit_mods[:4]:
-                result += f"  - {mod}\n"
-            if len(explicit_mods) > 4:
-                result += f"  - ... and {len(explicit_mods) - 4} more\n"
-
-        result += "\n"
-        return result
+    @staticmethod
+    def _format_trade_listings(found: Dict[str, Any]) -> str:
+        """Listings of one search as text."""
+        if not found["items"]:
+            return "Nothing for sale matches. Lower a value, remove a mod or raise the price."
+        # The site stops counting at 10,000.
+        total = "10,000 or more" if found["total"] >= 10000 else f"{found['total']:,}"
+        lines = [f"{total} matching. [Open on the trade site]({found['url']})"]
+        for item in found["items"]:
+            name = " ".join(filter(None, (item["name"], item["type"])))
+            state = ", corrupted" if item["corrupted"] else ""
+            price = item["price"] or "no price"
+            lines.append(f"\n**{price}**: {name} (item level {item['item_level']}{state})")
+            if item["properties"]:
+                lines.append(f"  {', '.join(item['properties'])}")
+            lines += [f"  - {mod}" for mod in item["mods"]]
+        return "\n".join(lines)
 
     async def run(self):
         """Run the MCP server"""

@@ -42,7 +42,7 @@ Path of Exile 2 introduces a dual stun system:
 
 The module is located at:
 ```
-C:\Users\tanki\ClaudesPathOfExile2EnhancementService\src\calculator\stun_calculator.py
+src/calculator/stun_calculator.py
 ```
 
 Import in your code:
