@@ -4,7 +4,10 @@
 50% less Elemental Damage". The raw .csd files are not part of the release, so this feeds
 data/game/stat_descriptions/*.json to the renderer that reads those files.
 
-Data flow: support_gems.json effects / skill constant stats -> gem_lines() -> inspect_* replies
+Many gem lines have no number ("Supported Skills cannot deal Critical Hits"). support_gems.json
+leaves those out; skill_gems_v2.json has them in the skill's stat list.
+
+Data flow: support_gems.json effects + stats without a number -> support_lines() -> replies
 """
 
 from __future__ import annotations
@@ -70,7 +73,9 @@ class GemWording(csd.CsdRenderer):
         whole = {k: int(v) for k, v in stats.items() if float(v).is_integer()}
         lines: List[str] = []
         for line in self.render(whole, start, join_wrapped=True)[0]:
-            if lines and lines[-1].endswith((" deal", " have", " gain")):  # wrapped before a number
+            if lines and lines[-1].endswith(
+                (" deal", " have", " gain", " Supported")
+            ):  # wrapped before a number
                 line = f"{lines.pop()} {line}"
             lines.append(line)
         left = {k: v for k, v in stats.items() if k not in whole}
@@ -96,6 +101,33 @@ def _wording() -> GemWording:
     if DESCRIPTIONS not in _SHARED:
         _SHARED[DESCRIPTIONS] = GemWording(DESCRIPTIONS)
     return _SHARED[DESCRIPTIONS]
+
+
+def switches(stat_set: Dict[str, Any]) -> Dict[str, int]:
+    """A skill's stats without a number, as {stat: 1}.
+
+    ``stats`` lists the ones with a value per level first; a level names them "1", "2", ...
+    """
+    levels = stat_set.get("levels") or [{}]
+    first = next(iter(levels.values())) if isinstance(levels, dict) else levels[0]
+    valued = sum(1 for key in first if str(key).isdigit())
+    fixed = {pair[0] for pair in stat_set.get("constantStats") or []}
+    return {stat: 1 for stat in (stat_set.get("stats") or [])[valued:] if stat not in fixed}
+
+
+def support_effect_lines(support: Dict[str, Any]) -> Tuple[List[str], Dict[str, Any]]:
+    """Everything a support gem does: (lines in the game's words, numbers without any)."""
+    try:
+        from .calculator.v2_spell_db import skill_by_id
+    except ImportError:  # direct execution
+        from src.calculator.v2_spell_db import skill_by_id
+    effects = support.get("effects") or {}
+    sets = skill_by_id(support.get("id") or "").get("statSets") or [{}]
+    lines, left = support_lines({**switches(sets[0]), **effects})
+    # A switch without wording is internal (visuals, targeting), so only numbers are kept.
+    return [line for line in lines if "DNT" not in line], {
+        stat: value for stat, value in left.items() if stat in effects
+    }
 
 
 def support_lines(effects: Dict[str, Any]) -> Tuple[List[str], Dict[str, Any]]:

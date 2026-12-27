@@ -44,12 +44,15 @@ granted_supports_v1 and final_supports_v1.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:
     from ..calculator.v2_spell_db import trigger_note
+    from ..gem_wording import support_effect_lines
+    from ..pob import assumed_ailments
     from ..pob.open_build import KeptBuild
     from .gear_upgrade import (
         MAX_CONSECUTIVE_ERRORS,
@@ -66,6 +69,7 @@ try:
     from .support_validation import SupportRuleData, load_rule_data, support_applies
 except ImportError:  # pragma: no cover - direct execution fallback
     from src.calculator.v2_spell_db import trigger_note  # type: ignore
+    from src.gem_wording import support_effect_lines  # type: ignore
     from src.optimizer.gear_upgrade import (  # type: ignore
         MAX_CONSECUTIVE_ERRORS,
         OUTPUT_KEYS,
@@ -83,6 +87,7 @@ except ImportError:  # pragma: no cover - direct execution fallback
         load_rule_data,
         support_applies,
     )
+    from src.pob import assumed_ailments  # type: ignore
     from src.pob.open_build import KeptBuild  # type: ignore
 
 logger = logging.getLogger(__name__)
@@ -180,6 +185,16 @@ LIMIT_RAISES = {
 UNTIERED_IN_USE = {"Elemental Penetration", "Bhatair's Vengeance", "Scouring Flame"}
 
 
+# What a support takes away. PoB's DPS follows most of these, but not what the build loses.
+DRAWBACK = re.compile(r"\bcannot\b|\bdeal no\b|\bcan only\b|reflected back to you", re.I)
+
+
+BLOCKS_AILMENTS = re.compile(r"cannot inflict (elemental ailments|freeze, shock or ignite)", re.I)
+# From this share of the DPS on, a support that blocks ailments costs more than its own
+# bonus (Elemental Focus: 25% more damage) brings back.
+AILMENTS_MATTER = 0.2
+
+
 def _stat_notes(effects: Dict[str, Any], texts: Dict[str, str]) -> Tuple[str, ...]:
     return tuple(
         text.format(v=effects[stat], s=f"{float(effects[stat]) / 1000:g}")
@@ -200,6 +215,11 @@ class Support:
     costs: Tuple[str, ...] = field(default=(), compare=False)
     conditions: Tuple[str, ...] = field(default=(), compare=False)
     raises_limit: Tuple[str, ...] = field(default=(), compare=False)
+    drawbacks: Tuple[str, ...] = field(default=(), compare=False)
+
+    @property
+    def blocks_ailments(self) -> bool:
+        return any(BLOCKS_AILMENTS.search(line) for line in self.drawbacks)
 
     def gem(self) -> Dict[str, Any]:
         return {"name": self.name, "level": self.level, "quality": 0}
@@ -224,6 +244,7 @@ def _support(record: Dict[str, Any]) -> Optional[Support]:
         costs=_stat_notes(effects, USE_COSTS),
         conditions=_stat_notes(effects, CONDITIONS),
         raises_limit=_stat_notes(effects, LIMIT_RAISES),
+        drawbacks=tuple(line for line in support_effect_lines(record)[0] if DRAWBACK.search(line)),
     )
 
 
@@ -397,6 +418,9 @@ def descend(
     return best, [s for s in chosen if s], best_out
 
 
+BEST_SET = "Best supports"
+
+
 def _live_supports(
     client: Any, group: int, known: Dict[str, Support]
 ) -> Tuple[List[Support], List[Support], List[str]]:
@@ -485,6 +509,7 @@ def find_best_supports(
     report: Dict[str, Any] = {}
     with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         m.measure(src)  # first load of a build can differ slightly from later reloads
+        ailment_share = assumed_ailments.elemental_share(m.measure, src)
         base_out = m.measure(src)
         if not _dps(base_out):
             raise GearSearchError("The build's main skill shows no DPS in PoB")
@@ -505,7 +530,13 @@ def find_best_supports(
         untiered = [s for s in others_pool if s.untiered]
         limited = [s for s in others_pool if s.limits and not s.untiered and s.name not in used]
         taken = [s for s in others_pool if s.name in used]
-        left_out = set(untiered + limited + taken)
+        # PoB keeps counting the enemy as chilled when a support stops the skill from chilling.
+        blocking = [
+            s
+            for s in others_pool
+            if s.blocks_ailments and ailment_share >= AILMENTS_MATTER and s not in untiered
+        ]
+        left_out = set(untiered + limited + taken + blocking)
         kept, rows = screen(
             scorer, [s for s in others_pool if s not in left_out], current, pool_size
         )
@@ -517,9 +548,14 @@ def find_best_supports(
         cur_dps = _dps(cur_out) if not cur_why else 0.0
         improved = best_dps > cur_dps * (1 + MIN_GAIN)
         check: Dict[str, Any] = {}
+        edited: Dict[str, str] = {}
         if improved:
             scorer.score(best_set)
+            best_xml = (client.get_build("xml") or {}).get("xml")
             check = _verify(client, m, base_out)
+            if best_xml:
+                edited[BEST_SET] = best_xml
+        ailments = assumed_ailments.compare(m.measure, src, edited)
         report = {
             "skill": skill,
             "group": group,
@@ -541,15 +577,21 @@ def find_best_supports(
             },
             "improved": improved,
             "verify": check,
+            "ailments": ailments,
             "types_known": types_known,
             "per_hit_in_pob": bool(base_out.get("PerHitInPoB")),
             "costs": {s.name: list(s.limits + s.costs) for s in best_set if s.limits or s.costs},
             "conditions": {s.name: list(s.conditions) for s in best_set if s.conditions},
+            "drawbacks": {
+                s.name: list(s.drawbacks) for s in best_set if s.drawbacks and s not in worn
+            },
             "dropped": [s.name for s in current if s not in best_set],
             "left_out": {
                 "limited": {s.name: list(s.limits) for s in limited},
                 "used_elsewhere": sorted(s.name for s in taken),
                 "untiered": len(untiered),
+                "blocking": sorted(s.name for s in blocking),
+                "ailment_share": round(ailment_share * 100),
             },
             "pool": len(pool),
             "screen_top": [
@@ -632,12 +674,32 @@ def format_support_report(report: Dict[str, Any]) -> str:
             out += [
                 f"- {name}: only {' or '.join(when)}" for name, when in report["conditions"].items()
             ]
+        blockers = [
+            name
+            for name, what in (report.get("drawbacks") or {}).items()
+            if any(BLOCKS_AILMENTS.search(line) for line in what)
+        ]
+        real = ((report.get("ailments") or {}).get("edited_dps") or {}).get(BEST_SET)
+        if blockers and real and real < best["dps"] * 0.99:
+            out.append(
+                f"{', '.join(blockers)} stops the skill from inflicting elemental ailments, but "
+                f"PoB still counts them. Without any ailment this set has {real:,} DPS."
+            )
+        if report.get("drawbacks"):
+            out += ["", "What the new supports take away:"]
+            out += [f"- {name}: {'; '.join(what)}" for name, what in report["drawbacks"].items()]
         if report["dropped"]:
             out += [
                 "",
                 f"Replaced: {', '.join(report['dropped'])}. DPS does not count what a support "
                 "does for area, chaining, cost or safety.",
             ]
+    reference = cur["dps"] or base["dps"]
+    out += assumed_ailments.format_comparison(
+        report.get("ailments") or {},
+        base["dps"],
+        {BEST_SET: (best["dps"] / reference - 1) * 100 if reference else None},
+    )
     out += [
         "",
         "Rules, against the build before the search: EHP >= 90%, no new attribute or Spirit shortfall, "
@@ -656,6 +718,13 @@ def format_support_report(report: Dict[str, Any]) -> str:
             "",
             "Not tried, because another skill already uses the one copy allowed: "
             f"{', '.join(left['used_elsewhere'])}.",
+        ]
+    if left.get("blocking"):
+        out += [
+            "",
+            f"Not tried, because {left['ailment_share']}% of the DPS needs the elemental ailments "
+            "on the enemy and these stop the skill from inflicting them (PoB would still count "
+            f"them): {', '.join(left['blocking'])}.",
         ]
     if left["untiered"]:
         out += [

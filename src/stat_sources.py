@@ -24,8 +24,9 @@ from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Tup
 
 try:
     from .base_item_view import implicit_lines
+    from .calculator.v2_spell_db import skill_by_id
     from .data.stat_source_index import StatSourceIndex, get_stat_source_index
-    from .gem_wording import support_lines
+    from .gem_wording import support_lines, switches
     from .item_mod_rules import (
         DOMAIN_NAMES,
         GENESIS_TREE_ONLY,
@@ -36,8 +37,9 @@ try:
     from .stat_text_match import NUMBER, StatQuery, merge_rolls, pattern
 except ImportError:  # direct execution
     from src.base_item_view import implicit_lines
+    from src.calculator.v2_spell_db import skill_by_id
     from src.data.stat_source_index import StatSourceIndex, get_stat_source_index
-    from src.gem_wording import support_lines
+    from src.gem_wording import support_lines, switches
     from src.item_mod_rules import (
         DOMAIN_NAMES,
         GENESIS_TREE_ONLY,
@@ -302,6 +304,18 @@ class StatSources:
             )
             for gem in gems
             for stat_id, value in (gem.get("effects") or {}).items()
+        ] + [
+            Source(
+                gem.get("gem_name") or gem.get("name") or "?",
+                lines,
+                frozenset({stat_id}),
+                is_gem=True,
+            )
+            for gem in gems
+            for stat_id in switches((skill_by_id(gem.get("id") or "").get("statSets") or [{}])[0])
+            if stat_id not in (gem.get("effects") or {})
+            and (lines := support_lines({stat_id: 1})[0])
+            and "DNT" not in lines[0]
         ]
 
     def _skills(self, gems: List[Dict[str, Any]], texts: Dict[str, Any]) -> List[Source]:

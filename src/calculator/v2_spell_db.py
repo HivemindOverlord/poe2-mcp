@@ -78,6 +78,11 @@ _HIT_MINIMUM = re.compile(r"^(?:spell|secondary)_minimum_base_\w+_damage$")
 _HIT_MAXIMUM = re.compile(r"^(?:spell|secondary)_maximum_base_\w+_damage$")
 
 
+def skill_by_id(skill_id: str) -> Dict[str, Any]:
+    """The record with exactly this game id ("SupportForkPlayer"), else {}."""
+    return _load_v2_skills().get(skill_id) or {}
+
+
 def _find_skill(
     needle: str, skills: Dict[str, Dict[str, Any]]
 ) -> Optional[Tuple[str, Dict[str, Any]]]:

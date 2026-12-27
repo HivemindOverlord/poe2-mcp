@@ -66,6 +66,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
     from ..calculator.v2_spell_db import trigger_note
+    from ..pob import assumed_ailments
     from ..pob.attribution import (
         TOTEM_NOTE,
         LiveMeasurer,
@@ -81,6 +82,7 @@ try:
 except ImportError:  # pragma: no cover - direct execution fallback
     from src.calculator.v2_spell_db import trigger_note  # type: ignore
     from src.optimizer.unique_variants import variant_choices  # type: ignore
+    from src.pob import assumed_ailments  # type: ignore
     from src.pob.attribution import (  # type: ignore
         TOTEM_NOTE,
         LiveMeasurer,
@@ -211,6 +213,10 @@ _LUA_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 _STRUCTURAL_RUNE = re.compile(r"additional (Crafted )?Modifier|Modifiers? allowed")
 _RUNE_ENTRY = re.compile(r'^\t\["([^"]+)"\] = \{(.*?)^\t\},', re.M | re.S)
 _RUNE_KEY = re.compile(r'^\t\t\["([^"]+)"\] = \{', re.M)
+
+
+# Listed candidates measured again without the ailments that the PoB settings assume.
+AILMENT_CHECKS = 5
 
 
 class GearSearchError(RuntimeError):
@@ -1912,6 +1918,15 @@ def find_gear_upgrade(
         else:
             swaps = [(r["name"], old_text, r["text"]) for r in rows[:top_n] if r.get("text")]
         report["uncounted"] = uncounted_changes(client, swaps)
+        shown = [] if sweep or mode in ("jewel_ceiling", "runes") else rows[:top_n]
+        report["ailments"] = assumed_ailments.compare(
+            m.measure,
+            src,
+            {
+                r["name"]: with_item(src, slot, r["text"])
+                for r in [r for r in shown if r.get("text") and r["dps"]][:AILMENT_CHECKS]
+            },
+        )
         report.update(
             {
                 "skill": m.skill,
@@ -2228,6 +2243,11 @@ def format_gear_report(report: Dict[str, Any]) -> str:
             )
         else:
             out += ["", "No candidate passes the rules for this slot."]
+    out += assumed_ailments.format_comparison(
+        report.get("ailments") or {},
+        base.get("dps", 0),
+        {r["name"]: r["dps_change_pct"] for r in report.get("candidates") or []},
+    )
     out += _format_uncounted(report.get("uncounted") or [])
     if report.get("restored") is False:
         out += ["", f"Warning: the original build was not reloaded: {report.get('restore_error')}"]

@@ -252,11 +252,11 @@ def debug_log(message):
 # files can import the helper without triggering full mcp_server init.
 try:
     from .base_item_view import base_level, base_summary, describe_base_items, find_base_items
-    from .gem_wording import skill_lines, support_lines
+    from .gem_wording import skill_lines, support_effect_lines, switches
     from .text_search import abbreviated, did_you_mean, rank_name_matches
 except ImportError:
     from src.base_item_view import base_level, base_summary, describe_base_items, find_base_items
-    from src.gem_wording import skill_lines, support_lines
+    from src.gem_wording import skill_lines, support_effect_lines, switches
     from src.text_search import abbreviated, did_you_mean, rank_name_matches
 
 # Provenance banner helper (P3 / #116). Lightweight module — safe to import
@@ -3321,9 +3321,9 @@ class PoE2BuildOptimizerMCP:
                 from src.pob.attribution import describe_dps
             meaning = describe_dps(calcs, calcs.get("ShowAverage"))
             try:
-                from .pob import live_build
+                from .pob import assumed_ailments, live_build
             except ImportError:
-                from src.pob import live_build
+                from src.pob import assumed_ailments, live_build
             extra = await asyncio.to_thread(client.get_output, list(live_build.EXTRA_STATS))
             calcs = live_build.tidy_stats(calcs, extra or {})
             header = "PoB calculation output"
@@ -3337,8 +3337,12 @@ class PoE2BuildOptimizerMCP:
                 from .calculator.v2_spell_db import trigger_note
             except ImportError:
                 from src.calculator.v2_spell_db import trigger_note
-            note = trigger_note(calcs.get("MainSkill"))
-            header += f"\nNote: {note}" if note else ""
+            build = await asyncio.to_thread(client.get_build, "xml")
+            for note in (
+                trigger_note(calcs.get("MainSkill")),
+                assumed_ailments.note((build or {}).get("xml") or ""),
+            ):
+                header += f"\nNote: {note}" if note else ""
             return [
                 types.TextContent(type="text", text=header + "\n" + json.dumps(calcs, indent=2))
             ]
@@ -6526,10 +6530,9 @@ Consider:
                 response += f"**Reservation Multiplier**: {reservation_multi}%\n\n"
 
             # Effects (the meat of the support)
-            effects = support_data.get("effects", {})
-            if effects:
+            in_words, effects = support_effect_lines(support_data)
+            if in_words or effects:
                 response += "**Effects**:\n"
-                in_words, effects = support_lines(effects)
                 response += "".join(f"- {line}\n" for line in in_words)
                 if in_words and effects:
                     response += "\n**Also in the game files, without tooltip text**:\n"
@@ -7102,10 +7105,13 @@ Consider:
                     # Constant stats (built-in modifiers) — from v2 enrichment
                     # or legacy pob_complete_skills.json.
                     const_stats = stat_set.get("constantStats", [])
-                    if const_stats:
+                    pairs = [s for s in const_stats if isinstance(s, list) and len(s) >= 2]
+                    in_words, unworded = skill_lines(
+                        {**switches(stat_set), **{s[0]: s[1] for s in pairs}}
+                    )
+                    in_words = [line for line in in_words if "DNT" not in line]
+                    if const_stats or in_words:
                         response += f"  - Built-in Modifiers:\n"
-                        pairs = [s for s in const_stats if isinstance(s, list) and len(s) >= 2]
-                        in_words, unworded = skill_lines({s[0]: s[1] for s in pairs})
                         response += "".join(f"    - {line}\n" for line in in_words)
                         const_stats = [s for s in pairs if s[0] in unworded]
                         for stat in const_stats[:10]:  # Limit to first 10
@@ -7230,16 +7236,16 @@ Consider:
 
                 # Get key effects for display
                 effects = support_data.get("effects", {})
-                effect_summary = ""
-                if effects:
+                in_words = support_effect_lines(support_data)[0]
+                effect_summary = "; ".join(in_words[:3])
+                if effects and not in_words:
                     key_effects = []
                     for k, v in list(effects.items())[:2]:
                         if isinstance(v, bool):
                             key_effects.append(k.replace("_", " ").title())
                         else:
                             key_effects.append(f"{k.replace('_', ' ').title()}: {v}")
-                    in_words = support_lines(effects)[0]
-                    effect_summary = "; ".join(in_words[:3]) or ", ".join(key_effects)
+                    effect_summary = ", ".join(key_effects)
 
                 damage_multiplier, damage_stats = support_damage_multiplier(effects)
                 all_supports.append(
