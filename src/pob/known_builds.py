@@ -18,6 +18,11 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
+try:
+    from .reply_view import complete
+except ImportError:  # direct execution
+    from src.pob.reply_view import complete  # type: ignore
+
 MAX_BUILDS = 20
 
 # Tools that take the parsed build, and the argument they take it in.
@@ -90,8 +95,15 @@ class KnownBuilds:
     def fill(self, tool: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         """The arguments with build_id replaced by the build. ValueError for an unknown id."""
         build_id = arguments.get("build_id")
-        if tool not in BUILD_ID_TOOLS or not build_id:
+        if tool not in BUILD_ID_TOOLS:
             return arguments
+        if not build_id:
+            given = arguments.get(_PARSED.get(tool, ""))
+            if not _is_import(given):
+                return arguments
+            known = self._builds.get(given["build_id"])
+            stored = self.parsed(given["build_id"]) if known else None
+            return {**arguments, _PARSED[tool]: complete(given, stored)}
         filled = {key: value for key, value in arguments.items() if key != "build_id"}
         if tool in _AS_TEXT:
             names = _AS_TEXT[tool]
@@ -109,7 +121,10 @@ class KnownBuilds:
             filled["ascendancy"] = filled.get("ascendancy") or build.get("ascendancy")
             return filled
         changes = filled.get(_PARSED[tool])
-        filled[_PARSED[tool]] = {**build, **(changes if isinstance(changes, dict) else {})}
+        filled[_PARSED[tool]] = {
+            **build,
+            **(complete(changes, build) if isinstance(changes, dict) else {}),
+        }
         return filled
 
     def missing_parts(self, tool: str, arguments: Dict[str, Any]) -> str:
@@ -131,6 +146,11 @@ class KnownBuilds:
             f"> **This build is not the whole import:** {'; '.join(found)}. The answer is about "
             f"the build as passed. If that was not intended, pass {use} instead of the build."
         )
+
+
+def _is_import(given: Any) -> bool:
+    """True for a build passed as import_pob returned it."""
+    return isinstance(given, dict) and isinstance(given.get("build_id"), str)
 
 
 def _difference(part: str, given: Dict[str, Any], original: Dict[str, Any]) -> str:

@@ -98,10 +98,10 @@ try:
         KnownBuilds,
         id_note,
     )
+    from .pob.reply_view import VIEW_NOTE, compact
     from .pob.untrusted_text import (
         AUTHOR_TEXT_NOTICE,
         one_line,
-        shorten,
         strip_invisible,
     )
     from .utils.list_filters import damage_elements, has_any_tag, words_match
@@ -188,10 +188,10 @@ except ImportError:
         KnownBuilds,
         id_note,
     )
+    from src.pob.reply_view import VIEW_NOTE, compact
     from src.pob.untrusted_text import (
         AUTHOR_TEXT_NOTICE,
         one_line,
-        shorten,
         strip_invisible,
     )
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
@@ -1119,7 +1119,7 @@ class PoE2BuildOptimizerMCP:
                             "format": {
                                 "type": "string",
                                 "enum": ["code", "xml"],
-                                "description": "'code' for a PoB share code, 'xml' for raw build XML",
+                                "description": "'code' for a PoB share code, 'xml' for raw build XML (about 4 times as long)",
                                 "default": "code",
                             }
                         },
@@ -2790,7 +2790,10 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"{header}\n\n{AUTHOR_TEXT_NOTICE}\n\n{format_build_json(shorten(build_data))}",
+                    text=(
+                        f"{header}\n\n{VIEW_NOTE}\n\n{AUTHOR_TEXT_NOTICE}\n\n"
+                        f"{format_build_json(compact(build_data))}"
+                    ),
                 )
             ]
 

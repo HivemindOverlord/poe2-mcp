@@ -202,9 +202,9 @@ def format_build_json(build_data: Dict[str, Any]) -> str:
     parts = []
     for key, value in build_data.items():
         if isinstance(value, list) and value and isinstance(value[0], dict):
-            body = "[\n" + ",\n".join("  " + json.dumps(v) for v in value) + "\n]"
+            body = "[\n" + ",\n".join(json.dumps(v, separators=(",", ":")) for v in value) + "\n]"
         else:
-            body = json.dumps(value)
+            body = json.dumps(value, separators=(",", ":"))
         parts.append(f"{json.dumps(key)}: {body}")
     return "{\n" + ",\n".join(parts) + "\n}"
 
