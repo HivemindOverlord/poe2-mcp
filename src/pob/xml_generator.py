@@ -21,6 +21,7 @@ try:
         write_attributes,
         write_elements,
     )
+    from .untrusted_text import inflate, one_line
 except ImportError:
     from src.pob.skill_settings import (
         GEM_ATTRIBUTES,
@@ -30,6 +31,7 @@ except ImportError:
         write_attributes,
         write_elements,
     )
+    from src.pob.untrusted_text import inflate, one_line
 
 logger = logging.getLogger(__name__)
 
@@ -174,7 +176,7 @@ class PoBXMLGenerator:
         ascendancy = cls._canonical_ascendancy(raw_asc)
         if raw_asc and raw_asc.strip().lower() not in cls.NO_ASCENDANCY and not ascendancy:
             raise ValueError(
-                f"Unknown ascendancy '{raw_asc}'. Known 1.0 ascendancies: "
+                f"Unknown ascendancy '{one_line(raw_asc)}'. Known 1.0 ascendancies: "
                 f"{', '.join(sorted(cls.ASCENDANCIES))}"
             )
 
@@ -183,13 +185,13 @@ class PoBXMLGenerator:
             as_asc = cls._canonical_ascendancy(raw_class)
             if as_asc is None:
                 raise ValueError(
-                    f"Unknown class '{raw_class}'. Known 1.0 classes: "
+                    f"Unknown class '{one_line(raw_class)}'. Known 1.0 classes: "
                     f"{', '.join(sorted(cls.CLASS_IDS))}"
                 )
             if ascendancy and ascendancy != as_asc:
                 raise ValueError(
-                    f"class '{raw_class}' is the {as_asc} ascendancy but ascendancy "
-                    f"'{raw_asc}' was also given"
+                    f"class '{one_line(raw_class)}' is the {as_asc} ascendancy but ascendancy "
+                    f"'{one_line(raw_asc)}' was also given"
                 )
             ascendancy = as_asc
         if base is None:
@@ -686,7 +688,7 @@ https://github.com/HivemindOverlord/poe2-mcp"""
         compressed = base64.b64decode(encoded)
 
         # Decompress
-        return zlib.decompress(compressed).decode("utf-8")
+        return inflate(compressed).decode("utf-8")
 
     def generate_pob_code(self, character_data: Dict[str, Any]) -> str:
         """

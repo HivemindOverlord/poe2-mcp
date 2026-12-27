@@ -10,6 +10,7 @@ import json
 import logging
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -90,8 +91,15 @@ try:
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
+    from .pob.untrusted_text import (
+        AUTHOR_TEXT_NOTICE,
+        one_line,
+        shorten,
+        strip_invisible,
+    )
     from .utils.list_filters import damage_elements, has_any_tag, words_match
     from .utils.option_names import add_note, rename_options, unused_options
+    from .utils.pob_turns import PoBTurns, needs_turn
     from .utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -166,8 +174,15 @@ except ImportError:
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
+    from src.pob.untrusted_text import (
+        AUTHOR_TEXT_NOTICE,
+        one_line,
+        shorten,
+        strip_invisible,
+    )
     from src.utils.list_filters import damage_elements, has_any_tag, words_match
     from src.utils.option_names import add_note, rename_options, unused_options
+    from src.utils.pob_turns import PoBTurns, needs_turn
     from src.utils.tool_arguments import (
         MAX_REPLY_CHARS,
         PAGED_TOOLS,
@@ -345,6 +360,7 @@ class PoE2BuildOptimizerMCP:
         self.pob_exporter: Optional[PoBExporter] = None
         # Live PoB bridge client (lazy — only built when a pob_* tool is called)
         self.pob_client = None
+        self.pob_turns = PoBTurns()
 
         # Passive Tree Resolver (for poe.ninja node ID resolution)
         self.passive_tree_resolver: Optional[PassiveTreeResolver] = None
@@ -545,7 +561,7 @@ class PoE2BuildOptimizerMCP:
         if options is not None:
             typed = rename_options(name, typed, options)
         arguments = self._name_matcher.correct(name, typed)
-        result = await self._dispatch_tool(name, arguments)
+        result = await self._dispatch_in_turn(name, arguments)
         # Shorten the page rather than the text: the tool then states the right
         # total and the offset of the next page itself.
         limit = arguments.get("limit") or PAGED_TOOLS.get(name, 0)
@@ -567,6 +583,25 @@ class PoE2BuildOptimizerMCP:
                 self._error_recorder.observe(name, arguments, result)
             except Exception:  # pragma: no cover - defensive
                 pass
+        return result
+
+    async def _dispatch_in_turn(self, name: str, arguments: dict) -> List[types.TextContent]:
+        """Dispatch; tools that use the open PoB build run one after the other."""
+        if not needs_turn(name):
+            return await self._dispatch_tool(name, arguments)
+        start = started = time.monotonic()
+        waited_for = ""
+
+        async def call() -> List[types.TextContent]:
+            nonlocal started, waited_for
+            started, waited_for = time.monotonic(), self.pob_turns.waited_for
+            return await self._dispatch_tool(name, arguments)
+
+        result = await self.pob_turns.run(name, call)
+        waited = started - start
+        if waited_for and waited >= 1:
+            note = f"> Waited {waited:.0f} s: Path of Building was busy with {waited_for}."
+            result = [types.TextContent(type="text", text=f"{note}\n\n{result[0].text}")]
         return result
 
     async def _options_of(self, tool: str) -> Optional[Dict[str, Any]]:
@@ -1083,6 +1118,10 @@ class PoE2BuildOptimizerMCP:
                                 "type": "string",
                                 "description": "Raw PoB build XML (alternative to code)",
                             },
+                            "pob_file_path": {
+                                "type": "string",
+                                "description": "Path of a build .xml file, such as a copy that a PoB tool saved",
+                            },
                             "name": {
                                 "type": "string",
                                 "description": "Display name for the loaded build",
@@ -1150,7 +1189,7 @@ class PoE2BuildOptimizerMCP:
                         "Find the best item upgrade for ONE gear slot (or the tree jewels) of the "
                         "build open in a running Path of Building: swaps candidate items in, "
                         "reloads, and ranks them by PoB's own DPS for the main skill. Modes: "
-                        "'unique' (every unique PoB knows for the slot's item class, rolls at max, "
+                        "'unique' (every unique PoB knows for the slot's item class, each variant, max rolls, "
                         "the slot's runes kept), 'rare_ceiling' (best-case rare on the slot's base: "
                         "greedy 3 prefixes + 3 suffixes, then single swaps, best tier <= ilvl 86, max rolls), "
                         "'reroll_keep_specials' (re-roll only the plain affixes of the slot's rare, "
@@ -1168,8 +1207,8 @@ class PoE2BuildOptimizerMCP:
                         "measured together and the best valid one reloaded to confirm. "
                         "A candidate is valid only if, "
                         "against the build as it was before the search, EHP stays >= 90%, no new "
-                        "attribute shortfall appears, and skill costs stay sustained. Slow: about "
-                        "1 s per PoB load; 'unique'/'corruption' 10-80 loads, 'runes' 20-150, the "
+                        "attribute or Spirit shortfall appears, and skill costs stay sustained. Slow: about "
+                        "1 s per PoB load; 'unique'/'corruption' 10-130 loads, 'runes' 20-150, the "
                         "rare modes 100-300, 'jewel_ceiling' about 100 per jewel, slot 'all' the "
                         "per-slot cost times the slots plus up to 63 combination loads. Reloads the "
                         "original build at the end."
@@ -1216,7 +1255,7 @@ class PoE2BuildOptimizerMCP:
                         "by another skill and supports without a tier are never added; the report "
                         "names them. Supports that "
                         "grant a skill stay in place. A set is valid only if, against the build "
-                        "before the search, EHP stays >= 90%, no new attribute shortfall appears, "
+                        "before the search, EHP stays >= 90%, no new attribute or Spirit shortfall appears, "
                         "and skill costs stay sustained. Supports are swapped in place (no reload "
                         "per try): about 300-1500 measurements, 1-5 minutes. Reloads the original "
                         "build at the end."
@@ -2726,7 +2765,7 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"{header}\n\n{format_build_json(build_data)}",
+                    text=f"{header}\n\n{AUTHOR_TEXT_NOTICE}\n\n{format_build_json(shorten(build_data))}",
                 )
             ]
 
@@ -2828,8 +2867,10 @@ class PoE2BuildOptimizerMCP:
             port = int(args.get("port", 49085))
             try:
                 from .pob import installer
+                from .pob.client import PoBClient
             except ImportError:
                 from src.pob import installer
+                from src.pob.client import PoBClient
             status = await asyncio.to_thread(installer.get_bridge_status, "127.0.0.1", port)
 
             lines = ["Path of Building bridge status:"]
@@ -2841,6 +2882,11 @@ class PoE2BuildOptimizerMCP:
             lines.append(f"  Launch.lua loads the addon: {status['launch_patched']}")
             _bport = status.get("bridge_port") or port
             lines.append(f"  Bridge reachable (port {_bport}): {status['bridge_reachable']}")
+            if not status["bridge_reachable"]:
+                bridge = PoBClient(port=_bport, timeout=1.0)
+                if not await asyncio.to_thread(bridge.is_connected):
+                    if "is running but" in (bridge.get_last_error() or ""):
+                        lines.append(f"  -> {bridge.get_last_error()}.")
             if status.get("ping"):
                 ping = status["ping"]
                 lines.append(
@@ -2849,6 +2895,10 @@ class PoE2BuildOptimizerMCP:
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
             lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
+            if busy := self.pob_turns.describe():
+                lines.append(f"  {busy}")
+            else:  # while a search runs, its copy is there for a good reason
+                lines += self._left_over_build_lines()
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
@@ -2867,6 +2917,32 @@ class PoE2BuildOptimizerMCP:
         except Exception as e:
             logger.error(f"pob_status error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    @staticmethod
+    def _not_reachable(client: Any) -> str:
+        """Why no search can start: PoB is closed, or it runs but does not answer."""
+        reason = getattr(client, "get_last_error", lambda: None)() or ""
+        if "is running but" in reason:
+            return f"{reason}. Then try again."
+        return (
+            "Path of Building is not reachable. Start PoB with the MCP Bridge "
+            "addon (see pob_status) and try again."
+        )
+
+    @staticmethod
+    def _left_over_build_lines() -> List[str]:
+        """Name the newest build that a search changed in PoB and did not put back."""
+        try:
+            from .pob.open_build import left_over_copies
+        except ImportError:
+            from src.pob.open_build import left_over_copies
+        copies = left_over_copies()
+        if not copies:
+            return []
+        return [
+            f"  A search was cut off before it put this build back: {copies[0]}. "
+            "Load that file with pob_load_build."
+        ]
 
     @staticmethod
     def _pob_addon_advice(installer: Any, status: Dict[str, Any]) -> List[str]:
@@ -2968,7 +3044,10 @@ class PoE2BuildOptimizerMCP:
             return [
                 types.TextContent(
                     type="text",
-                    text=f"PoB build XML for '{result.get('name', 'build')}':\n\n{result.get('xml', '')}",
+                    text=(
+                        f"PoB build XML for '{one_line(result.get('name', 'build'))}':\n\n"
+                        f"{AUTHOR_TEXT_NOTICE}\n\n{strip_invisible(result.get('xml', ''))[0]}"
+                    ),
                 )
             ]
         except Exception as e:
@@ -2986,10 +3065,12 @@ class PoE2BuildOptimizerMCP:
             code = args.get("code")
             xml = args.get("xml")
             name = args.get("name", "MCP Build")
-            if not code and not xml:
+            file = args.get("pob_file_path")
+            if not code and not xml and not file:
                 return [
                     types.TextContent(
-                        type="text", text="Provide a PoB 'code' (share code) or 'xml' to load."
+                        type="text",
+                        text="Provide a PoB 'code' (share code), 'xml' or 'pob_file_path' to load.",
                     )
                 ]
             try:
@@ -2997,7 +3078,7 @@ class PoE2BuildOptimizerMCP:
             except ImportError:
                 from src.pob import live_build
             try:
-                build_xml = live_build.checked_xml(xml or code)
+                build_xml = live_build.checked_xml(xml or code or live_build.read_file(file))
             except ValueError as e:
                 return [types.TextContent(type="text", text=f"Not loaded, PoB is unchanged. {e}")]
             client = await asyncio.to_thread(self._get_pob_client)
@@ -3070,10 +3151,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .pob import attribution
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.pob import attribution
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             xml_text = args.get("xml")
             if not xml_text and args.get("pob_file_path"):
@@ -3088,15 +3169,9 @@ class PoE2BuildOptimizerMCP:
 
             found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
             # Loads and big get_build replies need a longer timeout than discovery.
-            client = PoBClient(host=found.host, port=found.port, timeout=30.0)
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             max_variants = max(1, min(int(args.get("max_variants", 80)), 200))
             report = await asyncio.to_thread(
                 attribution.run_attribution,
@@ -3129,10 +3204,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .optimizer import gear_upgrade
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.optimizer import gear_upgrade
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             slot = args.get("slot") or ""
             mode = args.get("mode") or "unique"
@@ -3142,15 +3217,9 @@ class PoE2BuildOptimizerMCP:
             else:
                 found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
             # Loads and big get_build replies need a longer timeout than discovery.
-            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             report = await asyncio.to_thread(
                 gear_upgrade.find_gear_upgrade, client, slot, mode, top_n
             )
@@ -3177,10 +3246,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .optimizer import support_search
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.optimizer import support_search
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             pool_size = max(5, min(int(args.get("pool_size", 20)), 40))
             max_supports = max(1, min(int(args.get("max_supports", 5)), 5))
@@ -3189,14 +3258,8 @@ class PoE2BuildOptimizerMCP:
             else:
                 found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
-            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             report = await asyncio.to_thread(
                 lambda: support_search.find_best_supports(
                     client, pool_size=pool_size, max_supports=max_supports
@@ -4549,10 +4612,10 @@ Consider:
     async def _handle_find_best_supports(self, args: dict) -> List[types.TextContent]:
         """Best five supports for one skill, from the 1.0 support gem data."""
         try:
-            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from .calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
             from .optimizer.build_ranker import ASSUMPTIONS, optimize_skill
         except ImportError:
-            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill
+            from src.calculator.v2_skill_db import DEFAULT_GEM_LEVEL, resolve_skill, why_no_hit
             from src.optimizer.build_ranker import ASSUMPTIONS, optimize_skill
 
         name = args.get("skill_name") or args.get("spell_name")
@@ -4565,7 +4628,8 @@ Consider:
             return [
                 types.TextContent(
                     type="text",
-                    text=(
+                    text=why_no_hit(name)
+                    or (
                         f"Could not resolve '{name}' as a 1.0 hit skill (spell or attack "
                         "with a modelled weapon). Check the name with list_all_spells."
                     ),
@@ -5077,6 +5141,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from .calculator.v2_skill_db import resolve_skill, why_no_hit
                 from .calculator.v2_spell_db import resolve_spell_from_v2
                 from .data.game_data import get_version
             except ImportError:
@@ -5086,6 +5151,7 @@ Consider:
                     SpellDPSCalculator,
                     SpellStats,
                 )
+                from src.calculator.v2_skill_db import resolve_skill, why_no_hit
                 from src.calculator.v2_spell_db import resolve_spell_from_v2
                 from src.data.game_data import get_version
 
@@ -5127,6 +5193,16 @@ Consider:
                     dot_only = self._dot_only_damage(spell_name, gem_level) if v2 is None else None
                     if dot_only:
                         return [types.TextContent(type="text", text=dot_only)]
+                    known = resolve_skill(spell_name) if v2 is None else None
+                    if known and known.kind == "attack":
+                        reason = (
+                            f"'{spell_name}' is an attack: its damage comes from the weapon, and "
+                            "this tool only calculates spells. Use find_best_supports or "
+                            "rank_damage_builds, which craft a weapon for it."
+                        )
+                        return [types.TextContent(type="text", text=reason)]
+                    if v2 is None and why_no_hit(spell_name):
+                        return [types.TextContent(type="text", text=why_no_hit(spell_name))]
                     if v2 is None:
                         available = ", ".join(sorted(calc.SPELL_DATABASE.keys()))
                         return [
