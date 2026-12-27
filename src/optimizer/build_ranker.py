@@ -40,6 +40,7 @@ from ..calculator.v2_skill_db import (
     list_player_hit_skills,
     resolve_skill,
     spell_base,
+    why_no_hit,
 )
 from ..calculator.weapon_crafter import (
     CASTER_CLASSES,
@@ -309,7 +310,10 @@ def rank_builds(
         specs = []
         for name in skills:
             spec = resolve_skill(name, gem_level)
-            reason = not_ranked_reason(spec) if spec else "no player skill with a hit has this name"
+            if spec:
+                reason = not_ranked_reason(spec)
+            else:
+                reason = why_no_hit(name) or "no player skill with a hit has this name"
             if reason:
                 skipped.append({"skill": spec.name if spec else str(name), "reason": reason})
             elif spec.kind in kinds:
@@ -379,7 +383,7 @@ def rank_builds(
         "skills_considered": len(specs),
         "skipped": skipped,
         "seconds": round(time.time() - t0, 1),
-        "assumptions": ASSUMPTIONS,
+        "assumptions": assumptions(gem_level),
     }
 
 
@@ -388,6 +392,14 @@ def _supports_by_name(names: Sequence[str]) -> List[SupportInfo]:
 
     want = set(names)
     return [s for s in load_supports() if s.name in want]
+
+
+def assumptions(gem_level: int) -> List[str]:
+    """ASSUMPTIONS with the gem level the caller chose."""
+    if gem_level == DEFAULT_GEM_LEVEL:
+        return list(ASSUMPTIONS)
+    first = f"Gem level {gem_level} as asked, plus the weapon's levels; 8 ascendancy points."
+    return [first, *ASSUMPTIONS[1:]]
 
 
 ASSUMPTIONS: List[str] = [

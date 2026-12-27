@@ -8,6 +8,7 @@ https://github.com/HivemindOverlord/poe2-mcp
 import json
 import logging
 import socket
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, Optional, Union
 
@@ -22,6 +23,16 @@ logger = logging.getLogger(__name__)
 # busy calculating. Windows takes about 2 seconds to refuse a closed port.
 CONNECT_TIMEOUT = 0.5
 
+# For the searches, which send hundreds of commands. The slowest one took 1.3 s in PoB
+# 0.28.1 (four searches at once on heavy builds).
+SEARCH_TIMEOUT = 20.0
+# After a longer timeout, PoB gets this long to answer a ping before it counts as frozen.
+FROZEN_CHECK_S = 5.0
+FROZEN = (
+    "Path of Building is frozen: its port is open but it does not answer. Look at its window "
+    "for an error message, or restart it"
+)
+
 
 class PoBConnectionError(Exception):
     """Raised when connection to PoB fails."""
@@ -33,6 +44,13 @@ class PoBCommandError(Exception):
     """Raised when a PoB command returns an error."""
 
     pass
+
+
+class SearchStopped(BaseException):
+    """The call behind a search was cancelled.
+
+    Not an Exception: a search notes a failing candidate and goes on with the next one.
+    """
 
 
 class PoBClient:
@@ -64,6 +82,8 @@ class PoBClient:
         self._request_id = 0
         self._connected = False
         self._last_error: Optional[str] = None
+        self._frozen = False
+        self.stop: Optional[threading.Event] = None  # set by KeptBuild for a search
 
     def _send_command(self, method: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
@@ -80,6 +100,10 @@ class PoBClient:
             PoBConnectionError: If connection fails
             PoBCommandError: If command returns an error
         """
+        if self.stop is not None and self.stop.is_set():
+            raise SearchStopped("the call was cancelled")
+        if self._frozen and method != "ping":
+            raise PoBConnectionError(FROZEN)
         self._request_id += 1
         request = {
             "jsonrpc": "2.0",
@@ -134,11 +158,12 @@ class PoBClient:
                     raise PoBCommandError(self._last_error)
 
                 self._connected = True
+                self._frozen = False
                 return response.get("result", {})
 
         except socket.timeout:
             self._connected = False
-            self._last_error = "Connection timed out"
+            self._last_error = self._after_timeout()
             raise PoBConnectionError(self._last_error)
         except socket.error as e:
             self._connected = False
@@ -147,6 +172,36 @@ class PoBClient:
         except json.JSONDecodeError as e:
             self._last_error = f"Invalid JSON response: {e}"
             raise PoBCommandError(self._last_error)
+
+    def _after_timeout(self) -> str:
+        """Tell a frozen PoB from one slow command, so a search does not wait again and again.
+
+        Once PoB counts as frozen, this client fails at once until a ping is answered.
+        """
+        if self.timeout > FROZEN_CHECK_S:
+            check = PoBClient(self.host, self.port, FROZEN_CHECK_S)
+            self._frozen = not check.is_connected()
+        if self._frozen:
+            return FROZEN
+        return (
+            f"Path of Building is running but did not answer within {self.timeout:g} s. "
+            "It is busy or frozen; look at its window for an error message"
+        )
+
+    def leave_build(self, xml: str, name: str) -> bool:
+        """Put a build back at the end of a search; False when PoB is frozen.
+
+        A frozen PoB still gets the command: it reads what is waiting on its port
+        when it recovers, and then shows this build.
+        """
+        if not self._frozen:
+            self.load_build(xml=xml, name=name)
+            return True
+        try:
+            PoBClient(self.host, self.port, min(1.0, FROZEN_CHECK_S)).load_build(xml=xml, name=name)
+        except PoBConnectionError:
+            return False
+        return True
 
     # The addon binds 49085, but falls back to 49086-49088 if that port is busy
     # (and updates its own config.PORT). A single hardwired port can therefore
@@ -386,6 +441,15 @@ class PoBClient:
             Dict with items list (slot, name, rarity, base, etc.)
         """
         return self._send_command("get_items")
+
+    def check_item(self, raw: str) -> Dict[str, Any]:
+        """
+        Modifier lines of an item text that PoB cannot calculate (addon 1.6.0+).
+
+        Returns:
+            Dict with uncounted: list of modifier lines
+        """
+        return self._send_command("check_item", {"raw": raw})
 
     # =========================================================================
     # Config Commands
