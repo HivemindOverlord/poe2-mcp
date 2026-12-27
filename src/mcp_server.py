@@ -69,6 +69,9 @@ try:
         parse_base_damage,
     )
     from .database.manager import DatabaseManager
+
+    # Passive tree resolver for poe.ninja node ID resolution
+    from .gem_view import ATTRIBUTES, add_use_details, cost_text, requirement_text, uses_weapon_time
     from .knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from .knowledge.question_topics import find_topics
     from .library_versions import REQUIREMENTS, outdated
@@ -88,8 +91,6 @@ try:
         template_gem_name,
         validate_support_rules,
     )
-
-    # Passive tree resolver for poe.ninja node ID resolution
     from .parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from .pob.exporter import PoBExporter
     from .pob.importer import PoBImporter, format_build_json
@@ -163,6 +164,15 @@ except ImportError:
         parse_base_damage,
     )
     from src.database.manager import DatabaseManager
+
+    # Passive tree resolver for poe.ninja node ID resolution
+    from src.gem_view import (
+        ATTRIBUTES,
+        add_use_details,
+        cost_text,
+        requirement_text,
+        uses_weapon_time,
+    )
     from src.knowledge.poe2_mechanics import PoE2MechanicsKnowledgeBase
     from src.knowledge.question_topics import find_topics
     from src.library_versions import REQUIREMENTS, outdated
@@ -182,8 +192,6 @@ except ImportError:
         template_gem_name,
         validate_support_rules,
     )
-
-    # Passive tree resolver for poe.ninja node ID resolution
     from src.parsers.passive_tree_resolver import PassiveTreeResolver, ResolvedNode
     from src.pob.exporter import PoBExporter
     from src.pob.importer import PoBImporter, format_build_json
@@ -6359,7 +6367,8 @@ Consider:
                 if sum(attrs.values()) == 100:
                     weights = [f"{v}% {k.capitalize()}" for k, v in attrs.items() if v]
                     if weights:
-                        req_parts.append(f"Attribute weighting {' / '.join(weights)}")
+                        response += f"**Attribute**: {' / '.join(weights)} "
+                        response += "(a support has no attribute requirement of its own)\n"
                 else:
                     req_parts.extend(f"{v} {k.capitalize()}" for k, v in attrs.items() if v)
                 if req_parts:
@@ -6373,6 +6382,9 @@ Consider:
             cost_multi = support_data.get("cost_multiplier")
             if cost_multi:
                 response += f"**Cost Multiplier**: {cost_multi}%\n\n"
+            reservation_multi = support_data.get("reservation_multiplier")
+            if reservation_multi:
+                response += f"**Reservation Multiplier**: {reservation_multi}%\n\n"
 
             # Effects (the meat of the support)
             effects = support_data.get("effects", {})
@@ -6733,6 +6745,7 @@ Consider:
                 v2_skill = None
 
             if v2_skill:
+                add_use_details(spell_data.get("levels") or {}, v2_skill.get("levels"))
                 # qualityStats: the v1 join view leaves these empty; v2 carries
                 # them as a list of [stat_id, per_quality_value] pairs.
                 if v2_skill.get("qualityStats"):
@@ -6798,11 +6811,10 @@ Consider:
                 if extras.get("natural_max_level") is not None:
                     response += f"  - Natural Max Level: {extras['natural_max_level']}\n"
                 if extras.get("requirements"):
-                    r = extras["requirements"]
-                    response += (
-                        f"  - Requirements: Str {r.get('str', 0)}, "
-                        f"Dex {r.get('dex', 0)}, Int {r.get('int', 0)}\n"
-                    )
+                    weights = extras["requirements"]
+                    named = [a.capitalize() for a in ATTRIBUTES if weights.get(a)]
+                    if named:
+                        response += f"  - Attributes: {', '.join(named)}\n"
                 if extras.get("weapon_requirements"):
                     response += f"  - Weapon Requirements: {extras['weapon_requirements']}\n"
                 if extras.get("tag_string"):
@@ -6825,7 +6837,10 @@ Consider:
 
             # Cast time
             if spell_data.get("castTime"):
-                response += f"**Cast Time**: {spell_data['castTime']}s\n\n"
+                if uses_weapon_time(spell_data.get("skillTypes") or [], spell_data["castTime"]):
+                    response += "**Attack Time**: that of your weapon\n\n"
+                else:
+                    response += f"**Cast Time**: {spell_data['castTime']}s\n\n"
 
             # Per-level stats (requested level, else L1, L10, L20)
             levels = spell_data.get("levels", {})
@@ -6850,7 +6865,10 @@ Consider:
 
                         # Level requirement
                         if "levelRequirement" in level_data:
-                            response += f"  - Level Requirement: {level_data['levelRequirement']}\n"
+                            needed = requirement_text(
+                                level_data["levelRequirement"], (extras or {}).get("requirements")
+                            )
+                            response += f"  - Requires: {needed}\n"
 
                         # Attack damage effectiveness (game file; PoB baseMultiplier)
                         if "baseMultiplier" in level_data:
@@ -6870,12 +6888,16 @@ Consider:
                             response += (
                                 f"  - Attack Time: {level_data['attackTimeMs'] / 1000:.2f}s\n"
                             )
+                        if level_data.get("additionalAttackTime"):
+                            response += (
+                                f"  - Added Attack Time: +{level_data['additionalAttackTime']:g}s\n"
+                            )
                         response += self._format_level_damage(level_data, spell_data)
 
                         # Mana/resource cost
                         if "cost" in level_data:
                             costs = level_data["cost"]
-                            cost_parts = [f"{k}: {v}" for k, v in costs.items()]
+                            cost_parts = [cost_text(k, v) for k, v in costs.items()]
                             response += f"  - Cost: {', '.join(cost_parts)}\n"
 
                         # Spirit reservation (persistent skills / meta gems —
@@ -6893,7 +6915,9 @@ Consider:
 
                         # Cooldown
                         if "cooldown" in level_data:
-                            response += f"  - Cooldown: {level_data['cooldown']}s\n"
+                            uses = level_data.get("storedUses") or 1
+                            stored = f" ({uses} uses)" if uses > 1 else ""
+                            response += f"  - Cooldown: {level_data['cooldown']}s{stored}\n"
 
                 response += "\n"
 
@@ -7519,8 +7543,10 @@ Consider:
                 else "N/A"
             )
         cast_str = f"{spell['cast_time']:g}s" if spell.get("cast_time", 0) > 0 else "N/A"
+        if uses_weapon_time(spell.get("tags") or [], spell.get("cast_time")):
+            cast_str = "weapon's attack time"
         cost = spell.get("cost", spell.get("mana_cost"))  # Bitter Dead costs Ward, not Mana
-        cost_str = f"{spell.get('cost_type') or 'Mana'}: {'N/A' if cost is None else cost}"
+        cost_str = cost_text(spell.get("cost_type") or "Mana", "N/A" if cost is None else cost)
 
         result = f"**{spell.get('name', 'Unknown')}** ({spell.get('element', 'Physical')})\n"
         if spell.get("gem_type") == "Granted":
