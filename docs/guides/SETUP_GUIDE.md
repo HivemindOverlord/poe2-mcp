@@ -94,7 +94,7 @@ Expected response includes:
 
 ### Trade API Authentication
 
-For `search_trade_items` to work, authenticate with pathofexile.com:
+`search_trade_items` works without a login. With one, the site allows more filters in a search:
 
 ```bash
 pip install playwright

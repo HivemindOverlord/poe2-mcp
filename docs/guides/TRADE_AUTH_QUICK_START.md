@@ -1,5 +1,7 @@
 # Trade Authentication - Quick Start Card
 
+> **Optional.** `search_trade_items` works without a login. With one, the site allows more filters in a search.
+
 **Need to search the trade site?** Set up authentication in 2 minutes!
 
 ---
