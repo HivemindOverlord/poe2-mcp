@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import difflib
 import re
-from typing import Callable, Iterable, List, Sequence, Tuple, TypeVar
+from typing import Callable, Dict, Iterable, List, Sequence, Tuple, TypeVar
 
 T = TypeVar("T")
 
@@ -77,6 +77,21 @@ def did_you_mean(query: str, candidates: Iterable[str], k: int = 5) -> List[str]
                             return out
                     break
     return out
+
+
+def abbreviated(query: str, names: Dict[str, List[str]]) -> List[str]:
+    """Names a player shortened: "conc effect" -> what Concentrated Effect is called now.
+
+    ``names`` maps every name, old ones included, to the names to suggest for it. Each word
+    of the query has to start a word of the name, in the same order.
+    """
+    words = [re.escape(word) for word in query.lower().split()]
+    if not words:
+        return []
+    shortened = re.compile(r"\b" + r"\w*\b.*?\b".join(words))
+    hits = [(len(name), shown) for name, shown in names.items() if shortened.search(name.lower())]
+    ordered = [name for _, shown in sorted(hits) for name in shown]
+    return list(dict.fromkeys(ordered))
 
 
 def rank_name_matches(

@@ -21,6 +21,12 @@
     mapper = new TimelessSeedMapper($spawnWeights, $passiveTree);
   }
 
+  // Auto-select first socket if none selected. Before the calculation, which would
+  // otherwise not see it: the page opened with a socket selected and no results.
+  $: if ($jewelSockets.length > 0 && !$selectedSocket) {
+    selectedSocket.set($jewelSockets[0]);
+  }
+
   // Recalculate when inputs change
   $: if (mapper && $selectedSocket && $currentSeed && $currentTribute) {
     try {
@@ -35,11 +41,6 @@
       console.error('Analysis error:', err);
       analysisResult.set(null);
     }
-  }
-
-  // Auto-select first socket if none selected
-  $: if ($jewelSockets.length > 0 && !$selectedSocket) {
-    selectedSocket.set($jewelSockets[0]);
   }
 
   function handleSocketSelect(event) {

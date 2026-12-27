@@ -60,6 +60,8 @@ FIELD_SKILL_TYPES = "skill_gems.json granted_effect.skill_types / skill_gems_v2.
 
 FIELD_RULES = "support_rules.json minion_types / additional"
 
+NO_GEM_NOTE = "players cannot get this support, the game files have its rules but no gem"
+
 _OPERATORS = {"AND", "OR", "NOT"}
 # Skill types that mark a skill as creating minions. Without a record in
 # support_rules.json their minion types are unknown (see module docstring).
@@ -192,6 +194,8 @@ class SupportRuleData:
     main_effect_by_key: Dict[str, str] = field(default_factory=dict)
     # support_rules.json: {"skills", "additional", "supports"}.
     rules: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    # Names of all support gems in skill_gems.json; empty when that file is not loaded.
+    support_gem_names: Set[str] = field(default_factory=set)
 
     @classmethod
     def from_records(
@@ -216,6 +220,7 @@ class SupportRuleData:
 
         for gem in skill_gems:
             if gem.get("gem_type") == "Support":
+                data.support_gem_names.add(fold_name(gem.get("name") or ""))
                 continue
             granted = gem.get("granted_effect") or {}
             effect = ActiveSkillEffect(
@@ -286,6 +291,15 @@ class SupportRuleData:
                     found.append(extra)
         return found
 
+    def has_no_gem(self, support: Dict[str, Any]) -> bool:
+        """Whether the game files hold this support's rules but no gem for it.
+
+        Leftovers and plans such as "Coming Soon" or "Aftershock III". Players cannot get them,
+        and Path of Building does not list them either.
+        """
+        name = fold_name(support.get("gem_name") or support.get("name") or "")
+        return bool(self.support_gem_names) and name not in self.support_gem_names
+
     def find_support(self, name: str) -> Optional[Dict[str, Any]]:
         return self.supports_by_key.get(fold_name(name))
 
@@ -312,7 +326,13 @@ class SupportRuleData:
         key = fold_name(name)
         if not key:
             return []
-        names = sorted({rec.get("gem_name") or rec.get("name") for rec in self._unique_supports()})
+        names = sorted(
+            {
+                rec.get("gem_name") or rec.get("name")
+                for rec in self._unique_supports()
+                if not self.has_no_gem(rec)
+            }
+        )
         prefix = [n for n in names if n and fold_name(n).startswith(key)]
         contains = [n for n in names if n and key in fold_name(n) and n not in prefix]
         return (prefix + contains)[:limit]
@@ -350,6 +370,21 @@ def load_rule_data(game_data_dir: Optional[Path] = None) -> SupportRuleData:
     if game_data_dir is None:
         _DEFAULT_DATA = data
     return data
+
+
+def with_first_tier(names: Sequence[str]) -> Tuple[List[str], Dict[str, str]]:
+    """'Brutality' -> 'Brutality I', for families where players leave the tier out.
+
+    Returns the names to check and {name as asked: name used}.
+    """
+    data = load_rule_data()
+    used, changed = [], {}
+    for name in names:
+        record = None if data.find_support(name) else data.find_support(f"{name} I")
+        if record:
+            changed[name] = record.get("gem_name") or f"{name} I"
+        used.append(changed.get(name, name))
+    return used, changed
 
 
 def support_applies(
@@ -426,7 +461,7 @@ def validate_support_rules(
 ) -> Dict[str, Any]:
     """Validate a support-gem group against game data.
 
-    A group is invalid when a name is unknown, two supports share a gem
+    A group is invalid when a name is unknown, a support has no gem, two supports share a gem
     family, or (with active skills given) a support applies to none of them.
     With several active skills (one socket group can hold a curse, a meta gem
     or a support-granted skill) a support is valid when it applies to at least
@@ -461,6 +496,8 @@ def validate_support_rules(
             continue
         resolved[name] = record["id"]
         supports.append((name, record))
+        if data.has_no_gem(record):
+            errors.append(f"{name}: {NO_GEM_NOTE}")
 
     # --- Gem-family conflicts (support_gems.json gem_family).
     conflicts: List[Tuple[str, str]] = []

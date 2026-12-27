@@ -159,19 +159,15 @@ def test_canonical_uniques_have_game_row_membership():
         pytest.skip("uniques.json missing")
     data = json.loads(UNIQUES_JSON.read_text("utf-8"))
     uniques = {u["name"]: u for u in data["uniques"]}
-    for name, mod_id in (
-        ("Winter's Bite", "UniqueWintersBiteFreezeDuration1"),
-        ("Kaom's Roots", "UniqueMountainsWake1"),
-        ("Prism of Belief", "UniqueJewelSpecificSkillLevelBonus1"),
-        ("The Sands of Time", "UniqueSandsOfTimeSpellDamagePerUnreservedSpirit1"),
-    ):
+    # Since 1.0.1 PoB Export lists nearly all of them; this layer fills the rest.
+    for name, mod_id in (("Prism of Belief", "UniqueJewelSpecificSkillLevelBonus1"),):
         u = uniques[name]
         assert u["mod_membership_source"] == GAME_ROWS_SOURCE
         assert u["mod_membership_complete"] is False
         assert mod_id in u["mod_ids"] and u["mods"]
         assert not any(" 0 " in m for m in u["mods"])  # placeholder shown as <name>
     # held back / random-roll uniques stay empty
-    for name in ("The Leviathan", "Grip of Kulemak", "Heart of the Well", "Viper's Pledge"):
+    for name in ("Grip of Kulemak", "Heart of the Well", "Loreweave", "Megalomaniac"):
         assert uniques[name]["mods"] == [], name
     meta = data["_meta"]
     assert meta["membership_sources"][GAME_ROWS_SOURCE] == len(

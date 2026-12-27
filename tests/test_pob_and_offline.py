@@ -59,7 +59,7 @@ def test_closed_pob_error_is_plain(closed_ports):
 
 def test_busy_pob_keeps_its_full_timeout(busy_pob):
     start = time.monotonic()
-    with pytest.raises(PoBConnectionError, match="timed out"):
+    with pytest.raises(PoBConnectionError, match="did not answer within 1.2 s"):
         PoBClient(port=busy_pob, timeout=1.2).get_calcs()
     assert time.monotonic() - start >= 1.1
 

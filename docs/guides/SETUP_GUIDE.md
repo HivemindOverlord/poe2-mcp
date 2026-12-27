@@ -19,7 +19,7 @@ pip install -e .
 ```
 
 **Option C: .mcpb Bundle**
-1. Download `poe2-mcp-1.0.0.mcpb` from [GitHub Releases](https://github.com/HivemindOverlord/poe2-mcp/releases/latest)
+1. Download the `.mcpb` file from the [latest Desktop build](https://github.com/HivemindOverlord/poe2-mcp/releases/tag/mcpb-latest)
 2. In Claude Desktop: Settings > Extensions > Install Extension
 3. Select the downloaded file
 
@@ -60,95 +60,49 @@ Restart Claude Desktop after saving.
 Ask your AI assistant:
 > "Use the health_check tool to verify the PoE2 MCP server is working"
 
-Expected response includes:
-- Database connected
-- 32 tools registered
-- All handlers present
+The reply should end with "ALL SYSTEMS OPERATIONAL".
 
 ## What's Included
 
-### 32 MCP Tools
-
-| Category | Tools |
-|----------|-------|
-| Character Analysis | `analyze_character`, `compare_to_top_players`, `import_poe_ninja_url`, `analyze_passive_tree` |
-| Validation | `validate_support_combination`, `validate_build_constraints` |
-| Gem Data | `inspect_support_gem`, `inspect_spell_gem`, `list_all_supports`, `list_all_spells` |
-| Passive Tree | `list_all_keystones`, `inspect_keystone`, `list_all_notables`, `inspect_passive_node` |
-| Base Items | `list_all_base_items`, `inspect_base_item` |
-| Item Mods | `inspect_mod`, `list_all_mods`, `search_mods_by_stat`, `get_mod_tiers`, `validate_item_mods`, `get_available_mods` |
-| Path of Building | `import_pob`, `export_pob`, `get_pob_code` |
-| Trade | `search_items`, `search_trade_items`, `setup_trade_auth` |
-| Knowledge | `explain_mechanic`, `get_formula` |
-| Utility | `health_check`, `clear_cache` |
-
-### Game Data
-
-- 4,975+ passive tree nodes
-- 335+ ascendancy nodes (99% coverage)
-- 14,269 item modifiers
-- Complete skill gem data
-- Support gem interactions
+The [README](../../README.md#available-tools) lists every tool with a short description. The game data covers skill and support gems, the passive tree, item mods, base items and uniques of PoE2 1.0.
 
 ## Optional Setup
 
-### Trade API Authentication
+### Path of Building
 
-For `search_trade_items` to work, authenticate with pathofexile.com:
+With Path of Building (PoE2) open, your assistant can measure your build in it. Ask it to run `pob_status`, then `pob_install_addon` if the addon is missing. Restart Path of Building afterwards.
 
-```bash
-pip install playwright
-playwright install chromium
-python -m poe2_mcp.scripts.setup_trade_auth
+### Trade site login
+
+`search_trade_items` works without a login. With one, the site allows more filters in a search. See [Trade Site Login](TRADE_AUTH_SETUP_GUIDE.md).
+
+### Settings
+
+If you installed with pip, set them in your assistant's config, under `env`:
+
+```json
+{
+  "mcpServers": {
+    "poe2-optimizer": {
+      "command": "poe2-mcp",
+      "env": { "LOG_LEVEL": "DEBUG" }
+    }
+  }
+}
 ```
 
-Or manually:
-1. Log into pathofexile.com in Chrome/Edge
-2. Press F12 > Application > Cookies > pathofexile.com
-3. Copy `POESESSID` value
-4. Add to `.env`: `POESESSID=your_cookie_value`
-
-### Environment Variables
-
-Create `.env` in your working directory (optional):
-
-```bash
-# For AI-enhanced features (optional)
-ANTHROPIC_API_KEY=sk-ant-...
-
-# For trade search (optional)
-POESESSID=your_session_cookie
-
-# Debug mode
-DEBUG=false
-LOG_LEVEL=INFO
-```
+In a source checkout, copy `.env.example` to `.env` in the project folder instead. The file explains each setting; none is required.
 
 ## Testing the Setup
 
-### Test 1: Health Check
-
 Ask your AI:
-> "Run health_check with verbose=true"
 
-### Test 2: Character Analysis
+1. "Run health_check with verbose=true"
+2. "Tell me about the Chaos Inoculation keystone"
+3. "Can I use Rapid Attacks I and Rapid Attacks II together?" (The answer is no: they are two tiers of one gem.)
+4. "Import this PoB code and check my build: eNrtW..."
 
-Ask your AI:
-> "Analyze the character 'YourCharacterName' from account 'YourAccountName'"
-
-**Note**: Your character must be:
-- On public profile (pathofexile.com > Account > Privacy Settings)
-- Indexed on poe.ninja (usually requires being on the ladder)
-
-### Test 3: Keystone Lookup
-
-Ask your AI:
-> "Tell me about the Chaos Inoculation keystone"
-
-### Test 4: Support Gem Validation
-
-Ask your AI:
-> "Can I use Faster Projectiles and Slower Projectiles together?"
+For the last one, export your character from Path of Building (**Import/Export Build > Generate**), or copy the code from its poe.ninja page in your browser. poe.ninja no longer lets this server look up characters itself.
 
 ## Troubleshooting
 
@@ -159,25 +113,20 @@ Ask your AI:
 3. Try running directly: `poe2-mcp` or `python launch.py`
 4. Check Claude Desktop logs for errors
 
-### "No character found"
+### "poe.ninja no longer allows this function"
 
-1. Your profile must be public on pathofexile.com
-2. Character names are case-sensitive
-3. Try using a poe.ninja URL directly with `import_poe_ninja_url`
-4. Wait 10+ minutes after making profile public
+poe.ninja blocks character lookups by other programs. Copy the Path of Building code from the character's page in your browser and ask your assistant to import it.
 
 ### Tools return empty results
 
-1. Run `health_check` to verify database status
-2. Ensure `data/` directory contains JSON files
-3. Try `clear_cache` and retry
+Run `health_check`. It lists each data set and what is missing. If data is missing, ask your assistant to run `check_for_updates` and install the game data.
 
 ### Windows-Specific Issues
 
 If `poe2-mcp` command not found after pip install:
 ```bash
 # Add Python Scripts to PATH, or run directly:
-python -m poe2_mcp
+python -m src.mcp_server
 ```
 
 ### Rate Limiting
@@ -212,10 +161,5 @@ pip install -e .
 ## Requirements
 
 - Python 3.10 or higher
-- 50MB disk space (100MB+ with .mcpb bundle)
-- Internet connection for character data
-
----
-
-**Version**: 1.0.0
-**Last Updated**: December 2025
+- About 200 MB of disk space for the game data
+- Internet connection for game data updates and trade searches

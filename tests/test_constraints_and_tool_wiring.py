@@ -201,7 +201,7 @@ async def test_reconcile_handler_runs(mcp):
 async def test_reconcile_requires_char_model(mcp):
     r = await mcp._handle_reconcile_defensive_stats({})
     assert "char_model" in r[0].text
-    assert "required" in r[0].text
+    assert "build_id" in r[0].text
 
 
 # ---------------------------------------------------------------------------

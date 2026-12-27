@@ -369,7 +369,8 @@ def install_addon(
     if source_dir is None or not (Path(source_dir) / "init.lua").is_file():
         return {
             "success": False,
-            "message": "Addon source files not found (expected pob_addon/src/Addons).",
+            "message": "The add-on files are missing from this server's installation. Update or "
+            "reinstall the server, then try again.",
         }
     source_dir = Path(source_dir)
 
@@ -524,12 +525,14 @@ def get_bridge_status(
     host: str = "127.0.0.1",
     port: int = 49085,
     pob_path: Optional[Path] = None,
+    only_port: bool = False,
 ) -> Dict[str, object]:
     """
     One-shot status: is PoB installed, is the addon deployed, and is the live
     bridge reachable right now?
 
     This is the data backing the ``pob_status`` MCP tool. It never raises.
+    ``only_port`` asks just the PoB on ``port`` and does not look for another one.
     """
     if pob_path is None:
         pob_path = find_pob_installation()
@@ -566,7 +569,8 @@ def get_bridge_status(
     try:
         # Scan the default + fallback ports (the addon may have bound 49086-49088
         # if 49085 was busy), starting from the requested port.
-        scan = (port,) + tuple(p for p in PoBClient.BRIDGE_PORTS if p != port)
+        others = () if only_port else PoBClient.BRIDGE_PORTS
+        scan = (port,) + tuple(p for p in others if p != port)
         client = PoBClient.find_bridge(host=host, ports=scan, timeout=2.0)
         if client is not None:
             result["bridge_reachable"] = True

@@ -56,6 +56,7 @@ from typing import Dict, List, Optional, Tuple
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
+from src.data.unique_sources import drop_tier, source_text  # noqa: E402
 from src.parsers import csd_renderer as csdm  # noqa: E402
 from src.parsers.csd_renderer import CsdRenderer, clean_markup  # noqa: E402
 
@@ -538,6 +539,7 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
         "explicit_ids": [],
         "literal_lines": [],
         "alt_labels": {},
+        "alt_groups": {},  # variant label -> PoB {group:N}; one is rolled per group
         "base_implicits": True,
         "variant_picks": 1,
     }
@@ -552,7 +554,7 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
             elif key == "league":
                 rec["league"] = val
             elif key == "source":
-                rec["source"] = val
+                rec["source"] = source_text({"source": val})
             elif key == "sockets":
                 rec["sockets"] = val
             elif key == "base implicits":
@@ -582,6 +584,9 @@ def parse_export_block(block: str, slot: str) -> Optional[Dict]:
         mod_id = m.group(1)
         if alt:
             rec["alt_labels"][mod_id] = alt
+            group = next((idx for kind, idx in _TAG.findall(ln) if kind == "group"), None)
+            if group:
+                rec["alt_groups"][alt] = group
         (rec["implicit_ids"] if is_implicit else rec["explicit_ids"]).append(mod_id)
     return rec
 
@@ -703,23 +708,12 @@ def _slot_from_stash(category: Optional[str]) -> Optional[str]:
 def classify_rarity(rec: Dict, base_counts: Counter) -> Dict:
     """Rarity is emergent in PoE2, not a stored stat. We expose proxies.
 
-    drop_tier: boss / league / vendor / general (from Source/League), or
-      "unknown" when no membership-layer metadata exists.
+    drop_tier: see src/data/unique_sources.py.
     base_competition: how many uniques share this exact base.
     """
-    if rec.get("mod_membership_source") != "pob2_export_mod_ids":
-        # Only the PoB layer carries Source/League; game-row records have neither.
-        return {"drop_tier": "unknown", "base_competition": 0}
-    src = (rec.get("source") or "").lower()
-    if "drops from unique" in src or "boss" in src:
-        tier = "boss"
-    elif rec.get("league"):
-        tier = "league"
-    elif src:
-        tier = "vendor"
-    else:
-        tier = "general"
-    return {"drop_tier": tier, "base_competition": base_counts[rec["base"]] if rec["base"] else 0}
+    tier = drop_tier(rec)
+    known = tier != "unknown" and rec["base"]
+    return {"drop_tier": tier, "base_competition": base_counts[rec["base"]] if known else 0}
 
 
 def _load_bases() -> Dict[str, Dict]:
@@ -851,6 +845,16 @@ def _variant_group(label: str, export: Dict) -> str:
     """'Max Res: 1 Fire, 2 Cold, 3 Lightning' -> 'Max Res' for two-pick uniques."""
     if export.get("alternate_bases"):
         return "Base"
+    groups = export.get("alt_groups") or {}
+    if len(set(groups.values())) > 1 and label in groups:
+        # Named after what its labels share ("Max Res: ..."), else numbered.
+        members = [lab for lab, g in groups.items() if g == groups[label]]
+        heads = {lab.split(":", 1)[0].strip() if ":" in lab else "" for lab in members}
+        return (
+            heads.pop()
+            if len(heads) == 1 and "" not in heads
+            else "Group " + groups[label].replace(",", " or ")
+        )
     if export.get("variant_picks", 1) > 1 and ":" in label:
         return label.split(":", 1)[0].strip()
     return ""
@@ -871,8 +875,9 @@ def _variant_groups(variant_lines: Dict[str, List[str]], export: Dict) -> List[D
 def _variant_rule(groups: List[Dict], export: Dict) -> str:
     if export.get("alternate_bases"):
         return "drops on one of the bases " + ", ".join(export["alternate_bases"])
-    named = sorted({g["group"] for g in groups if g.get("group")})
-    if export.get("variant_picks", 1) > 1 and named:
+    # "Group 3 or 4" fits either of two groups and is not a further pick.
+    named = sorted({g["group"] for g in groups if g.get("group") and " or " not in g["group"]})
+    if (export.get("variant_picks", 1) > 1 or len(named) > 1) and named:
         return "rolls one variant from each group: " + ", ".join(named)
     return "rolls one of these variants"
 

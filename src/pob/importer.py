@@ -15,12 +15,14 @@ from pathlib import Path
 from typing import Any, Dict, FrozenSet, List, Optional
 
 try:
+    from . import untrusted_text
     from .skill_settings import (
         gem_attributes,
         group_attributes,
         read_elements,
     )
 except ImportError:
+    from src.pob import untrusted_text
     from src.pob.skill_settings import (
         gem_attributes,
         group_attributes,
@@ -200,11 +202,19 @@ def format_build_json(build_data: Dict[str, Any]) -> str:
     parts = []
     for key, value in build_data.items():
         if isinstance(value, list) and value and isinstance(value[0], dict):
-            body = "[\n" + ",\n".join("  " + json.dumps(v) for v in value) + "\n]"
+            body = "[\n" + ",\n".join(json.dumps(v, separators=(",", ":")) for v in value) + "\n]"
         else:
-            body = json.dumps(value)
+            body = json.dumps(value, separators=(",", ":"))
         parts.append(f"{json.dumps(key)}: {body}")
     return "{\n" + ",\n".join(parts) + "\n}"
+
+
+def minion_only_dps(stats: Dict[str, Any]) -> float:
+    """The minion's saved DPS when the character itself deals none, else 0."""
+    player, minion = stats.get("player") or {}, stats.get("minion") or {}
+    if player.get("CombinedDPS") or player.get("TotalDPS"):
+        return 0.0
+    return float(minion.get("CombinedDPS") or minion.get("TotalDPS") or 0)
 
 
 class PoBImporter:
@@ -246,7 +256,7 @@ class PoBImporter:
             raise ValueError(f"Base64 decode failed for PoB code ({len(code)} chars): {e}")
 
         try:
-            decompressed = zlib.decompress(decoded)
+            decompressed = untrusted_text.inflate(decoded)
         except zlib.error as e:
             raise ValueError(
                 f"PoB code base64-decoded cleanly ({len(decoded)} bytes) but zlib "
@@ -322,16 +332,24 @@ class PoBImporter:
         Returns:
             Build data dictionary
         """
+        untrusted_text.check_size(len(xml_str))
         try:
             root = ET.fromstring(xml_str.lstrip("﻿").strip())
         except ET.ParseError as e:
             raise ValueError(f"Invalid PoB XML: {e}")
+        invisible = untrusted_text.clean_tree(root)
 
         try:
             build_data = self._build_data_from_root(root)
         except Exception as e:
             logger.error(f"PoB XML parse failed: {e}", exc_info=True)
             raise ValueError(f"Failed to parse PoB build XML: {str(e)}")
+
+        if invisible:
+            build_data["warnings"].append(
+                f"Removed {invisible} invisible character(s) from this build's text. PoB does not "
+                "write them; they can hide text that a person cannot see."
+            )
 
         logger.info(f"Successfully imported build: {build_data['name']}")
         return build_data
@@ -366,6 +384,7 @@ class PoBImporter:
         """
         path = Path(file_path).expanduser()
         try:
+            untrusted_text.check_size(path.stat().st_size)
             # utf-8-sig strips a BOM if present (Notepad saves leave one)
             content = path.read_text(encoding="utf-8-sig")
         except OSError as e:
@@ -1041,4 +1060,11 @@ class PoBImporter:
             warnings.append("PoB's mainSocketGroup did not match any skill group.")
         if not (build_data.get("stats") or {}).get("player"):
             warnings.append("No PoB-calculated stats were saved in this build.")
+        minion_dps = minion_only_dps(build_data.get("stats") or {})
+        if minion_dps:
+            skill = (build_data.get("main_skill") or {}).get("active_skill") or "The main skill"
+            warnings.append(
+                f"{skill} deals its damage through a minion: {minion_dps:,.0f} DPS for ONE "
+                "minion (stats.minion). The 0 DPS under stats.player is the character's own."
+            )
         return warnings

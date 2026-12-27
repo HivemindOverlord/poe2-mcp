@@ -250,13 +250,13 @@ Once connected, you can ask your AI assistant to use these tools.
 | Tool | Description |
 |------|-------------|
 | `explain_mechanic` | Explain PoE2 mechanics / stat ids; tiered exact → substring → BM25 lexical; `cluster: true` dumps a mechanic's full stat-id + source web |
-| `find_stat_sources` | Reverse lookup: which skills / passives / ascendancy nodes / mods grant a stat |
+| `find_stat_sources` | Where to get a stat: item mods, base items, uniques, passives, supports and skills |
 | `get_formula` | Get calculation formulas |
 
 ### Path of Building (file-based)
 | Tool | Description |
 |------|-------------|
-| `import_pob` | Import a PoB build — from `pob_file_path`, raw `pob_xml`, or inline `pob_code` |
+| `import_pob` | Import a PoB build — from `pob_file_path`, raw `pob_xml`, or inline `pob_code`. The reply has a build id that the other tools take instead of the build |
 | `export_pob` | Export build to PoB format |
 | `get_pob_code` | **Disabled:** poe.ninja no longer allows this. Copy the PoB export from poe.ninja in your browser instead |
 
@@ -279,8 +279,8 @@ These work on the build open in a running Path of Building. Ask your assistant t
 | Tool | Description |
 |------|-------------|
 | `search_items` | Search 1.0 base items + uniques (canonical game data) |
-| `search_trade_items` | Search official trade site (requires auth) |
-| `setup_trade_auth` | Set up trade site authentication |
+| `search_trade_items` | Find items for sale on the official trade site, or what a unique costs (no login needed) |
+| `setup_trade_auth` | Optional: save a trade site login, for searches with more filters |
 
 ### Utility
 | Tool | Description |
@@ -298,7 +298,7 @@ Once configured, just talk to your AI naturally:
 
 > "Import this PoB code and analyze my build: eNrtW..."
 
-> "Can I use Faster Projectiles and Slower Projectiles together?" (uses `validate_support_combination`)
+> "Can I use Rapid Attacks I and Rapid Attacks II together?" (uses `validate_support_combination`)
 
 > "Show me all support gems that work with projectiles" (uses `list_all_supports`)
 
@@ -322,7 +322,7 @@ The AI will use the appropriate tools automatically.
 
 ## Trade API Authentication (Optional)
 
-For `search_trade_items` to work, you need to authenticate with pathofexile.com:
+`search_trade_items` works without a login. With one, the site allows more filters in a search:
 
 ```bash
 pip install playwright
@@ -330,7 +330,7 @@ playwright install chromium
 python scripts/setup_trade_auth.py
 ```
 
-This opens a browser for you to log in, then saves your session cookie.
+This opens a browser for you to log in, then saves your session cookie. The script is part of the source checkout; if you installed with pip, [copy the cookie by hand](docs/guides/TRADE_AUTH_SETUP_GUIDE.md#option-2-copy-it-by-hand).
 
 In Docker, `setup_trade_auth` can't open a browser. Copy the `POESESSID` cookie by hand (see `.env.example`) and pass it with `-e`, as shown in [Docker](#docker).
 
@@ -481,7 +481,9 @@ Without a volume, each run starts from the data built into the image and a fresh
 docker run -i --rm -v poe2-mcp-data:/app/data -e POE2_MCP_AUTO_UPDATE=1 poe2-mcp
 ```
 
-On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data, so a rebuilt image doesn't change it. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you choose, by removing the volume (`docker volume rm poe2-mcp-data`).
+On first use Docker fills the volume from the image. After that the volume keeps its own copy of the game data. When you rebuild the image, the server adds files that the volume lacks, and replaces the game data if the image has a newer release. `POE2_MCP_AUTO_UPDATE=1` lets the server download new data releases into the volume when it starts. Leave it out to update only when you rebuild the image.
+
+You can mount a folder of your own at `/app/data` instead. The server fills it on first start. On Linux, the user with id 1000 must be able to write to the folder.
 
 ### Updating
 
@@ -496,15 +498,14 @@ docker build -t poe2-mcp .
 
 ## Local Game Database
 
-The server includes a local database with:
-- 4,975+ passive tree nodes
-- 335+ ascendancy nodes (99% coverage)
-- 14,269 item modifiers (2,252 prefixes, 2,037 suffixes, 8,930 implicits)
-- Complete skill gem data from Path of Building
-- Support gem effects and interactions
+The server includes local data from the PoE2 1.0 game files:
+- The passive tree with all ascendancies
+- Item mods with their tiers, roll ranges and the items they roll on
+- Skill and support gems, with damage values from Path of Building
 - Base items and unique items
+- The game's own descriptions of stats and keywords
 
-Data is loaded from `data/` directory on startup.
+`health_check` shows how many entries of each are loaded.
 
 ### Centralized Game-Data Distribution (new in 1.0.2)
 
@@ -516,12 +517,14 @@ You no longer need to extract `.datc64` files from your own PoE2 install. The MC
 3. If newer data is available, it downloads `poe2-data.zip` and unzips into `data/`
 4. The MCP starts with current data
 
+If you start the server with the pip command `poe2-mcp`, this check doesn't run. Ask your assistant to run `check_for_updates` instead; it installs newer data if you agree.
+
 **Opt out** (run your own local extraction instead):
 ```bash
 export POE2_MCP_NO_DATA_FETCH=1   # macOS/Linux
 $env:POE2_MCP_NO_DATA_FETCH=1     # PowerShell
 ```
-Then extract via `scripts/extract_poe2_data.py` against your own licensed PoE2 install.
+See [the extraction guide](docs/EXTRACTION_PIPELINE.md) to extract from your own licensed PoE2 install.
 
 **Manual refresh:**
 ```bash
@@ -531,9 +534,9 @@ python -m src.data.data_distributor
 **Data policy:** The bundle is extracted exclusively from the maintainer's licensed PoE2 install via the in-repo extraction scripts. No third-party wiki / scraped data is bundled. See `CLAUDE.md` "Data Source Policy" for details.
 
 **Data currency & drift protection:** The shipped datasets are extracted
-from the full Patch 0.5 table set (1,019 canonical `.datc64` balance tables
+from the full table set of the game (over 1,100 `.datc64` balance tables
 via `scripts/extract_balance_tables_v1.py`), versioned in
-`data/game/version.json` (`data-v0.5.0-r12`). `data/game/schema_fingerprints.json`
+`data/game/version.json`. `data/game/schema_fingerprints.json`
 records every table's row-count/row-size/hash; re-extraction diffs against it
 so a future patch that adds, moves, or resizes columns fails loudly instead
 of serving silently-wrong data. See `docs/GAME_DATA_RESEARCH.md` for the
@@ -547,7 +550,7 @@ reverse-engineered file format and extraction methodology.
 poe2-mcp/
 ├── launch.py              # Entry point
 ├── src/
-│   ├── mcp_server.py      # Main MCP server (40 tools registered)
+│   ├── mcp_server.py      # Main MCP server
 │   ├── api/               # External API clients
 │   │   ├── poe_ninja_api.py
 │   │   ├── character_fetcher.py
@@ -575,8 +578,7 @@ poe2-mcp/
 │       └── manager.py
 ├── data/                  # Game data files
 │   ├── psg_passive_nodes.json
-│   ├── game/              # 1.0 canonical datasets (gems, tree, mods, items)
-│   └── poe2_mods_extracted.json
+│   └── game/              # 1.0 canonical datasets (gems, tree, mods, items)
 └── tests/                 # Test suite
 ```
 
@@ -599,12 +601,12 @@ python launch.py
 ```
 
 ### Key Files
-- `src/mcp_server.py` - MCP server with 40 registered tools
+- `src/mcp_server.py` - MCP server and tool list
 - `src/data/mod_data_provider.py` - Item mod data access layer
 - `src/calculator/ehp_calculator.py` - EHP calculations
 - `src/optimizer/gem_synergy_calculator.py` - Support gem logic
-- `data/psg_passive_nodes.json` - Passive tree database
-- `data/poe2_mods_extracted.json` - Item modifier database (14,269 mods)
+- `data/game/passive_tree/tree.json` - Passive tree database
+- `data/game/mods/mods.json` - Item modifier database
 
 ---
 
@@ -620,8 +622,8 @@ python launch.py
 - Open your character on poe.ninja in a browser, copy its Path of Building export, and pass it to `import_pob`
 
 ### Tools return empty results
-- Database may need initialization: `python launch.py` handles this
-- Check `data/` directory exists with JSON files
+- Ask your assistant to run `health_check`: it lists each data set and what is missing
+- If data is missing, ask your assistant to run `check_for_updates` and install the game data
 
 ---
 

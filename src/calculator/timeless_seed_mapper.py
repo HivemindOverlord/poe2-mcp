@@ -44,6 +44,12 @@ ABYSS_LEADERS = {
     "Ulaman": "Sacrifice of Sight",
 }
 
+# Small passives that only give an attribute. Names per PoB src/Classes/PassiveSpec.lua,
+# BuildAllDependsAndPaths, commit 76a451c47.
+ATTRIBUTE_PASSIVES = ("Strength", "Dexterity", "Intelligence", "Attribute")
+ATTRIBUTE_TRIBUTE = 3
+SMALL_TRIBUTE = 5
+
 # Alternate spellings/variations ("tacati"/"doryani" were pre-1.0 guesses for slots 4/5)
 LEADER_ALIASES = {
     "amanamu": "Amanamu",
@@ -160,19 +166,8 @@ class TimelessSeedMapper:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # Build notable pool (only notables with spawn_weight > 0)
-        self.notables = [n for n in data.get("notables", []) if n.get("spawn_weight", 0) > 0]
-
-        # Build spawn weight lookup and cumulative weights for weighted selection
-        self.notable_weights = {n["id"]: n["spawn_weight"] for n in self.notables}
-        self.total_weight = sum(n["spawn_weight"] for n in self.notables)
-
-        # Build cumulative weight array for binary search selection
-        cumulative = 0
-        self.cumulative_weights = []
-        for n in self.notables:
-            cumulative += n["spawn_weight"]
-            self.cumulative_weights.append((cumulative, n))
+        # In file order, with those of weight 0: the game rolls once for each row.
+        self.notables = data.get("notables", [])
 
         # Load keystones
         self.keystones = {k["leader"]: k for k in data.get("keystones", [])}
@@ -180,7 +175,7 @@ class TimelessSeedMapper:
         # Small passive data
         self.small_passive = data.get("small_passive", {"name": "Tribute", "spawn_weight": 100})
 
-        logger.info(f"Loaded {len(self.notables)} notables (total weight: {self.total_weight})")
+        logger.info(f"Loaded {len(self.notables)} notables ")
 
     def _get_tree_data(self) -> Dict[str, Any]:
         """Lazy-load passive tree data."""
@@ -201,10 +196,8 @@ class TimelessSeedMapper:
         """
         Use PRNG to select which notable replaces a node.
 
-        The algorithm:
-        1. Initialize TinyMT32 with [node_id, seed]
-        2. Generate random value in range [0, total_weight)
-        3. Select notable based on cumulative weight threshold
+        Same steps as TimelessEmulator (AlternateTreeManager.ReplacePassiveSkill), which match
+        PoB's Elegant Hubris table for PoE1. Not yet compared with an Undying Hate in PoE2.
 
         Args:
             node_id: The passive node's graph ID
@@ -216,17 +209,17 @@ class TimelessSeedMapper:
         # Initialize RNG with node-specific seed
         rng = TinyMT32.from_poe_seed(node_id, seed)
 
-        # Roll against total spawn weight
-        roll = rng.generate_range(self.total_weight)
+        rng.generate_range(100)  # whether the notable is replaced: always, for this jewel
 
-        # Find the notable this roll selects (weighted selection)
-        for cumulative_weight, notable in self.cumulative_weights:
-            if roll < cumulative_weight:
-                return (notable["id"], notable["name"])
-
-        # Fallback to last notable (shouldn't happen)
-        last = self.notables[-1]
-        return (last["id"], last["name"])
+        # Every candidate gets a roll and the last one to win it stays.
+        selected: Dict[str, Any] = {}
+        weight_so_far = 0
+        for notable in self.notables:
+            weight = notable.get("spawn_weight", 0)
+            weight_so_far += weight
+            if rng.generate_range(weight_so_far) < weight:
+                selected = notable
+        return (selected["id"], selected["name"])
 
     def _classify_node_type(self, node: AffectedNode) -> str:
         """Classify a node as keystone, notable, or small."""
@@ -241,22 +234,13 @@ class TimelessSeedMapper:
         """
         Calculate Tribute value for a transformed node.
 
-        - Small passives: +5 Tribute
-        - Attribute passives (Str/Dex/Int): +3 Tribute (in addition to original)
+        - Attribute passives: they stay, with +3 Tribute (alternatetreeversions.datc64, Abyss)
+        - Other small passives: become +5 Tribute
         - Notables/Keystones: 0 Tribute (they scale with Tribute instead)
         """
-        if original_type == "small":
-            # Check if it's an attribute node
-            if node.stats:
-                for stat in node.stats:
-                    stat_lower = stat.lower()
-                    if any(
-                        attr in stat_lower for attr in ["strength", "dexterity", "intelligence"]
-                    ):
-                        # Attribute node gets +3 on top of regular +5
-                        return 8  # 5 base + 3 attribute bonus
-            return 5
-        return 0
+        if original_type != "small":
+            return 0
+        return ATTRIBUTE_TRIBUTE if node.name in ATTRIBUTE_PASSIVES else SMALL_TRIBUTE
 
     def analyze_seed(
         self,
@@ -277,7 +261,7 @@ class TimelessSeedMapper:
             socket_id: The psg_id of the jewel socket
             seed: Timeless Jewel seed (79-30977 for Undying Hate)
             tribute: Leader name (Amanamu, Kulemak, Kurgal, Tecrod, Ulaman)
-            radius: Jewel radius (default: 1500 for Very Large)
+            radius: Jewel radius on the tree (default: Very Large)
 
         Returns:
             SeedAnalysis with complete transformation data
@@ -337,12 +321,16 @@ class TimelessSeedMapper:
             else:
                 # Small passives become Tribute
                 tribute_value = self._calculate_tribute_value(node, original_type)
+                new_name = self.small_passive["name"]
+                new_id = self.small_passive.get("id", "abyss_small_tribute")
+                if node.name in ATTRIBUTE_PASSIVES:
+                    new_name, new_id = node.name, "abyss_attribute_tribute"
                 transformed = TransformedNode(
                     original_node_id=node.node_id,
                     original_name=node.name,
                     original_type=original_type,
-                    new_name=self.small_passive["name"],
-                    new_id=self.small_passive.get("id", "abyss_small_tribute"),
+                    new_name=new_name,
+                    new_id=new_id,
                     distance=node.distance,
                     x=node.x,
                     y=node.y,
@@ -451,7 +439,10 @@ class TimelessSeedMapper:
 
 
 def analyze_undying_hate(
-    socket_id: int, seed: int, tribute: str, radius: float = 1500.0
+    socket_id: int,
+    seed: int,
+    tribute: str,
+    radius: float = JewelRadiusSize.VERY_LARGE.value,
 ) -> SeedAnalysis:
     """
     Convenience function to analyze an Undying Hate jewel.
@@ -460,7 +451,7 @@ def analyze_undying_hate(
         socket_id: Jewel socket node ID
         seed: Seed number (79-30977)
         tribute: Leader name (Amanamu, Kulemak, Kurgal, Tecrod, Ulaman)
-        radius: Jewel radius (default 1500 for Very Large)
+        radius: Jewel radius on the tree (default: Very Large)
 
     Returns:
         Complete SeedAnalysis
@@ -477,7 +468,9 @@ if __name__ == "__main__":
     parser.add_argument("--socket", type=int, required=True, help="Jewel socket node ID")
     parser.add_argument("--seed", type=int, required=True, help="Jewel seed (79-30977)")
     parser.add_argument("--tribute", type=str, default="Amanamu", help="Tribute/leader name")
-    parser.add_argument("--radius", type=float, default=1500.0, help="Jewel radius")
+    parser.add_argument(
+        "--radius", type=float, default=JewelRadiusSize.VERY_LARGE.value, help="Jewel radius"
+    )
 
     args = parser.parse_args()
 

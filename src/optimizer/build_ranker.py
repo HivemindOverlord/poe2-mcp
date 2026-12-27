@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from ..calculator.ascendancy_damage import ascendancy_classes, best_allocation
+from ..calculator.level_limits import affix_level_cap
 from ..calculator.v2_damage_model import DpsResult, Mod, compute_hit_dps, gem_level_bonus
 from ..calculator.v2_skill_db import (
     DEFAULT_GEM_LEVEL,
@@ -40,9 +41,11 @@ from ..calculator.v2_skill_db import (
     list_player_hit_skills,
     resolve_skill,
     spell_base,
+    why_no_hit,
 )
 from ..calculator.weapon_crafter import (
     CASTER_CLASSES,
+    MAX_MOD_LEVEL,
     best_weapon,
     build_weapon,
     weapon_bases,
@@ -51,6 +54,8 @@ from ..calculator.weapon_crafter import (
 from .v2_support_optimizer import SupportInfo, optimize_supports
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_LEVEL = 80
 
 DEFAULT_ALLOWANCE: Tuple[Mod, ...] = (
     Mod("Damage", "INC", 100.0, source="tree and gear allowance"),
@@ -211,8 +216,8 @@ def _support_mod_list(supports: Iterable[SupportInfo], skill_types) -> List[Mod]
     return out
 
 
-def _plain_weapon(item_class: str) -> Optional[WeaponStats]:
-    bases = weapon_bases(item_class, top=1)
+def _plain_weapon(item_class: str, character_level: int) -> Optional[WeaponStats]:
+    bases = weapon_bases(item_class, top=1, character_level=character_level)
     return build_weapon(bases[0], []) if bases else None
 
 
@@ -227,13 +232,14 @@ def optimize_skill(
     extra: Sequence[Mod] = (),
     quick: bool = False,
     weapon_classes: Optional[Sequence[str]] = None,
+    character_level: int = DEFAULT_LEVEL,
 ) -> Optional[BuildResult]:
     """Supports and weapon for one skill, with fixed extra (ascendancy) mods."""
     ev = _Evaluator(spec, allowance, resist or {})
     best: Optional[BuildResult] = None
     craft_kw = dict(top_bases=2, prefix_pool=6, suffix_pool=5) if quick else {}
     for cls in weapon_classes or _weapon_classes(spec):
-        weapon = _plain_weapon(cls)
+        weapon = _plain_weapon(cls, character_level)
         if weapon is None:
             continue
         supports: List[SupportInfo] = []
@@ -244,7 +250,12 @@ def optimize_skill(
             plan = optimize_supports(sb, mods, enemy_resistance=ev.resist)
             supports = plan.supports
             smods = _support_mod_list(supports, spec.skill_types)
-            craft = best_weapon(cls, lambda w: ev.dps(w, extra, smods), **craft_kw)
+            craft = best_weapon(
+                cls,
+                lambda w: ev.dps(w, extra, smods),
+                character_level=character_level,
+                **craft_kw,
+            )
             if craft is None:
                 break
             weapon = craft.weapon
@@ -300,6 +311,7 @@ def rank_builds(
     skills: Optional[Sequence[str]] = None,
     allowance: Sequence[Mod] = DEFAULT_ALLOWANCE,
     progress: Optional[Callable[[str], None]] = None,
+    character_level: int = DEFAULT_LEVEL,
 ) -> Dict[str, Any]:
     """Top builds by sustained single-target hit DPS, with stated assumptions."""
     t0 = time.time()
@@ -309,7 +321,10 @@ def rank_builds(
         specs = []
         for name in skills:
             spec = resolve_skill(name, gem_level)
-            reason = not_ranked_reason(spec) if spec else "no player skill with a hit has this name"
+            if spec:
+                reason = not_ranked_reason(spec)
+            else:
+                reason = why_no_hit(name) or "no player skill with a hit has this name"
             if reason:
                 skipped.append({"skill": spec.name if spec else str(name), "reason": reason})
             elif spec.kind in kinds:
@@ -324,7 +339,7 @@ def rank_builds(
     # Stage 1: quick screen without ascendancy
     screened: List[Tuple[float, SkillSpec]] = []
     for spec in specs:
-        r = optimize_skill(spec, allowance, resist, quick=True)
+        r = optimize_skill(spec, allowance, resist, quick=True, character_level=character_level)
         if r:
             screened.append((r.dps, spec))
     screened.sort(key=lambda x: -x[0])
@@ -336,7 +351,7 @@ def rank_builds(
     asc_map = ascendancy_classes()
     results: List[BuildResult] = []
     for spec in finalists:
-        base = optimize_skill(spec, allowance, resist)
+        base = optimize_skill(spec, allowance, resist, character_level=character_level)
         if base is None:
             continue
         ev = _Evaluator(spec, allowance, resist)
@@ -348,14 +363,21 @@ def rank_builds(
         choices.sort(key=lambda c: -c.score)
         best: Optional[BuildResult] = None
         for ch in choices[:ascendancy_keep]:
-            r = optimize_skill(spec, allowance, resist, extra=ch.mods)
+            r = optimize_skill(
+                spec, allowance, resist, extra=ch.mods, character_level=character_level
+            )
             if r is None:
                 continue
             # supports/weapon moved; re-pick the ascendancy nodes once more
             ev2_smods = _support_mod_list(_supports_by_name(r.supports), spec.skill_types)
             ch2 = best_allocation(ch.ascendancy, lambda m: ev.dps(r.weapon, m, ev2_smods))
             r2 = optimize_skill(
-                spec, allowance, resist, extra=ch2.mods, weapon_classes=[r.weapon.item_class]
+                spec,
+                allowance,
+                resist,
+                extra=ch2.mods,
+                weapon_classes=[r.weapon.item_class],
+                character_level=character_level,
             )
             if r2 is None:
                 continue
@@ -379,7 +401,7 @@ def rank_builds(
         "skills_considered": len(specs),
         "skipped": skipped,
         "seconds": round(time.time() - t0, 1),
-        "assumptions": ASSUMPTIONS,
+        "assumptions": assumptions(gem_level, character_level),
     }
 
 
@@ -388,6 +410,27 @@ def _supports_by_name(names: Sequence[str]) -> List[SupportInfo]:
 
     want = set(names)
     return [s for s in load_supports() if s.name in want]
+
+
+def assumptions(gem_level: int, character_level: int = DEFAULT_LEVEL) -> List[str]:
+    """ASSUMPTIONS with the gem and character level the caller chose."""
+    out = list(ASSUMPTIONS)
+    if character_level != DEFAULT_LEVEL:
+        cap = affix_level_cap(character_level, MAX_MOD_LEVEL)
+        out[0] = (
+            f"Character level {character_level}: gem level {gem_level} base; the weapon base and "
+            f"its affixes (level {cap} at most) are ones this character can wear. Five support "
+            "sockets and 8 ascendancy points are still assumed, which a levelling character may "
+            "not have yet, and support gems are not checked for when they become available."
+        )
+        out[3] = out[3].replace(f"item level {MAX_MOD_LEVEL}", f"affix level {cap}")
+    elif gem_level != DEFAULT_GEM_LEVEL:
+        out[0] = (
+            f"Gem level {gem_level} as asked, plus the weapon's levels; 8 ascendancy points. The "
+            f"weapon is still one for a level {DEFAULT_LEVEL} character; pass character_level for "
+            "one that a lower level can wear."
+        )
+    return out
 
 
 ASSUMPTIONS: List[str] = [

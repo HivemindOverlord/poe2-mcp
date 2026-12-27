@@ -24,6 +24,7 @@ _UNLISTED: Dict[str, Tuple[str, ...]] = {
     "compare_to_top_players": ("min_level",),
     "find_best_supports": ("spell_name",),
     "list_all_supports": ("format", "detail", "min_spirit"),
+    "list_all_uniques": ("confirmed_only",),
     "list_all_spells": ("format", "detail"),
     "list_all_keystones": ("format", "detail"),
     "list_all_mods": ("format", "detail"),
@@ -34,14 +35,32 @@ _UNLISTED: Dict[str, Tuple[str, ...]] = {
 _TYPES = ("fire", "cold", "lightning", "chaos", "physical")
 _NUMBERS_BY_TYPE = frozenset(_TYPES)
 
-# (tool, option) -> keys that option takes, for options that are objects.
-_KEYS: Dict[Tuple[str, str], frozenset] = {
+# (tool, option) -> keys that option takes, for options that are objects. A dict
+# gives the keys one level deeper, and [keys] is a list of such objects.
+_KEYS: Dict[Tuple[str, str], Any] = {
     ("calculate_character_dps", "added_damage"): _NUMBERS_BY_TYPE,
     ("calculate_character_dps", "enemy"): frozenset(
         [f"{t}_resistance" for t in _TYPES]
         + [f"{t}_{kind}" for t in _TYPES[:3] for kind in ("exposure", "penetration")]
         + ["is_shocked"]
     ),
+    ("calculate_character_dps", "spell_stats"): frozenset(
+        """name base_damage_min base_damage_max damage_effectiveness base_crit_chance
+        base_cast_time damage_types cooldown""".split()
+    ),
+    ("calculate_character_dps", "dot"): {
+        "ailments": [
+            frozenset(
+                """type chance increased_magnitude more_multipliers increased_duration
+                stack_limit enemy_moving aggravated""".split()
+            )
+        ],
+        "skill_dot": frozenset(
+            ("base_dps", "damage_type", "increased", "more_multipliers", "uptime")
+        ),
+        "hit_damage_by_type": _NUMBERS_BY_TYPE,
+    },
+    ("reconcile_defensive_stats", "tolerance_pct"): frozenset(f"{t}_max_hit" for t in _TYPES),
     ("find_best_supports", "enemy_resistance"): _NUMBERS_BY_TYPE,
     ("rank_damage_builds", "enemy_resistance"): _NUMBERS_BY_TYPE,
     ("search_items", "filters"): frozenset(("item_class", "rarity", "slot")),
@@ -65,7 +84,47 @@ def _synonym(name: str, properties: Dict[str, Any], arguments: Dict[str, Any]) -
 
 def _holder(tool: str, name: str) -> str:
     """The object option of ``tool`` that takes ``name`` as a key, or ""."""
-    return next((o for (t, o), keys in _KEYS.items() if t == tool and name in keys), "")
+    # Not spell_stats: it replaces the spell's own values, so one stray key would zero the rest.
+    return next(
+        (o for (t, o), keys in _KEYS.items() if t == tool and name in keys and o != "spell_stats"),
+        "",
+    )
+
+
+def _known_keys_lower(value: Any, keys: Any) -> Any:
+    """``value`` with known keys in lower case: {"Cold": 5} -> {"cold": 5}."""
+    if isinstance(keys, list):
+        if not isinstance(value, list):
+            return value
+        return [_known_keys_lower(item, keys[0]) for item in value]
+    if not isinstance(value, dict):
+        return value
+    lowered = {}
+    for key, inner in value.items():
+        name = str(key).lower() if str(key).lower() in keys else key
+        lowered[name] = _known_keys_lower(inner, keys[name]) if _has_inner(keys, name) else inner
+    return lowered
+
+
+def _has_inner(keys: Any, name: Any) -> bool:
+    return isinstance(keys, dict) and name in keys
+
+
+def _unknown_keys(path: str, value: Any, keys: Any) -> List[str]:
+    """One sentence per key inside ``value`` that the option does not take."""
+    if isinstance(keys, list):
+        items = value if isinstance(value, list) else []
+        return [note for item in items for note in _unknown_keys(path, item, keys[0])]
+    if not isinstance(value, dict):
+        return []
+    notes = []
+    for key, inner in value.items():
+        if str(key).lower() not in keys:
+            hint = _closest(str(key).lower(), keys)
+            notes.append(f"`{path}` has no key `{key}`; it was not used.{hint}")
+        elif _has_inner(keys, key):
+            notes += _unknown_keys(f"{path}.{key}", inner, keys[key])
+    return notes
 
 
 def rename_options(
@@ -89,6 +148,9 @@ def rename_options(
         if _fits(value, properties[target]):
             del renamed[name]
             renamed[target] = value
+    for (owner, option), keys in _KEYS.items():
+        if owner == tool and option in renamed:
+            renamed[option] = _known_keys_lower(renamed[option], keys)
     return renamed
 
 
@@ -110,11 +172,8 @@ def unused_options(tool: str, arguments: Dict[str, Any], properties: Dict[str, A
             notes.append(f"`{name}` is not an option of this tool and was not used.{hint}")
             continue
         keys = _KEYS.get((tool, name))
-        if keys and isinstance(value, dict):
-            for key in value:
-                if str(key).lower() not in keys:
-                    hint = _closest(str(key).lower(), keys)
-                    notes.append(f"`{name}` has no key `{key}`; it was not used.{hint}")
+        if keys:
+            notes += _unknown_keys(name, value, keys)
     return notes
 
 

@@ -165,7 +165,7 @@ def test_leech_matches_pob():
 
 
 def test_stun_matches_pob():
-    base = dict(Poise_Threshold=MONSTER_STATS[80][1], Increased_Stun_Buildup=0)
+    base = dict(Poise_Threshold=MONSTER_STATS[80][1], Increased_Stun_Buildup=0, More_Stun_Buildup=1)
     physical = 100 * _served(
         "stun", "Buildup", Damage_Dealt=225.0346, Stun_Bonuses=1.5 * 1.5, **base
     )
@@ -175,7 +175,9 @@ def test_stun_matches_pob():
 
 
 def test_ailments_match_pob():
-    hit = dict(Hit_Damage=1000, Base=0.20, Increased_Magnitude=0, More_Magnitude=1)
+    hit = dict(
+        Hit_Damage=1000, Base=0.20, Increased_Magnitude=0, More_Magnitude=1, Faster=1, Active=1
+    )
     # PoB gives 120 Ignite DPS against 40% resistance, with and without 100% penetration
     assert _served("ailment", "Ailment_DPS", Enemy_Taken=0.60, **hit) == pytest.approx(120)
     hit.update(Hit_Damage=2000, Increased_Magnitude=0.50)
@@ -186,7 +188,13 @@ def test_ailments_match_pob():
 
 
 def test_spirit_example_follows_its_formula():
-    base = dict(Support_Multiplier=1, Increased_Reservation=0, Reservation_Efficiency=0.25)
+    base = dict(
+        Support_Multiplier=1,
+        Increased_Reservation=0,
+        Reservation_Efficiency=0.25,
+        More_Reservation=1,
+        More_Efficiency=1,
+    )
     assert _served("spirit", "Reserved_Spirit", Skill_Spirit=30, **base) == 24
     assert _served("spirit", "Reserved_Spirit", Skill_Spirit=60, **base) == 48
 
