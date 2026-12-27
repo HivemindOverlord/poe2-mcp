@@ -56,7 +56,7 @@ def test_build_json_is_valid_and_has_one_line_per_item():
     build = {"name": "x", "items": [{"id": "1"}, {"id": "2"}], "skills": [], "notes": "a\nb"}
     text = format_build_json(build)
     assert json.loads(text) == build
-    assert '  {"id": "1"},\n  {"id": "2"}\n' in text
+    assert '\n{"id":"1"},\n{"id":"2"}\n' in text
 
 
 def test_item_text_is_not_repeated():

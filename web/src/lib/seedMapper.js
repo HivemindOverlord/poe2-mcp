@@ -57,14 +57,34 @@ export function euclideanDistance(x1, y1, x2, y2) {
 }
 
 /**
- * Jewel radius sizes in tree units.
+ * Jewel radius sizes on the tree. The game multiplies the radius of a jewel
+ * (passivejewelradii.datc64) by PassiveTreeJewelDistanceMultiplier (gameconstants.datc64).
  */
+export const DISTANCE_MULTIPLIER = 0.84;
 export const JEWEL_RADIUS = {
-  SMALL: 800,
-  MEDIUM: 1000,
-  LARGE: 1075,
-  VERY_LARGE: 1500
+  SMALL: 1000 * DISTANCE_MULTIPLIER,
+  MEDIUM: 1150 * DISTANCE_MULTIPLIER,
+  LARGE: 1300 * DISTANCE_MULTIPLIER,
+  VERY_LARGE: 1500 * DISTANCE_MULTIPLIER
 };
+
+// Small passives that only give an attribute. The jewel leaves them as they are and adds
+// Tribute (alternatetreeversions.datc64, Abyss). Names per PoB src/Classes/PassiveSpec.lua,
+// BuildAllDependsAndPaths, commit 76a451c47.
+const ATTRIBUTE_PASSIVES = ['Strength', 'Dexterity', 'Intelligence', 'Attribute'];
+const ATTRIBUTE_TRIBUTE = 3;
+const SMALL_TRIBUTE = 5;
+
+/**
+ * Whether a jewel can change this node. Masteries, jewel sockets and class starts
+ * grant nothing themselves, so there is nothing to change.
+ * @param {Object} node - Node data
+ * @returns {boolean}
+ */
+export function isPassive(node) {
+  return (node.stats || []).length > 0 && !node.is_mastery && !node.is_jewel_socket &&
+    !(node.class_start || []).length;
+}
 
 /**
  * TimelessSeedMapper class for calculating jewel transformations.
@@ -73,8 +93,6 @@ export class TimelessSeedMapper {
   constructor(spawnWeights, passiveTree) {
     this.passiveTree = passiveTree;
     this.notables = [];
-    this.cumulativeWeights = [];
-    this.totalWeight = 0;
     this.keystones = {};
     this.smallPassive = { name: 'Tribute', id: 'abyss_small_tribute' };
 
@@ -88,17 +106,8 @@ export class TimelessSeedMapper {
    * @param {Object} data - Spawn weight data from JSON
    */
   _loadSpawnWeights(data) {
-    // Build notable pool (only notables with spawn_weight > 0)
-    this.notables = (data.notables || []).filter(n => (n.spawn_weight || 0) > 0);
-
-    // Calculate total weight and cumulative weights
-    this.totalWeight = this.notables.reduce((sum, n) => sum + n.spawn_weight, 0);
-
-    let cumulative = 0;
-    this.cumulativeWeights = this.notables.map(n => {
-      cumulative += n.spawn_weight;
-      return { cumulative, notable: n };
-    });
+    // In file order, with those of weight 0: the game rolls once for each row.
+    this.notables = data.notables || [];
 
     // Load keystones
     this.keystones = {};
@@ -164,7 +173,7 @@ export class TimelessSeedMapper {
     for (const [nodeId, node] of Object.entries(this.passiveTree)) {
       if (nodeId === socketKey) continue;
       if (node.x === undefined || node.y === undefined) continue;
-      if (node.is_ascendancy) continue;
+      if (node.is_ascendancy || !isPassive(node)) continue;
 
       const dist = euclideanDistance(socketX, socketY, node.x, node.y);
 
@@ -187,6 +196,9 @@ export class TimelessSeedMapper {
 
   /**
    * Select which notable replaces a node based on seed.
+   *
+   * Same steps as TimelessEmulator (AlternateTreeManager.ReplacePassiveSkill), which match
+   * PoB's Elegant Hubris table for PoE1. Not yet compared with an Undying Hate in PoE2.
    * @param {number} nodeId - Node graph ID
    * @param {number} seed - Jewel seed
    * @returns {Object} { id, name }
@@ -197,17 +209,17 @@ export class TimelessSeedMapper {
     }
 
     const rng = TinyMT32.fromPoeSeed(nodeId, seed);
-    const roll = rng.generateRange(this.totalWeight);
+    rng.generateRange(100); // whether the notable is replaced: always, for this jewel
 
-    for (const { cumulative, notable } of this.cumulativeWeights) {
-      if (roll < cumulative) {
-        return { id: notable.id, name: notable.name };
-      }
+    // Every candidate gets a roll and the last one to win it stays.
+    let selected = null;
+    let weightSoFar = 0;
+    for (const notable of this.notables) {
+      const weight = notable.spawn_weight || 0;
+      weightSoFar += weight;
+      if (rng.generateRange(weightSoFar) < weight) selected = notable;
     }
-
-    // Fallback
-    const last = this.notables[this.notables.length - 1];
-    return { id: last.id, name: last.name };
+    return { id: selected.id, name: selected.name };
   }
 
   /**
@@ -219,16 +231,7 @@ export class TimelessSeedMapper {
   calculateTributeValue(node, nodeType) {
     if (nodeType !== 'small') return 0;
 
-    // Check for attribute nodes (+3 bonus)
-    if (node.stats) {
-      for (const stat of node.stats) {
-        const lower = stat.toLowerCase();
-        if (lower.includes('strength') || lower.includes('dexterity') || lower.includes('intelligence')) {
-          return 8; // 5 base + 3 attribute bonus
-        }
-      }
-    }
-    return 5;
+    return ATTRIBUTE_PASSIVES.includes(node.name) ? ATTRIBUTE_TRIBUTE : SMALL_TRIBUTE;
   }
 
   /**
@@ -270,8 +273,9 @@ export class TimelessSeedMapper {
         tributeValue = 0;
       } else {
         nodeType = 'small';
-        newName = this.smallPassive.name;
-        newId = this.smallPassive.id;
+        const isAttribute = ATTRIBUTE_PASSIVES.includes(node.name);
+        newName = isAttribute ? node.name : this.smallPassive.name;
+        newId = isAttribute ? 'abyss_attribute_tribute' : this.smallPassive.id;
         tributeValue = this.calculateTributeValue(node, nodeType);
       }
 

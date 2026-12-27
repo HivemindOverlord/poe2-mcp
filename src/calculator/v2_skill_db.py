@@ -162,6 +162,40 @@ def find_skill(name_or_id: str) -> Optional[Tuple[str, Dict[str, Any]]]:
     return None
 
 
+# Gems named after the monster they summon: "Companion: {0}", "Spectre: {0}".
+_SUMMON_PREFIXES = ("companion:", "spectre:")
+
+LIVE_POB_HINT = (
+    "For its damage, load the build in Path of Building and use pob_get_calcs, "
+    "pob_find_best_supports or pob_find_gear_upgrade."
+)
+
+
+def why_no_hit(name_or_id: str) -> str:
+    """Why resolve_skill has no hit for a skill the game does have; "" for an unknown name."""
+    name = str(name_or_id or "").strip()
+    if name.lower().startswith(_SUMMON_PREFIXES):
+        types, meta = {"CreatesMinion"}, {}
+    else:
+        found = find_skill(name)
+        if not found:
+            return ""
+        types = set(found[1].get("skillTypes") or [])
+        meta = _load_gem_meta().get(found[0], {})
+    if meta.get("gem_type") == "Support":
+        return f"'{name}' is a support gem, not a skill with damage of its own."
+    if "CreatesMinion" in types:
+        return (
+            f"'{name}' summons a minion. Any damage is the minion's, which this tool does not "
+            f"calculate. {LIVE_POB_HINT}"
+        )
+    return (
+        f"'{name}' is in the 1.0 game data, but without a hit this tool can calculate (it may "
+        f"deal damage over time, only buff or curse, or hit through a trap, totem or ammunition). "
+        f"{LIVE_POB_HINT}"
+    )
+
+
 def _level_entry(levels: Any, idx: int) -> Dict[str, Any]:
     if isinstance(levels, list) and levels:
         return levels[max(0, min(idx, len(levels) - 1))] or {}
@@ -354,4 +388,5 @@ __all__ = [
     "resolve_skill",
     "spell_base",
     "weapon_classes_for",
+    "why_no_hit",
 ]

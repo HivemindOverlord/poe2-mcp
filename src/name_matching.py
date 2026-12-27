@@ -104,8 +104,15 @@ class NameIndex:
 class NameMatcher:
     """Applies the indexes to tool arguments and tool replies."""
 
-    def __init__(self, sources: Dict[str, Callable[[], Iterable[str]]]):
+    def __init__(
+        self,
+        sources: Dict[str, Callable[[], Iterable[str]]],
+        renamed_gems: Callable[[], Dict[str, List[str]]] = dict,
+    ):
+        """``renamed_gems``: older gem name in lower case -> today's names."""
         self._sources = sources
+        self._read_renamed = renamed_gems
+        self._renamed: Dict[str, List[str]] = {}
         self._indexes: Dict[str, NameIndex] = {}
 
     def index(self, kind: str) -> NameIndex:
@@ -132,9 +139,38 @@ class NameMatcher:
                 corrected[argument] = [fix(v) if isinstance(v, str) else v for v in value]
         return corrected
 
+    def _names_now(self, typed: str) -> List[str]:
+        """Today's names of a gem that is typed by an older name."""
+        if not self._renamed:
+            try:
+                self._renamed = {name_key(k): v for k, v in self._read_renamed().items()}
+            except (OSError, ValueError, KeyError) as e:
+                logger.warning(f"No older gem names: {e}")
+        return self._renamed.get(name_key(_without_support(typed.strip())), [])
+
+    def _renamed_gems(self, tool: str, arguments: Dict[str, Any]) -> Dict[str, List[str]]:
+        found = {}
+        for argument, kind in NAME_ARGUMENTS[tool].items():
+            value = arguments.get(argument)
+            for typed in value if isinstance(value, list) else [value]:
+                if kind in ("support", "skill") and isinstance(typed, str):
+                    if not self.index(kind).knows(typed) and self._names_now(typed):
+                        found[typed] = self._names_now(typed)
+        return found
+
     def add_suggestions(self, tool: str, arguments: Dict[str, Any], reply: str) -> str:
         """``reply`` plus the closest names when it did not find one, else unchanged."""
-        if tool not in NAME_ARGUMENTS or "Did you mean" in reply:
+        if tool not in NAME_ARGUMENTS:
+            return reply
+        renamed: Dict[str, List[str]] = {}
+        if reply.startswith("{") or _FAILURE.search(reply):
+            renamed = self._renamed_gems(tool, arguments)
+        if renamed and not reply.startswith("{"):
+            notes = (
+                f"> **'{old}' is now called {' or '.join(now)}.**" for old, now in renamed.items()
+            )
+            reply = "\n".join(notes) + f"\n\n{reply}"
+        if "Did you mean" in reply:
             return reply
         if reply.startswith("Invalid search"):  # a filter was wrong, not the name
             return reply
@@ -146,17 +182,19 @@ class NameMatcher:
             for typed in value if isinstance(value, list) else [value]:
                 if not isinstance(typed, str) or not typed.strip():
                     continue
-                if not self.index(kind).knows(typed):
+                if typed not in renamed and not self.index(kind).knows(typed):
                     close = self.index(kind).suggest(typed)
                     if close:
                         found.append((typed, close))
-        if not found:
+        if not found and not (renamed and reply.startswith("{")):
             return reply
         if reply.startswith("{"):
             try:
                 data = json.loads(reply)
             except ValueError:
                 return reply
-            return json.dumps({"did_you_mean": dict(found), **data}, indent=2, ensure_ascii=False)
+            hints = {"now_called": renamed, "did_you_mean": dict(found)}
+            hints = {key: value for key, value in hints.items() if value}
+            return json.dumps({**hints, **data}, indent=2, ensure_ascii=False)
         lines = "".join(f"\nDid you mean, for '{t}': {', '.join(c)}?" for t, c in found)
         return f"{reply.rstrip()}\n{lines}\n"

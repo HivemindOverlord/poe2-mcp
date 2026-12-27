@@ -22,10 +22,12 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 # Import fresh data provider - Single Source of Truth
 try:
     from ..data.fresh_data_provider import get_fresh_data_provider
+    from ..data.shared_json import load_shared_json
     from ..database.manager import DatabaseManager
     from ..database.models import SupportGem
 except ImportError:
     from src.data.fresh_data_provider import get_fresh_data_provider
+    from src.data.shared_json import load_shared_json
     from src.database.manager import DatabaseManager
     from src.database.models import SupportGem
 
@@ -582,8 +584,7 @@ class GemSynergyCalculator:
                 logger.warning("skill_gems_v2.json not found, constantStats won't be available")
                 return
 
-            with open(pob_skills_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            data = load_shared_json(pob_skills_path)
 
             skills = data.get("skills", {})
             for skill_id, skill_data in skills.items():

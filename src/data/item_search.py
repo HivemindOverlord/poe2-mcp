@@ -21,6 +21,11 @@ import re
 import unicodedata
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+try:
+    from ..stat_text_match import StatQuery, loose_note, says
+except ImportError:  # direct execution
+    from src.stat_text_match import StatQuery, loose_note, says
+
 MAX_QUERY_LENGTH = 100
 DEFAULT_LIMIT: Optional[int] = None  # None = return every match
 
@@ -208,6 +213,18 @@ def _rank(query_n: str, tokens: List[str], name: str, haystack: str) -> Optional
     return None
 
 
+_BY_MODS = 5
+
+
+def _mods_rank(asked: StatQuery, query: str, mods: List[str]) -> Optional[int]:
+    """5 a mod has every word of the query, 6 all but "increased", "more" ..., else None."""
+    if any(says(query, mod) or asked.is_stat(mod, reworded=True) for mod in mods):
+        return _BY_MODS
+    if asked.amounts and any(asked.rank(mod) is not None for mod in mods):
+        return _BY_MODS + 1
+    return None
+
+
 def search_items(
     query: str,
     filters: Optional[Dict[str, Any]],
@@ -243,6 +260,7 @@ def search_items(
     if not tokens:
         raise ValueError("query must contain letters or digits")
 
+    asked = StatQuery(query)
     kinds = {"base", "unique"}
     rarity = str(filters.get("rarity") or "").strip().lower()
     if rarity:
@@ -316,10 +334,22 @@ def search_items(
                 )
             )
             rank = _rank(query_n, tokens, rec["name"], haystack)
+            if rank is None:
+                rank = _mods_rank(asked, query, rec["mods"])
             if rank is not None:
                 # Uniques sort ahead of bases at equal rank (-1 vs 0 tie-break).
                 hits.append((rank, -1, False, rec["name"], rec))
 
+    # Items found by what their mods say count only when no item is called that.
+    if hits:
+        best = min(hit[0] for hit in hits)
+        hits = [hit for hit in hits if hit[0] == best or hit[0] < _BY_MODS and best < _BY_MODS]
+        if best >= _BY_MODS:
+            for hit in hits:
+                lines = hit[4]["mods"]
+                hit[4]["matched_mods"] = [
+                    line for line in lines if _mods_rank(asked, query, [line]) == best
+                ]
     hits.sort(key=lambda h: (h[0], h[1], h[2], h[3].lower()))
     # Collapse duplicate display rows (same kind/name/class, e.g. legacy gem
     # copies); the sort above already put the droppable row first.
@@ -340,6 +370,15 @@ def format_search_results(query: str, results: List[Dict[str, Any]], shown: int 
     if not results:
         return f"No items found matching '{query}'"
     lines = [f"Found {len(results)} items matching '{query}':\n"]
+    if results[0].get("matched_mods"):
+        count = f"{len(results)} unique item{'s have' if len(results) > 1 else ' has'}"
+        lines = [
+            f"No item is called '{query}'. {count} it in the mods "
+            "(`search_mods_by_stat` lists the mods of other items, `find_stat_sources` "
+            "everything that gives a stat):\n"
+        ]
+        if not any(says(query, line) for item in results for line in item["matched_mods"]):
+            lines.append(loose_note(query))
     for item in results[:shown]:
         cls = item.get("item_class_name") or item.get("item_class") or "Unknown"
         size = f"{item.get('width', 1)}x{item.get('height', 1)}"
@@ -352,10 +391,12 @@ def format_search_results(query: str, results: List[Dict[str, Any]], shown: int 
             )
             if item.get("grants_skill"):
                 lines.append(f"  Grants: {item['grants_skill']}")
-            for mod in item.get("mods", [])[:4]:
+            matched = item.get("matched_mods", [])
+            mods = matched + [mod for mod in item.get("mods", []) if mod not in matched]
+            for mod in mods[:4]:
                 lines.append(f"  * {mod}")
-            if len(item.get("mods", [])) > 4:
-                lines.append(f"  * ... (+{len(item['mods']) - 4} more, see `inspect_unique`)")
+            if len(mods) > 4:
+                lines.append(f"  * ... (+{len(mods) - 4} more, see `inspect_unique`)")
         else:
             lines.append(f"- **{item['name']}**")
             detail = f"  Class: {cls} | Size: {size}"

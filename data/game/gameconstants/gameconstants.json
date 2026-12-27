@@ -2,12 +2,12 @@
  "metadata": {
   "source": "gameconstants.datc64",
   "source_path": "data/extracted/Data/balance/gameconstants.datc64",
-  "source_sha256": "e739efb87e4da9b6e9819d804ac18e258f6c8ec51b383ffcecfab890a7384577",
-  "source_bytes": 20602,
+  "source_sha256": "94dbc58291e6540b363b82a9df2763c8e6bb285a4948e6680c84537f59d44569",
+  "source_bytes": 21042,
   "patch_version": "1.0",
   "extractor": "scripts/extract_gameconstants_v1.py",
-  "generated_at": "2026-12-16T05:13:36Z",
-  "row_count": 257,
+  "generated_at": "2026-12-26T20:36:41Z",
+  "row_count": 261,
   "row_size": 16,
   "columns": [
    {
@@ -911,9 +911,9 @@
    "scaled": 16
   },
   "TrapBaseLimit": {
-   "value": 5,
+   "value": 7,
    "divisor": 1,
-   "scaled": 5
+   "scaled": 7
   },
   "LinkSkillMaxLinks": {
    "value": 5,
@@ -1282,9 +1282,9 @@
    "scaled": 100
   },
   "ReapersTouchDuration": {
-   "value": 6,
+   "value": 15,
    "divisor": 1,
-   "scaled": 6
+   "scaled": 15
   },
   "ViperBiteIndicatorRange": {
    "value": 80,
@@ -1330,6 +1330,26 @@
    "value": 20000,
    "divisor": 1,
    "scaled": 20000
+  },
+  "BatIdolSoulCorePercentageOfMaxLifeToBloodGroundDamagePerSecond": {
+   "value": 25,
+   "divisor": 1,
+   "scaled": 25
+  },
+  "BatIdolSoulCoreBloodGroundDurationMs": {
+   "value": 4000,
+   "divisor": 1,
+   "scaled": 4000
+  },
+  "ElectrifiedImpaleExtractionBeamTargetRadius": {
+   "value": 80,
+   "divisor": 1,
+   "scaled": 80
+  },
+  "ElectrifiedImpaleExtractionBeamDuration": {
+   "value": 200,
+   "divisor": 1000,
+   "scaled": 0.2
   }
  }
 }

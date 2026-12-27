@@ -93,6 +93,12 @@ jobs:
           echo "path=${MCPB}" >> "$GITHUB_OUTPUT"
           echo "Built ${MCPB} ($(du -h "${MCPB}" | cut -f1))"
 
+      - name: Start it before anyone else does
+        if: steps.data.outputs.ready == 'true'
+        run: |
+          pip install "mcp>=1.10.0,<2.0.0"
+          python scripts/extension_smoke_test.py "${{ steps.artifact.outputs.path }}"
+
       - name: Publish to rolling release
         if: steps.data.outputs.ready == 'true'
         env:

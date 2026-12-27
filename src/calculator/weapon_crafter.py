@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
+from ..data.shared_json import load_shared_json
 from .v2_damage_model import DAMAGE_TYPES, Mod
 from .v2_skill_db import WeaponStats
 from .v2_stat_translate import stat_id_mods
@@ -89,8 +90,7 @@ def _load() -> Dict[str, Any]:
         return _DATA
     with open(_BASES_PATH, "r", encoding="utf-8") as f:
         bases = json.load(f).get("base_items") or []
-    with open(_MODS_PATH, "r", encoding="utf-8") as f:
-        mods = json.load(f).get("mods") or []
+    mods = load_shared_json(_MODS_PATH).get("mods") or []
     with open(_SPAWN_PATH, "r", encoding="utf-8") as f:
         spawn = json.load(f).get("spawn_weights") or {}
     _DATA = {

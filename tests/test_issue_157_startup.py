@@ -64,7 +64,7 @@ def test_absolute_sqlite_url_normalized_not_relocated(tmp_path):
 
 
 def test_non_sqlite_url_untouched():
-    url = "postgresql://user@host:5432/db"
+    url = "postgresql+asyncpg://user@host:5432/db"  # the plain form cannot open: no async driver
     s = _clean_settings(DATABASE_URL=url)
     assert s.DATABASE_URL == url
 

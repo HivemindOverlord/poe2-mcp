@@ -21,6 +21,7 @@ import pytest
 
 from src.mcp_server import PoE2BuildOptimizerMCP
 from src.parsers.passive_tree_resolver import get_resolver
+from src.pob.reply_view import complete
 
 DEFAULT_LIST = "PoE2LaunchConquerorsOfWraeclastListOfImportCodesForPoB.txt"
 CODES_FILE = Path(
@@ -118,7 +119,8 @@ def test_every_item_is_read_in_full(builds):
         if len(texts) != len(build["items"]):
             problems.append((position, "item count"))
             continue
-        for number, (text, item) in enumerate(zip(texts, build["items"]), 1):
+        items = complete(build)["items"]  # from the reply alone
+        for number, (text, item) in enumerate(zip(texts, items), 1):
             lines = [line.strip() for line in text.splitlines() if line.strip()]
             where = f"item {number}"
             rarity = lines[0].split(":")[1].strip().title()

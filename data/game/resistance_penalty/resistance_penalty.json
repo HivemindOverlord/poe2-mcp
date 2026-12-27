@@ -3,7 +3,7 @@
   "source": "resistancepenaltyperarealevel.datc64",
   "patch_version": "1.0",
   "extractor": "scripts/extract_resistance_penalty_v1.py",
-  "generated_at": "2026-12-16T04:45:18Z",
+  "generated_at": "2026-12-26T20:36:41Z",
   "row_count": 100,
   "applies_to": [
    "fire",

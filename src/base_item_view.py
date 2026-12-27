@@ -33,6 +33,13 @@ MAX_CHOICES = 20
 Entry = Tuple[str, Dict[str, Any]]
 
 
+# The game files hold three charm slot mods, but not which belts use which. PoB gives every
+# belt 1-3. On 62 normal belts for sale (2026-12-27) it was 1 below item level 30, else 1-2.
+POB_CHARM_SLOTS = "Has (1-3) Charm Slot"
+BELT_CHARM_SLOTS = "Has (1-2) Charm Slots (1 below item level 30)"
+CHARM_SLOTS_NOTE = "_The charm slot line was read off belts for sale; the game files do not say._"
+
+
 @lru_cache(maxsize=1)
 def load_details() -> Dict[str, Dict[str, Any]]:
     """{item id: tooltip details}; {} when the file is missing."""
@@ -130,6 +137,44 @@ def _flask_lines(flask: Dict[str, Any]) -> List[str]:
     return lines
 
 
+def implicit_lines(details: Dict[str, Any]) -> List[str]:
+    """The base's implicits, with the number of charm slots belts really have."""
+    lines = details.get("implicits") or []
+    if not details.get("charm_slots_source"):
+        return lines
+    return [BELT_CHARM_SLOTS if line == POB_CHARM_SLOTS else line for line in lines]
+
+
+def base_level(item_id: str, item: Dict[str, Any]) -> int:
+    """The character level the base needs."""
+    return load_details().get(item_id, {}).get("level") or 0
+
+
+def base_summary(item_id: str, item: Dict[str, Any]) -> str:
+    """What tells one base from another in a list: level, damage or defences."""
+    if item.get("item_class") not in EQUIPMENT_CLASSES:
+        return ""
+    details = load_details().get(item_id, {})
+    parts = [f"level {base_level(item_id, item)}"] if base_level(item_id, item) else []
+    weapon = item.get("weapon") or {}
+    if weapon.get("attack_time_ms"):
+        damage = details.get("weapon_damage") or {
+            "physical": [weapon.get("damage_min", 0), weapon.get("damage_max", 0)]
+        }
+        rate = 1000 / weapon["attack_time_ms"]
+        average = sum(low + high for low, high in damage.values()) / 2
+        parts.append(f"{average * rate:.1f} DPS at {rate:.2f} attacks/s")
+        parts.append(f"{weapon.get('crit_chance', 0):g}% crit")
+    parts += [
+        line.replace("**", "").replace(":", "")
+        for line in _armour_lines(item)
+        if "Penalty" not in line
+    ]
+    if details.get("spirit"):
+        parts.append(f"{details['spirit']} Spirit")
+    return ", ".join(parts)
+
+
 def format_base_item(item_id: str, item: Dict[str, Any]) -> str:
     """One base item as markdown, tooltip order first and internal data last."""
     details = load_details().get(item_id, {})
@@ -146,7 +191,7 @@ def format_base_item(item_id: str, item: Dict[str, Any]) -> str:
     if details.get("spirit"):
         lines.append(f"**Spirit:** {details['spirit']}")
     lines += _flask_lines(details.get("flask") or {})
-    implicits = details.get("implicits") or []
+    implicits = implicit_lines(details)
     if implicits:
         lines.append("**Implicits:**")
         lines += [f"- {line}" for line in implicits]
@@ -158,7 +203,7 @@ def format_base_item(item_id: str, item: Dict[str, Any]) -> str:
     if skills and details.get("skills_reserve_nothing"):
         lines.append("_The granted skill reserves no Spirit._")
     if details.get("charm_slots_source"):
-        lines.append("_The charm slot line comes from Path of Building, not the game files._")
+        lines.append(CHARM_SLOTS_NOTE)
     lines += [
         "",
         f"**Size:** {item.get('width')}x{item.get('height')}",
