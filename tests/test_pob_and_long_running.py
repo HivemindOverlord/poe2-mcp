@@ -58,7 +58,10 @@ async def test_expired_entries_are_removed_at_start(tmp_path, monkeypatch):
         await second.close()
 
 
-def test_large_files_are_held_once():
+def test_large_files_are_held_once(monkeypatch):
+    # Other tests may have pushed these files out of the shared store since they were read.
+    monkeypatch.setattr(v2_spell_db, "_CACHE", None)
+    monkeypatch.setattr(weapon_crafter, "_DATA", None)
     skills = v2_spell_db._load_v2_skills()
     assert skills is load_shared_json(gem_synergy_calculator.SKILL_GEMS_V2_PATH)["skills"]
     mods = {mod["mod_id"]: mod for mod in load_mods(weapon_crafter._MODS_PATH)["mods"]}
