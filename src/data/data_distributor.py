@@ -37,6 +37,12 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+try:
+    from ..writable_paths import can_write
+except ImportError:  # direct execution
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.writable_paths import can_write
+
 logger = logging.getLogger(__name__)
 
 GITHUB_REPO = "HivemindOverlord/poe2-mcp"
@@ -188,9 +194,10 @@ def install_bundle(zip_path: Path) -> Tuple[int, List[str]]:
 
     Returns (number of files written, files kept).
     """
+    if not can_write(_DATA_DIR):  # tempfile below would retry for hours on Windows
+        raise PermissionError(f"cannot write to {_DATA_DIR}")
     tracked = git_tracked_data_files()
     first_install = not _VERSION_FILE.exists()
-    _DATA_DIR.mkdir(parents=True, exist_ok=True)
     kept: List[str] = []
     written = 0
     with tempfile.TemporaryDirectory(dir=_DATA_DIR, prefix=".bundle-") as staging:
@@ -225,6 +232,10 @@ def download_and_install(release: Dict[str, Any]) -> bool:
     tag = release.get("tag_name", "unknown")
     if not url:
         logger.error("Release %s has no %s asset", tag, BUNDLE_ASSET_NAME)
+        return False
+
+    if not can_write(_DATA_DIR):
+        logger.error("Cannot write to %s; bundle %s was not downloaded", _DATA_DIR, tag)
         return False
 
     # Close mkstemp's handle at once: Windows cannot delete an open file, so the
@@ -285,6 +296,11 @@ def ensure_data_current(
     update, reason = needs_update()
     if not update:
         return True, reason
+    if not can_write(_DATA_DIR):
+        return not consent, (
+            f"{reason}, but {_DATA_DIR} is write-protected — using the data that came with the "
+            "server. To update, reinstall it or give this user write access to that folder"
+        )
 
     # Distinguish a first-time bootstrap (no local data) from upgrading existing
     # data. Bootstrap is always allowed; upgrades require consent.
