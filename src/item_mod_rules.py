@@ -97,6 +97,15 @@ def split_numbers(line: str) -> TextQuery:
     return TextQuery(" ".join(words.replace(" %", " ").replace("%", " ").split()), numbers)
 
 
+def roll_range(line: str) -> Optional[Tuple[float, float]]:
+    """'(27-32)% increased Armour' -> (27, 32); None unless the line has one number."""
+    found = list(_NUMBER.finditer(line))
+    if len(found) != 1:
+        return None
+    low, high = (found[0][1], found[0][2]) if found[0][1] else (found[0][3], found[0][3])
+    return float(low), float(high)
+
+
 class ItemModRules:
     """Answers "can this mod be on that item?" for one data directory."""
 
@@ -268,11 +277,11 @@ class ItemModRules:
         if not lines or not query.words:
             return None
         query = TextQuery(spell_out(query.words), query.numbers)
-        if mod_id.rstrip("0123456789_").lower() == query.words.replace(" ", ""):
-            return 1
         for line in lines:
             if split_numbers(line).words == query.words:
                 return 0 if self._numbers_fit(line, query.numbers) else 1
+        if mod_id.rstrip("0123456789_").lower() == query.words.replace(" ", ""):
+            return 1
         words = set(split_numbers(" ".join(lines)).words.split())
         if all(word in words for word in query.words.split()):
             return 2

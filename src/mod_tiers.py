@@ -14,6 +14,7 @@ its slider tooltip ("Affix: Tier N"), commit 76a451c47.
 from __future__ import annotations
 
 from collections import defaultdict
+from itertools import combinations, product
 from typing import Any, Dict, FrozenSet, List, NamedTuple, Optional, Tuple
 
 try:
@@ -23,6 +24,7 @@ try:
         GENERATION_SUFFIX,
         ItemKind,
         ItemModRules,
+        roll_range,
         split_numbers,
     )
     from .stat_text_match import pick, same_stat
@@ -33,6 +35,7 @@ except ImportError:
         GENERATION_SUFFIX,
         ItemKind,
         ItemModRules,
+        roll_range,
         split_numbers,
     )
     from src.stat_text_match import pick, same_stat
@@ -46,6 +49,15 @@ MAX_TABLES = 4
 MAX_COLUMNS = 6
 MAX_NAMED_BASES = 3
 MAX_VARIANTS = 30
+MAX_SUMS = 6
+
+
+class Part(NamedTuple):
+    """A mod that adds between ``low`` and ``high`` to a line of the item."""
+
+    mod: Mod
+    low: float
+    high: float
 
 
 class TierTable(NamedTuple):
@@ -142,6 +154,34 @@ def asked_mods(rules: ItemModRules, mods: List[Mod], query: str) -> FrozenSet[st
     return frozenset(exact)
 
 
+def summed_mods(rules: ItemModRules, mods: List[Mod], query: str) -> List[Tuple[Part, ...]]:
+    """Mods that together give a line copied from an item, fewest first.
+
+    The item adds up mods with the same text: "90% increased Armour" can be 70% from one
+    prefix and 20% from another that also gives Life.
+    """
+    asked = split_numbers(query)
+    if len(asked.numbers) != 1:
+        return []
+    ladders: Dict[tuple, List[Part]] = defaultdict(list)
+    for mod in mods:
+        for line in rules.text.get(mod["mod_id"], []):
+            roll = roll_range(line)
+            if roll and split_numbers(line).words == asked.words:
+                ladders[_ladder_key(mod)].append(Part(mod, *roll))
+    found = []
+    for size in (2, 3):
+        for group in combinations(ladders.values(), size):
+            for parts in product(*group):
+                low, high = sum(p.low for p in parts), sum(p.high for p in parts)
+                ids = [p.mod["mod_id"] for p in parts]
+                if low <= asked.numbers[0] <= high and not rules.family_conflicts(ids):
+                    found.append(parts)
+        if found:
+            break
+    return sorted(found, key=lambda parts: -max(p.high for p in parts))
+
+
 def tier_tables(
     rules: ItemModRules, mods: List[Mod], wanted: List[Mod], item: Optional[ItemKind]
 ) -> List[TierTable]:
@@ -191,7 +231,9 @@ def _table_title(table: TierTable) -> str:
     return f"## {mod_base(best['mod_id'])} ({kind})\n\n"
 
 
-def _format_table(rules: ItemModRules, table: TierTable, asked: FrozenSet[str]) -> str:
+def _format_table(
+    rules: ItemModRules, table: TierTable, asked: FrozenSet[str], certain: bool
+) -> str:
     text = _table_title(table)
     columns = table.columns[:MAX_COLUMNS]
     if len(columns) == 1:
@@ -205,9 +247,7 @@ def _format_table(rules: ItemModRules, table: TierTable, asked: FrozenSet[str]) 
         text += "\n"
     text += f"| {' | '.join(headers)} | Item level | Roll | Name | Mod ID |\n"
     text += "|---" * (len(headers) + 4) + "|\n"
-    # Some neighbouring tiers overlap, so one rolled number can fit two of them
-    fits = sum(mod["mod_id"] in asked for mod in table.mods)
-    pointer = " **<- this one**" if fits == 1 else " **<- possible**"
+    pointer = " **<- this one**" if certain else " **<- possible**"
     for mod in table.mods:
         mod_id = mod["mod_id"]
         tiers = [
@@ -226,6 +266,34 @@ def _format_table(rules: ItemModRules, table: TierTable, asked: FrozenSet[str]) 
         text += "\nOther tiers apply on: " + "; ".join(names for names, _ in hidden)
         text += ". Pass item_type to see them.\n"
     return text + "\n"
+
+
+def _format_sums(
+    rules: ItemModRules, mods: List[Mod], item: ItemKind, query: str, alone: bool
+) -> str:
+    """Says which mods can add up to the asked line, or ""."""
+    sums = summed_mods(rules, mods, query)
+    if not sums:
+        return ""
+    tiers = {
+        mod_id: f"T{number}"
+        for ladder in mod_ladders(rules, mods, item)
+        for number, mod_id in enumerate(ladder, 1)
+    }
+    text = f"**{'Or several' if alone else 'Several'} mods added together.** "
+    text += "An item shows one line for mods with the same text. "
+    text += "" if alone else "No single mod rolls this number. "
+    text += "These fit:\n"
+    for parts in sums[:MAX_SUMS]:
+        text += "- " + " + ".join(
+            f"{tiers[p.mod['mod_id']]} {p.mod.get('display_name') or p.mod['mod_id']} "
+            f"({p.low:g}-{p.high:g})"
+            for p in parts
+        )
+        text += "\n"
+    if len(sums) > MAX_SUMS:
+        text += f"- and {len(sums) - MAX_SUMS} more\n"
+    return text + "Hold Alt over the item in game to see its mods one by one.\n\n"
 
 
 def _format_unrolled(rules: ItemModRules, mods: List[Mod], query: str) -> str:
@@ -283,7 +351,11 @@ def describe_mod_tiers(
     text = f"# Mod Tiers: {query}" + (f" on {item.label}" if item else "") + "\n\n"
     text += "Tier 1 is the best roll. Item level is the lowest one that can roll the tier.\n\n"
     asked = asked_mods(rules, on_item, query)
-    text += "".join(_format_table(rules, table, asked) for table in tables[:MAX_TABLES])
+    sums = _format_sums(rules, on_item, item, query, bool(asked)) if item else ""
+    # Neighbouring tiers overlap and mods add up, so one number can have several origins
+    certain = len(asked) == 1 and not sums
+    text += sums
+    text += "".join(_format_table(rules, table, asked, certain) for table in tables[:MAX_TABLES])
     if tables[MAX_TABLES:]:
         names = dict.fromkeys(mod_base(t.mods[0]["mod_id"]) for t in tables[MAX_TABLES:])
         text += f"**Also matching ({len(names)}):** {', '.join(list(names)[:MAX_VARIANTS])}\n\n"
