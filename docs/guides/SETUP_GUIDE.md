@@ -119,7 +119,7 @@ poe.ninja blocks character lookups by other programs. Copy the Path of Building 
 
 ### Tools return empty results
 
-Run `health_check`. It lists each data set and what is missing. If data is missing, restart the server with an internet connection: it downloads the game data.
+Run `health_check`. It lists each data set and what is missing. If data is missing, ask your assistant to run `check_for_updates` and install the game data.
 
 ### Windows-Specific Issues
 

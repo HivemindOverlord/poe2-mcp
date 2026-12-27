@@ -515,6 +515,8 @@ You no longer need to extract `.datc64` files from your own PoE2 install. The MC
 3. If newer data is available, it downloads `poe2-data.zip` and unzips into `data/`
 4. The MCP starts with current data
 
+If you start the server with the pip command `poe2-mcp`, this check doesn't run. Ask your assistant to run `check_for_updates` instead; it installs newer data if you agree.
+
 **Opt out** (run your own local extraction instead):
 ```bash
 export POE2_MCP_NO_DATA_FETCH=1   # macOS/Linux
@@ -619,7 +621,7 @@ python launch.py
 
 ### Tools return empty results
 - Ask your assistant to run `health_check`: it lists each data set and what is missing
-- If data is missing, restart the server with an internet connection. It downloads the game data
+- If data is missing, ask your assistant to run `check_for_updates` and install the game data
 
 ---
 

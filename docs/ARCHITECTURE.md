@@ -29,7 +29,7 @@ The README lists the tools by category. `_register_tools()` in `src/mcp_server.p
 ### 2. API Integration Layer (`src/api/`)
 
 **character_fetcher.py** - Multi-Source Character Fetching
-- 4-tier fallback: poe.ninja API -> SSE API -> Official API -> HTML scrape
+- poe.ninja no longer allows character lookups, so the character tools return a notice (use `import_pob`)
 - Each tier has independent error handling
 - Cache bypasses all tiers on hit
 
