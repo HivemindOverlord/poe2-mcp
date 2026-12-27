@@ -1,7 +1,7 @@
 """A character that is still levelling is only told to use what its level allows.
 
-Found by lowering the level of real builds: the searches proposed level 58 helmets, affixes of
-level 81 and level 65 runes to a level 40 character.
+Found by lowering the level of real builds: a level 40 character was offered affixes and uniques
+it cannot wear yet, and a rune that needs level 50.
 """
 
 import json
