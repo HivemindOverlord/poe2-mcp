@@ -110,10 +110,10 @@ def test_the_named_file_can_be_loaded(tmp_path, monkeypatch):
 
 
 def test_a_file_that_is_no_build_is_refused_without_showing_it(tmp_path):
-    secret = tmp_path / "settings.ini"
-    secret.write_text("password=hunter2", encoding="utf-8")
-    text = _load(pob_file_path=str(secret))
-    assert text.startswith("Not loaded, PoB is unchanged.") and "hunter2" not in text
+    other_file = tmp_path / "settings.ini"
+    other_file.write_text("colour=only-in-this-file", encoding="utf-8")
+    text = _load(pob_file_path=str(other_file))
+    assert text.startswith("Not loaded, PoB is unchanged.") and "only-in-this-file" not in text
     assert "File not found" in _load(pob_file_path=str(tmp_path / "missing.xml"))
 
 
