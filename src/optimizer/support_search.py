@@ -52,7 +52,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 try:
     from ..calculator.v2_spell_db import trigger_note
     from ..gem_wording import support_effect_lines
-    from ..pob import assumed_ailments
+    from ..pob import assumed_ailments, lost_sources
     from ..pob.open_build import KeptBuild
     from .gear_upgrade import (
         MAX_CONSECUTIVE_ERRORS,
@@ -87,7 +87,7 @@ except ImportError:  # pragma: no cover - direct execution fallback
         load_rule_data,
         support_applies,
     )
-    from src.pob import assumed_ailments  # type: ignore
+    from src.pob import assumed_ailments, lost_sources  # type: ignore
     from src.pob.open_build import KeptBuild  # type: ignore
 
 logger = logging.getLogger(__name__)
@@ -95,6 +95,8 @@ logger = logging.getLogger(__name__)
 MAX_SUPPORTS = 5  # support sockets of a fully socketed skill gem
 POOL_SIZE = 20  # supports kept after the single-support screen
 MAX_PASSES = 3
+# A lost source matters when the set keeps less than this part of its DPS without the state.
+SOURCE_MATTERS = 0.99
 MIN_GAIN = 0.002  # a descent step must beat the best so far by 0.2%
 
 # Support stats that stop the skill from being used freely -> what it takes ({v} = value,
@@ -472,6 +474,64 @@ def _verify(client: Any, m: SkillMeasurer, base_out: Dict[str, Any]) -> Dict[str
     }
 
 
+def _keep_sources(
+    scorer: SupportScorer,
+    m: SkillMeasurer,
+    src: str,
+    current: List[Support],
+    pool: List[Support],
+    slots: int,
+    max_passes: int,
+    best_dps: float,
+    best_set: List[Support],
+) -> Dict[str, Any]:
+    """The found set, checked for a support that creates a state PoB counts either way.
+
+    With Withering Touch gone PoB still counts the build's Withered stacks. So the set is
+    measured without them, and a second search keeps the support. The better of the two
+    honest numbers wins ("prefer_keeping"). {} when no such support is lost.
+    """
+    if not best_set or not any(
+        lost_sources.created_by_support(s.name) for s in current if s not in best_set
+    ):
+        return {}
+    scorer.score(best_set)
+    after = (scorer.client.get_build("xml") or {}).get("xml") or ""
+    gone = lost_sources.lost(src, after)
+    if not gone:
+        return {}
+    real = _dps(m.measure(lost_sources.without(after, gone)))
+    m.measure(src)  # the scorer works on the build as the player has it
+    if real >= best_dps * SOURCE_MATTERS:
+        return {}
+    keep = [s for s in current if lost_sources.created_by_support(s.name) & set(gone)]
+    scorer.locked.extend(keep)
+    try:
+        rest = [s for s in pool if s not in keep and not _clashes(s, keep)]
+        # The found set is a good start, so one short search is enough.
+        start = [s for s in best_set if s in rest]
+        dps, others, out = descend(scorer, rest, start, slots - len(keep), max_passes)
+    finally:
+        del scorer.locked[-len(keep) :]
+    return {
+        "lost": gone,
+        "real_dps": round(real),
+        "raw": (best_dps, best_set, {}),
+        "kept": (dps, keep + others, out),
+        "prefer_keeping": dps > real,
+    }
+
+
+def _clashes(cand: Support, chosen: List[Support]) -> bool:
+    return any(set(s.family) & set(cand.family) for s in chosen)
+
+
+def _set_summary(found: Optional[Tuple[float, List[Support], Dict]]) -> Dict[str, Any]:
+    if not found or not found[1]:
+        return {}
+    return {"dps": round(found[0]), "supports": [s.name for s in found[1]]}
+
+
 def find_best_supports(
     client: Any,
     *,
@@ -546,6 +606,11 @@ def find_best_supports(
         best_dps, best_set, best_out = max(runs, key=lambda r: r[0])
 
         cur_dps = _dps(cur_out) if not cur_why else 0.0
+        source = _keep_sources(
+            scorer, m, src, current, search_pool, slots, max_passes, best_dps, best_set
+        )
+        if source.get("prefer_keeping"):
+            best_dps, best_set, best_out = source["kept"]
         improved = best_dps > cur_dps * (1 + MIN_GAIN)
         check: Dict[str, Any] = {}
         edited: Dict[str, str] = {}
@@ -578,6 +643,11 @@ def find_best_supports(
             "improved": improved,
             "verify": check,
             "ailments": ailments,
+            "source": {
+                **{k: source[k] for k in ("lost", "real_dps", "prefer_keeping") if k in source},
+                "raw": _set_summary(source.get("raw")),
+                "kept": _set_summary(source.get("kept")),
+            },
             "types_known": types_known,
             "per_hit_in_pob": bool(base_out.get("PerHitInPoB")),
             "costs": {s.name: list(s.limits + s.costs) for s in best_set if s.limits or s.costs},
@@ -610,6 +680,39 @@ def find_best_supports(
 
 def _gain(new: float, old: float) -> str:
     return f"{(new / old - 1) * 100:+.1f}%" if old else "n/a"
+
+
+def _format_source(report: Dict[str, Any], reference: int) -> List[str]:
+    """What the set is worth when the support that creates a counted state is gone."""
+    found = report.get("source") or {}
+    if not found.get("lost"):
+        return []
+    what = lost_sources.describe(found["lost"])
+    raw, kept = found["raw"], found["kept"]
+    honest = f"{found['real_dps']:,} DPS ({_gain(found['real_dps'], reference)})"
+    why = (
+        f"The only thing I found in the build that creates a state PoB counts: {what}. "
+        "PoB keeps counting that state when the support is gone."
+    )
+    if found["prefer_keeping"]:
+        return [
+            "",
+            f"**Kept: {what}.** {why}",
+            f"PoB shows more for {', '.join(raw['supports'])}: {raw['dps']:,} DPS, but only "
+            f"{honest} without that state. Use that set only if something else, such as an ally, "
+            "keeps the state up.",
+        ]
+    out = [
+        "",
+        f"**This set removes {what}.** {why} Without that state the set has {honest}: use this "
+        "number.",
+    ]
+    if kept:
+        out.append(
+            f"Best set that keeps it: {', '.join(kept['supports'])}: {kept['dps']:,} DPS "
+            f"({_gain(kept['dps'], reference)})."
+        )
+    return out
 
 
 def format_support_report(report: Dict[str, Any]) -> str:
@@ -652,6 +755,7 @@ def format_support_report(report: Dict[str, Any]) -> str:
     )
     if not report["improved"]:
         out += ["", "No valid support set beats the current one by more than 0.2%."]
+        out += _format_source(report, cur["dps"] or base["dps"])
         if best["supports"]:
             out.append(f"Best found: {names}: {best['dps']:,} DPS.")
     else:
@@ -666,6 +770,7 @@ def format_support_report(report: Dict[str, Any]) -> str:
             )
         else:
             out.append(f"Reload check FAILED: {check.get('reason')} ({check.get('dps', 0):,} DPS).")
+        out += _format_source(report, cur["dps"] or base["dps"])
         if report["costs"]:
             out += ["", "PoB counts these as always active; check that the build can keep it up:"]
             out += [f"- {name}: {', '.join(notes)}" for name, notes in report["costs"].items()]

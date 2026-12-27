@@ -66,7 +66,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
     from ..calculator.v2_spell_db import trigger_note
-    from ..pob import assumed_ailments
+    from ..pob import assumed_ailments, lost_sources
     from ..pob.attribution import (
         TOTEM_NOTE,
         LiveMeasurer,
@@ -82,7 +82,7 @@ try:
 except ImportError:  # pragma: no cover - direct execution fallback
     from src.calculator.v2_spell_db import trigger_note  # type: ignore
     from src.optimizer.unique_variants import variant_choices  # type: ignore
-    from src.pob import assumed_ailments  # type: ignore
+    from src.pob import assumed_ailments, lost_sources  # type: ignore
     from src.pob.attribution import (  # type: ignore
         TOTEM_NOTE,
         LiveMeasurer,
@@ -217,6 +217,9 @@ _RUNE_KEY = re.compile(r'^\t\t\["([^"]+)"\] = \{', re.M)
 
 # Listed candidates measured again without the ailments that the PoB settings assume.
 AILMENT_CHECKS = 5
+
+
+ALL_JEWELS = "All jewels"
 
 
 class GearSearchError(RuntimeError):
@@ -1484,7 +1487,7 @@ def search_jewels(
         "rows": rows,
         "tried": tried,
         "skipped": skipped,
-        "final": _row("All jewels", "", final, base_out, "", err),
+        "final": _row(ALL_JEWELS, "", final, base_out, "", err),
     }
 
 
@@ -1919,14 +1922,14 @@ def find_gear_upgrade(
             swaps = [(r["name"], old_text, r["text"]) for r in rows[:top_n] if r.get("text")]
         report["uncounted"] = uncounted_changes(client, swaps)
         shown = [] if sweep or mode in ("jewel_ceiling", "runes") else rows[:top_n]
-        report["ailments"] = assumed_ailments.compare(
-            m.measure,
-            src,
-            {
-                r["name"]: with_item(src, slot, r["text"])
-                for r in [r for r in shown if r.get("text") and r["dps"]][:AILMENT_CHECKS]
-            },
-        )
+        edited = {
+            r["name"]: with_item(src, slot, r["text"])
+            for r in [r for r in shown if r.get("text") and r["dps"]][:AILMENT_CHECKS]
+        }
+        report["ailments"] = assumed_ailments.compare(m.measure, src, edited)
+        if mode == "jewel_ceiling":
+            edited = {ALL_JEWELS: run.src}
+        report["lost_sources"] = lost_sources.compare(m.measure, src, edited)
         report.update(
             {
                 "skill": m.skill,
@@ -2237,6 +2240,15 @@ def format_gear_report(report: Dict[str, Any]) -> str:
                     "",
                     "No valid candidate beats the current item's DPS; the best one is below.",
                 ]
+            elif best["name"] in (report.get("lost_sources") or {}):
+                row = report["lost_sources"][best["name"]]
+                if row["dps"] <= base.get("dps", 0):
+                    out += [
+                        "",
+                        f"{best['name']} only looks better because PoB still counts what it "
+                        f"replaces: {lost_sources.describe(row['lost'])}. Without that it is no "
+                        "upgrade; see 'Lost sources' below.",
+                    ]
             out += _item_block(
                 "Item text of the best valid candidate (paste into PoB: Items > Create custom):",
                 best["text"],
@@ -2247,6 +2259,12 @@ def format_gear_report(report: Dict[str, Any]) -> str:
         report.get("ailments") or {},
         base.get("dps", 0),
         {r["name"]: r["dps_change_pct"] for r in report.get("candidates") or []},
+    )
+    shown_dps = {r["name"]: r["dps"] for r in report.get("candidates") or []}
+    if report.get("final"):
+        shown_dps[ALL_JEWELS] = report["final"]["dps"]
+    out += lost_sources.format_comparison(
+        report.get("lost_sources") or {}, base.get("dps", 0), shown_dps
     )
     out += _format_uncounted(report.get("uncounted") or [])
     if report.get("restored") is False:
