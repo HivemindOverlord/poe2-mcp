@@ -17,7 +17,6 @@ import logging
 import re
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -25,6 +24,7 @@ try:
     from ..config import CACHE_DIR
     from .attribution import decode_pob_code
     from .client import PoBCommandError, PoBConnectionError, settle_numbers
+    from .open_build import write_copy
 except ImportError:  # direct execution
     from src.config import CACHE_DIR  # type: ignore
     from src.pob.attribution import decode_pob_code  # type: ignore
@@ -33,11 +33,13 @@ except ImportError:  # direct execution
         PoBConnectionError,
         settle_numbers,
     )
+    from src.pob.open_build import write_copy  # type: ignore
 
 logger = logging.getLogger(__name__)
 
 REPLACED_DIR = Path(CACHE_DIR) / "pob_replaced_builds"
 KEEP_REPLACED = 10
+MAX_FILE_BYTES = 20_000_000
 
 # Defences and costs that get_calcs leaves out; read with get_output, which every addon has.
 EXTRA_STATS = (
@@ -82,6 +84,19 @@ def checked_xml(text: str) -> str:
     return text
 
 
+def read_file(path: str) -> str:
+    """Text of a build file; ValueError when it cannot be one."""
+    file = Path(path).expanduser()
+    if not file.is_file():
+        raise ValueError(f"File not found: {file}")
+    if file.stat().st_size > MAX_FILE_BYTES:
+        raise ValueError("That file is too large to be a build.")
+    try:
+        return file.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        raise ValueError("That file cannot be read as text.") from e
+
+
 def save_open_build(client: Any, folder: Optional[Path] = None) -> Optional[Path]:
     """Write the build open in PoB to a file (PoB does not ask before replacing it).
 
@@ -92,13 +107,7 @@ def save_open_build(client: Any, folder: Optional[Path] = None) -> Optional[Path
     xml = reply.get("xml") or ""
     if "<Item " not in xml and "<Gem " not in xml:
         return None
-    folder.mkdir(parents=True, exist_ok=True)
-    name = re.sub(r"[^\w-]+", "_", reply.get("name") or "build").strip("_")[:40] or "build"
-    path = folder / f"{datetime.now():%Y%m%d-%H%M%S-%f}_{name}.xml"
-    path.write_text(xml, encoding="utf-8")
-    for old in sorted(folder.glob("*.xml"))[:-KEEP_REPLACED]:
-        old.unlink(missing_ok=True)
-    return path
+    return write_copy(xml, reply.get("name"), folder, KEEP_REPLACED)
 
 
 def _wait_for(client: Any, name: str, timeout: float) -> Dict[str, Any]:

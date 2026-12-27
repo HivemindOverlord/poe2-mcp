@@ -49,10 +49,15 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 try:
     from .client import settle_numbers
+    from .open_build import KeptBuild
 except ImportError:  # direct execution
     from src.pob.client import settle_numbers  # type: ignore
+    from src.pob.open_build import KeptBuild  # type: ignore
 
 logger = logging.getLogger(__name__)
+
+# This many failures one after the other mean that PoB is gone, not that a part is odd.
+MAX_ERRORS_IN_ROW = 5
 
 # Output fields read from PoB for every measurement.
 METRIC_KEYS = [
@@ -988,7 +993,7 @@ def run_attribution(
 
     m = measurer or LiveMeasurer(client, load_timeout=load_timeout)
     report: Dict[str, Any] = {}
-    try:
+    with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         first = m.measure(xml_text)
         baseline = m.measure(xml_text)  # the second load is the baseline
         skill = main_skill_info(client)
@@ -1016,6 +1021,7 @@ def run_attribution(
         noise_floor = max(noise, DEFAULT_NOISE_FLOOR_PCT)
 
         rows = []
+        errors_in_row = 0
         for v in variants:
             row: Dict[str, Any] = {"kind": v.kind, "label": v.label, "notes": list(v.notes)}
             row.update({k: val for k, val in v.meta.items() if k in ROW_META_KEYS})
@@ -1026,7 +1032,13 @@ def run_attribution(
             except Exception as e:  # noqa: BLE001 - one bad variant must not stop the run
                 row["error"] = f"{type(e).__name__}: {e}"
                 rows.append(row)
+                errors_in_row += 1
+                if errors_in_row >= MAX_ERRORS_IN_ROW:
+                    raise RuntimeError(
+                        f"{errors_in_row} measurements failed in a row; last: {e}"
+                    ) from e
                 continue
+            errors_in_row = 0
             row["values"] = out
             row["loss_pct"] = {k: _loss_pct(baseline.get(k), out.get(k)) for k in LOSS_METRICS}
             dps_loss = row["loss_pct"].get("CombinedDPS")
@@ -1066,14 +1078,7 @@ def run_attribution(
         }
         neutral = next((r for r in rows if r["kind"] == "config" and "values" in r), None)
         report["neutral_config_dps"] = neutral["values"].get("CombinedDPS") if neutral else None
-    finally:
-        if restore and original_xml:
-            try:
-                client.load_build(xml=original_xml, name=original_name or "Restored build")
-                report["restored"] = True
-            except Exception as e:  # noqa: BLE001 - report, do not mask the result
-                report["restored"] = False
-                report["restore_error"] = str(e)
+    report.update(open_build.result)
     report["loads"] = m.loads
     report["seconds"] = round(time.monotonic() - started, 1)
     return report

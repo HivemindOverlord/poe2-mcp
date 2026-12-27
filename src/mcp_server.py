@@ -1083,6 +1083,10 @@ class PoE2BuildOptimizerMCP:
                                 "type": "string",
                                 "description": "Raw PoB build XML (alternative to code)",
                             },
+                            "pob_file_path": {
+                                "type": "string",
+                                "description": "Path of a build .xml file, such as a copy that a PoB tool saved",
+                            },
                             "name": {
                                 "type": "string",
                                 "description": "Display name for the loaded build",
@@ -2849,6 +2853,7 @@ class PoE2BuildOptimizerMCP:
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
             lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
+            lines += self._left_over_build_lines()
             # Opt-in headless mode (no window, keeps answering while a game has focus).
             try:
                 from .pob import headless
@@ -2867,6 +2872,21 @@ class PoE2BuildOptimizerMCP:
         except Exception as e:
             logger.error(f"pob_status error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    @staticmethod
+    def _left_over_build_lines() -> List[str]:
+        """Name the newest build that a search changed in PoB and did not put back."""
+        try:
+            from .pob.open_build import left_over_copies
+        except ImportError:
+            from src.pob.open_build import left_over_copies
+        copies = left_over_copies()
+        if not copies:
+            return []
+        return [
+            "  A search is running or was cut off before it put this build back: "
+            f"{copies[0]}. If it was cut off, load that file with pob_load_build."
+        ]
 
     @staticmethod
     def _pob_addon_advice(installer: Any, status: Dict[str, Any]) -> List[str]:
@@ -2986,10 +3006,12 @@ class PoE2BuildOptimizerMCP:
             code = args.get("code")
             xml = args.get("xml")
             name = args.get("name", "MCP Build")
-            if not code and not xml:
+            file = args.get("pob_file_path")
+            if not code and not xml and not file:
                 return [
                     types.TextContent(
-                        type="text", text="Provide a PoB 'code' (share code) or 'xml' to load."
+                        type="text",
+                        text="Provide a PoB 'code' (share code), 'xml' or 'pob_file_path' to load.",
                     )
                 ]
             try:
@@ -2997,7 +3019,7 @@ class PoE2BuildOptimizerMCP:
             except ImportError:
                 from src.pob import live_build
             try:
-                build_xml = live_build.checked_xml(xml or code)
+                build_xml = live_build.checked_xml(xml or code or live_build.read_file(file))
             except ValueError as e:
                 return [types.TextContent(type="text", text=f"Not loaded, PoB is unchanged. {e}")]
             client = await asyncio.to_thread(self._get_pob_client)

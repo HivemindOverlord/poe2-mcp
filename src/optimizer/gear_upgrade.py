@@ -75,6 +75,7 @@ try:
         show_skill,
     )
     from ..pob.importer import QUEST_REWARD_CONFIG
+    from ..pob.open_build import KeptBuild
     from .unique_variants import variant_choices
 except ImportError:  # pragma: no cover - direct execution fallback
     from src.optimizer.unique_variants import variant_choices  # type: ignore
@@ -88,6 +89,7 @@ except ImportError:  # pragma: no cover - direct execution fallback
         show_skill,
     )
     from src.pob.importer import QUEST_REWARD_CONFIG  # type: ignore
+    from src.pob.open_build import KeptBuild  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -1867,7 +1869,7 @@ def find_gear_upgrade(
     m = measurer or SkillMeasurer(client, load_timeout=load_timeout)
     run = _Runner(m, src, slot)
     report: Dict[str, Any] = {"slot": slot, "mode": mode}
-    try:
+    with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         m.measure(src)  # first load of a build can differ slightly from later reloads
         base_out = m.measure(src)
         if not base_out.get("CombinedDPS"):
@@ -1924,14 +1926,7 @@ def find_gear_upgrade(
                 **detail,
             }
         )
-    finally:
-        if restore and original_xml:
-            try:
-                client.load_build(xml=original_xml, name=original_name or "Restored build")
-                report["restored"] = True
-            except Exception as e:  # noqa: BLE001 - report, do not mask the result
-                report["restored"] = False
-                report["restore_error"] = str(e)
+    report.update(open_build.result)
     report["loads"] = m.loads
     report["seconds"] = round(time.monotonic() - started, 1)
     return report

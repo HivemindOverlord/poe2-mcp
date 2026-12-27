@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:
+    from ..pob.open_build import KeptBuild
     from .gear_upgrade import (
         MAX_CONSECUTIVE_ERRORS,
         OUTPUT_KEYS,
@@ -80,6 +81,7 @@ except ImportError:  # pragma: no cover - direct execution fallback
         load_rule_data,
         support_applies,
     )
+    from src.pob.open_build import KeptBuild  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -479,7 +481,7 @@ def find_best_supports(
     known = all_supports(rules)
     m = measurer or SkillMeasurer(client, load_timeout=load_timeout)
     report: Dict[str, Any] = {}
-    try:
+    with KeptBuild(client, original_xml if restore else None, original_name) as open_build:
         m.measure(src)  # first load of a build can differ slightly from later reloads
         base_out = m.measure(src)
         if not _dps(base_out):
@@ -556,14 +558,7 @@ def find_best_supports(
             "unresolved": sorted(scorer.unresolved),
             "evaluations": scorer.evals,
         }
-    finally:
-        if restore and original_xml:
-            try:
-                client.load_build(xml=original_xml, name=original_name or "Restored build")
-                report["restored"] = True
-            except Exception as e:  # noqa: BLE001 - report, do not mask the result
-                report["restored"] = False
-                report["restore_error"] = str(e)
+    report.update(open_build.result)
     report["loads"] = m.loads
     report["seconds"] = round(time.monotonic() - started, 1)
     return report
