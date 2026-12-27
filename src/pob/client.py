@@ -100,8 +100,10 @@ class PoBClient:
             PoBConnectionError: If connection fails
             PoBCommandError: If command returns an error
         """
-        if self.stop is not None and self.stop.is_set():
-            raise SearchStopped("the call was cancelled")
+        if self.stop is not None:
+            if self.stop.is_set():
+                raise SearchStopped("the call was cancelled")
+            self.stop.steps = getattr(self.stop, "steps", 0) + 1  # for the progress messages
         if self._frozen and method != "ping":
             raise PoBConnectionError(FROZEN)
         self._request_id += 1
