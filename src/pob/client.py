@@ -10,7 +10,7 @@ import logging
 import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Iterator, List, Optional, Union
 
 try:
     from . import frame_pump
@@ -207,6 +207,8 @@ class PoBClient:
     # (and updates its own config.PORT). A single hardwired port can therefore
     # miss a running bridge, so discovery scans the whole range.
     BRIDGE_PORTS = (49085, 49086, 49087, 49088)
+    # Where `python -m src.pob.headless` listens; looked at after the open windows.
+    HEADLESS_PORT = 49100
 
     @classmethod
     def find_bridge(
@@ -221,7 +223,21 @@ class PoBClient:
         Returns a connected PoBClient on the first port that answers ping(), or
         None if nothing is reachable. Use this instead of assuming 49085.
         """
-        ports = tuple(ports or cls.BRIDGE_PORTS)
+        return next(cls._answering(host, ports, timeout), None)
+
+    @classmethod
+    def find_bridges(
+        cls,
+        host: str = "127.0.0.1",
+        ports: Optional[tuple] = None,
+        timeout: float = 1.5,
+    ) -> List["PoBClient"]:
+        """Every running PoB bridge, in the order find_bridge() would pick them."""
+        return list(cls._answering(host, ports, timeout))
+
+    @classmethod
+    def _answering(cls, host: str, ports: Optional[tuple], timeout: float) -> Iterator["PoBClient"]:
+        ports = tuple(dict.fromkeys(ports or (*cls.BRIDGE_PORTS, cls.HEADLESS_PORT)))
 
         def is_open(port: int) -> bool:
             try:
@@ -235,8 +251,7 @@ class PoBClient:
         for port in open_ports:
             client = cls(host=host, port=port, timeout=timeout)
             if client.is_connected():
-                return client
-        return None
+                yield client
 
     @classmethod
     def start_headless(

@@ -189,7 +189,7 @@ The bridge answers requests from inside PoB's `OnFrame` hook, and PoB only runs 
 
 On Windows, `PoBClient` handles this itself (`src/pob/frame_pump.py`): while a command is in flight, and for 1.5 s afterwards so PoB can finish the recalculation the command scheduled, it posts `WM_MOUSEMOVE` to PoB's render window every 50 ms. It does not focus the window or move the cursor, and it works while PoB is minimized. PoB opens two windows with the same title (the SimpleGraphic console and the `GLFW30` render window), and only the render window drives frames, so the pump matches on the window class.
 
-The pump is per bridge port. With two PoB instances open (the addon falls back from 49085 to 49086-49088), each `PoBClient` drives only the PoB that owns its port: the pump finds the PID listening on that port (`GetExtendedTcpTable`) and posts only to that process's window. It falls back to the first PoB window only when the PID can't be found. Before this, the pump drove whichever PoB was on top, and the other instance's calls timed out with sockets left in `CLOSE_WAIT`.
+The pump is per bridge port. With two PoB instances open (the addon falls back from 49085 to 49086-49088), the MCP tools keep using the one they started with, `pob_status` names the others, and `pob_status` with `port` switches. Each `PoBClient` drives only the PoB that owns its port: the pump finds the PID listening on that port (`GetExtendedTcpTable`) and posts only to that process's window. It falls back to the first PoB window only when the PID can't be found. Before this, the pump drove whichever PoB was on top, and the other instance's calls timed out with sockets left in `CLOSE_WAIT`.
 
 On other platforms, or for clients other than `PoBClient`, keep PoB in the foreground while the `pob_*` tools run.
 
@@ -198,7 +198,7 @@ On other platforms, or for clients other than `PoBClient`, keep PoB in the foreg
 The frame pump cannot wake PoB while another app (a game) has focus: SimpleGraphic stalls completely. Headless mode avoids the GUI entirely. It runs PoB's own Lua calc code in the install's LuaJIT (`lua51.dll`) with no window and loops `OnFrame` every 10 ms, so the bridge always answers. Results match the GUI.
 
 ```bash
-python -m src.pob.headless --port 49100      # from the repo root; runs until stopped
+python -m src.pob.headless --port 49100      # from the repo root; runs until stopped. The MCP tools find it on 49100 when no PoB window answers
 ```
 
 ```python

@@ -124,7 +124,7 @@ def test_status_says_that_pob_runs_but_does_not_answer(pob, monkeypatch):
         "outdated_files": [],
         "bridge_port": pob.port,
     }
-    monkeypatch.setattr(installer, "get_bridge_status", lambda *args: status)
+    monkeypatch.setattr(installer, "get_bridge_status", lambda *args, **options: status)
     pob.frozen = {"all"}
     server = PoE2BuildOptimizerMCP()
     text = asyncio.run(server.handle_call_tool("pob_status", {}))[0].text

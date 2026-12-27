@@ -409,6 +409,8 @@ class PoE2BuildOptimizerMCP:
         self.pob_exporter: Optional[PoBExporter] = None
         # Live PoB bridge client (lazy — only built when a pob_* tool is called)
         self.pob_client = None
+        self.pob_port_used: Optional[int] = None  # the PoB that last answered a tool
+        self.pob_notes: List[str] = []  # said once, above the reply that used that PoB
         self.pob_turns = PoBTurns()
         self.known_builds = KnownBuilds(PoBImporter().import_xml_sync)
 
@@ -614,6 +616,9 @@ class PoE2BuildOptimizerMCP:
         except ValueError as e:
             return [types.TextContent(type="text", text=f"Error: {e}")]
         result = await self._dispatch_in_turn(name, filled)
+        if self.pob_notes and result:
+            notes, self.pob_notes = "\n".join(self.pob_notes), []
+            result = [types.TextContent(type="text", text=f"{notes}\n\n{result[0].text}")]
         incomplete = self.known_builds.missing_parts(name, arguments)
         if incomplete and result:
             result = [types.TextContent(type="text", text=f"{incomplete}\n\n{result[0].text}")]
@@ -1153,8 +1158,7 @@ class PoE2BuildOptimizerMCP:
                         "properties": {
                             "port": {
                                 "type": "integer",
-                                "description": "Bridge port (default 49085)",
-                                "default": 49085,
+                                "description": "Only when several PoBs are open: make all pob_* tools use the one on this port",
                             }
                         },
                         "required": [],
@@ -2984,32 +2988,88 @@ class PoE2BuildOptimizerMCP:
         Lazily build/cache the live PoB bridge client, discovering the bound
         port. The addon falls back from 49085 to 49086-49088 when 49085 is busy,
         so a hardwired port can miss a running bridge.
+
+        This is the only place that picks a PoB, so every tool and pob_status mean
+        the same one. The caller is told when it is not the one used before, or when
+        more than one is open.
         """
         try:
             from .pob.client import PoBClient
         except ImportError:
             from src.pob.client import PoBClient
-        # Reuse the cached client only while it's still reachable.
-        if self.pob_client is not None and self.pob_client.is_connected():
+        current = self.pob_client
+        if current is not None:
+            if current.is_connected():
+                self.pob_port_used = current.port
+                return current
+            # Busy or frozen, not closed: another window holds another build.
+            if "is running but" in (current.get_last_error() or ""):
+                return current
+        # Fall back to a default-port object so callers still get a clean
+        # "not reachable" error when PoB isn't running.
+        found = PoBClient.find_bridges()
+        if not found:
+            self.pob_client = PoBClient(port=port)
             return self.pob_client
-        # Scan the fallback range; fall back to a default-port object so callers
-        # still get a clean "not reachable" error when PoB isn't running.
-        self.pob_client = PoBClient.find_bridge() or PoBClient(port=port)
+        self.pob_client, *others = found
+        chosen = self.pob_client.port
+        if self.pob_port_used not in (None, chosen):
+            self.pob_notes.append(
+                f"Note: the Path of Building used before (port {self.pob_port_used}) is closed. "
+                f"This call used another one: {self._name_pob(self.pob_client)}. Its build may "
+                "be a different one."
+            )
+        if others:
+            listed = ", ".join(self._name_pob(client) for client in others)
+            self.pob_notes.append(
+                f"Note: more than one Path of Building is open. This call used "
+                f"{self._name_pob(self.pob_client)}. Also open: {listed}. To use another one, "
+                "call pob_status with its `port`."
+            )
+        self.pob_port_used = chosen
         return self.pob_client
+
+    @staticmethod
+    def _name_pob(client: Any) -> str:
+        """`port 49086 ('Build name')`: enough for a player to tell two windows apart."""
+        try:
+            name = client.ping().get("build_name")
+        except Exception:  # it closed in between; the port still names it
+            name = None
+        return f"port {client.port}" + (f" ('{one_line(name)}')" if name else "")
+
+    def _choose_pob(self, port: int) -> str:
+        """Make the tools use the PoB on ``port``; says so, or why not."""
+        try:
+            from .pob.client import PoBClient
+        except ImportError:
+            from src.pob.client import PoBClient
+        client = PoBClient(port=port, timeout=1.5)
+        if not client.is_connected():
+            return f"  No Path of Building answers on port {port}, so nothing was switched."
+        self.pob_client, self.pob_port_used = client, port
+        return f"  All pob_* tools now use the Path of Building on port {port}."
 
     async def _handle_pob_status(self, args: dict) -> List[types.TextContent]:
         """Report PoB install / addon / live-bridge reachability."""
         try:
-            port = int(args.get("port", 49085))
+            asked = args.get("port")
             try:
                 from .pob import installer
                 from .pob.client import PoBClient
             except ImportError:
                 from src.pob import installer
                 from src.pob.client import PoBClient
-            status = await asyncio.to_thread(installer.get_bridge_status, "127.0.0.1", port)
+            chosen = await asyncio.to_thread(self._choose_pob, int(asked)) if asked else ""
+            port = (await asyncio.to_thread(self._get_pob_client)).port
+            self.pob_notes.clear()  # the lines below say it
+            status = await asyncio.to_thread(
+                installer.get_bridge_status, "127.0.0.1", port, only_port=True
+            )
 
             lines = ["Path of Building bridge status:"]
+            if chosen:
+                lines.append(chosen)
             lines.append(
                 f"  PoB installed: {status['pob_installed']}"
                 + (f" ({status['pob_path']})" if status.get("pob_path") else "")
@@ -3030,6 +3090,17 @@ class PoE2BuildOptimizerMCP:
                     f"build loaded: {ping.get('build_loaded')}"
                     + (f" ('{ping.get('build_name')}')" if ping.get("build_name") else "")
                 )
+            others = [
+                client
+                for client in await asyncio.to_thread(PoBClient.find_bridges)
+                if client.port != _bport
+            ]
+            if others:
+                listed = ", ".join([self._name_pob(client) for client in others])
+                lines.append(
+                    f"  Also open: {listed}. The pob_* tools use port {_bport}; to use another "
+                    "one, call pob_status with its `port`."
+                )
             lines += await asyncio.to_thread(self._pob_addon_advice, installer, status)
             if busy := self.pob_turns.describe():
                 lines.append(f"  {busy}")
@@ -3047,7 +3118,7 @@ class PoE2BuildOptimizerMCP:
             if status["pob_installed"]:
                 lines.append(
                     "  Headless option: `python -m src.pob.headless --port 49100` runs PoB "
-                    "with no window (see pob_addon/README.md)."
+                    "with no window; the pob_* tools find it there (see pob_addon/README.md)."
                 )
             return [types.TextContent(type="text", text="\n".join(lines))]
         except Exception as e:
