@@ -25,6 +25,14 @@ def clean(monkeypatch):
     SETTING_PROBLEMS.update(before)
 
 
+@pytest.fixture
+def warnings(monkeypatch):
+    """What config.py logs. Not caplog: other tests switch logging off for the whole process."""
+    messages = []
+    monkeypatch.setattr(config.logger, "warning", messages.append)
+    return messages
+
+
 @pytest.mark.parametrize(
     "name, value",
     [
@@ -39,19 +47,20 @@ def clean(monkeypatch):
         ("DATABASE_URL", "my database"),
     ],
 )
-def test_a_bad_value_gives_the_default(monkeypatch, caplog, name, value):
+def test_a_bad_value_gives_the_default(monkeypatch, warnings, name, value):
     default = getattr(Settings(_env_file=None), name)
     monkeypatch.setenv(name, value)
     assert getattr(Settings(_env_file=None), name) == default
     assert list(SETTING_PROBLEMS) == [name]
-    assert f"Setting {name} is ignored" in caplog.text
+    assert f"Setting {name} is ignored" in "".join(warnings)
 
 
-def test_the_message_does_not_show_the_value(caplog):
+def test_the_message_does_not_show_the_value(warnings):
     """An address of a database can hold a password."""
     Settings(_env_file=None, DATABASE_URL="postgres://me:hunter2@localhost/other")
-    assert "DATABASE_URL" in caplog.text
-    assert "hunter2" not in caplog.text + SETTING_PROBLEMS["DATABASE_URL"]
+    text = "".join(warnings)
+    assert "DATABASE_URL" in text
+    assert "hunter2" not in text + SETTING_PROBLEMS["DATABASE_URL"]
 
 
 def test_a_database_folder_that_cannot_be_used_gives_the_default(tmp_path):
