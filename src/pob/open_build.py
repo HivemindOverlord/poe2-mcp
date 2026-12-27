@@ -20,8 +20,10 @@ from typing import Any, Dict, List, Optional
 
 try:
     from ..config import CACHE_DIR
+    from .client import FROZEN
 except ImportError:  # direct execution
     from src.config import CACHE_DIR  # type: ignore
+    from src.pob.client import FROZEN  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +65,7 @@ class KeptBuild:
         self.client, self.xml, self.name = client, xml, name
         self.copy: Optional[Path] = None
         self.result: Dict[str, Any] = {}
+        self.sent = False  # PoB is frozen, but the command that puts the build back waits there
 
     def __enter__(self) -> "KeptBuild":
         if self.xml:
@@ -75,8 +78,12 @@ class KeptBuild:
     def __exit__(self, kind: Any, error: Optional[BaseException], trace: Any) -> None:
         if not self.xml:
             return
+        name = self.name or "Restored build"
         try:
-            self.client.load_build(xml=self.xml, name=self.name or "Restored build")
+            leave = getattr(self.client, "leave_build", self.client.load_build)
+            if leave(xml=self.xml, name=name) is False:
+                self.sent = True
+                raise ConnectionError(FROZEN)
         except Exception as e:  # noqa: BLE001 - reported with the result or the search's error
             self.result = {"restored": False, "restore_error": f"{e}. {self._where()}"}
             if isinstance(error, Exception):
@@ -94,7 +101,12 @@ class KeptBuild:
     def _where(self) -> str:
         if not self.copy:
             return "It could not be saved to a file either; reload it from your own save."
-        return (
+        text = (
             f"It is saved as it was before the search in {self.copy}. Start Path of Building "
             "again and load that file with pob_load_build."
         )
+        if self.sent:
+            text += (
+                " If Path of Building recovers without a restart, it loads your build by itself."
+            )
+        return text

@@ -2867,8 +2867,10 @@ class PoE2BuildOptimizerMCP:
             port = int(args.get("port", 49085))
             try:
                 from .pob import installer
+                from .pob.client import PoBClient
             except ImportError:
                 from src.pob import installer
+                from src.pob.client import PoBClient
             status = await asyncio.to_thread(installer.get_bridge_status, "127.0.0.1", port)
 
             lines = ["Path of Building bridge status:"]
@@ -2880,6 +2882,11 @@ class PoE2BuildOptimizerMCP:
             lines.append(f"  Launch.lua loads the addon: {status['launch_patched']}")
             _bport = status.get("bridge_port") or port
             lines.append(f"  Bridge reachable (port {_bport}): {status['bridge_reachable']}")
+            if not status["bridge_reachable"]:
+                bridge = PoBClient(port=_bport, timeout=1.0)
+                if not await asyncio.to_thread(bridge.is_connected):
+                    if "is running but" in (bridge.get_last_error() or ""):
+                        lines.append(f"  -> {bridge.get_last_error()}.")
             if status.get("ping"):
                 ping = status["ping"]
                 lines.append(
@@ -2910,6 +2917,17 @@ class PoE2BuildOptimizerMCP:
         except Exception as e:
             logger.error(f"pob_status error: {e}", exc_info=True)
             return [types.TextContent(type="text", text=f"Error: {str(e)}")]
+
+    @staticmethod
+    def _not_reachable(client: Any) -> str:
+        """Why no search can start: PoB is closed, or it runs but does not answer."""
+        reason = getattr(client, "get_last_error", lambda: None)() or ""
+        if "is running but" in reason:
+            return f"{reason}. Then try again."
+        return (
+            "Path of Building is not reachable. Start PoB with the MCP Bridge "
+            "addon (see pob_status) and try again."
+        )
 
     @staticmethod
     def _left_over_build_lines() -> List[str]:
@@ -3133,10 +3151,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .pob import attribution
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.pob import attribution
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             xml_text = args.get("xml")
             if not xml_text and args.get("pob_file_path"):
@@ -3151,15 +3169,9 @@ class PoE2BuildOptimizerMCP:
 
             found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
             # Loads and big get_build replies need a longer timeout than discovery.
-            client = PoBClient(host=found.host, port=found.port, timeout=30.0)
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             max_variants = max(1, min(int(args.get("max_variants", 80)), 200))
             report = await asyncio.to_thread(
                 attribution.run_attribution,
@@ -3192,10 +3204,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .optimizer import gear_upgrade
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.optimizer import gear_upgrade
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             slot = args.get("slot") or ""
             mode = args.get("mode") or "unique"
@@ -3205,15 +3217,9 @@ class PoE2BuildOptimizerMCP:
             else:
                 found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
             # Loads and big get_build replies need a longer timeout than discovery.
-            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             report = await asyncio.to_thread(
                 gear_upgrade.find_gear_upgrade, client, slot, mode, top_n
             )
@@ -3240,10 +3246,10 @@ class PoE2BuildOptimizerMCP:
         try:
             try:
                 from .optimizer import support_search
-                from .pob.client import PoBClient
+                from .pob.client import SEARCH_TIMEOUT, PoBClient
             except ImportError:
                 from src.optimizer import support_search
-                from src.pob.client import PoBClient
+                from src.pob.client import SEARCH_TIMEOUT, PoBClient
 
             pool_size = max(5, min(int(args.get("pool_size", 20)), 40))
             max_supports = max(1, min(int(args.get("max_supports", 5)), 5))
@@ -3252,14 +3258,8 @@ class PoE2BuildOptimizerMCP:
             else:
                 found = await asyncio.to_thread(self._get_pob_client)
             if not found.is_connected():
-                return [
-                    types.TextContent(
-                        type="text",
-                        text="Path of Building is not reachable. Start PoB with the MCP Bridge "
-                        "addon (see pob_status) and try again.",
-                    )
-                ]
-            client = PoBClient(host=found.host, port=found.port, timeout=60.0)
+                return [types.TextContent(type="text", text=self._not_reachable(found))]
+            client = PoBClient(host=found.host, port=found.port, timeout=SEARCH_TIMEOUT)
             report = await asyncio.to_thread(
                 lambda: support_search.find_best_supports(
                     client, pool_size=pool_size, max_supports=max_supports
