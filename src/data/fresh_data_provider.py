@@ -404,10 +404,14 @@ class FreshDataProvider:
 
     def _save_to_cache(self):
         """Save extracted data to JSON cache."""
-        CACHE_PATH.mkdir(parents=True, exist_ok=True)
-
-        with open(CACHE_PATH / "passive_skills.json", "w", encoding="utf-8") as f:
-            json.dump(list(self._passive_skills.values()), f, indent=2, ensure_ascii=False)
+        if not self._passive_skills:  # an empty file would be read instead of the real data
+            return
+        try:
+            CACHE_PATH.mkdir(parents=True, exist_ok=True)
+            with open(CACHE_PATH / "passive_skills.json", "w", encoding="utf-8") as f:
+                json.dump(list(self._passive_skills.values()), f, indent=2, ensure_ascii=False)
+        except OSError as e:  # a write-protected data folder; only the cache is lost
+            logger.warning(f"Could not save the extracted data: {e}")
 
         # Other files are saved during extraction
 

@@ -386,6 +386,10 @@ async def main():
 
     # Game data freshness check (downloads bundle from GitHub Releases if needed)
     print_header("Game Data")
+    from src.data.image_data import fill
+    added = fill()  # containers only
+    if added:
+        print_success(f"Added {added} file(s) from the image to the data folder")
     check_data_freshness()
 
     # Initialize database
@@ -401,7 +405,20 @@ async def main():
     await start_mcp_server()
 
 
+def stop_on_sigterm():
+    """Let `docker stop` end the server at once.
+
+    The first process of a container ignores this signal unless it has a
+    handler, so Docker waited 10 s and then killed it.
+    """
+    if os.getpid() == 1:
+        import signal
+
+        signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+
+
 if __name__ == "__main__":
+    stop_on_sigterm()
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

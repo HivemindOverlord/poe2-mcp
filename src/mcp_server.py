@@ -35,6 +35,7 @@ try:
     from .analyzer.gear_evaluator import GearEvaluator
     from .analyzer.top_player_fetcher import TopPlayerFetcher
     from .analyzer.weakness_detector import WeaknessDetector
+    from .answers_in_docker import add_note as container_note
     from .api.cache_manager import CacheManager
     from .api.character_fetcher import CharacterFetcher
 
@@ -138,6 +139,7 @@ except ImportError:
     from src.analyzer.gear_evaluator import GearEvaluator
     from src.analyzer.top_player_fetcher import TopPlayerFetcher
     from src.analyzer.weakness_detector import WeaknessDetector
+    from src.answers_in_docker import add_note as container_note
     from src.api.cache_manager import CacheManager
     from src.api.character_fetcher import CharacterFetcher
 
@@ -651,6 +653,7 @@ class PoE2BuildOptimizerMCP:
             hinted = self._name_matcher.add_suggestions(name, arguments, text)
             if options is not None:
                 hinted = add_note(hinted, unused_options(name, arguments, options))
+            hinted = container_note(name, arguments, hinted)
             if hinted != text:
                 result = [types.TextContent(type="text", text=hinted)]
         if name != "report_error":  # don't let the reporter observe itself
